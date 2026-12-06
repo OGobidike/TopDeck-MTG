@@ -132,8 +132,9 @@ def render_answers(answers: dict) -> str:
         "| Word | What it means |",
         "| --- | --- |",
         "| Printing | One real printing of a card: on paper, in an ordinary set. Promos, "
-        "Secret Lair-style box sets, masterpieces and basic lands all count. A card printed "
-        "in five sets has five printings |",
+        "Secret Lair-style box sets, masterpieces and basic lands all count. Each collector "
+        "number is a printing of its own, so a card printed once in each of five sets has "
+        "five printings, and a showcase version in one of those sets makes six |",
         "| Subtype | The words after the dash on a card's type line, such as Elf or Goblin. "
         "Not every subtype is a creature kind: Aura, Saga and Equipment are subtypes too |",
         "| Share | Of the cards in a group, the part that has a colour |",

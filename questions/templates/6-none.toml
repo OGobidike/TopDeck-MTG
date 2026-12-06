@@ -1,0 +1,102 @@
+# None: a Filter question with one condition changed so that nothing matches. Each
+# template here names its Filter twin and the blank it changes, and takes its twin's
+# family, so the two sit on the same side of the split. Each of its four questions is the
+# twin's question of the same number with that blank changed.
+#
+# The new value is the first, in a fixed order, that leaves no card at all while every
+# other blank could still bring one back: for each other blank, some value of it, with
+# the new value held, matches a card. So the emptiness comes from the combination, not
+# from one value no card could have. The twin's own values for the blank are tried
+# first; a template may name a wider domain (`within`), such as every mana value a card
+# can have, whose other values are tried only when none of the twin's own works.
+#
+# The words are the twin's, written out in full in the record. The true answer is "none",
+# and it scores only when the twin question is answered right too: a broken query also
+# returns nothing.
+
+[[template]]
+id = "none-01"
+type = "none"
+twin = "filter-01"
+change = "mana_value"
+within = "any_mana_value"
+words = ["The answer is none: no card matches."]
+
+[[template]]
+id = "none-02"
+type = "none"
+twin = "filter-02"
+change = "creature_subtype"
+words = ["The answer is none: no card matches."]
+
+[[template]]
+id = "none-03"
+type = "none"
+twin = "filter-03"
+change = "mana_value"
+words = ["The answer is none: no card matches."]
+
+[[template]]
+id = "none-04"
+type = "none"
+twin = "filter-04"
+change = "card_type"
+words = ["The answer is none: no card matches."]
+
+[[template]]
+id = "none-05"
+type = "none"
+twin = "filter-05"
+change = "mana_value"
+within = "any_mana_value"
+words = ["The answer is none: no card matches."]
+
+[[template]]
+id = "none-06"
+type = "none"
+twin = "filter-06"
+change = "creature_subtype"
+words = ["The answer is none: no card matches."]
+
+[[template]]
+id = "none-07"
+type = "none"
+twin = "filter-07"
+change = "set"
+words = ["The answer is none: no card matches."]
+
+[[template]]
+id = "none-08"
+type = "none"
+twin = "filter-08"
+change = "mana_value"
+words = ["The answer is none: no card matches."]
+
+[[template]]
+id = "none-09"
+type = "none"
+twin = "filter-09"
+change = "power"
+within = "any_power"
+words = ["The answer is none: no card matches."]
+
+[[template]]
+id = "none-10"
+type = "none"
+twin = "filter-10"
+change = "mana_value"
+words = ["The answer is none: no card matches."]
+
+[[template]]
+id = "none-11"
+type = "none"
+twin = "filter-11"
+change = "set"
+words = ["The answer is none: no card matches."]
+
+[[template]]
+id = "none-12"
+type = "none"
+twin = "filter-12"
+change = "creature_subtype"
+words = ["The answer is none: no card matches."]

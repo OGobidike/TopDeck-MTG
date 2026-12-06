@@ -1,0 +1,251 @@
+# Multi-step: walking from one kind of thing to another, such as from a card to its
+# printings to their artists, or from an artist to the sets they worked in. A filling is
+# kept only when 1 to 25 items answer it, or, for a count, when the count is at least 1.
+# The meanings shared with other templates are in 0-words.toml.
+
+[[template]]
+id = "multi_step-01"
+type = "multi_step"
+text = "Which artists have illustrated both a legendary {legendary_subtype} creature and a legendary {other_subtype} creature?"
+answer = "artists"
+shared = ["front_face", "legendary", "creature", "illustrated", "printing"]
+words = [
+  "{legendary_subtype} and {other_subtype}: two different subtypes, each among the card's subtypes.",
+  "both: the artist illustrated at least one card of each kind, not necessarily one card that is both.",
+]
+slots = { legendary_subtype = "legendary_subtype", other_subtype = "legendary_subtype" }
+query = """
+WITH legends AS (
+    SELECT DISTINCT printing_artist.artist_id, card_subtype.subtype FROM printing_artist
+    JOIN printings ON printings.printing_id = printing_artist.printing_id
+    JOIN card_supertype ON card_supertype.card_id = printings.card_id
+     AND card_supertype.supertype = 'Legendary'
+    JOIN card_type ON card_type.card_id = printings.card_id AND card_type.type = 'Creature'
+    JOIN card_subtype ON card_subtype.card_id = printings.card_id
+    WHERE card_subtype.subtype IN (%(legendary_subtype)s, %(other_subtype)s)
+)
+SELECT artists.name FROM artists
+WHERE EXISTS (SELECT 1 FROM legends WHERE legends.artist_id = artists.artist_id
+                AND legends.subtype = %(legendary_subtype)s)
+  AND EXISTS (SELECT 1 FROM legends WHERE legends.artist_id = artists.artist_id
+                AND legends.subtype = %(other_subtype)s)
+"""
+
+[[template]]
+id = "multi_step-02"
+type = "multi_step"
+text = "In which sets has {card} been printed?"
+answer = "sets"
+shared = ["card", "printing", "promo_sets"]
+words = [
+  "printed in a set: the card has a printing in that set.",
+  "set: any set holding a printing of the card, of any kind, named as Scryfall names it.",
+]
+slots = { card = "card" }
+query = """
+SELECT DISTINCT sets.code, sets.name FROM sets
+JOIN printings ON printings.set_code = sets.code
+WHERE printings.card_id = %(card)s
+"""
+
+[[template]]
+id = "multi_step-03"
+type = "multi_step"
+text = "Which artists have illustrated a printing of {card}?"
+answer = "artists"
+shared = ["card", "illustrated", "printing"]
+slots = { card = "card" }
+query = """
+SELECT DISTINCT artists.name FROM artists
+JOIN printing_artist ON printing_artist.artist_id = artists.artist_id
+JOIN printings ON printings.printing_id = printing_artist.printing_id
+WHERE printings.card_id = %(card)s
+"""
+
+[[template]]
+id = "multi_step-04"
+type = "multi_step"
+text = "Which {colour} creatures were first printed in the same set as {card}?"
+answer = "cards"
+shared = ["card", "front_face", "colour", "creature", "first_printed_in_set", "printing", "promo_sets"]
+words = [
+  "the same set: a set in which the named card was first printed. The named card is among the answer when it is itself a creature of that colour.",
+]
+family = "filter-07"
+slots = { colour = "colour", card = "card" }
+query = """
+WITH first_sets AS (
+    SELECT DISTINCT printings.set_code FROM printings
+    JOIN cards ON cards.card_id = printings.card_id
+    WHERE printings.card_id = %(card)s AND printings.released_at = cards.first_printed
+)
+SELECT DISTINCT cards.card_id, cards.name FROM cards
+JOIN card_colour ON card_colour.card_id = cards.card_id AND card_colour.colour = %(colour)s
+JOIN card_type ON card_type.card_id = cards.card_id AND card_type.type = 'Creature'
+JOIN printings ON printings.card_id = cards.card_id
+ AND printings.released_at = cards.first_printed
+WHERE printings.set_code IN (SELECT set_code FROM first_sets)
+"""
+
+[[template]]
+id = "multi_step-05"
+type = "multi_step"
+text = "Which {creature_subtype} creatures has {artist} illustrated?"
+answer = "cards"
+shared = ["front_face", "creature_subtype", "creature", "artist", "illustrated", "printing"]
+slots = { creature_subtype = "creature_subtype", artist = "artist" }
+query = """
+SELECT DISTINCT cards.card_id, cards.name FROM cards
+JOIN card_type ON card_type.card_id = cards.card_id AND card_type.type = 'Creature'
+JOIN card_subtype ON card_subtype.card_id = cards.card_id
+ AND card_subtype.subtype = %(creature_subtype)s
+JOIN printings ON printings.card_id = cards.card_id
+JOIN printing_artist ON printing_artist.printing_id = printings.printing_id
+ AND printing_artist.artist_id = %(artist)s
+"""
+
+[[template]]
+id = "multi_step-06"
+type = "multi_step"
+text = "How many different artists have illustrated {colour} {creature_subtype} creatures?"
+answer = "count"
+shared = ["front_face", "colour", "creature_subtype", "creature", "illustrated", "printing"]
+words = [
+  "artists: counted once each, however many printings credit them.",
+]
+slots = { colour = "colour", creature_subtype = "creature_subtype" }
+query = """
+SELECT count(DISTINCT printing_artist.artist_id) FROM printing_artist
+JOIN printings ON printings.printing_id = printing_artist.printing_id
+JOIN card_colour ON card_colour.card_id = printings.card_id AND card_colour.colour = %(colour)s
+JOIN card_type ON card_type.card_id = printings.card_id AND card_type.type = 'Creature'
+JOIN card_subtype ON card_subtype.card_id = printings.card_id
+ AND card_subtype.subtype = %(creature_subtype)s
+"""
+
+[[template]]
+id = "multi_step-07"
+type = "multi_step"
+text = "In which expansions or core sets was a {colour} {creature_subtype} creature with {keyword} first printed?"
+answer = "sets"
+shared = ["front_face", "colour", "creature_subtype", "creature", "keyword", "keyword_faces", "first_printed_in_set", "printing", "promo_sets", "expansion_or_core"]
+words = [
+  "A card first printed in a promo set before its expansion came out was first printed in the promo set, so that expansion is not an answer for it.",
+]
+family = "filter-12"
+slots = { colour = "colour", creature_subtype = "creature_subtype", keyword = "keyword" }
+query = """
+SELECT DISTINCT sets.code, sets.name FROM sets
+JOIN printings ON printings.set_code = sets.code
+JOIN cards ON cards.card_id = printings.card_id AND printings.released_at = cards.first_printed
+JOIN card_colour ON card_colour.card_id = cards.card_id AND card_colour.colour = %(colour)s
+JOIN card_type ON card_type.card_id = cards.card_id AND card_type.type = 'Creature'
+JOIN card_subtype ON card_subtype.card_id = cards.card_id
+ AND card_subtype.subtype = %(creature_subtype)s
+JOIN card_keyword ON card_keyword.card_id = cards.card_id AND card_keyword.keyword = %(keyword)s
+WHERE sets.set_type IN ('expansion', 'core')
+  AND (cards.layout = 'split' OR NOT EXISTS (SELECT 1 FROM faces WHERE faces.card_id = cards.card_id))
+"""
+
+[[template]]
+id = "multi_step-08"
+type = "multi_step"
+text = "Which artists illustrated a {colour} {creature_subtype} creature in {set}?"
+answer = "artists"
+shared = ["front_face", "colour", "creature_subtype", "creature", "set", "illustrated", "in_a_set", "printing"]
+family = "multi_step-06"
+slots = { colour = "colour", creature_subtype = "creature_subtype", set = "set" }
+query = """
+SELECT DISTINCT artists.name FROM artists
+JOIN printing_artist ON printing_artist.artist_id = artists.artist_id
+JOIN printings ON printings.printing_id = printing_artist.printing_id
+ AND printings.set_code = %(set)s
+JOIN card_colour ON card_colour.card_id = printings.card_id AND card_colour.colour = %(colour)s
+JOIN card_type ON card_type.card_id = printings.card_id AND card_type.type = 'Creature'
+JOIN card_subtype ON card_subtype.card_id = printings.card_id
+ AND card_subtype.subtype = %(creature_subtype)s
+"""
+
+[[template]]
+id = "multi_step-09"
+type = "multi_step"
+text = "In which years was {card} printed?"
+answer = "values"
+shared = ["card", "printing", "promo_sets"]
+words = [
+  "printed in a year: one of the card's printings was released that year.",
+]
+family = "multi_step-02"
+slots = { card = "card" }
+query = """
+SELECT DISTINCT extract(year FROM printings.released_at)::integer::text FROM printings
+WHERE printings.card_id = %(card)s
+"""
+
+[[template]]
+id = "multi_step-10"
+type = "multi_step"
+text = "In how many different sets has {artist} illustrated a printing?"
+answer = "count"
+shared = ["artist", "illustrated", "in_a_set", "printing", "promo_sets"]
+words = [
+  "sets: any set holding a printing the artist is credited on, of any kind, counted once each, however many printings the artist has there.",
+]
+family = "count-04"
+slots = { artist = "artist" }
+query = """
+SELECT count(DISTINCT printings.set_code) FROM printings
+JOIN printing_artist ON printing_artist.printing_id = printings.printing_id
+WHERE printing_artist.artist_id = %(artist)s
+"""
+
+[[template]]
+id = "multi_step-11"
+type = "multi_step"
+text = "Which artists of {card} have also illustrated {creature_subtype} creatures?"
+answer = "artists"
+shared = ["card", "front_face", "creature_subtype", "creature", "illustrated", "printing"]
+words = [
+  "artists of a card: those credited on any of its printings.",
+  "also illustrated: credited on any printing of a creature of that subtype, the named card's own printings included.",
+]
+family = "multi_step-03"
+slots = { card = "card", creature_subtype = "creature_subtype" }
+query = """
+WITH of_the_card AS (
+    SELECT DISTINCT printing_artist.artist_id FROM printing_artist
+    JOIN printings ON printings.printing_id = printing_artist.printing_id
+    WHERE printings.card_id = %(card)s
+)
+SELECT DISTINCT artists.name FROM artists
+JOIN printing_artist ON printing_artist.artist_id = artists.artist_id
+JOIN printings ON printings.printing_id = printing_artist.printing_id
+JOIN card_type ON card_type.card_id = printings.card_id AND card_type.type = 'Creature'
+JOIN card_subtype ON card_subtype.card_id = printings.card_id
+ AND card_subtype.subtype = %(creature_subtype)s
+WHERE artists.artist_id IN (SELECT artist_id FROM of_the_card)
+"""
+
+[[template]]
+id = "multi_step-12"
+type = "multi_step"
+text = "In which formats is at least one {colour} {card_type} card first printed in {year} banned?"
+answer = "values"
+shared = ["front_face", "colour", "card_type", "first_printed_in_year", "first_printed", "printing", "promo_sets", "formats", "banned"]
+words = [
+  "at least one: a format is in the answer when any one such card is banned there.",
+]
+family = "filter-08"
+slots = { colour = "colour", card_type = "card_type", year = "year" }
+query = """
+SELECT DISTINCT shown.name FROM card_legality
+JOIN (VALUES ('standard', 'Standard'), ('pioneer', 'Pioneer'), ('modern', 'Modern'),
+             ('legacy', 'Legacy'), ('vintage', 'Vintage'), ('pauper', 'Pauper'),
+             ('commander', 'Commander'), ('premodern', 'Premodern'))
+  AS shown (format, name) ON shown.format = card_legality.format
+JOIN cards ON cards.card_id = card_legality.card_id
+JOIN card_colour ON card_colour.card_id = cards.card_id AND card_colour.colour = %(colour)s
+JOIN card_type ON card_type.card_id = cards.card_id AND card_type.type = %(card_type)s
+WHERE card_legality.status = 'banned'
+  AND extract(year FROM cards.first_printed) = %(year)s
+"""

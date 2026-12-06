@@ -147,3 +147,29 @@ def test_without_matplotlib_the_figures_command_says_how_to_get_it(monkeypatch, 
     assert capsys.readouterr().out.strip() == (
         "Drawing needs matplotlib. Install it with: uv sync --extra figures"
     )
+
+
+def test_golden_refuses_templates_that_break_a_rule_before_filling_any(tmp_path, capsys):
+    (tmp_path / "broken.toml").write_text(
+        '[[template]]\nid = "filter-x"\ntype = "filter"\ntext = "Which cards?"\n'
+        'answer = "cards"\nwords = []\nslots = {}\nquery = "SELECT card_id, name FROM cards"\n'
+    )
+    from topdeck.cli import build_golden
+
+    assert build_golden(tmp_path / "golden.json", False, folder=tmp_path) == 1
+    printed = capsys.readouterr().out
+    assert "filter has 1 templates, not 12" in printed
+    assert printed.strip().splitlines()[-1] == "No question was filled."
+
+
+def test_golden_explains_an_unreachable_database_in_one_plain_line(root, tmp_path, capsys):
+    from topdeck.cli import build_golden
+
+    code = build_golden(
+        tmp_path / "golden.json",
+        False,
+        url="postgresql://topdeck:topdeck@127.0.0.1:1/topdeck",
+        folder=root / "questions/templates",
+    )
+    assert code == 1
+    assert capsys.readouterr().out.strip().startswith("Could not reach the database at 127.0.0.1:1")

@@ -1,0 +1,205 @@
+# Lookup: one card's own facts. Each template is filled with four cards drawn from all
+# 32,495 that count, so the questions reach far past the famous ones. The meanings shared
+# with other templates are in 0-words.toml.
+
+[[template]]
+id = "lookup-01"
+type = "lookup"
+text = "What does {card} do?"
+answer = "card_text"
+shared = ["card"]
+words = [
+  "do: the card's rules text, as the Oracle Cards file gives it. The answer must quote it letter for letter.",
+  "Only cards with one face and with rules text are asked about: no split, adventure or double-faced card.",
+]
+slots = { card = "card" }
+query = """
+SELECT card_id, name FROM cards
+WHERE card_id = %(card)s AND rules_text <> ''
+  AND NOT EXISTS (SELECT 1 FROM faces WHERE faces.card_id = cards.card_id)
+"""
+
+[[template]]
+id = "lookup-02"
+type = "lookup"
+text = "What is the mana cost of {card}?"
+answer = "values"
+shared = ["card"]
+words = [
+  "mana cost: the cost as the Oracle Cards file writes it, such as {2}{U}{U}.",
+  "Only cards with one face and with a mana cost are asked about: no split, adventure or double-faced card.",
+]
+slots = { card = "card" }
+query = """
+SELECT mana_cost FROM cards
+WHERE card_id = %(card)s AND mana_cost <> ''
+  AND NOT EXISTS (SELECT 1 FROM faces WHERE faces.card_id = cards.card_id)
+"""
+
+[[template]]
+id = "lookup-03"
+type = "lookup"
+text = "What is the mana value of {card}?"
+answer = "values"
+shared = ["card", "front_face"]
+words = [
+  "mana value: the total amount of mana in its cost, as the Oracle Cards file gives it; a card with no cost has mana value 0, except a melded card, whose mana value is the total of its two halves' costs.",
+]
+slots = { card = "card" }
+query = """
+SELECT trim_scale(mana_value)::text FROM cards
+WHERE card_id = %(card)s
+"""
+
+[[template]]
+id = "lookup-04"
+type = "lookup"
+text = "What are the power and toughness of {card}?"
+answer = "values"
+shared = ["card", "front_face"]
+words = [
+  "power and toughness: as printed, written power/toughness, so a * stays a *.",
+  "Only cards with both a power and a toughness are asked about.",
+]
+slots = { card = "card" }
+query = """
+SELECT power || '/' || toughness FROM cards
+WHERE card_id = %(card)s AND power IS NOT NULL AND toughness IS NOT NULL
+"""
+
+[[template]]
+id = "lookup-05"
+type = "lookup"
+text = "What are the colours of {card}?"
+answer = "values"
+shared = ["card", "front_face"]
+words = [
+  "colours: the card's own colours, not its colour identity.",
+  "Colourless cards are not asked about.",
+]
+slots = { card = "card" }
+query = """
+SELECT colours.name FROM card_colour
+JOIN colours ON colours.code = card_colour.colour
+WHERE card_colour.card_id = %(card)s
+"""
+
+[[template]]
+id = "lookup-06"
+type = "lookup"
+text = "What is the colour identity of {card}?"
+answer = "values"
+shared = ["card"]
+words = [
+  "colour identity: the colours of every mana symbol on the card, every face included, as Scryfall gives it for Commander.",
+  "Only cards whose colour identity is not just their own colours are asked about, and never one with no colour in its identity.",
+]
+slots = { card = "identity_card" }
+query = """
+SELECT colours.name FROM card_colour_identity
+JOIN colours ON colours.code = card_colour_identity.colour
+WHERE card_colour_identity.card_id = %(card)s
+"""
+
+[[template]]
+id = "lookup-07"
+type = "lookup"
+text = "What card types does {card} have?"
+answer = "values"
+shared = ["card", "front_face"]
+words = [
+  "card types: such as Creature, Artifact or Instant. Not supertypes such as Legendary, and not subtypes such as Goblin.",
+]
+slots = { card = "card" }
+query = """
+SELECT type FROM card_type
+WHERE card_id = %(card)s
+"""
+
+[[template]]
+id = "lookup-08"
+type = "lookup"
+text = "What subtypes does {card} have?"
+answer = "values"
+shared = ["card", "front_face"]
+words = [
+  "subtypes: the words after the dash on the type line, such as Goblin Warrior or Aura.",
+  "Cards with no subtype are not asked about.",
+]
+slots = { card = "card" }
+query = """
+SELECT subtype FROM card_subtype
+WHERE card_id = %(card)s
+"""
+
+[[template]]
+id = "lookup-09"
+type = "lookup"
+text = "Which keywords does {card} have?"
+answer = "values"
+shared = ["card", "keyword_faces"]
+words = [
+  "keywords: every keyword Scryfall lists for the card, named as Scryfall names them.",
+  "Cards with no keyword are not asked about.",
+]
+slots = { card = "card" }
+query = """
+SELECT keyword FROM card_keyword
+JOIN cards ON cards.card_id = card_keyword.card_id
+WHERE card_keyword.card_id = %(card)s
+  AND (cards.layout = 'split' OR NOT EXISTS (SELECT 1 FROM faces WHERE faces.card_id = cards.card_id))
+"""
+
+[[template]]
+id = "lookup-10"
+type = "lookup"
+text = "In which formats is {card} banned?"
+answer = "values"
+shared = ["card", "formats", "banned"]
+words = [
+  "Only cards banned in at least one of those formats are asked about.",
+]
+slots = { card = "card" }
+query = """
+SELECT shown.name FROM card_legality
+JOIN (VALUES ('standard', 'Standard'), ('pioneer', 'Pioneer'), ('modern', 'Modern'),
+             ('legacy', 'Legacy'), ('vintage', 'Vintage'), ('pauper', 'Pauper'),
+             ('commander', 'Commander'), ('premodern', 'Premodern'))
+  AS shown (format, name) ON shown.format = card_legality.format
+WHERE card_legality.card_id = %(card)s AND card_legality.status = 'banned'
+"""
+
+[[template]]
+id = "lookup-11"
+type = "lookup"
+text = "When was {card} first printed?"
+answer = "values"
+shared = ["card", "first_printed", "printing", "promo_sets"]
+words = [
+  "The answer is a date, written year-month-day.",
+]
+family = "multi_step-02"
+slots = { card = "card" }
+query = """
+SELECT first_printed::text FROM cards
+WHERE card_id = %(card)s AND first_printed IS NOT NULL
+"""
+
+[[template]]
+id = "lookup-12"
+type = "lookup"
+text = "Who illustrated the first printing of {card}?"
+answer = "artists"
+shared = ["card", "first_printed", "promo_sets", "printing", "illustrated"]
+words = [
+  "the first printing: every printing released on the card's first-printed date. Each artist credited on one of them counts.",
+]
+family = "multi_step-03"
+slots = { card = "card" }
+query = """
+SELECT DISTINCT artists.name FROM printings
+JOIN printing_artist ON printing_artist.printing_id = printings.printing_id
+JOIN artists ON artists.artist_id = printing_artist.artist_id
+JOIN cards ON cards.card_id = printings.card_id
+WHERE printings.card_id = %(card)s AND printings.released_at = cards.first_printed
+"""

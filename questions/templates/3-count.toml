@@ -1,0 +1,194 @@
+# Count: one exact number over every card or printing. A filling is kept only when the
+# count is at least 1. The meanings shared with other templates are in 0-words.toml.
+
+[[template]]
+id = "count-01"
+type = "count"
+text = "How many {colour} {creature_subtype} creatures cost {mana_value} or less?"
+answer = "count"
+shared = ["front_face", "colour", "creature_subtype", "creature", "mana_value"]
+family = "filter-02"
+slots = { colour = "colour", creature_subtype = "creature_subtype", mana_value = "mana_value" }
+thresholds = { mana_value = "or less" }
+query = """
+SELECT count(DISTINCT cards.card_id) FROM cards
+JOIN card_colour ON card_colour.card_id = cards.card_id AND card_colour.colour = %(colour)s
+JOIN card_type ON card_type.card_id = cards.card_id AND card_type.type = 'Creature'
+JOIN card_subtype ON card_subtype.card_id = cards.card_id
+ AND card_subtype.subtype = %(creature_subtype)s
+WHERE cards.mana_value <= %(mana_value)s
+"""
+
+[[template]]
+id = "count-02"
+type = "count"
+text = "How many cards with {keyword} are legal in {format}?"
+answer = "count"
+shared = ["keyword", "keyword_faces", "formats", "legal"]
+family = "filter-10"
+slots = { keyword = "keyword", format = "legal_format" }
+query = """
+SELECT count(DISTINCT cards.card_id) FROM cards
+JOIN card_keyword ON card_keyword.card_id = cards.card_id AND card_keyword.keyword = %(keyword)s
+JOIN card_legality ON card_legality.card_id = cards.card_id
+ AND card_legality.format = %(format)s AND card_legality.status = 'legal'
+WHERE (cards.layout = 'split' OR NOT EXISTS (SELECT 1 FROM faces WHERE faces.card_id = cards.card_id))
+"""
+
+[[template]]
+id = "count-03"
+type = "count"
+text = "How many {card_type} cards were first printed in {year}?"
+answer = "count"
+shared = ["front_face", "card_type", "first_printed_in_year", "first_printed", "printing", "promo_sets"]
+family = "filter-08"
+slots = { card_type = "card_type", year = "year" }
+query = """
+SELECT count(DISTINCT cards.card_id) FROM cards
+JOIN card_type ON card_type.card_id = cards.card_id AND card_type.type = %(card_type)s
+WHERE extract(year FROM cards.first_printed) = %(year)s
+"""
+
+[[template]]
+id = "count-04"
+type = "count"
+text = "How many printings credit {artist} as the artist?"
+answer = "count"
+shared = ["artist", "printing", "promo_sets", "illustrated"]
+words = [
+  "printings: each printing counted once.",
+]
+slots = { artist = "artist" }
+query = """
+SELECT count(DISTINCT printing_artist.printing_id) FROM printing_artist
+WHERE printing_artist.artist_id = %(artist)s
+"""
+
+[[template]]
+id = "count-05"
+type = "count"
+text = "How many {colour} cards are banned in {format}?"
+answer = "count"
+shared = ["front_face", "colour", "formats", "banned"]
+family = "filter-04"
+slots = { colour = "colour", format = "banned_format" }
+query = """
+SELECT count(DISTINCT cards.card_id) FROM cards
+JOIN card_colour ON card_colour.card_id = cards.card_id AND card_colour.colour = %(colour)s
+JOIN card_legality ON card_legality.card_id = cards.card_id
+ AND card_legality.format = %(format)s AND card_legality.status = 'banned'
+"""
+
+[[template]]
+id = "count-06"
+type = "count"
+text = "How many {rarity} printings are in {set}?"
+answer = "count"
+shared = ["set", "printing", "rarity"]
+slots = { rarity = "rarity", set = "set" }
+query = """
+SELECT count(DISTINCT printings.printing_id) FROM printings
+WHERE printings.set_code = %(set)s AND printings.rarity = %(rarity)s
+"""
+
+[[template]]
+id = "count-07"
+type = "count"
+text = "How many {creature_subtype} creatures have {keyword}?"
+answer = "count"
+shared = ["front_face", "creature_subtype", "creature", "keyword", "keyword_faces"]
+family = "filter-12"
+slots = { creature_subtype = "creature_subtype", keyword = "keyword" }
+query = """
+SELECT count(DISTINCT cards.card_id) FROM cards
+JOIN card_type ON card_type.card_id = cards.card_id AND card_type.type = 'Creature'
+JOIN card_subtype ON card_subtype.card_id = cards.card_id
+ AND card_subtype.subtype = %(creature_subtype)s
+JOIN card_keyword ON card_keyword.card_id = cards.card_id AND card_keyword.keyword = %(keyword)s
+WHERE (cards.layout = 'split' OR NOT EXISTS (SELECT 1 FROM faces WHERE faces.card_id = cards.card_id))
+"""
+
+[[template]]
+id = "count-08"
+type = "count"
+text = "How many legendary {card_type} cards are {colour}?"
+answer = "count"
+shared = ["front_face", "legendary", "card_type", "colour"]
+slots = { card_type = "card_type", colour = "colour" }
+query = """
+SELECT count(DISTINCT cards.card_id) FROM cards
+JOIN card_supertype ON card_supertype.card_id = cards.card_id
+ AND card_supertype.supertype = 'Legendary'
+JOIN card_type ON card_type.card_id = cards.card_id AND card_type.type = %(card_type)s
+JOIN card_colour ON card_colour.card_id = cards.card_id AND card_colour.colour = %(colour)s
+"""
+
+[[template]]
+id = "count-09"
+type = "count"
+text = "How many {card_type} cards with a mana value of {mana_value} have at least one official ruling?"
+answer = "count"
+shared = ["front_face", "card_type", "mana_value", "official_ruling"]
+slots = { card_type = "card_type", mana_value = "mana_value" }
+query = """
+SELECT count(DISTINCT cards.card_id) FROM cards
+JOIN card_type ON card_type.card_id = cards.card_id AND card_type.type = %(card_type)s
+WHERE cards.mana_value = %(mana_value)s
+  AND EXISTS (
+      SELECT 1 FROM rulings
+      WHERE rulings.card_id = cards.card_id AND rulings.method = 'given'
+  )
+"""
+
+[[template]]
+id = "count-10"
+type = "count"
+text = "How many {colour} cards were first printed in {set}?"
+answer = "count"
+shared = ["front_face", "colour", "set", "first_printed_in_set", "printing", "promo_sets"]
+words = [
+  "cards: each card counted once, however many printings it has in the set.",
+]
+family = "filter-07"
+slots = { colour = "colour", set = "set" }
+query = """
+SELECT count(DISTINCT cards.card_id) FROM cards
+JOIN card_colour ON card_colour.card_id = cards.card_id AND card_colour.colour = %(colour)s
+WHERE EXISTS (
+    SELECT 1 FROM printings
+    WHERE printings.card_id = cards.card_id AND printings.set_code = %(set)s
+      AND printings.released_at = cards.first_printed
+)
+"""
+
+[[template]]
+id = "count-11"
+type = "count"
+text = "How many {colour} creatures have a power of {power} or more and cost {mana_value} or less?"
+answer = "count"
+shared = ["front_face", "colour", "creature", "power", "mana_value"]
+family = "filter-01"
+slots = { colour = "colour", power = "power", mana_value = "mana_value" }
+thresholds = { power = "or more", mana_value = "or less" }
+query = """
+SELECT count(DISTINCT cards.card_id) FROM cards
+JOIN card_colour ON card_colour.card_id = cards.card_id AND card_colour.colour = %(colour)s
+JOIN card_type ON card_type.card_id = cards.card_id AND card_type.type = 'Creature'
+WHERE cards.power_number >= %(power)s AND cards.mana_value <= %(mana_value)s
+"""
+
+[[template]]
+id = "count-12"
+type = "count"
+text = "How many {colour} cards have a printing in {set}?"
+answer = "count"
+shared = ["front_face", "colour", "set", "printing"]
+words = [
+  "cards: each card counted once, however many printings it has in the set.",
+]
+slots = { colour = "colour", set = "set" }
+query = """
+SELECT count(DISTINCT cards.card_id) FROM cards
+JOIN card_colour ON card_colour.card_id = cards.card_id AND card_colour.colour = %(colour)s
+JOIN printings ON printings.card_id = cards.card_id AND printings.set_code = %(set)s
+"""

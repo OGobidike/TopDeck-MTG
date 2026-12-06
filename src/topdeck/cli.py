@@ -12,8 +12,10 @@ from pathlib import Path
 import psycopg
 
 from topdeck import answers as answers_module
-from topdeck import crosscheck, graph
+from topdeck import chosen as chosen_module
+from topdeck import crosscheck, graph, outofscope
 from topdeck import golden as golden_module
+from topdeck import paraphrases as paraphrases_module
 from topdeck import tags as tags_module
 from topdeck.census import load_cards
 from topdeck.ground import (
@@ -68,6 +70,10 @@ SAMPLE_RESULTS = Path("results/art_tag_sample.json")
 VERDICTS_RESULTS = Path("results/art_tag_verdicts.json")
 GOLDEN_RESULTS = Path("results/golden.json")
 GOLDEN_SEALED = Path("sealed/golden-held-back.json")
+CHOSEN_RESULTS = Path("results/chosen.json")
+OUT_OF_SCOPE_RESULTS = Path("results/out_of_scope.json")
+PARAPHRASE_RESULTS = paraphrases_module.PARAPHRASES
+PARAPHRASE_SEALED = paraphrases_module.SEALED
 
 
 def ground(root: Path) -> int:
@@ -607,6 +613,336 @@ def cross_check_golden(
     return outcome
 
 
+def read_facts_or_say(data: Path, files: tuple[BulkFile, BulkFile, BulkFile]):
+    """The facts the second check reads from the card files, or None after a plain line
+    saying why they can't be read."""
+    missing = [file.filename for file in files if not (data / file.filename).is_file()]
+    if missing:
+        print(
+            f"\nNothing was worked out again: {missing[0]} is not in {data}/. "
+            "Fetch the files with: uv run topdeck cards fetch --yes"
+        )
+        return None
+    try:
+        return crosscheck.read_facts(data, *files)
+    except (OSError, ValueError, KeyError) as error:
+        print(f"\nThe card files could not be read: {first_line(error)}")
+        return None
+
+
+def build_on_the_graph(url: str | None, schema: str, build: Callable, what: str):
+    """Run a build over the graph on a read-only connection. The build, or None after a
+    plain line saying why it could not be made."""
+    try:
+        connection = graph.connect(url)
+    except graph.DatabaseUnreachable as error:
+        print(error)
+        return None
+    try:
+        # The build only reads, so the connection is read-only: no query can write.
+        connection.read_only = True
+        with connection:
+            waiting = graph.not_ready(connection, schema)
+            if waiting:
+                print(waiting)
+                return None
+            return build(connection)
+    except (psycopg.Error, ValueError, KeyError) as error:
+        print(f"{what} could not be built: {first_line(error)}")
+        return None
+
+
+def build_chosen(
+    results: Path,
+    write: bool,
+    url: str | None = None,
+    schema: str = graph.SCHEMA,
+    scoring_file: Path = chosen_module.SCORING,
+    templates: Path = golden_module.TEMPLATES,
+    page: Path = CHOSEN,
+    cross_check: bool = False,
+    data: Path = DATA_DIR,
+    files: tuple[BulkFile, BulkFile, BulkFile] = (ORACLE_CARDS, DEFAULT_CARDS, RULINGS),
+) -> int:
+    """Build how each of my 108 chosen questions is scored, from the graph, and check the
+    record: every proved key rebuilt by its query, every ruling a key names found again,
+    and every pool gathered again. With --write, the record is written.
+
+    With --cross-check, and always with --write, every proved key and every ruling a key
+    names is also worked out again straight from the card files, without the database."""
+    try:
+        scoring = chosen_module.load(scoring_file)
+        library = golden_module.load(templates)
+        questions = read_questions(page)
+    except (OSError, ValueError, KeyError) as error:
+        print(f"The scoring could not be read: {first_line(error)}")
+        return 1
+    wrong = chosen_module.problems(scoring, questions, library)
+    if wrong:
+        print(f"The scoring in {scoring_file} is not ready:")
+        for problem in wrong[:20]:
+            print(f"  - {problem}")
+        print("\nNo key was built.")
+        return 1
+    meanings = chosen_module.meanings_of(scoring, library)
+    found = build_on_the_graph(
+        url,
+        schema,
+        lambda connection: chosen_module.build(connection, scoring, meanings, schema),
+        "The keys",
+    )
+    if found is None:
+        return 1
+    counts = chosen_module.tally(found)
+    cited = chosen_module.citations(found)
+    print(f"Scored my {len(found['questions'])} chosen questions six ways:")
+    said = {
+        "proved": "each key proved by its query",
+        "pooled": f"{chosen_module.pool_job(found):,} cards or names gathered for me to mark",
+        "ruling": f"{len(cited)} rulings named in the keys, each found in the graph",
+        "labelled": "each with the rule I label by",
+        "cite or decline": "each with why nothing in the graph settles it",
+        "out of scope": "each with why it can't be answered",
+    }
+    for method in chosen_module.METHODS:
+        print(f"  {method:<16} {counts[method]:>3}  {said[method]}")
+
+    outcome = None
+    if write or cross_check:
+        facts = read_facts_or_say(data, files)
+        if facts is None:
+            return 1
+        outcome = crosscheck.cross_check_chosen(facts, found)
+        keys, citations = outcome
+        print(
+            f"\nWorked out {keys.checked} proved keys and {citations.checked} citations again, "
+            "straight from the card files."
+        )
+        for difference in (keys.differences + citations.differences)[:20]:
+            print(f"  - {difference}")
+        if write and (keys.differences or citations.differences):
+            print("\nNothing was recorded: the card files give other keys.")
+            return 1
+    if write:
+        keys, citations = outcome
+        found["cross_checked"] = {"proved": keys.checked, "citations": citations.checked}
+        results.parent.mkdir(parents=True, exist_ok=True)
+        results.write_text(json.dumps(found, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        print(f"\nRecorded in {results}.")
+        return 0
+    recorded, problem = read_record(results)
+    if problem:
+        print(f"\n{problem}")
+        return 1
+    problems = chosen_module.differences(found, recorded)
+    if problems:
+        print("\nWhere it differs:")
+        for difference in problems[:20]:
+            print(f"  - {difference}")
+        print(f"\nThe keys do not match {results}.")
+        return 1
+    print(
+        f"\nEvery key matches {results}: {counts['proved']} proved keys rebuilt, "
+        f"{len(cited)} rulings found in the graph and {counts['pooled']} pools gathered again."
+    )
+    if outcome is None:
+        return 0
+    keys, citations = outcome
+    expected = recorded.get("cross_checked") or {}
+    if keys.differences or citations.differences:
+        print(
+            f"{len(keys.differences) + len(citations.differences)} worked out again straight "
+            "from the card files do not match the build."
+        )
+        return 1
+    if expected != {"proved": keys.checked, "citations": citations.checked}:
+        print(
+            f"All {keys.checked} proved keys and {citations.checked} citations worked out "
+            f"again match the build, but {results} records another cross-check."
+        )
+        return 1
+    print(
+        f"All {keys.checked} proved keys and {citations.checked} citations worked out again "
+        "straight from the card files, without the database, match the build."
+    )
+    return 0
+
+
+def build_out_of_scope(
+    results: Path,
+    write: bool,
+    url: str | None = None,
+    schema: str = graph.SCHEMA,
+    questions_file: Path = outofscope.OUT_OF_SCOPE,
+    bank_file: Path = outofscope.BANK,
+    page: Path = CHOSEN,
+    cross_check: bool = False,
+    data: Path = DATA_DIR,
+    files: tuple[BulkFile, BulkFile, BulkFile] = (ORACLE_CARDS, DEFAULT_CARDS, RULINGS),
+) -> int:
+    """Check the out-of-scope questions and the banked rules questions against the graph:
+    every premise of the first, and every ruling and rules text that settles the second.
+    With --write, the record is written. With --cross-check, and always with --write,
+    the same is checked again straight from the card files, without the database."""
+    try:
+        written = outofscope.load(questions_file, bank_file)
+        questions = read_questions(page)
+    except (OSError, ValueError, KeyError) as error:
+        print(f"The out-of-scope questions could not be read: {first_line(error)}")
+        return 1
+    wrong = outofscope.problems(written, questions)
+    if wrong:
+        print("The out-of-scope questions are not ready:")
+        for problem in wrong[:20]:
+            print(f"  - {problem}")
+        print("\nNothing was checked against the graph.")
+        return 1
+    found = build_on_the_graph(
+        url,
+        schema,
+        lambda connection: outofscope.build(connection, written, schema),
+        "The out-of-scope questions",
+    )
+    if found is None:
+        return 1
+    kinds = ", ".join(f"{n} on {kind}" for kind, n in found["kinds"].items())
+    bank_cited = sum(
+        len(part["rulings"]) + len(part["texts"]) for q in found["bank"] for part in q["parts"]
+    )
+    print(
+        f"{len(found['questions'])} out-of-scope questions, {kinds}: every premise holds "
+        "in the graph."
+    )
+    print(
+        f"{len(found['bank'])} banked rules questions, settled by {bank_cited} rulings and "
+        "rules texts, each found in the graph."
+    )
+    outcome = None
+    if write or cross_check:
+        facts = read_facts_or_say(data, files)
+        if facts is None:
+            return 1
+        outcome = crosscheck.cross_check_out_of_scope(facts, found)
+        print(
+            f"\nChecked {outcome.checked} questions and citations again, straight from the "
+            "card files."
+        )
+        for difference in outcome.differences[:20]:
+            print(f"  - {difference}")
+        if write and outcome.differences:
+            print("\nNothing was recorded: the card files say otherwise.")
+            return 1
+    if write:
+        results.parent.mkdir(parents=True, exist_ok=True)
+        results.write_text(json.dumps(found, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        print(f"\nRecorded in {results}.")
+        return 0
+    recorded, problem = read_record(results)
+    if problem:
+        print(f"\n{problem}")
+        return 1
+    problems = outofscope.differences(found, recorded)
+    if problems:
+        print("\nWhere it differs:")
+        for difference in problems[:20]:
+            print(f"  - {difference}")
+        print(f"\nThe out-of-scope questions do not match {results}.")
+        return 1
+    print(
+        f"\nThe {len(found['questions'])} out-of-scope questions and the {len(found['bank'])} "
+        f"banked ones match {results}."
+    )
+    if outcome is None:
+        return 0
+    if outcome.differences:
+        print(f"{len(outcome.differences)} checked again from the card files do not hold.")
+        return 1
+    print(
+        f"All {outcome.checked} checked again straight from the card files, without the "
+        "database, hold."
+    )
+    return 0
+
+
+def check_paraphrases(
+    results: Path,
+    sealed_file: Path,
+    golden_results: Path = GOLDEN_RESULTS,
+    golden_sealed: Path = GOLDEN_SEALED,
+    source: Path | None = None,
+) -> int:
+    """Check the paraphrase record: the tuning half whole against the golden questions,
+    and the held-back half by its ids and, when its sealed file is here, by its hash.
+
+    With a source, the paraphrases in full are read from it, checked, and recorded: the
+    tuning half whole, and the held-back half sealed, in a file Git ignores."""
+    golden_record, problem = read_record(golden_results)
+    if problem:
+        print(problem)
+        return 1
+    golden_held, _ = read_record(golden_sealed)
+    if source is not None:
+        try:
+            written = json.loads(source.read_text(encoding="utf-8"))
+        except (OSError, ValueError) as error:
+            print(f"Nothing was recorded: {source} could not be read: {first_line(error)}")
+            return 1
+        questions = paraphrases_module.questions_of(golden_record, golden_held)
+        held = [q for q in questions.values() if q["split"] == golden_module.HELD_BACK]
+        if not held or not all("text" in q for q in held):
+            print(
+                f"Nothing was recorded: the held-back golden questions are not whole in "
+                f"{golden_sealed}, so the held-back paraphrases can't be checked against them."
+            )
+            return 1
+        wrong = paraphrases_module.problems(written, questions)
+        if wrong:
+            print(f"The paraphrases in {source} are not ready:")
+            for difference in wrong[:20]:
+                print(f"  - {difference}")
+            print("\nNothing was recorded.")
+            return 1
+        kept = [paraphrases_module.kept(entry, questions) for entry in written]
+        record, sealed = paraphrases_module.seal(kept, golden_record)
+        for path, what in ((results, record), (sealed_file, sealed)):
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(json.dumps(what, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        print(
+            f"Read {len(kept)} paraphrases: {len(record['tuning'])} for tuning and "
+            f"{len(record['held_back'])} held back."
+        )
+        print(f"The held-back paraphrases are sealed in {sealed_file}, which Git ignores.")
+        print(f"Recorded in {results}.")
+        return 0
+    record, problem = read_record(results)
+    if problem:
+        print(problem)
+        return 1
+    sealed, _ = read_record(sealed_file)
+    wrong = paraphrases_module.check(record, golden_record, sealed, golden_held)
+    tuning, held = len(record.get("tuning", [])), len(record.get("held_back", []))
+    print(
+        f"{tuning + held} paraphrases of golden questions: {tuning} for tuning, {held} held back."
+    )
+    if wrong:
+        print("\nWhere it fails:")
+        for difference in wrong[:20]:
+            print(f"  - {difference}")
+        print(f"\nThe paraphrases do not match {results}.")
+        return 1
+    if sealed is None:
+        print(
+            f"\nThe {tuning} tuning paraphrases match {results} whole, and the {held} held "
+            f"back match by their ids; {sealed_file} is not here, so their hash was not checked."
+        )
+        return 0
+    print(
+        f"\nAll {tuning + held} paraphrases match {results}: the {tuning} for tuning whole, "
+        f"the {held} held back by their hash."
+    )
+    return 0
+
+
 def score_tags(draw_record: Path, verdicts: Path, table: Path | None = None) -> int:
     """Score my verdicts on the 50 drawn art tags, by weight and weighted overall.
 
@@ -745,6 +1081,34 @@ def main(argv: list[str] | None = None) -> int:
     golden_parser.add_argument(
         "--data", type=Path, default=DATA_DIR, help="where the card files live"
     )
+    chosen_parser = commands.add_parser(
+        "chosen",
+        help="build how each of my 108 chosen questions is scored, and check the recorded keys",
+    )
+    out_of_scope_parser = commands.add_parser(
+        "out-of-scope",
+        help="check the out-of-scope questions and the banked rules questions against the graph",
+    )
+    for sub in (chosen_parser, out_of_scope_parser):
+        sub.add_argument(
+            "--write", action="store_true", help="record the result instead of checking it"
+        )
+        sub.add_argument(
+            "--cross-check",
+            action="store_true",
+            help="also check them again straight from the card files",
+        )
+        sub.add_argument("--data", type=Path, default=DATA_DIR, help="where the card files live")
+    paraphrase_parser = commands.add_parser(
+        "paraphrases",
+        help="check the recorded paraphrases: the tuning half whole, the held-back half by hash",
+    )
+    paraphrase_parser.add_argument(
+        "--write",
+        type=Path,
+        metavar="FILE",
+        help="read all 80 paraphrases in full from FILE, check them, and record them",
+    )
 
     for sub in (fetch_parser, count_parser, build_parser):
         sub.add_argument("--data", type=Path, default=DATA_DIR, help="where the card files live")
@@ -764,6 +1128,19 @@ def main(argv: list[str] | None = None) -> int:
         return build_golden(
             GOLDEN_RESULTS, arguments.write, cross_check=arguments.cross_check, data=arguments.data
         )
+    if arguments.command == "chosen":
+        return build_chosen(
+            CHOSEN_RESULTS, arguments.write, cross_check=arguments.cross_check, data=arguments.data
+        )
+    if arguments.command == "out-of-scope":
+        return build_out_of_scope(
+            OUT_OF_SCOPE_RESULTS,
+            arguments.write,
+            cross_check=arguments.cross_check,
+            data=arguments.data,
+        )
+    if arguments.command == "paraphrases":
+        return check_paraphrases(PARAPHRASE_RESULTS, PARAPHRASE_SEALED, source=arguments.write)
     if arguments.command == "graph":
         if arguments.action == "build":
             return build_graph(arguments.data)

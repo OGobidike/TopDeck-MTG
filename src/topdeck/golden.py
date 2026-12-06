@@ -415,13 +415,34 @@ def words_of(library: Library, template: Template) -> list[str]:
     return out
 
 
+# What a query holds that is not SQL to read table names from, taken in the order the
+# database reads it: a comment, a quoted name, or a string, dollar-quoted, with backslash
+# escapes, or plain. Only the strings are emptied. A comment or a quoted name is kept as it
+# is, so a quote mark inside one can't start a string that hides what follows.
+QUOTED = re.compile(
+    r"(?P<kept>--[^\n]*|/\*.*?\*/|\"(?:[^\"]|\"\")*\")"
+    r"|\$(?P<tag>\w*)\$.*?\$(?P=tag)\$"
+    r"|(?<![\w$])[Ee]'(?:[^'\\]|\\.|'')*'"
+    r"|'(?:[^']|'')*'",
+    flags=re.DOTALL,
+)
+
+
+def without_strings(query: str) -> str:
+    """The query with every string emptied, so words inside one, such as "protection from
+    everything" in a pattern, are not read as SQL."""
+    return QUOTED.sub(lambda match: match["kept"] or "''", query)
+
+
 def tables_read(query: str) -> set[str]:
     """The tables a query names after FROM or JOIN, leaving out the names its own WITH
-    gives. Plain enough for queries I write, not a parser for any query at all: the
-    planner's own list, from plan_problems, is the check that spelling can't fool."""
-    names = re.findall(r"\b(?:FROM|JOIN)\s+([A-Za-z_][A-Za-z_0-9]*)", query, flags=re.IGNORECASE)
+    gives and any word inside a string. Plain enough for queries I write, not a parser for
+    any query at all: the planner's own list, from plan_problems, is the check that
+    spelling can't fool."""
+    text = without_strings(query)
+    names = re.findall(r"\b(?:FROM|JOIN)\s+([A-Za-z_][A-Za-z_0-9]*)", text, flags=re.IGNORECASE)
     own = re.findall(
-        r"(?:\bWITH|,)\s+([A-Za-z_][A-Za-z_0-9]*)\s+AS\s*\(", query, flags=re.IGNORECASE
+        r"(?:\bWITH|,)\s+([A-Za-z_][A-Za-z_0-9]*)\s+AS\s*\(", text, flags=re.IGNORECASE
     )
     return {name.lower() for name in names} - {name.lower() for name in own}
 
@@ -544,29 +565,37 @@ def problems(library: Library) -> list[str]:
         named = set(re.findall(r"%\((\w+)\)s", template.query))
         if not named <= set(template.slots):
             found.append(f"{where}: its query uses {sorted(named - set(template.slots))}")
-        read = tables_read(template.query)
-        if read & COMMUNITY_TABLES:
-            found.append(f"{where}: reads community tables {sorted(read & COMMUNITY_TABLES)}")
-        elif not read <= ALLOWED_TABLES:
-            found.append(f"{where}: reads tables outside the graph {sorted(read - ALLOWED_TABLES)}")
-        if "rulings" in read and not OFFICIAL_RULINGS.search(template.query):
-            found.append(f"{where}: reads the rulings without keeping to the official ones")
-        if "card_keyword" in read:
-            if not keeps_to_one_face(template.query):
-                found.append(f"{where}: reads keywords that may come from another face")
-            if "keyword_faces" not in template.shared:
-                found.append(f"{where}: reads keywords without sharing 'keyword_faces'")
-        dates = re.search(r"\bfirst_printed\b", template.query)
-        if dates and not any(name in template.shared for name in FIRST_PRINTED):
-            found.append(f"{where}: dates a first printing without sharing what that means")
-        if (dates or set(FIRST_PRINTED) & set(template.shared)) and (
-            "printing" not in template.shared
-        ):
-            found.append(f"{where}: dates a first printing without sharing 'printing'")
+        found += query_problems(where, template.query, template.shared)
     filters = [template.id for template in library.templates if template.type == "filter"]
     for filter_id in filters:
         if filter_id not in twins:
             found.append(f"{filter_id}: has no None twin")
+    return found
+
+
+def query_problems(where: str, query: str, shared: tuple[str, ...]) -> list[str]:
+    """The written check on one proving query, a template's or any other: no community
+    table and no table outside the graph, the rulings kept to the official ones, the
+    keywords kept to cards whose keywords are their own, and a first printing dated only
+    with the words that say what that means."""
+    found = []
+    read = tables_read(query)
+    if read & COMMUNITY_TABLES:
+        found.append(f"{where}: reads community tables {sorted(read & COMMUNITY_TABLES)}")
+    elif not read <= ALLOWED_TABLES:
+        found.append(f"{where}: reads tables outside the graph {sorted(read - ALLOWED_TABLES)}")
+    if "rulings" in read and not OFFICIAL_RULINGS.search(query):
+        found.append(f"{where}: reads the rulings without keeping to the official ones")
+    if "card_keyword" in read:
+        if not keeps_to_one_face(query):
+            found.append(f"{where}: reads keywords that may come from another face")
+        if "keyword_faces" not in shared:
+            found.append(f"{where}: reads keywords without sharing 'keyword_faces'")
+    dates = re.search(r"\bfirst_printed\b", query)
+    if dates and not any(name in shared for name in FIRST_PRINTED):
+        found.append(f"{where}: dates a first printing without sharing what that means")
+    if (dates or set(FIRST_PRINTED) & set(shared)) and "printing" not in shared:
+        found.append(f"{where}: dates a first printing without sharing 'printing'")
     return found
 
 
@@ -1316,5 +1345,13 @@ def differences(found: dict, recorded: dict) -> list[str]:
                 for k in set(mine[question_id]) | set(theirs[question_id])
                 if mine[question_id].get(k) != theirs[question_id].get(k)
             )
-            out.append(f"{question_id}: its {', '.join(what)} differ")
+            out.append(f"{question_id}: {differs_in(what)}")
     return out
+
+
+def differs_in(what: list[str]) -> str:
+    """Where one entry of a record differs, in plain words: "differs in its answer", or
+    "differs in its answer and parts"."""
+    if len(what) < 2:
+        return f"differs in its {''.join(what)}"
+    return f"differs in its {', '.join(what[:-1])} and {what[-1]}"

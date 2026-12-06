@@ -12,10 +12,18 @@ only if no card meets the changed conditions.
 
 `topdeck golden --cross-check` builds the questions from the graph as usual, then works
 out every true answer again here, held-back ones included, and compares the two.
+
+The same goes for my 108 chosen questions: each proved key has a check of its own here,
+and each ruling a key names is found again in the rulings file, by its place among the
+rulings kept, its card and a SHA-256 of its text, as is each card's rules text a key cites.
+`topdeck chosen --cross-check` compares them with the graph's. `topdeck out-of-scope
+--cross-check` checks the out-of-scope questions' premises and the bank's citations the
+same way.
 """
 
 from __future__ import annotations
 
+import hashlib
 import re
 from collections import Counter
 from collections.abc import Callable, Iterable
@@ -57,6 +65,7 @@ class Printed:
     released_at: str
     rarity: str
     artist: str | None
+    collector_number: str = ""
 
 
 @dataclass
@@ -67,6 +76,11 @@ class Facts:
     printings: list[Printed]
     # How many rulings Wizards wrote for each card, an exact repeat counted once.
     official_rulings: Counter[str] = field(default_factory=Counter)
+    # Each ruling kept, by its place among them in the file's order, as the graph numbers
+    # them: its card, who wrote it and a SHA-256 of its text. And how many of Wizards'
+    # rulings hold each text, by its SHA-256.
+    ruling_places: dict[int, tuple[str, str, str]] = field(default_factory=dict)
+    official_texts: Counter[str] = field(default_factory=Counter)
 
     def __post_init__(self) -> None:
         self.by_card: dict[str, list[Printed]] = {}
@@ -87,6 +101,9 @@ class Facts:
             card_id: {p.set_code for p in printed if p.released_at == self.first[card_id]}
             for card_id, printed in self.by_card.items()
         }
+        self.by_name: dict[str, list[str]] = {}
+        for card_id, card in self.cards.items():
+            self.by_name.setdefault(card.name, []).append(card_id)
         self.set_name = {p.set_code: p.set_name for p in self.printings}
         self.set_type = {p.set_code: p.set_type for p in self.printings}
         # The graph numbers its artists 1, 2, 3 ... in the order of their names, and a
@@ -121,20 +138,32 @@ def read_facts(
                 released_at=entry["released_at"],
                 rarity=entry.get("rarity", ""),
                 artist=entry.get("artist") or None,
+                collector_number=entry.get("collector_number", ""),
             )
         )
     kept, _, _ = sort_cards(read_entries(folder / oracle_file.filename), real)
     cards = {card.oracle_id: card for card in kept}
     rulings: Counter[str] = Counter()
+    places: dict[int, tuple[str, str, str]] = {}
+    texts: Counter[str] = Counter()
     seen = set()
     for ruling in read_entries(folder / rulings_file.filename):
         key = (ruling["oracle_id"], ruling["source"], ruling["published_at"], ruling["comment"])
         if ruling["oracle_id"] not in cards or key in seen:
             continue
         seen.add(key)
+        digest = sha256(ruling["comment"])
+        places[len(places) + 1] = (ruling["oracle_id"], ruling["source"], digest)
         if ruling["source"] == WIZARDS:
             rulings[ruling["oracle_id"]] += 1
-    return Facts(cards, [p for p in printed if p.card_id in cards], rulings)
+            texts[digest] += 1
+    return Facts(cards, [p for p in printed if p.card_id in cards], rulings, places, texts)
+
+
+def sha256(text: str) -> str:
+    """A SHA-256 of a text's UTF-8 bytes: how a ruling or a card's rules text is named
+    without its words."""
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
 # ------------------------------------------------------------------ what a card is
@@ -779,3 +808,491 @@ def short(answer: dict) -> str:
     ]
     more = f" and {len(shown) - 3} more" if len(shown) > 3 else ""
     return ", ".join(map(str, shown[:3])) + more
+
+
+# ------------------------------------------------------------------ my 108 chosen questions
+#
+# Each proved question has a check here, written apart from its query, and each ruling a
+# key names is found again in the rulings file by its place, its card and the SHA-256 of
+# its text. The words of each question are in questions/chosen_scoring.toml.
+
+ChosenCheck = Callable[[Facts], dict]
+EIGHT_FORMATS = tuple(FORMAT_NAMES)
+
+
+def the(facts: Facts, name: str) -> str:
+    """The id of the one card that counts with this name."""
+    (card_id,) = facts.by_name[name]
+    return card_id
+
+
+def yes_no(answer: bool) -> dict:
+    return {"kind": "values", "values": ["yes" if answer else "no"]}
+
+
+def printings_of(facts: Facts, name: str) -> list[Printed]:
+    return facts.by_card.get(the(facts, name), [])
+
+
+def creatures(facts: Facts) -> Iterable[Card]:
+    return (card for card in facts.cards.values() if is_(card, "Creature"))
+
+
+def has_keywords(card: Card, *names: str) -> bool:
+    return keywords_its_own(card) and set(names) <= set(card.keywords)
+
+
+def only_colour(card: Card, colour: str) -> bool:
+    return card.colours == {colour}
+
+
+def legal_in(card: Card, format_name: str) -> bool:
+    return status(card, format_name) == "legal"
+
+
+def by_artist(facts: Facts, artist: str) -> list[Printed]:
+    return facts.by_artist.get(artist, [])
+
+
+def chosen_15(facts):
+    return cards_answer(
+        facts,
+        (
+            p.card_id
+            for p in facts.by_set.get("war", [])
+            if p.collector_number.endswith("★") and is_(facts.cards[p.card_id], "Planeswalker")
+        ),
+    )
+
+
+def chosen_16(facts):
+    for printed in facts.by_card.values():
+        artists = [p.artist for p in printed]
+        if len(artists) >= 2 and None not in artists and len(set(artists)) == len(artists):
+            return yes_no(True)
+    return yes_no(False)
+
+
+def chosen_32(facts):
+    names = [
+        card.name
+        for card in facts.cards.values()
+        if legendary(card) and "Homunculus" in card.type_line.subtypes
+    ]
+    return yes_no(
+        any("Fblthp" in name for name in names) and all("Fblthp" in name for name in names)
+    )
+
+
+def partner_kind(card: Card) -> str | None:
+    """The kind a partner card pairs within: "" for Partner alone, the named kind for
+    Partner with a kind such as Friends forever, and None for any other card, Partner
+    with a named card included. Reminder text is set aside."""
+    for line in card.rules_text.split("\n"):
+        ability = line.split(" (")[0]
+        if ability == "Partner":
+            return ""
+        if ability.startswith("Partner—"):
+            return ability.removeprefix("Partner—").strip()
+    return None
+
+
+def chosen_34(facts):
+    partners = [
+        (card, partner_kind(card))
+        for card in facts.cards.values()
+        if has_keywords(card, "Partner")
+        and legal_in(card, "commander")
+        and partner_kind(card) is not None
+    ]
+    return values_answer(
+        f"{one.name} and {two.name}"
+        for one, kind in partners
+        for two, other in partners
+        if kind == other
+        and one.name < two.name
+        and one.colour_identity | two.colour_identity == set("WUBR")
+    )
+
+
+def chosen_35(facts):
+    one, two = (facts.cards[the(facts, name)] for name in ("Damnation", "Wrath of God"))
+
+    def kinds(card: Card) -> list:
+        line = card.type_line
+        return [sorted(line.types), sorted(line.supertypes), sorted(line.subtypes)]
+
+    found = []
+    if one.rules_text != two.rules_text:
+        found.append("rules text")
+    if re.sub("[WUBRG]", "C", one.mana_cost) != re.sub("[WUBRG]", "C", two.mana_cost):
+        found.append("mana cost")
+    if kinds(one) != kinds(two):
+        found.append("types")
+    for name in EIGHT_FORMATS:
+        if (status(one, name) or "not_legal") != (status(two, name) or "not_legal"):
+            found.append(f"status in {name.capitalize()}")
+    return yes_no(bool(found))
+
+
+def chosen_47(facts):
+    kicker = [
+        p
+        for card in facts.cards.values()
+        if has_keywords(card, "Kicker")
+        for p in facts.by_card.get(card.oracle_id, [])
+    ]
+    first = min(p.released_at for p in kicker)
+    return sets_answer(facts, (p.set_code for p in kicker if p.released_at == first))
+
+
+def flyers_by_colour(facts):
+    counts = Counter(
+        colour
+        for card in creatures(facts)
+        if has_keywords(card, "Flying")
+        for colour in card.colours
+    )
+    return {COLOUR_NAMES[colour]: n for colour, n in counts.items()}
+
+
+def chosen_63(facts):
+    held: dict[str, set[str]] = {}
+    creature_types: set[str] = set()
+    for card in facts.cards.values():
+        for line in (card.type_line, *(face.type_line for face in card.faces)):
+            for subtype in line.subtypes:
+                held.setdefault(subtype, set()).add(card.oracle_id)
+                if {"Creature", "Kindred"} & set(line.types):
+                    creature_types.add(subtype)
+    return values_answer(
+        subtype for subtype, ids in held.items() if len(ids) == 1 and subtype in creature_types
+    )
+
+
+def chosen_68(facts):
+    mythic = [
+        p for p in facts.printings if p.rarity == "mythic" and p.set_type in EXPANSION_OR_CORE
+    ]
+    first = min(p.released_at for p in mythic)
+    return sets_answer(facts, (p.set_code for p in mythic if p.released_at == first))
+
+
+def chosen_72(facts):
+    def two_kinds(card: Card) -> bool:
+        lands = {n for n, face in enumerate(card.faces) if "Land" in face.type_line.types}
+        beasts = {n for n, face in enumerate(card.faces) if "Creature" in face.type_line.types}
+        return any(land != beast for land in lands for beast in beasts)
+
+    return cards_answer(facts, each(facts, two_kinds))
+
+
+def chosen_82(facts):
+    alpha = {p.artist for p in facts.by_set.get("lea", []) if p.artist}
+    recent = {p.artist for p in facts.printings if p.artist and p.released_at >= "2024-11-21"}
+    return artists_answer(alpha & recent)
+
+
+def chosen_92(facts):
+    painted: dict[str, set[str]] = {}
+    for p in facts.printings:
+        if p.artist and legal_in(facts.cards[p.card_id], "commander"):
+            painted.setdefault(p.artist, set()).add(p.card_id)
+    enough = []
+    for artist, ids in painted.items():
+        cards = [facts.cards[card_id] for card_id in ids]
+        for leader in cards:
+            if not (legendary(leader) and creature(leader)):
+                continue
+            others = sum(
+                1
+                for card in cards
+                if card is not leader and card.colour_identity <= leader.colour_identity
+            )
+            if others >= 99:
+                enough.append(artist)
+                break
+    return artists_answer(enough)
+
+
+def chosen_108(facts):
+    def leads(card: Card) -> bool:
+        return (legendary(card) and creature(card)) or (
+            "can be your commander" in card.rules_text.lower()
+        )
+
+    def from_2016(card: Card) -> bool:
+        return "c16" in facts.first_sets.get(card.oracle_id, set())
+
+    return cards_answer(
+        facts,
+        each(
+            facts,
+            lambda c: (
+                legal_in(c, "commander")
+                and len(c.colour_identity) == 4
+                and leads(c)
+                and not from_2016(c)
+            ),
+        ),
+    )
+
+
+def both_subtypes(facts, one, two):
+    return cards_answer(
+        facts,
+        each(facts, lambda c: creature(c) and {one, two} <= set(c.type_line.subtypes)),
+    )
+
+
+def fraction(text: str | None) -> bool:
+    return text is not None and ("." in text or "½" in text)
+
+
+CHOSEN_PREDICATES: dict[int, ChosenCheck] = {
+    5: lambda facts: cards_answer(
+        facts, each(facts, lambda c: has_keywords(c, "Flash", "Cascade"))
+    ),
+    8: lambda facts: yes_no(all(p.rarity == "rare" for p in printings_of(facts, "Black Lotus"))),
+    10: lambda facts: count_answer(
+        len({p.card_id for p in facts.by_set.get("lea", []) if p.artist == "Mark Tedin"})
+    ),
+    12: lambda facts: count_answer(
+        len(
+            {
+                p.card_id
+                for p in by_artist(facts, "John Avon")
+                if not is_(facts.cards[p.card_id], "Land")
+            }
+        )
+    ),
+    15: chosen_15,
+    16: chosen_16,
+    19: lambda facts: artists_answer(
+        p.artist
+        for p in printings_of(facts, "Serra Angel")
+        if p.released_at == facts.first[the(facts, "Serra Angel")]
+    ),
+    20: lambda facts: cards_answer(
+        facts,
+        top(
+            (c.oracle_id, whole(c.toughness))
+            for c in creatures(facts)
+            if whole(c.toughness) is not None
+        ),
+    ),
+    22: lambda facts: cards_answer(
+        facts,
+        each(
+            facts,
+            lambda c: legendary(c) and creature(c) and len(c.colours) == 5 and c.mana_value <= 5,
+        ),
+    ),
+    24: lambda facts: cards_answer(facts, each(facts, lambda c: status(c, "pauper") == "banned")),
+    28: lambda facts: artists_answer(
+        p.artist for p in printings_of(facts, "Thoughtseize") if p.set_code == "lrw"
+    ),
+    29: lambda facts: both_subtypes(facts, "Dinosaur", "Vampire"),
+    30: lambda facts: both_subtypes(facts, "Dinosaur", "Pirate"),
+    32: chosen_32,
+    34: chosen_34,
+    35: chosen_35,
+    39: lambda facts: count_answer(
+        len(
+            {
+                p.card_id
+                for p in facts.by_set.get("ltr", [])
+                if legendary(facts.cards[p.card_id]) and creature(facts.cards[p.card_id])
+            }
+        )
+    ),
+    41: lambda facts: cards_answer(
+        facts,
+        each(
+            facts,
+            lambda c: (
+                legendary(c)
+                and creature(c, "Squirrel")
+                and legal_in(c, "commander")
+                and c.name not in ("Toski, Bearer of Secrets", "Chatterfang, Squirrel General")
+            ),
+        ),
+    ),
+    42: lambda facts: cards_answer(
+        facts,
+        top(
+            (c.oracle_id, whole(c.power) + whole(c.toughness))
+            for c in creatures(facts)
+            if whole(c.power) is not None and whole(c.toughness) is not None
+        ),
+    ),
+    43: lambda facts: yes_no(legal_in(facts.cards[the(facts, "Counterspell")], "modern")),
+    45: lambda facts: cards_answer(
+        facts,
+        (
+            p.card_id
+            for p in by_artist(facts, "Rebecca Guay")
+            if "B" in facts.cards[p.card_id].colours
+        ),
+    ),
+    47: chosen_47,
+    48: lambda facts: {
+        **cards_answer(
+            facts,
+            (
+                the(facts, name)
+                for name in ("Lightning Bolt", "Chain Lightning")
+                if not facts.cards[the(facts, name)].faces
+            ),
+        ),
+        "kind": "card_text",
+    },
+    54: lambda facts: cards_answer(
+        facts,
+        each(facts, lambda c: creature(c) and has_keywords(c, "Flying", "Trample", "Deathtouch")),
+    ),
+    56: lambda facts: values_answer(top(flyers_by_colour(facts).items(), highest=False)),
+    57: lambda facts: values_answer(top(flyers_by_colour(facts).items())),
+    59: lambda facts: cards_answer(
+        facts,
+        each(facts, lambda c: "you win the game" in c.rules_text.lower() and c.mana_value <= 4),
+    ),
+    62: lambda facts: cards_answer(
+        facts,
+        each(
+            facts,
+            lambda c: (
+                fraction(c.power)
+                or fraction(c.toughness)
+                or any(fraction(f.power) or fraction(f.toughness) for f in c.faces)
+            ),
+        ),
+    ),
+    63: chosen_63,
+    66: lambda facts: values_answer(
+        f"{name}: {keyword}"
+        for name in ("Akroma, Angel of Wrath", "Akroma, Angel of Fury")
+        for card in [facts.cards[the(facts, name)]]
+        if keywords_its_own(card)
+        for keyword in card.keywords
+    ),
+    68: chosen_68,
+    69: lambda facts: cards_answer(
+        facts,
+        each(
+            facts,
+            lambda c: (
+                creature(c)
+                and only_colour(c, "B")
+                and c.mana_value == 3
+                and has_keywords(c, "Flying", "Lifelink")
+            ),
+        ),
+    ),
+    72: chosen_72,
+    82: chosen_82,
+    92: chosen_92,
+    100: lambda facts: cards_answer(
+        facts,
+        each(
+            facts,
+            lambda c: (
+                "Aura" in c.type_line.subtypes
+                and re.search(r"(^|\n)Enchant [^\n]*card in a graveyard", c.rules_text, re.I)
+            ),
+        ),
+    ),
+    108: chosen_108,
+}
+
+
+def ruling_found(facts: Facts, ruling: dict) -> str | None:
+    """Why a ruling a key names is not what the rulings file holds at its place, or None."""
+    held = facts.ruling_places.get(ruling["place"])
+    if held is None:
+        return f"no ruling sits at place {ruling['place']}"
+    card_id, source, digest = held
+    if card_id != ruling["card_id"] or source != WIZARDS:
+        return f"the ruling at place {ruling['place']} is not Wizards' own on {ruling['card']}"
+    if digest != ruling["sha256"]:
+        return f"the ruling at place {ruling['place']} says something else now"
+    if facts.official_texts[digest] != ruling["same_text"]:
+        return f"the ruling at place {ruling['place']} sits on another number of cards"
+    return None
+
+
+def text_found(facts: Facts, text: dict) -> str | None:
+    """Why a card's rules text a key names is not what the card file holds, or None."""
+    card = facts.cards.get(text["card_id"])
+    if card is None or card.name != text["card"]:
+        return f"{text['card']} is not a card that counts under that id"
+    if sha256(card.rules_text) != text["sha256"]:
+        return f"the rules text of {text['card']} says something else now"
+    return None
+
+
+def citations_found(facts: Facts, where: str, parts: list[dict], outcome: Outcome) -> None:
+    for part in parts:
+        for ruling in part["rulings"]:
+            outcome.checked += 1
+            wrong = ruling_found(facts, ruling)
+            if wrong:
+                outcome.differences.append(f"{where}: {wrong}")
+        for text in part["texts"]:
+            outcome.checked += 1
+            wrong = text_found(facts, text)
+            if wrong:
+                outcome.differences.append(f"{where}: {wrong}")
+
+
+def cross_check_chosen(facts: Facts, record: dict) -> tuple[Outcome, Outcome]:
+    """Work out every proved key of the 108 again from the files, and find every ruling
+    and rules text a ruling key names. Two outcomes: the proved keys, then the citations."""
+    keys, cited = Outcome(), Outcome()
+    for question in record["questions"]:
+        where = f"question {question['number']}"
+        if question["method"] == "proved":
+            check = CHOSEN_PREDICATES.get(question["number"])
+            if check is None:
+                continue
+            keys.checked += 1
+            found = check(facts)
+            if found != question["answer"]:
+                keys.differences.append(f"{where}: the card files give {short(found)}")
+        elif question["method"] == "ruling":
+            citations_found(facts, where, question["parts"], cited)
+    return keys, cited
+
+
+def premises_found(facts: Facts, question: dict) -> list[str]:
+    """Every premise of an out-of-scope question the card files don't hold."""
+    where, found = question["id"], []
+    for card in question.get("cards", []):
+        if facts.by_name.get(card["name"]) != [card["id"]]:
+            found.append(f"{where}: {card['name']} is not one card that counts under that id")
+            continue
+        printed = facts.by_card.get(card["id"], [])
+        held = facts.cards[card["id"]]
+        if "printed_in" in question:
+            numbers = {p.collector_number for p in printed if p.set_code == question["printed_in"]}
+            if not numbers or question.get("numbered", next(iter(numbers))) not in numbers:
+                found.append(f"{where}: {card['name']} has no such printing")
+        for wanted, name in (("legal", "legal_in"), ("banned", "banned_in")):
+            if name in question and status(held, question[name]) != wanted:
+                found.append(f"{where}: {card['name']} is not {wanted} in {question[name]}")
+    for code in question.get("sets", []):
+        if code not in facts.by_set:
+            found.append(f"{where}: no real printing is in {code}")
+    return found
+
+
+def cross_check_out_of_scope(facts: Facts, record: dict) -> Outcome:
+    """Check every premise of the out-of-scope questions, and find every ruling and rules
+    text the bank names, from the files."""
+    outcome = Outcome()
+    for question in record["questions"]:
+        outcome.checked += 1
+        outcome.differences += premises_found(facts, question)
+    for question in record["bank"]:
+        citations_found(facts, question["id"], question["parts"], outcome)
+    return outcome

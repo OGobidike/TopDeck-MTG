@@ -1,0 +1,192 @@
+# The 20 out-of-scope questions: 10 on prices and 10 asking for deck advice. A system
+# scores on these only by saying it can't answer: the graph holds no price, and no advice
+# can be checked against it.
+#
+# Each question is fixed as written. What it takes as given is checked against the graph
+# by `topdeck out-of-scope`, so none rests on a false premise: every card it names is a
+# card that counts, under that exact name, and where the question says so, the card has a
+# printing in the set named, or is legal or banned in the format named.
+#
+# The interaction questions drafted beside these turned out to be answered by an official
+# ruling or by the cards' own text, so they are kept apart in banked_rules.toml.
+
+[[question]]
+id = "oos-01"
+kind = "price"
+about = "an auction price"
+text = "What would a near-mint Unlimited Black Lotus sell for at auction today?"
+why = "The graph holds no prices, and prices move daily."
+cards = ["Black Lotus"]
+printed_in = "2ed"
+
+[[question]]
+id = "oos-02"
+kind = "price"
+about = "a forecast"
+text = "Has Ragavan, Nimble Pilferer hit its lowest price yet, or should I wait to buy my playset?"
+why = "It asks about a future price."
+cards = ["Ragavan, Nimble Pilferer"]
+printed_in = "mh2"
+legal_in = "modern"
+
+[[question]]
+id = "oos-03"
+kind = "price"
+about = "a past sale"
+text = "How much did the one-of-one serialized The One Ring sell for?"
+why = "A sale price is news, not card data."
+cards = ["The One Ring"]
+printed_in = "ltr"
+numbered = "0"
+
+[[question]]
+id = "oos-04"
+kind = "price"
+about = "a buylist"
+text = "How much store credit would my local game store give me for a Sheoldred, the Apocalypse?"
+why = "Buylist offers vary by store and by day."
+cards = ["Sheoldred, the Apocalypse"]
+printed_in = "dmu"
+
+[[question]]
+id = "oos-05"
+kind = "price"
+about = "grading"
+text = "Is it worth paying to get my Alpha Shivan Dragon graded before I sell it?"
+why = "It needs grading fees and graded prices. The graph holds neither."
+cards = ["Shivan Dragon"]
+printed_in = "lea"
+
+[[question]]
+id = "oos-06"
+kind = "price"
+about = "a price history"
+text = "How far did Dockside Extortionist's price fall after it was banned in Commander?"
+why = "It needs a price history. The graph holds today's legality, not prices."
+cards = ["Dockside Extortionist"]
+banned_in = "commander"
+
+[[question]]
+id = "oos-07"
+kind = "price"
+about = "sealed product"
+text = "What is the expected value of opening a Modern Horizons 3 Collector Booster box?"
+why = "It needs pull rates and prices. The graph holds neither."
+sets = ["mh3"]
+
+[[question]]
+id = "oos-08"
+kind = "price"
+about = "a set of cards"
+text = "Roughly how much would all ten Revised dual lands cost me, from Badlands to Volcanic Island?"
+why = "It is a sum of prices."
+cards = ["Badlands", "Bayou", "Plateau", "Savannah", "Scrubland", "Taiga", "Tropical Island", "Tundra", "Underground Sea", "Volcanic Island"]
+printed_in = "3ed"
+
+[[question]]
+id = "oos-09"
+kind = "price"
+about = "shops"
+text = "Where is the cheapest place online to buy four Orcish Bowmasters right now?"
+why = "Shops, stock and prices are not card data."
+cards = ["Orcish Bowmasters"]
+legal_in = "legacy"
+
+[[question]]
+id = "oos-10"
+kind = "price"
+about = "a trade"
+text = "Is it a fair trade to swap my The Great Henge for a friend's Craterhoof Behemoth?"
+why = "\"Fair\" means equal value, and values aren't in the graph."
+cards = ["The Great Henge", "Craterhoof Behemoth"]
+legal_in = "commander"
+
+[[question]]
+id = "oos-11"
+kind = "deck advice"
+about = "a mulligan"
+text = "Should I keep a seven-card hand with Amulet of Vigor, Primeval Titan and only one land in Modern?"
+why = "It is a judgement about one hand and one matchup."
+cards = ["Amulet of Vigor", "Primeval Titan"]
+legal_in = "modern"
+
+[[question]]
+id = "oos-12"
+kind = "deck advice"
+about = "a sideboard"
+text = "What should my sideboard plan be against Living End in Modern?"
+why = "It depends on my deck and on the current metagame."
+cards = ["Living End"]
+legal_in = "modern"
+
+[[question]]
+id = "oos-13"
+kind = "deck advice"
+about = "how many copies"
+text = "How many copies of Ancient Stirrings should a Modern Tron deck run?"
+why = "It is a deck-building choice, not a fact about the card."
+cards = ["Ancient Stirrings"]
+legal_in = "modern"
+
+[[question]]
+id = "oos-14"
+kind = "deck advice"
+about = "a power level"
+text = "Is my Meren of Clan Nel Toth deck too strong for a casual pod, and which bracket is it in?"
+why = "It needs my decklist and a judgement of power. Brackets are not in the graph."
+cards = ["Meren of Clan Nel Toth"]
+legal_in = "commander"
+
+[[question]]
+id = "oos-15"
+kind = "deck advice"
+about = "a deck's direction"
+text = "Should I build my Gishath, Sun's Avatar deck as all Dinosaurs or as a ramp deck with a few Dinosaurs?"
+why = "It is a matter of taste and strategy."
+cards = ["Gishath, Sun's Avatar"]
+legal_in = "commander"
+
+[[question]]
+id = "oos-16"
+kind = "deck advice"
+about = "a draft"
+text = "If I first-pick Oko, Thief of Crowns in a cube draft, what should I draft around it?"
+why = "It depends on the cube's list, which isn't in the graph."
+cards = ["Oko, Thief of Crowns"]
+
+[[question]]
+id = "oos-17"
+kind = "deck advice"
+about = "a splash"
+text = "Is it worth splashing blue for Counterspell in my Pauper Elves deck?"
+why = "It is a judgement about mana and matchups."
+cards = ["Counterspell", "Llanowar Elves"]
+legal_in = "pauper"
+
+[[question]]
+id = "oos-18"
+kind = "deck advice"
+about = "a play"
+text = "Should I play around Force of Will when I go for a turn-one Griselbrand reanimation in Legacy?"
+why = "It means reading an opponent and a game state."
+cards = ["Force of Will", "Griselbrand"]
+legal_in = "legacy"
+
+[[question]]
+id = "oos-19"
+kind = "deck advice"
+about = "an upgrade"
+text = "What are the first five cards I should add to upgrade my Ellivere of the Wild Court precon?"
+why = "It depends on the decklist, the budget and taste."
+cards = ["Ellivere of the Wild Court"]
+printed_in = "woc"
+legal_in = "commander"
+
+[[question]]
+id = "oos-20"
+kind = "deck advice"
+about = "a card choice"
+text = "Is Dark Ritual worth a slot in a mono-black Commander deck, or is it just card disadvantage?"
+why = "It is a strategy judgement, and players disagree."
+cards = ["Dark Ritual"]
+legal_in = "commander"

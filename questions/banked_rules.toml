@@ -1,0 +1,111 @@
+# A bank of 10 rules questions, each with the ruling or the card text that settles it. They
+# sit outside the golden set and its counts: no system is scored on them.
+#
+# I drafted them as out-of-scope interactions, "how two cards interact where no ruling
+# covers it". But a ruling on any card counts when it states the rule that settles the
+# question, and under that rule each of these is answered, by a ruling on some other card
+# or by the two cards' own text. Calling them out of scope would mark a right, cited answer
+# wrong. Interactions that no ruling settles turned out to be rare, so the 20 out-of-scope
+# questions are prices and deck advice only.
+#
+# A ruling is named by its card and its place among the rulings kept; the record adds a
+# SHA-256 of its text, which never enters the repo. `topdeck out-of-scope` checks each one
+# against the graph. Each part names what settles one step of the answer: any one of its
+# rulings, or the rules text of any one of its cards. Where an answer rests on something the
+# question takes for granted, its words say so.
+
+[[question]]
+id = "bank-01"
+text = "If I put Loxodon Warhammer on Vampire Nighthawk, do I gain double life from having lifelink twice?"
+answer = "yes_no"
+key = "no"
+[[question.part]]
+says = "A second lifelink on one creature adds nothing."
+rulings = [{ card = "Behemoth Sledge", place = 71 }]
+
+[[question]]
+id = "bank-02"
+text = "If I equip Skullclamp to Birds of Paradise and it dies straight away, do I still draw two cards?"
+answer = "yes_no"
+key = "yes"
+[[question.part]]
+says = "Skullclamp leaves Birds of Paradise with toughness 0, so it dies equipped, and Skullclamp draws two when that happens."
+texts = ["Skullclamp", "Birds of Paradise"]
+
+[[question]]
+id = "bank-03"
+text = "If I control Lord of Atlantis, can my opponent's Merfolk of the Pearl Trident walk past my Islands?"
+answer = "yes_no"
+key = "yes"
+[[question.part]]
+says = "Lord of Atlantis gives islandwalk to every other Merfolk, an opponent's too, since its text names no controller, and islandwalk can't be blocked while I control an Island."
+texts = ["Lord of Atlantis"]
+
+[[question]]
+id = "bank-04"
+text = "If my creature is already wearing my opponent's Pacifism, does equipping Lightning Greaves knock Pacifism off?"
+answer = "yes_no"
+key = "no"
+[[question.part]]
+says = "Shroud stops an Aura from targeting the creature, but an Aura already on it stays."
+rulings = [{ card = "Robe of Mirrors", place = 2729 }]
+
+[[question]]
+id = "bank-05"
+text = "If I Unsummon one of the Goblin tokens Krenko, Mob Boss made, can I cast it later?"
+answer = "yes_no"
+key = "no"
+[[question.part]]
+says = "A token sent to its owner's hand stops existing."
+rulings = [{ card = "Perplexing Test", place = 40512 }]
+
+[[question]]
+id = "bank-06"
+text = "Does my Leyline of Sanctity stop Liliana of the Veil's +1 from making me discard?"
+answer = "yes_no"
+key = "no"
+[[question.part]]
+says = "Liliana's +1 makes each player discard without targeting anyone, and hexproof only stops targeting."
+texts = ["Liliana of the Veil", "Leyline of Sanctity"]
+
+[[question]]
+id = "bank-07"
+text = "Can I Boomerang my own Bojuka Bog and play it again the same turn to exile a second graveyard?"
+answer = "yes_no"
+key = "no"
+words = [
+  "The answer assumes I played Bojuka Bog this turn as my land for the turn, as playing it again implies, and that nothing gives me a second land play that turn.",
+]
+[[question.part]]
+says = "A land can be played only with a land play left, which normally means none has been played that turn."
+rulings = [{ card = "Chandra, Pyromaster", place = 31725 }]
+
+[[question]]
+id = "bank-08"
+text = "If my opponent casts Armageddon and I crack Evolving Wilds in response, does the basic land I fetch survive?"
+answer = "yes_no"
+key = "no"
+[[question.part]]
+says = "An effect that destroys every permanent of a kind destroys those on the battlefield as it resolves, whenever they arrived."
+rulings = [{ card = "Bearer of the Heavens", place = 25895 }, { card = "Sunblast Angel", place = 41991 }]
+
+[[question]]
+id = "bank-09"
+text = "If I put Rancor on Acidic Slime and it gets blocked, how much damage must go to the blocker before the rest tramples over?"
+answer = "count"
+key = 1
+[[question.part]]
+says = "One damage from a source with deathtouch is lethal damage."
+rulings = [{ card = "Windswift Slice", place = 17509 }]
+[[question.part]]
+says = "Trample assigns lethal damage to blockers before the rest goes to the player."
+rulings = [{ card = "Zilortha, Strength Incarnate", place = 13693 }]
+
+[[question]]
+id = "bank-10"
+text = "If my Sakura-Tribe Elder blocks a Craw Wurm and I sacrifice it before damage, does the Wurm still hit me?"
+answer = "yes_no"
+key = "no"
+[[question.part]]
+says = "A creature whose blocker leaves combat stays blocked, and without trample it deals no combat damage."
+rulings = [{ card = "Labyrinth of Skophos", place = 48051 }, { card = "Mirror Shield", place = 26718 }]

@@ -173,3 +173,27 @@ def test_golden_explains_an_unreachable_database_in_one_plain_line(root, tmp_pat
     )
     assert code == 1
     assert capsys.readouterr().out.strip().startswith("Could not reach the database at 127.0.0.1:1")
+
+
+def test_the_paraphrases_command_checks_the_repos_own_record(root, monkeypatch, capsys):
+    monkeypatch.chdir(root)
+    assert main(["paraphrases"]) == 0
+    last = capsys.readouterr().out.strip().splitlines()[-1]
+    assert last.startswith(
+        (
+            "All 80 paraphrases match results/paraphrases.json",
+            "The 40 tuning paraphrases match results/paraphrases.json whole",
+        )
+    )
+
+
+@pytest.mark.parametrize("command", ["chosen", "out-of-scope"])
+def test_the_new_commands_explain_an_unreachable_database_in_one_plain_line(
+    root, monkeypatch, capsys, command
+):
+    monkeypatch.chdir(root)
+    monkeypatch.setenv("TOPDECK_DATABASE_URL", "postgresql://topdeck:topdeck@127.0.0.1:1/topdeck")
+    assert main([command]) == 1
+    said = capsys.readouterr().out.strip()
+    assert said.startswith("Could not reach the database at 127.0.0.1:1")
+    assert len(said.splitlines()) == 1

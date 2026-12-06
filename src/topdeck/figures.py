@@ -47,8 +47,9 @@ from matplotlib.font_manager import FontProperties  # noqa: E402
 from matplotlib.patches import Circle, FancyBboxPatch, PathPatch, Rectangle  # noqa: E402
 from matplotlib.path import Path as MPath  # noqa: E402
 
+from topdeck import tags  # noqa: E402
 from topdeck.answers import MIN_CARDS  # noqa: E402
-from topdeck.graph import COMMUNITY_LINK_TABLES, GIVEN_LINK_TABLES  # noqa: E402
+from topdeck.graph import COMMUNITY_LINK_TABLES, GIVEN_LINK_TABLES, WEIGHTS  # noqa: E402
 
 OUT = Path("docs/images")
 RESULTS = Path("results")
@@ -114,6 +115,7 @@ COLOURS = ("white", "blue", "black", "red", "green")
 NAMES = (
     "what-topdeck-knows",
     "coverage",
+    "art-tag-check",
     "lift-by-subtype",
     "artists-basic-lands",
     "subtypes-by-colour",
@@ -496,11 +498,13 @@ NEEDED = {
         "unlinked_tags",
     ),
     "answers_2024": ("snapshot", "elves_and_goblins", "artists", "subtypes_in_colours"),
+    "art_tag_sample": ("snapshot", "seed", "quotas", "labels_in_the_graph", "sample"),
+    "art_tag_verdicts": ("seed", "verdicts"),
 }
 
 
 def read_records(root: Path = Path(".")) -> dict:
-    """The three records the charts are drawn from, checked against one another."""
+    """The records the charts are drawn from, checked against one another."""
     folder = root / RESULTS
     records = {}
     for name, keys in NEEDED.items():
@@ -572,6 +576,23 @@ def cross_check(records: dict) -> list[str]:
                 row["printings"],
                 without[row["artist"]]["printings_with_basic_lands"],
             )
+    draw, marked = records["art_tag_sample"], records["art_tag_verdicts"]
+    same("art-tag verdicts' seed", marked["seed"], draw["seed"])
+    same("art tags' snapshot", draw["snapshot"], graph["sources_snapshot"])
+    same(
+        "art tag links by weight",
+        sum(draw["labels_in_the_graph"].values()),
+        tables["illustration_art_tag"],
+    )
+    try:
+        found = tags.score(draw, marked)
+    except ValueError as error:
+        problems.append(f"art-tag verdicts: {error}")
+    else:
+        if found["overall"] is None and found["marked"] < found["drawn"]:
+            problems.append(f"art-tag verdicts: {found['marked']} of {found['drawn']} marked")
+        elif found["overall"] is None:
+            problems.append(f"art-tag verdicts: none of the {found['drawn']} could be judged")
     return problems
 
 
@@ -1539,11 +1560,196 @@ def subtypes_by_colour(records: dict) -> Callable[[dict], Canvas]:
     return draw
 
 
+# --------------------------------------------------------------------------- F. art tags
+
+
+def art_tag_finding(found: dict) -> str:
+    """The chart's title: the overall share right, and where it stands against the bar."""
+    overall, bar = found["overall"], f"{found['bar']:.0%}"
+    said = f"Tagger's art tags are right {pct(overall['share_right'])} of the time"
+    if found["clears_the_bar"]:
+        return f"{said}, clearing the {bar} bar"
+    if overall["share_high"] < found["bar"]:
+        return f"{said}, and not even the interval reaches the {bar} bar"
+    return f"{said}, short of the {bar} bar"
+
+
+def art_tag_check(records: dict) -> Callable[[dict], Canvas]:
+    """My check of 50 art tags: the share right for each of Tagger's weights and overall,
+    each with its interval, against the bar set before any label was marked."""
+    draw_record, marked = records["art_tag_sample"], records["art_tag_verdicts"]
+    found = tags.score(draw_record, marked)
+    overall, by_weight, bar = found["overall"], found["by_weight"], found["bar"]
+    in_graph = draw_record["labels_in_the_graph"]
+    links = sum(in_graph.values())
+    judged = sum(row["right"] + row["wrong"] for row in by_weight.values())
+
+    def draw(t: dict) -> Canvas:
+        cv = Canvas(t, height=1800)
+        y = cv.header(
+            art_tag_finding(found),
+            f"{found['drawn']} of Tagger's art tags, drawn by a fixed hash and checked by eye "
+            f"against their pictures. The rules and the {bar:.0%} bar were set before marking, "
+            "and the bar is for the overall only. Dot: the share marked right. Band: its 95% "
+            "interval. The overall counts each of Tagger's weights by how many links it has "
+            "in the graph, so it rests almost wholly on the median labels.",
+        )
+        left, right = MARGIN, cv.w - MARGIN
+        tell_r, right_r = right, right - 190
+
+        # Who made the labels: the community key, as in every chart.
+        y += 76
+        cv.key_square(left, y - 9, "community")
+        head = cv.text(left + 32, y, "COMMUNITY", size=12.5, weight="bold")
+        cv.text(
+            cv.extent(head)[2] + 12,
+            y,
+            "labels volunteers add on Scryfall Tagger",
+            size=12.5,
+            color=t["ink2"],
+        )
+        cv.line([left, right], [y + 22, y + 22], t["grid"], lw_px=1.5)
+
+        rows = [
+            (
+                "All art tags",
+                "weighted by links",
+                overall["share_right"],
+                overall["share_low"],
+                overall["share_high"],
+                pct(overall["share_right"]),
+                f"{found['cant_tell']} of {found['drawn']}",
+                True,
+            )
+        ]
+        for weight in WEIGHTS:
+            row = by_weight[weight]
+            seen = row["right"] + row["wrong"]
+            rows.append(
+                (
+                    tags.words(weight).capitalize(),
+                    f"{pct(in_graph[weight] / links)} of the links",
+                    row["right"] / seen if seen else None,
+                    row["share_low"],
+                    row["share_high"],
+                    f"{row['right']} of {seen}",
+                    f"{row['cant_tell']} of {row['drawn']}",
+                    False,
+                )
+            )
+        name_w = max(
+            max(cv.width_of(name, 14, "bold"), cv.width_of(sub, 12)) for name, sub, *_ in rows
+        )
+        x0 = left + name_w + 64
+        x1 = right_r - 256
+
+        def X(v):
+            return x0 + (x1 - x0) * v
+
+        # The scale and the column heads.
+        head_y = y + 104
+        for v in (0, 0.25, 0.5, 0.75, 1.0):
+            cv.text(X(v), head_y + 14, f"{v:.0%}", size=12, color=t["muted"], ha="center")
+        for x, top, under in ((right_r, "Right", "of judged"), (tell_r, "Can't tell", "of drawn")):
+            cv.text(x, head_y - 20, top, size=12, color=t["muted"], ha="right")
+            cv.text(x, head_y + 14, under, size=12, color=t["muted"], ha="right")
+        grid_top = head_y + 40
+
+        def mark(y_mid, name, sub, share, low, high, said_right, said_tell, hot):
+            weight = "bold" if hot else "normal"
+            cv.text(left, y_mid - 6, name, size=14 if hot else 13.5, weight=weight)
+            cv.text(left, y_mid + 30, sub, size=12, color=t["ink2"])
+            if share is not None:
+                width = X(high) - X(low)
+                cv.box(
+                    X(low),
+                    y_mid - 8,
+                    width,
+                    16,
+                    t["community_tint"],
+                    edge=t["community"],
+                    lw_px=1.5,
+                    radius=min(8, width / 2),
+                    zorder=2,
+                    hatch="////",
+                )
+                # The dot is bigger than its band and a deeper orange, so it stands out
+                # from the band's stripes in both themes.
+                cv.dot(X(share), y_mid, 14 if hot else 13, t["community_deep"], gap_px=3, zorder=4)
+            for x, said in ((right_r, said_right), (tell_r, said_tell)):
+                cv.text(
+                    x,
+                    y_mid,
+                    said,
+                    size=13 if hot else 12.5,
+                    weight=weight,
+                    color=t["ink"] if hot else t["ink2"],
+                    ha="right",
+                    va="center_baseline",
+                )
+
+        # The overall first, with its interval's ends named under the band, each kept
+        # inside the band's span so neither runs into the bar's line.
+        y_mid = grid_top + 62
+        mark(y_mid, *rows[0])
+        low, high = overall["share_low"], overall["share_high"]
+        said_ends = [f"{low:.0%}", f"{high:.0%}"]
+        if X(high) - X(low) > sum(cv.width_of(said) for said in said_ends) + 24:
+            for v, said, side in zip((low, high), said_ends, ("left", "right"), strict=True):
+                cv.text(X(v), y_mid + 46, said, size=12, color=t["ink2"], ha=side)
+        else:
+            cv.text(
+                (X(low) + X(high)) / 2,
+                y_mid + 46,
+                f"{low:.0%} to {high:.0%}",
+                size=12,
+                color=t["ink2"],
+                ha="center",
+            )
+
+        # Then each of Tagger's weights, weakest first.
+        y = y_mid + 118
+        overall_bottom = y + 20
+        cv.text(left, y, "BY TAGGER'S WEIGHT", size=12, weight="bold", color=t["ink2"])
+        cv.line([left, right], [y + 20, y + 20], t["grid"], lw_px=1.5)
+        y_mid = y + 84
+        for row in rows[1:]:
+            mark(y_mid, *row)
+            y_mid += 96
+        grid_bottom = y_mid - 96 + 46
+
+        # The bar, set before marking, is for the overall only. Its line and the zone from
+        # it to 100% stop at the overall's row, and the line is named at its top, over the
+        # scale, so the weights below are read against the scale and the gridlines alone.
+        cv.rect(X(bar), grid_top, X(1) - X(bar), overall_bottom - grid_top, t["track"], zorder=-1)
+        for v in (0, 0.25, 0.5, 0.75, 1.0):
+            cv.line([X(v)] * 2, [grid_top, grid_bottom], t["grid"], lw_px=1, zorder=0)
+        bar_y = head_y - 20
+        cv.text(X(bar), bar_y, f"{bar:.0%} bar", size=12, color=t["ink2"], ha="center")
+        cv.line([X(bar)] * 2, [bar_y + 12, overall_bottom], t["ink2"], lw_px=1.6, zorder=1)
+
+        # The date and the words before it are kept on one line.
+        when = f"Tags of {long_date(draw_record['snapshot'])}".replace(" ", "\u00a0")
+        counts = ", ".join(f"{n(in_graph[w])} {tags.words(w)}" for w in WEIGHTS)
+        worth = overall["worth_about"]
+        cv.finish(
+            grid_bottom,
+            "Can't tell: the picture alone can't show the tag, or is too small or dark to say. "
+            f"Those {found['cant_tell']} are left out of every share. Links by weight: {counts}. "
+            f"So the {judged} labels judged count as about {worth}, and the overall's interval "
+            f"is that of {worth}. Intervals are Wilson 95%. {when}.",
+        )
+        return cv
+
+    return draw
+
+
 # --------------------------------------------------------------------------- drawing
 
 CHARTS = {
     "what-topdeck-knows": what_topdeck_knows,
     "coverage": coverage,
+    "art-tag-check": art_tag_check,
     "lift-by-subtype": lift_by_subtype,
     "artists-basic-lands": artists_basic_lands,
     "subtypes-by-colour": subtypes_by_colour,

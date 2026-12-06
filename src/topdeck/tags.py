@@ -9,11 +9,11 @@ The draw is fixed: each label's place in line comes from a hash of the seed, the
 and the tag, so the same graph always gives the same 50. The overall share right is
 weighted by how many labels of each weight the graph holds, and nearly all of them are
 median, so the overall rests almost wholly on the median labels. Most of the 50 are
-therefore median (QUOTAS below), which makes the overall worth about 37 labels; it carries
-a Wilson interval at that size. The other weights get a few labels each, enough to show a
-weight that is mostly wrong, each with its own interval. Tagger's weight is its own grading
-of each label; the notes on the labels suggest it says how prominent the thing is in the
-picture.
+therefore median (QUOTAS below), which makes the overall worth about 37 labels when all 50
+are judged, and fewer when some are marked can't tell; it carries a Wilson interval at
+that size. The other weights get a few labels each, enough to show a weight that is
+mostly wrong, each with its own interval. Tagger's weight is its own grading of each
+label; the notes on the labels suggest it says how prominent the thing is in the picture.
 
 The quotas were 10, 20, 10 and 10 when the draw was first recorded. They were moved to 5,
 35, 5 and 5 on 2026-11-26, before any label was marked, so the overall would rest on more
@@ -284,8 +284,10 @@ def score(draw: dict, marked: dict) -> dict:
     twice, or is not one of VERDICTS.
 
     The overall share right is weighted by the labels of each weight in the graph, and
-    carries a Wilson interval at the number of labels it is worth. "Can't tell" labels
-    are left out of every share, and counted."""
+    carries a Wilson interval at the number of labels it is worth. That number is kept to
+    a tenth in `worth_labels`, and in `worth_about` as a whole number rounded once from
+    the exact worth, so no reader rounds a rounded number. "Can't tell" labels are left
+    out of every share, and counted."""
     drawn = {(row["illustration_id"], row["tag_id"]): row for row in draw["sample"]}
     verdicts = marked.get("verdicts") if isinstance(marked, dict) else None
     if not isinstance(verdicts, list):
@@ -334,6 +336,7 @@ def score(draw: dict, marked: dict) -> dict:
             "share_low": round(low, 6),
             "share_high": round(high, 6),
             "worth_labels": round(worth, 1),
+            "worth_about": round(worth),
         }
     return {
         "drawn": len(drawn),

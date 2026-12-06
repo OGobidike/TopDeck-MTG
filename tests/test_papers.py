@@ -4,6 +4,7 @@ import json
 import re
 
 from topdeck import tags
+from topdeck.cli import score_tags
 from topdeck.graph import COMMUNITY_LINK_TABLES, GIVEN_LINK_TABLES, LINK_TABLES
 from topdeck.pages import ANSWERS_PAGE, artist_headline, render_answers
 from topdeck.snapshot import ALL_FILES, ART_TAGS, ORACLE_TAGS, RULINGS
@@ -319,3 +320,206 @@ def test_what_the_papers_say_the_art_tag_bar_takes_is_what_the_score_does(root):
     assert not clears(most + 1)
     for paper in (readme, blueprint):
         assert f"only if at most {most} of those {median} are wrong" in paper
+
+
+def art_tag_records(root) -> tuple[dict, dict]:
+    """The draw of 50 art tags and my verdicts on it."""
+    draw = json.loads((root / "results/art_tag_sample.json").read_text())
+    marked = json.loads((root / "results/art_tag_verdicts.json").read_text())
+    return draw, marked
+
+
+def test_my_art_tag_verdicts_are_whole(root):
+    """One verdict for each drawn label, keyed by picture and tag, with no notes, in the
+    shape `tags score --table` writes."""
+    path = root / "results/art_tag_verdicts.json"
+    draw, marked = art_tag_records(root)
+    assert path.read_text() == json.dumps(marked, indent=2) + "\n"
+    assert set(marked) == {"seed", "verdicts"}
+    assert marked["seed"] == draw["seed"] == tags.SEED
+    drawn = {(row["illustration_id"], row["tag_id"]): row["number"] for row in draw["sample"]}
+    verdicts = marked["verdicts"]
+    assert len(verdicts) == len(drawn) == sum(draw["quotas"].values()) == 50
+    for entry in verdicts:
+        assert set(entry) == {"number", "illustration_id", "tag_id", "verdict"}, "no notes"
+        key = (entry["illustration_id"], entry["tag_id"])
+        assert drawn.get(key) == entry["number"], f"#{entry['number']} is not that drawn label"
+        assert entry["verdict"] in tags.VERDICTS
+    assert {(entry["illustration_id"], entry["tag_id"]) for entry in verdicts} == set(drawn)
+    assert [entry["number"] for entry in verdicts] == sorted(drawn.values())
+
+
+def test_the_art_tag_score_in_the_papers_is_the_recorded_one(root):
+    readme = (root / "README.md").read_text()
+    blueprint = (root / "docs/BLUEPRINT.md").read_text()
+    draw, marked = art_tag_records(root)
+    found = tags.score(draw, marked)
+    overall, rows = found["overall"], found["by_weight"]
+    assert found["marked"] == found["drawn"] and found["clears_the_bar"] is False
+    assert overall["share_high"] < found["bar"], "the papers say the bar is above the interval"
+    share = f"{overall['share_right']:.1%}"
+    interval = f"{overall['share_low']:.0%} to {overall['share_high']:.0%}"
+    bar = f"{found['bar']:.0%}"
+    judged = found["drawn"] - found["cant_tell"]
+    worth = overall["worth_about"]
+
+    def said(row) -> str:
+        return f"{row['right']} of {row['right'] + row['wrong']}"
+
+    def span(row) -> str:
+        return f"{row['share_low']:.0%} to {row['share_high']:.0%}"
+
+    in_graph = draw["labels_in_the_graph"]
+    links = sum(in_graph.values())
+    median = rows["median"]
+    for claim in (
+        f"My check of 50 art tags is scored too: of those I could judge, Tagger's labels are "
+        f"right {share} of the time, short of the {bar} bar I set before marking",
+        f"| ✅ Done: the art tags scored {share} right, short of my {bar} bar |",
+        f"<img alt=\"Tagger's art tags are right {share} of the time, and not even the "
+        f'interval, {interval}, reaches the {bar} bar set before marking."',
+        f"{share} are right (95% interval {interval}), short of the {bar} I asked for, and the "
+        "bar sits above even the top of the interval",
+        f"{median['wrong']} of the {median['right'] + median['wrong']} I could judge are wrong",
+        f"I couldn't tell {found['cant_tell']} of the {found['drawn']} from the picture alone, "
+        f"so the overall rests on the other {judged} and is worth about {worth} labels",
+        f"all {rows['very_strong']['drawn']} very strong labels are right",
+        f"My check of 50 art tags found {share} right (95% interval {interval}), short of my "
+        f"{bar} bar",
+        f"on {judged} labels I could judge",
+        f"| **All, weighted by links** | 100% | **{share}** | **{interval}** | "
+        f"{found['cant_tell']} of {found['drawn']} |",
+    ):
+        assert claim in readme, f"README is missing: {claim}"
+    assert rows["very_strong"]["right"] == rows["very_strong"]["drawn"]
+    for weight, row in rows.items():
+        name = tags.words(weight).capitalize()
+        table_row = (
+            f"| {name} | {in_graph[weight] / links:.1%} | {said(row)} | {span(row)} | "
+            f"{row['cant_tell']} of {row['drawn']} |"
+        )
+        assert table_row in readme, f"README is missing the row {table_row}"
+    by_weight = ", ".join(
+        f"{tags.words(w)} {said(rows[w])}{' right' if i == 0 else ''} ({span(rows[w])})"
+        for i, w in enumerate(list(rows)[:-1])
+    )
+    last = list(rows)[-1]
+    for claim in (
+        f"{share} are right (95% interval {interval}), so even the top of the interval is short "
+        f"of {bar}",
+        f"I couldn't tell {found['cant_tell']} of the {found['drawn']} from the picture alone, "
+        f"so the overall rests on {judged} labels and is worth about {worth}",
+        f"By weight: {by_weight} and {tags.words(last)} {said(rows[last])} ({span(rows[last])})",
+        f"Done: both reproduce, and the art tags score {share} right, short of the {bar} bar |",
+        f"I checked a fixed sample of 50 art tags by eye: {share} are right (95% interval "
+        f"{interval}), short of my {bar} bar",
+        "(the first six landed in Phase 1)",
+    ):
+        assert claim in blueprint, f"the blueprint is missing: {claim}"
+    assert len(list((root / "docs/images").glob("*-light.png"))) == 6
+
+
+# The drawn labels whose tag names a place: a plane, a city, a region or a country, and
+# those whose tag says how the art was made. By my rules a picture alone can't show either,
+# so each of these leans to can't tell.
+PLACES = {
+    3: "otawara",
+    9: "zendikar",
+    24: "orazca",
+    26: "panorama-ltr-isengard",
+    33: "italy",
+    38: "zendikar",
+    40: "helm's deep",
+    41: "arcavios",
+    45: "indatha",
+}
+MADE = {11: "digital painting"}
+
+
+def test_the_place_recount_in_the_papers_is_the_score_with_places_as_cant_tell(root):
+    """Counting the place labels I marked wrong as can't tell still misses the bar, and
+    counting the place and the how-it-was-made labels I marked right as can't tell too only
+    lowers the share, and still misses."""
+    readme = (root / "README.md").read_text()
+    blueprint = (root / "docs/BLUEPRINT.md").read_text()
+    draw, marked = art_tag_records(root)
+    rows = {row["number"]: row for row in draw["sample"]}
+    assert {number: rows[number]["tag"] for number in PLACES} == PLACES
+    assert {number: rows[number]["tag"] for number in MADE} == MADE
+    given = {entry["number"]: entry["verdict"] for entry in marked["verdicts"]}
+    wrong = sorted(number for number in PLACES if given[number] == "wrong")
+    right = sorted(number for number in PLACES if given[number] == "right")
+    made = sorted(number for number in MADE if given[number] != "can't tell")
+    assert all(given[number] == "right" for number in made), "the papers say I marked it right"
+    departures = wrong + right + made
+
+    def recount(numbers) -> dict:
+        return tags.score(
+            draw,
+            {
+                "verdicts": [
+                    {**entry, "verdict": "can't tell"} if entry["number"] in numbers else entry
+                    for entry in marked["verdicts"]
+                ]
+            },
+        )
+
+    found = recount(wrong)
+    overall = found["overall"]
+    assert found["clears_the_bar"] is False
+    assert overall["share_low"] <= found["bar"] <= overall["share_high"]
+    assert overall["share_right"] > tags.score(draw, marked)["overall"]["share_right"]
+    every = recount(departures)
+    assert every["clears_the_bar"] is False
+    assert every["overall"]["share_right"] < overall["share_right"]
+    assert every["cant_tell"] == tags.score(draw, marked)["cant_tell"] + len(departures)
+    weights = [rows[number]["weight"] for number in wrong]
+    numbers = f"{', '.join(map(str, wrong[:-1]))} and {wrong[-1]}"
+    kinds = f"{weights.count('median')} median and {weights.count('weak')} weak"
+    assert len(weights) == weights.count("median") + weights.count("weak")
+
+    def share(recounted) -> str:
+        said = recounted["overall"]
+        return f"{said['share_right']:.1%} ({said['share_low']:.0%} to {said['share_high']:.0%})"
+
+    assert len(right) == len(made) == 1, "the papers name one of each, marked right"
+    named = f"number {right[0]}, a place, and number {made[0]}, on how the art was made"
+    for claim in (
+        f"Yet I marked {len(wrong)} place labels wrong: numbers {numbers} in the draw, {kinds}.",
+        f"And I marked {len(right + made)} such labels right: {named}.",
+        f"Counted as can't tell instead, the {len(wrong)} I marked wrong give {share(found)}, "
+        f"worth about {overall['worth_about']} labels: still short of the bar, though the bar "
+        "is then inside the interval",
+        f"With all {len(departures)} counted as can't tell, the overall is {share(every)}, worth "
+        f"about {every['overall']['worth_about']} labels: short of the bar too.",
+    ):
+        assert claim in readme, f"README is missing: {claim}"
+    for claim in (
+        f"though {len(departures)} of my marks on places and on how the art was made depart "
+        "from the can't-tell rule",
+        f"I marked wrong {len(wrong)} labels that name a place",
+        f"Counted as can't tell instead, the overall is {share(found)}, still short of the bar",
+        f"I marked right {len(right + made)} where the rules lean the same way: {named}.",
+        f"With all {len(departures)} counted as can't tell, the overall is {share(every)}, "
+        "short of the bar too.",
+    ):
+        assert claim in blueprint, f"the blueprint is missing: {claim}"
+
+
+def test_the_score_command_says_plainly_that_the_art_tags_miss_the_bar(root, capsys):
+    draw, marked = art_tag_records(root)
+    found = tags.score(draw, marked)
+    overall = found["overall"]
+    assert (
+        score_tags(root / "results/art_tag_sample.json", root / "results/art_tag_verdicts.json")
+        == 0
+    )
+    said = capsys.readouterr().out.strip().splitlines()
+    assert said[-2] == (
+        "Weighted by the art tags of each weight in the graph, the verdicts are worth about "
+        f"{overall['worth_about']} labels. Marked can't tell, and left out: {found['cant_tell']}."
+    )
+    assert said[-1] == (
+        f"{overall['share_right']:.1%} are right (95% interval {overall['share_low']:.0%} to "
+        f"{overall['share_high']:.0%}), which misses the bar of {tags.BAR:.0%}."
+    )

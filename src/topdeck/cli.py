@@ -497,14 +497,17 @@ def score_tags(draw_record: Path, verdicts: Path, table: Path | None = None) -> 
             f"  {tags_module.words(weight):12} {row['right']:>3} of {judged:>3} "
             f"right{interval}{unsure}"
         )
-    if found["overall"] is None:
+    if found["overall"] is None and found["marked"] < found["drawn"]:
         print(f"\nThe score is not final: {found['drawn'] - found['marked']} are still unmarked.")
+        return 0
+    if found["overall"] is None:
+        print(f"\nNothing was scored: none of the {found['drawn']} could be judged.")
         return 0
     overall = found["overall"]
     verdict = "clears" if found["clears_the_bar"] else "misses"
     print(
         f"\nWeighted by the art tags of each weight in the graph, the verdicts are worth "
-        f"about {overall['worth_labels']:.0f} labels. Marked can't tell, and left out: "
+        f"about {overall['worth_about']} labels. Marked can't tell, and left out: "
         f"{found['cant_tell']}."
     )
     print(

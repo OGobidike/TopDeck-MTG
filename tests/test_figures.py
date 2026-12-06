@@ -30,7 +30,13 @@ from topdeck import figures  # noqa: E402
 
 pytestmark = pytest.mark.figures
 
-RECORDS = ("cards.json", "graph.json", "answers_2024.json")
+RECORDS = (
+    "cards.json",
+    "graph.json",
+    "answers_2024.json",
+    "art_tag_sample.json",
+    "art_tag_verdicts.json",
+)
 
 
 @pytest.fixture
@@ -91,10 +97,97 @@ def test_a_changed_record_changes_the_charts(root, records_only):
         assert pixels(drawn[name]) != pixels(root / figures.OUT / name), name
 
 
+def test_a_changed_verdict_changes_the_art_tag_chart_and_nothing_else(root, records_only):
+    record = records_only / "results" / "art_tag_verdicts.json"
+    changed = json.loads(record.read_text())
+    wrong = next(entry for entry in changed["verdicts"] if entry["verdict"] == "wrong")
+    wrong["verdict"] = "right"
+    record.write_text(json.dumps(changed))
+    for path in figures.draw_all(records_only):
+        moved = pixels(path) != pixels(root / figures.OUT / path.name)
+        assert moved == path.name.startswith("art-tag-check-"), path.name
+
+
+@pytest.mark.parametrize(
+    "spoil, said",
+    [
+        (lambda marked: marked["verdicts"].pop(), "art-tag verdicts: 49 of 50 marked"),
+        (
+            lambda marked: marked["verdicts"][0].update(tag_id="not drawn"),
+            "art-tag verdicts: a verdict is for a label that was not drawn",
+        ),
+        (lambda marked: marked.update(seed="another seed"), "art-tag verdicts' seed"),
+        (
+            lambda marked: [entry.update(verdict="can't tell") for entry in marked["verdicts"]],
+            "art-tag verdicts: none of the 50 could be judged",
+        ),
+    ],
+)
+def test_verdicts_that_do_not_fit_the_draw_are_refused_before_anything_is_drawn(
+    records_only, capsys, spoil, said
+):
+    record = records_only / "results" / "art_tag_verdicts.json"
+    marked = json.loads(record.read_text())
+    spoil(marked)
+    record.write_text(json.dumps(marked))
+    assert draw_figures(records_only) == 1
+    printed = capsys.readouterr().out.strip()
+    assert printed.startswith(f"The charts were not drawn: the records disagree: {said}")
+    assert not (records_only / figures.OUT).exists()
+
+
+@pytest.mark.parametrize(
+    "spoil, said",
+    [
+        (
+            lambda draw: draw["labels_in_the_graph"].update(
+                weak=draw["labels_in_the_graph"]["weak"] + 1
+            ),
+            "art tag links by weight: ",
+        ),
+        (
+            lambda draw: draw.update(snapshot="2025-01-01"),
+            "art tags' snapshot: '2025-01-01' against ",
+        ),
+    ],
+)
+def test_a_draw_that_does_not_fit_the_graph_is_refused_before_anything_is_drawn(
+    records_only, capsys, spoil, said
+):
+    record = records_only / "results" / "art_tag_sample.json"
+    draw = json.loads(record.read_text())
+    spoil(draw)
+    record.write_text(json.dumps(draw))
+    assert draw_figures(records_only) == 1
+    printed = capsys.readouterr().out.strip()
+    assert printed.startswith(f"The charts were not drawn: the records disagree: {said}")
+    assert not (records_only / figures.OUT).exists()
+
+
+def test_the_art_tag_title_states_where_the_share_stands_against_the_bar():
+    def found(share, low, high):
+        return {
+            "bar": 0.9,
+            "clears_the_bar": share >= 0.9,
+            "overall": {"share_right": share, "share_low": low, "share_high": high},
+        }
+
+    said = "Tagger's art tags are right"
+    assert figures.art_tag_finding(found(0.762303, 0.59, 0.88)) == (
+        f"{said} 76.2% of the time, and not even the interval reaches the 90% bar"
+    )
+    assert figures.art_tag_finding(found(0.81, 0.64, 0.92)) == (
+        f"{said} 81.0% of the time, short of the 90% bar"
+    )
+    assert figures.art_tag_finding(found(0.95, 0.8, 0.99)) == (
+        f"{said} 95.0% of the time, clearing the 90% bar"
+    )
+
+
 def test_the_figures_command_ends_on_a_plain_line(records_only, capsys):
     assert draw_figures(records_only) == 0
     assert capsys.readouterr().out.strip().splitlines()[-1] == (
-        "Drew 10 images into docs/images/ from the records in results/."
+        "Drew 12 images into docs/images/ from the records in results/."
     )
 
 

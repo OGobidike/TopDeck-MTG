@@ -382,9 +382,32 @@ def test_the_overall_share_carries_an_interval_at_the_labels_it_is_worth():
     overall = found["overall"]
     # Weights of 0.1, 0.8 and 0.1 over 1, 2 and 1 labels: 1 / (0.01 + 0.32 + 0.01).
     assert overall["worth_labels"] == round(1 / 0.34, 1)
+    assert overall["worth_about"] == round(1 / 0.34) == 3
     low, high = tags.wilson(0.9 / 0.34, 1 / 0.34)
     assert (overall["share_low"], overall["share_high"]) == (round(low, 6), round(high, 6))
     assert overall["share_low"] < 0.9 < overall["share_high"]
+
+
+def test_the_whole_number_the_overall_is_worth_is_rounded_once(tmp_path, capsys):
+    """1 weak and 7 median links in every 8, over 1 weak and 2 median labels judged, are
+    worth 128 / 51 labels, about 2.51: 3 when rounded once, though the tenth kept, 2.5,
+    would round down to 2. The score command says 3."""
+    draw = {
+        **drawn_record(),
+        "labels_in_the_graph": {"weak": 1, "median": 7, "strong": 0, "very_strong": 0},
+    }
+    marked = verdicts("right", "right", "wrong", "right")
+    overall = tags.score(draw, marked)["overall"]
+    assert overall["worth_labels"] == 2.5 and f"{overall['worth_labels']:.0f}" == "2"
+    assert overall["worth_about"] == round(128 / 51) == 3
+    draw_path, marked_path = tmp_path / "sample.json", tmp_path / "verdicts.json"
+    draw_path.write_text(json.dumps(draw))
+    marked_path.write_text(json.dumps(marked))
+    assert score_tags(draw_path, marked_path) == 0
+    assert capsys.readouterr().out.strip().splitlines()[-2] == (
+        "Weighted by the art tags of each weight in the graph, the verdicts are worth about "
+        "3 labels. Marked can't tell, and left out: 0."
+    )
 
 
 def test_a_label_i_cant_tell_is_counted_and_left_out_of_every_share():
@@ -467,6 +490,16 @@ def test_the_score_command_waits_for_verdicts_then_scores_them(tmp_path, capsys)
     assert score_tags(draw, marked) == 0
     assert capsys.readouterr().out.strip().splitlines()[-1] == (
         f"Nothing was scored: no verdicts are recorded yet in {marked}."
+    )
+    marked.write_text(json.dumps(verdicts("wrong", "right")))
+    assert score_tags(draw, marked) == 0
+    assert capsys.readouterr().out.strip().splitlines()[-1] == (
+        "The score is not final: 2 are still unmarked."
+    )
+    marked.write_text(json.dumps(verdicts("can't tell", "can't tell", "can't tell", "can't tell")))
+    assert score_tags(draw, marked) == 0
+    assert capsys.readouterr().out.strip().splitlines()[-1] == (
+        "Nothing was scored: none of the 4 could be judged."
     )
     marked.write_text(json.dumps(verdicts("wrong", "right", "right", "right")))
     assert score_tags(draw, marked) == 0

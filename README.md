@@ -20,12 +20,12 @@ I'm building it for two kinds of people:
 
 ## 🗺️ Where it stands
 
-TopDeck can't take a free question yet. The cards are counted, the graph is built with the official rulings and the community tags beside it, and the three questions my 2024 notebook asked are [answered](docs/2024-QUESTIONS.md). One job is left in Phase 1: my check of 50 art tags.
+TopDeck can't take a free question yet. Phase 1 is done. The cards are counted, the graph is built with the official rulings and the community tags beside it, and the three questions my 2024 notebook asked are [answered](docs/2024-QUESTIONS.md). My check of 50 art tags is scored too: of those I could judge, Tagger's labels are right 76.2% of the time, short of the 90% bar I set before marking. Phase 2, the questions, comes next.
 
 | Phase | What it ships | Status |
 | --- | --- | --- |
 | 0. Ground | The [blueprint](docs/BLUEPRINT.md), tooling, CI, the 2024 code set aside untouched, and [108 questions I chose](questions/chosen.md) before the graph had a layout | 🔨 Under way: the 108 are chosen |
-| 1. The cards | The pinned card files, the rule for what counts as a card, the cards in PostgreSQL with every given link, the rulings and the community tags beside them, and my three 2024 questions answered | 🔨 Under way: the graph, the rulings, the tags and the 2024 answers are in; my check of 50 art tags is left |
+| 1. The cards | The pinned card files, the rule for what counts as a card, the cards in PostgreSQL with every given link, the rulings and the community tags beside them, my three 2024 questions answered, and my check of 50 art tags | ✅ Done: the art tags scored 76.2% right, short of my 90% bar |
 | 2. The questions | About 540 questions, most with an answer a query can prove | Planned |
 | 3. Search | The model alone, search, and search with filters | Planned |
 | 4. The graph route | A model that writes read-only queries, inside a fence | Planned |
@@ -121,8 +121,25 @@ Three more of Scryfall's files, pinned on 2026-11-22, go into the graph in the s
 - **How far each reaches.** 19,568 of the 32,495 cards (60.2%) have at least one ruling. 32,297 (99.4%) have an Oracle Tag, and 32,495 (100%) have a picture with an Art Tag on at least one printing.
 - **Only links that touch a card that counts are loaded,** and every ruling and link left out is counted with its reason in [`results/graph.json`](results/graph.json): 3,721 rulings for cards that don't count and 43 exact repeats, 25,385 Oracle Tag links on cards that don't count, and 38,761 Art Tag links on pictures that no real printing of a counted card has. Every tag is kept so the tag tree stays whole, though 505 Oracle Tags and 775 Art Tags link to nothing that counts; the record counts those too.
 - **Tags never grade themselves.** No tag, checked or not, is ever the answer key for any score. A tag may help a system find cards, and that is all.
-- **The art tags wait for my check.** `uv run topdeck tags sample` draws 50 tagged pictures, the same 50 every time: 5 weak, 35 median, 5 strong and 5 very strong, by Tagger's own weights, which seem to say how prominent the thing is in the picture. I will look at each picture on Scryfall and mark its tag right, wrong or can't tell, by [rules I wrote before marking](docs/BLUEPRINT.md#the-graph). `uv run topdeck tags score` then says how often Tagger is right, for each weight and overall, each with its interval. I set the bar before marking: 90% right overall, weighted by how many links of each weight the graph holds. The check measures Tagger; it does not promote any tag. The draw is in [`results/art_tag_sample.json`](results/art_tag_sample.json), without the notes volunteers wrote on some labels.
-- **The overall share rests almost wholly on the median labels, so most of the 50 are median.** 97.4% of the art-tag links are median, so the 35 median labels carry nearly all the weight. The overall is worth about 37 labels, and it clears the bar only if at most 3 of those 35 are wrong. The other weights get 5 labels each: enough to show a weight that is mostly wrong, not to say whether Tagger's weights mean anything. The draw was 10, 20, 10 and 10 until 2026-11-26, when I moved it before marking a single label; [the blueprint](docs/BLUEPRINT.md#the-graph) says what stayed the same.
+- **My check of 50 art tags.** `uv run topdeck tags sample` draws 50 tagged pictures, the same 50 every time: 5 weak, 35 median, 5 strong and 5 very strong, by Tagger's own weights, which seem to say how prominent the thing is in the picture. I looked at each picture on Scryfall and marked its tag right, wrong or can't tell, by [rules I wrote before marking](docs/BLUEPRINT.md#the-graph). `uv run topdeck tags score` says how often Tagger is right, for each weight and overall, each with its interval. I set the bar before marking: 90% right overall, weighted by how many links of each weight the graph holds. The check measures Tagger; it does not promote any tag. The draw is in [`results/art_tag_sample.json`](results/art_tag_sample.json), without the notes volunteers wrote on some labels, and my verdicts are in [`results/art_tag_verdicts.json`](results/art_tag_verdicts.json), keyed by picture and tag, with no notes.
+- **The overall share rests almost wholly on the median labels, so most of the 50 are median.** 97.4% of the art-tag links are median, so the 35 median labels carry nearly all the weight. With all 50 judged, the overall is worth about 37 labels, and it clears the bar only if at most 3 of those 35 are wrong. The other weights get 5 labels each: enough to show a weight that is mostly wrong, not to say whether Tagger's weights mean anything. The draw was 10, 20, 10 and 10 until 2026-11-26, when I moved it before marking a single label; [the blueprint](docs/BLUEPRINT.md#the-graph) says what stayed the same.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/art-tag-check-dark.png">
+  <img alt="Tagger's art tags are right 76.2% of the time, and not even the interval, 59% to 88%, reaches the 90% bar set before marking." src="docs/images/art-tag-check-light.png">
+</picture>
+
+| Tagger's weight | Its share of the links | Right | 95% interval | Can't tell |
+| --- | --- | --- | --- | --- |
+| Weak | 0.9% | 2 of 4 | 15% to 85% | 1 of 5 |
+| Median | 97.4% | 23 of 30 | 59% to 88% | 5 of 35 |
+| Strong | 1.2% | 1 of 2 | 9% to 91% | 3 of 5 |
+| Very strong | 0.5% | 5 of 5 | 57% to 100% | 0 of 5 |
+| **All, weighted by links** | 100% | **76.2%** | **59% to 88%** | 9 of 50 |
+
+- **Art Tags miss the bar.** Weighted by the links of each weight, 76.2% are right (95% interval 59% to 88%), short of the 90% I asked for, and the bar sits above even the top of the interval. The median labels decide it: 7 of the 30 I could judge are wrong. I couldn't tell 9 of the 50 from the picture alone, so the overall rests on the other 41 and is worth about 32 labels. The other weights have too few labels to say whether Tagger's weights mean anything, as planned, though all 5 very strong labels are right.
+- **My marks on places and on how the art was made don't all follow my can't-tell rule, and the share misses the bar either way.** My rules say a picture alone can't show a place or how the art was made, so a label that names one leans to can't tell. Yet I marked 3 place labels wrong: numbers 3, 9 and 24 in the draw, 2 median and 1 weak. And I marked 2 such labels right: number 40, a place, and number 11, on how the art was made. Counted as can't tell instead, the 3 I marked wrong give 81.7% (64% to 92%), worth about 29 labels: still short of the bar, though the bar is then inside the interval. With all 5 counted as can't tell, the overall is 80.4% (62% to 91%), worth about 27 labels: short of the bar too.
+- **What it means: nothing changes in how Art Tags are used.** As planned before the check, a system may use them to find cards for an art question. No art question's answer is ever read from them: its true answer comes from my blind labels, or it is scored as one a system can't answer.
 
 ## 🥊 The contest
 
@@ -204,9 +221,10 @@ uv run topdeck tags sample
 
 A graph built before the rulings and tags came in must be built again: `graph count`, `answers` and `tags sample` say so, and `graph build` replaces it.
 
-To check the art tags, write the draw as a table, mark the last column of each row `right`, `wrong` or `can't tell`, and score it. The table shows the notes volunteers wrote on some labels, so it goes in `marking/`, which Git ignores. The score records the verdicts in `results/art_tag_verdicts.json`, keyed by picture and tag, with no notes, and `tags score` alone scores them again.
+My verdicts on the 50 art tags are recorded, so `tags score` alone scores them again, with no database. To mark the art tags yourself, write the draw as a table, mark the last column of each row `right`, `wrong` or `can't tell`, and score it. The table shows the notes volunteers wrote on some labels, so it goes in `marking/`, which Git ignores. The score records your verdicts in place of mine in `results/art_tag_verdicts.json`, keyed by picture and tag, with no notes.
 
 ```bash
+uv run topdeck tags score
 uv run topdeck tags sample --table marking/art-tags.md
 uv run topdeck tags score --table marking/art-tags.md
 ```
@@ -221,7 +239,7 @@ Each command ends on one plain line that says whether it worked. The database is
 
 ## ✅ Tested
 
-- ✅ **151 tests**, run by CI on every push and pull request
+- ✅ **160 tests**, run by CI on every push and pull request
 - ✅ **The 2024 files are pinned by their SHA-256 fingerprints.** No formatter may touch them, and Git may not rewrite their line endings; a test covers each
 - ✅ **Every rule for a chosen question is tested against the fault it exists to catch**: a missing question mark, a repeat, a gap in the numbering, a fragment
 - ✅ **The rule for what counts as a card is tested reason by reason,** on cards I invented, so no real card text sits in the tests
@@ -231,6 +249,7 @@ Each command ends on one plain line that says whether it worked. The database is
 - ✅ **The 2024 answers are tested on invented cards,** where the lift and its interval can be worked out by hand. They are checked exactly: nothing in them is random
 - ✅ **The rulings and tags are tested on invented ones,** with no real ruling text: each new table, the exact source and method of every link, and the count of everything left out and why
 - ✅ **The art-tag draw is tested for coming out the same every time,** label by label against its seeded hash, for keeping to its share of each weight and for keeping volunteers' notes out of the record. The score is tested on invented verdicts: read back from a marked table, refused when a row was edited, with can't-tell left out and the overall's interval worked out by hand
+- ✅ **My 50 art-tag verdicts are tested for being whole:** one for each drawn label, keyed by picture and tag, with no notes. Every number the README and the blueprint take from them is worked out again from the records, and so are the recounts with the place labels, and the one on how the art was made, as can't tell
 - ✅ **The charts are drawn in the tests from the records alone,** twice, and must come out byte for byte the same, with no text under 12 points, out of the frame or on top of other text. The images in `docs/images` must match them pixel for pixel, so a chart can't fall behind its record. CI installs the `figures` extra so these run there too
 - ✅ **No test can reach the internet.** A fixture fails any test that tries, so later phases can't spend money by accident
 - ✅ **This README is tested too**: its test count, its phase table, the numbers it takes from the records, the size and number of the pinned files, and every chart it shows, in light and dark, must match the repo, the blueprint and the records. The 2024 answers page is written from its record, never by hand
@@ -247,7 +266,7 @@ Each command ends on one plain line that says whether it worked. The database is
 | [`docs/images/`](docs/images) | The charts, light and dark, drawn by `topdeck figures` from the records |
 | [`src/topdeck/sql/schema.sql`](src/topdeck/sql/schema.sql) | The graph's layout |
 | [`docker-compose.yml`](docker-compose.yml) | The local database |
-| [`results/`](results) | The recorded counts and answers, each reproduced by one command |
+| [`results/`](results) | The recorded counts, answers and art-tag draw, each reproduced by one command, and my art-tag verdicts, scored by one |
 | [`tests/`](tests) | The tests, and the invented cards they run on |
 | [`notebooks/2024-original/`](notebooks/2024-original) | Where I began, unchanged |
 
@@ -257,7 +276,7 @@ Each command ends on one plain line that says whether it worked. The database is
 - **Part of the result is known in advance.** Search with filters is in the contest so the graph gets no credit for what filters already do.
 - **Models have read about Magic.** The plan tests for that memory with newer cards and with invented ones; it can't remove it.
 - **Every hand label is mine.** I measure how often I agree with myself; nobody else checks me.
-- **The tags are only as good as the volunteers who wrote them.** Tagger has tagged nearly every picture, which is why every card has an art tag: the 100% says how busy Tagger is, not how right. Until my check of 50 art tags is done, I don't know how often they are right. Oracle Tags are not checked; they serve only as a second opinion beside my effect labels.
+- **The tags are only as good as the volunteers who wrote them.** Tagger has tagged nearly every picture, which is why every card has an art tag: the 100% says how busy Tagger is, not how right. My check of 50 art tags found 76.2% right (95% interval 59% to 88%), short of my 90% bar. As planned before the check, Art Tags may help find cards for an art question and never answer one. The check rests on one pass by my eye alone, and on 41 labels I could judge. Oracle Tags are not checked; they serve only as a second opinion beside my effect labels.
 
 The blueprint lists the rest, and what was still unchecked when the plan was written.
 

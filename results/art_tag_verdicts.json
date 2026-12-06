@@ -1,0 +1,305 @@
+{
+  "seed": "topdeck-art-tag-check-2026-11-22",
+  "verdicts": [
+    {
+      "number": 1,
+      "illustration_id": "0fc9ee16-90ad-4d24-bece-e40199b75341",
+      "tag_id": "912122b8-3aaa-4a23-b4f1-d664c818999e",
+      "verdict": "right"
+    },
+    {
+      "number": 2,
+      "illustration_id": "15b166de-ae96-4d97-8940-7918b7cb78d3",
+      "tag_id": "24e581bf-cfdf-42b5-bfb5-22a701d288c2",
+      "verdict": "can't tell"
+    },
+    {
+      "number": 3,
+      "illustration_id": "fbc6ed9b-def1-4122-95fc-e03adc9499a0",
+      "tag_id": "87075714-ba42-40c1-b68a-2fa58eba1b7c",
+      "verdict": "wrong"
+    },
+    {
+      "number": 4,
+      "illustration_id": "80c239fa-4ae8-41a5-967f-063beef6c0a2",
+      "tag_id": "1f9dd1fa-c0d3-4716-b9fa-9e7688904e8b",
+      "verdict": "right"
+    },
+    {
+      "number": 5,
+      "illustration_id": "bdd8f457-022f-4afc-8563-8705b1d89276",
+      "tag_id": "47e01096-c878-4073-bec0-d014db189c40",
+      "verdict": "wrong"
+    },
+    {
+      "number": 6,
+      "illustration_id": "64cd925e-7463-4cae-a5a7-565eed0fb56f",
+      "tag_id": "b1248602-1af8-4830-85b9-b24961f57f66",
+      "verdict": "right"
+    },
+    {
+      "number": 7,
+      "illustration_id": "db2400fb-84d8-4ec7-8c42-43b566c2b60c",
+      "tag_id": "b7636791-c403-435a-a512-2943f6119489",
+      "verdict": "wrong"
+    },
+    {
+      "number": 8,
+      "illustration_id": "5448800e-42a3-48f6-911c-4c91d81fc212",
+      "tag_id": "e36b4c55-940b-4da7-823a-d36182e9a2e3",
+      "verdict": "right"
+    },
+    {
+      "number": 9,
+      "illustration_id": "f9d75446-7e80-44b9-8819-36ba8a8c3fed",
+      "tag_id": "84620c89-6cc6-4819-b716-2cdd8156de20",
+      "verdict": "wrong"
+    },
+    {
+      "number": 10,
+      "illustration_id": "21ac8dd3-f804-4131-9dd0-84d269095b0b",
+      "tag_id": "519cf0b3-8885-45f1-863d-2f2279b8643e",
+      "verdict": "right"
+    },
+    {
+      "number": 11,
+      "illustration_id": "36d1c0d0-cd8a-411b-b413-9a965849ac09",
+      "tag_id": "45d99a5c-aa29-44f3-b664-1de0f73e97a4",
+      "verdict": "right"
+    },
+    {
+      "number": 12,
+      "illustration_id": "042972b9-b5fb-4eef-8466-48153e8a1fec",
+      "tag_id": "a477fe5b-02aa-42d8-a537-5e38841d6da5",
+      "verdict": "wrong"
+    },
+    {
+      "number": 13,
+      "illustration_id": "c454d43e-28bb-4c27-b1af-64b864036947",
+      "tag_id": "75fde4e3-f7ab-4b4a-aad0-efd7e445a51c",
+      "verdict": "right"
+    },
+    {
+      "number": 14,
+      "illustration_id": "5916ee97-d7ce-4f79-8e4d-0f053b28f6cb",
+      "tag_id": "ed45c82b-fb1b-4d13-b0a6-8b12be616273",
+      "verdict": "can't tell"
+    },
+    {
+      "number": 15,
+      "illustration_id": "fa12384a-f124-4e0c-bcf0-f0b967d70f92",
+      "tag_id": "87e3ef1a-f375-49e6-a492-d313f968c4e3",
+      "verdict": "right"
+    },
+    {
+      "number": 16,
+      "illustration_id": "79ca8839-2472-4a60-99e8-6894036379f4",
+      "tag_id": "ae02654c-63dc-40fb-846f-5185d5af5bc9",
+      "verdict": "right"
+    },
+    {
+      "number": 17,
+      "illustration_id": "c18bb8a0-473b-46e8-8c45-97e6bac02587",
+      "tag_id": "64927565-e5b0-446b-87c9-7cbfbbb44c93",
+      "verdict": "wrong"
+    },
+    {
+      "number": 18,
+      "illustration_id": "3aa4ab52-b502-4f0e-8c01-bfa540a28c1b",
+      "tag_id": "14045857-f5b3-49b8-a093-940314f5add4",
+      "verdict": "right"
+    },
+    {
+      "number": 19,
+      "illustration_id": "97a73bb1-d3c0-4172-9eb1-de6007718575",
+      "tag_id": "32035413-f38b-4ad8-8230-53251e8f965e",
+      "verdict": "right"
+    },
+    {
+      "number": 20,
+      "illustration_id": "b88299e4-6836-40f6-8bf8-3d09421fca24",
+      "tag_id": "e73023da-a18e-4fd8-a56f-3e1e21598e04",
+      "verdict": "right"
+    },
+    {
+      "number": 21,
+      "illustration_id": "e82ed3d9-6ab1-4b9f-ae99-9ffcfedcec89",
+      "tag_id": "c2f89f67-302f-4b31-b2f1-9c518e09bad1",
+      "verdict": "wrong"
+    },
+    {
+      "number": 22,
+      "illustration_id": "91039916-1652-4a7a-96c7-8b44c542404b",
+      "tag_id": "1b45435c-6a32-45a4-89e3-6d22f701c30d",
+      "verdict": "right"
+    },
+    {
+      "number": 23,
+      "illustration_id": "8ec24280-0502-4106-b3e9-086ed3ee8134",
+      "tag_id": "488910c3-4968-44ff-ac96-c20438199e40",
+      "verdict": "right"
+    },
+    {
+      "number": 24,
+      "illustration_id": "96ccf9c4-199d-41e4-9582-4d6f4133062a",
+      "tag_id": "85884bdb-2cb7-4dac-9c1f-b08a1fea3d4b",
+      "verdict": "wrong"
+    },
+    {
+      "number": 25,
+      "illustration_id": "133ccc6f-5926-45be-9db1-bab0a87dda71",
+      "tag_id": "10ab1fb3-2d3b-45f4-89b9-dceec5baa32d",
+      "verdict": "right"
+    },
+    {
+      "number": 26,
+      "illustration_id": "d5d42e54-56ef-48f6-8cc2-ffdab96bbe35",
+      "tag_id": "85517258-6f96-493a-93a6-c41b6a82d9fe",
+      "verdict": "can't tell"
+    },
+    {
+      "number": 27,
+      "illustration_id": "75f184b2-3e07-4a1b-b568-0c463f41156f",
+      "tag_id": "504e1485-305e-45aa-bea5-bff862ddfec4",
+      "verdict": "wrong"
+    },
+    {
+      "number": 28,
+      "illustration_id": "76feed7a-7397-4362-a37b-d21ae0eb4900",
+      "tag_id": "f2e4cdbf-8874-421c-9b44-b630c439bbf0",
+      "verdict": "right"
+    },
+    {
+      "number": 29,
+      "illustration_id": "d867265e-0f44-4e1d-bd90-8db0d4456a1c",
+      "tag_id": "b91aed82-4932-4c40-be14-356637ba0a22",
+      "verdict": "right"
+    },
+    {
+      "number": 30,
+      "illustration_id": "d5cda58c-f231-46bc-8c23-0db4f936ab91",
+      "tag_id": "27fd4c85-eff7-4452-bd00-58e8333ddf26",
+      "verdict": "right"
+    },
+    {
+      "number": 31,
+      "illustration_id": "dabc987c-1449-48a8-8176-5d8d87cb7763",
+      "tag_id": "b7636791-c403-435a-a512-2943f6119489",
+      "verdict": "right"
+    },
+    {
+      "number": 32,
+      "illustration_id": "dcef75b0-bbd6-40c0-ac7f-2e0ae9a0cadc",
+      "tag_id": "6d234f32-7fcb-433a-80b6-09159d3e9045",
+      "verdict": "right"
+    },
+    {
+      "number": 33,
+      "illustration_id": "18952f92-a337-4f31-abc8-ce94a170ec49",
+      "tag_id": "2713e99b-70ab-493d-be1f-3deecbc0f0ba",
+      "verdict": "can't tell"
+    },
+    {
+      "number": 34,
+      "illustration_id": "00afbbd7-fd70-487c-9a58-5d8d6c386f54",
+      "tag_id": "531b8ed8-4838-48c4-9573-cf5b63643f05",
+      "verdict": "right"
+    },
+    {
+      "number": 35,
+      "illustration_id": "2d014df0-09cc-4bd4-b22d-1fc3d0774be3",
+      "tag_id": "47de217b-74cc-4ff1-87b7-ab94d1403566",
+      "verdict": "can't tell"
+    },
+    {
+      "number": 36,
+      "illustration_id": "32a37805-f140-4f86-ac3e-39e4b45663f3",
+      "tag_id": "4f4a84d8-aba5-4fc2-832a-12d1da0b0493",
+      "verdict": "right"
+    },
+    {
+      "number": 37,
+      "illustration_id": "8f89feaa-1cb9-4e8f-9800-cde13e1e8704",
+      "tag_id": "b1248602-1af8-4830-85b9-b24961f57f66",
+      "verdict": "right"
+    },
+    {
+      "number": 38,
+      "illustration_id": "e149b206-1e32-461a-9595-94c1b659d702",
+      "tag_id": "84620c89-6cc6-4819-b716-2cdd8156de20",
+      "verdict": "can't tell"
+    },
+    {
+      "number": 39,
+      "illustration_id": "daed9087-bfe3-469e-9c28-fbd4004946b8",
+      "tag_id": "f6d2f875-3a8c-405d-a798-0beb2114bc15",
+      "verdict": "right"
+    },
+    {
+      "number": 40,
+      "illustration_id": "7fb5fd7c-ace7-415c-bb37-71f86319fb1e",
+      "tag_id": "927886c8-fe03-4b0f-b3b4-829d8e241da9",
+      "verdict": "right"
+    },
+    {
+      "number": 41,
+      "illustration_id": "215c9637-c316-4d3d-80d1-af217ca6e08c",
+      "tag_id": "cc120d27-3a25-4a11-8f2b-b275be1b51c5",
+      "verdict": "can't tell"
+    },
+    {
+      "number": 42,
+      "illustration_id": "4951cae4-b597-4449-bea0-1de81980f568",
+      "tag_id": "337472c8-871f-4a61-884e-9164fe7cbbe8",
+      "verdict": "can't tell"
+    },
+    {
+      "number": 43,
+      "illustration_id": "0e634a76-8ee0-4a8d-8a4e-fc5aaaf76f9b",
+      "tag_id": "94f059cd-0b19-4653-bd82-5d785f91e52a",
+      "verdict": "wrong"
+    },
+    {
+      "number": 44,
+      "illustration_id": "03f27644-41c6-4ac0-96ea-3b20072f2681",
+      "tag_id": "66960006-bdcc-45e9-b57d-3502648cd9df",
+      "verdict": "right"
+    },
+    {
+      "number": 45,
+      "illustration_id": "274123bb-8342-4b1d-8efd-618cbe5b7de9",
+      "tag_id": "26fbbb56-760a-403f-948d-a6913623cfc1",
+      "verdict": "can't tell"
+    },
+    {
+      "number": 46,
+      "illustration_id": "2394385e-720f-431d-bf78-b5ab7eb0727c",
+      "tag_id": "c751261b-6634-4319-a13d-1d0f4e0a52b0",
+      "verdict": "right"
+    },
+    {
+      "number": 47,
+      "illustration_id": "3a919cf8-0400-48af-83a8-d272a16c1655",
+      "tag_id": "c74947dc-fedc-4d3b-b40a-dbbccd21feda",
+      "verdict": "right"
+    },
+    {
+      "number": 48,
+      "illustration_id": "eb3be84d-a1c2-4cf3-807c-ee27fa6f61b4",
+      "tag_id": "20f57e65-6044-4d29-be50-7878073d3386",
+      "verdict": "right"
+    },
+    {
+      "number": 49,
+      "illustration_id": "4010779e-a525-410a-a85b-22274f4cd86c",
+      "tag_id": "0d708bbd-badb-4cb2-8520-202559faf3b1",
+      "verdict": "right"
+    },
+    {
+      "number": 50,
+      "illustration_id": "a55204f4-ee18-4186-8e77-2a1caa920eee",
+      "tag_id": "585db17a-c764-4ec8-8bf3-dd8c5dd03bab",
+      "verdict": "right"
+    }
+  ]
+}

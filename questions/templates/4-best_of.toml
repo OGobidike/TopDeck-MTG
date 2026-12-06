@@ -1,0 +1,277 @@
+# Best of: the card (or artist, or set) at the top of a ranking over every match. A
+# filling is kept only when 1 to 5 tie for the top and at least one candidate ranks
+# below them. Each query ends with one more column, the same on every row: how many
+# candidates it ranked. The meanings shared with other templates are in 0-words.toml,
+# and every template here also takes the rule for ties.
+
+[[template]]
+id = "best_of-01"
+type = "best_of"
+text = "Which {colour} creature with {keyword} has the highest power among those that cost {mana_value} or less?"
+answer = "cards"
+shared = ["front_face", "colour", "creature", "keyword", "keyword_faces", "power", "mana_value"]
+family = "filter-01"
+slots = { colour = "colour", keyword = "keyword", mana_value = "mana_value" }
+thresholds = { mana_value = "or less" }
+query = """
+WITH matches AS (
+    SELECT cards.card_id, cards.name, cards.power_number FROM cards
+    JOIN card_colour ON card_colour.card_id = cards.card_id AND card_colour.colour = %(colour)s
+    JOIN card_type ON card_type.card_id = cards.card_id AND card_type.type = 'Creature'
+    JOIN card_keyword ON card_keyword.card_id = cards.card_id
+     AND card_keyword.keyword = %(keyword)s
+    WHERE cards.mana_value <= %(mana_value)s AND cards.power_number IS NOT NULL
+      AND (cards.layout = 'split' OR NOT EXISTS (SELECT 1 FROM faces WHERE faces.card_id = cards.card_id))
+)
+SELECT card_id, name, (SELECT count(*) FROM matches) FROM matches
+WHERE power_number = (SELECT max(power_number) FROM matches)
+"""
+
+[[template]]
+id = "best_of-02"
+type = "best_of"
+text = "Which {creature_subtype} creature has the highest toughness?"
+answer = "cards"
+shared = ["front_face", "creature_subtype", "creature", "toughness"]
+family = "multi_step-06"
+slots = { creature_subtype = "creature_subtype" }
+query = """
+WITH matches AS (
+    SELECT cards.card_id, cards.name, cards.toughness::integer AS toughness FROM cards
+    JOIN card_type ON card_type.card_id = cards.card_id AND card_type.type = 'Creature'
+    JOIN card_subtype ON card_subtype.card_id = cards.card_id
+     AND card_subtype.subtype = %(creature_subtype)s
+    WHERE cards.toughness ~ '^-?[0-9]+$'
+)
+SELECT card_id, name, (SELECT count(*) FROM matches) FROM matches
+WHERE toughness = (SELECT max(toughness) FROM matches)
+"""
+
+[[template]]
+id = "best_of-03"
+type = "best_of"
+text = "Which {colour} {card_type} card that is legal in {format} has the highest mana value?"
+answer = "cards"
+shared = ["front_face", "colour", "card_type", "formats", "legal", "mana_value"]
+family = "filter-05"
+slots = { colour = "colour", card_type = "card_type", format = "legal_format" }
+query = """
+WITH matches AS (
+    SELECT cards.card_id, cards.name, cards.mana_value FROM cards
+    JOIN card_colour ON card_colour.card_id = cards.card_id AND card_colour.colour = %(colour)s
+    JOIN card_type ON card_type.card_id = cards.card_id AND card_type.type = %(card_type)s
+    JOIN card_legality ON card_legality.card_id = cards.card_id
+     AND card_legality.format = %(format)s AND card_legality.status = 'legal'
+)
+SELECT card_id, name, (SELECT count(*) FROM matches) FROM matches
+WHERE mana_value = (SELECT max(mana_value) FROM matches)
+"""
+
+[[template]]
+id = "best_of-04"
+type = "best_of"
+text = "Which card first printed in {set} has the most printings?"
+answer = "cards"
+shared = ["set", "first_printed_in_set", "promo_sets", "printing"]
+words = [
+  "the most printings: the most printings in every set together, each counted on its own.",
+]
+family = "filter-07"
+slots = { set = "set" }
+query = """
+WITH matches AS (
+    SELECT cards.card_id, cards.name,
+           (SELECT count(*) FROM printings AS every WHERE every.card_id = cards.card_id) AS printed
+    FROM cards
+    WHERE EXISTS (
+        SELECT 1 FROM printings
+        WHERE printings.card_id = cards.card_id AND printings.set_code = %(set)s
+          AND printings.released_at = cards.first_printed
+    )
+)
+SELECT card_id, name, (SELECT count(*) FROM matches) FROM matches
+WHERE printed = (SELECT max(printed) FROM matches)
+"""
+
+[[template]]
+id = "best_of-05"
+type = "best_of"
+text = "Which {colour} {card_type} card has the most official rulings?"
+answer = "cards"
+shared = ["front_face", "colour", "card_type", "official_ruling"]
+family = "count-09"
+slots = { colour = "colour", card_type = "card_type" }
+query = """
+WITH matches AS (
+    SELECT cards.card_id, cards.name, count(rulings.ruling_id) AS official FROM cards
+    JOIN card_colour ON card_colour.card_id = cards.card_id AND card_colour.colour = %(colour)s
+    JOIN card_type ON card_type.card_id = cards.card_id AND card_type.type = %(card_type)s
+    JOIN rulings ON rulings.card_id = cards.card_id AND rulings.method = 'given'
+    GROUP BY cards.card_id, cards.name
+)
+SELECT card_id, name, (SELECT count(*) FROM matches) FROM matches
+WHERE official = (SELECT max(official) FROM matches)
+"""
+
+[[template]]
+id = "best_of-06"
+type = "best_of"
+text = "Which {colour} {creature_subtype} creature was printed first?"
+answer = "cards"
+shared = ["front_face", "colour", "creature_subtype", "creature", "first_printed", "printing", "promo_sets"]
+words = [
+  "printed first: the earliest first-printed date.",
+]
+family = "multi_step-06"
+slots = { colour = "colour", creature_subtype = "creature_subtype" }
+query = """
+WITH matches AS (
+    SELECT cards.card_id, cards.name, cards.first_printed FROM cards
+    JOIN card_colour ON card_colour.card_id = cards.card_id AND card_colour.colour = %(colour)s
+    JOIN card_type ON card_type.card_id = cards.card_id AND card_type.type = 'Creature'
+    JOIN card_subtype ON card_subtype.card_id = cards.card_id
+     AND card_subtype.subtype = %(creature_subtype)s
+)
+SELECT card_id, name, (SELECT count(*) FROM matches) FROM matches
+WHERE first_printed = (SELECT min(first_printed) FROM matches)
+"""
+
+[[template]]
+id = "best_of-07"
+type = "best_of"
+text = "Which artist is credited on the most printings of {colour} {creature_subtype} creatures?"
+answer = "artists"
+shared = ["front_face", "colour", "creature_subtype", "creature", "printing", "promo_sets", "illustrated"]
+words = [
+  "the most printings: each printing counted once.",
+]
+family = "multi_step-06"
+slots = { colour = "colour", creature_subtype = "creature_subtype" }
+query = """
+WITH matches AS (
+    SELECT artists.name, count(DISTINCT printings.printing_id) AS printed FROM artists
+    JOIN printing_artist ON printing_artist.artist_id = artists.artist_id
+    JOIN printings ON printings.printing_id = printing_artist.printing_id
+    JOIN card_colour ON card_colour.card_id = printings.card_id
+     AND card_colour.colour = %(colour)s
+    JOIN card_type ON card_type.card_id = printings.card_id AND card_type.type = 'Creature'
+    JOIN card_subtype ON card_subtype.card_id = printings.card_id
+     AND card_subtype.subtype = %(creature_subtype)s
+    GROUP BY artists.name
+)
+SELECT name, (SELECT count(*) FROM matches) FROM matches
+WHERE printed = (SELECT max(printed) FROM matches)
+"""
+
+[[template]]
+id = "best_of-08"
+type = "best_of"
+text = "Which expansion or core set holds the most different {creature_subtype} creature cards?"
+answer = "sets"
+shared = ["front_face", "creature_subtype", "creature", "expansion_or_core", "printing"]
+words = [
+  "holds a card: the set has a printing of it. Each card counts once in a set, however many printings it has there.",
+]
+family = "multi_step-06"
+slots = { creature_subtype = "creature_subtype" }
+query = """
+WITH matches AS (
+    SELECT sets.code, sets.name, count(DISTINCT printings.card_id) AS held FROM sets
+    JOIN printings ON printings.set_code = sets.code
+    JOIN card_type ON card_type.card_id = printings.card_id AND card_type.type = 'Creature'
+    JOIN card_subtype ON card_subtype.card_id = printings.card_id
+     AND card_subtype.subtype = %(creature_subtype)s
+    WHERE sets.set_type IN ('expansion', 'core')
+    GROUP BY sets.code, sets.name
+)
+SELECT code, name, (SELECT count(*) FROM matches) FROM matches
+WHERE held = (SELECT max(held) FROM matches)
+"""
+
+[[template]]
+id = "best_of-09"
+type = "best_of"
+text = "Which creature with {keyword} and a mana value of {mana_value} has the highest power?"
+answer = "cards"
+shared = ["front_face", "creature", "keyword", "keyword_faces", "mana_value", "power"]
+family = "filter-01"
+slots = { keyword = "keyword", mana_value = "mana_value" }
+query = """
+WITH matches AS (
+    SELECT cards.card_id, cards.name, cards.power_number FROM cards
+    JOIN card_type ON card_type.card_id = cards.card_id AND card_type.type = 'Creature'
+    JOIN card_keyword ON card_keyword.card_id = cards.card_id
+     AND card_keyword.keyword = %(keyword)s
+    WHERE cards.mana_value = %(mana_value)s AND cards.power_number IS NOT NULL
+      AND (cards.layout = 'split' OR NOT EXISTS (SELECT 1 FROM faces WHERE faces.card_id = cards.card_id))
+)
+SELECT card_id, name, (SELECT count(*) FROM matches) FROM matches
+WHERE power_number = (SELECT max(power_number) FROM matches)
+"""
+
+[[template]]
+id = "best_of-10"
+type = "best_of"
+text = "Which legendary {colour} creature has the most printings?"
+answer = "cards"
+shared = ["front_face", "legendary", "colour", "creature", "printing", "promo_sets"]
+words = [
+  "the most printings: the most printings in every set together, each counted on its own.",
+]
+family = "count-08"
+slots = { colour = "colour" }
+query = """
+WITH matches AS (
+    SELECT cards.card_id, cards.name, count(printings.printing_id) AS printed FROM cards
+    JOIN card_supertype ON card_supertype.card_id = cards.card_id
+     AND card_supertype.supertype = 'Legendary'
+    JOIN card_colour ON card_colour.card_id = cards.card_id AND card_colour.colour = %(colour)s
+    JOIN card_type ON card_type.card_id = cards.card_id AND card_type.type = 'Creature'
+    JOIN printings ON printings.card_id = cards.card_id
+    GROUP BY cards.card_id, cards.name
+)
+SELECT card_id, name, (SELECT count(*) FROM matches) FROM matches
+WHERE printed = (SELECT max(printed) FROM matches)
+"""
+
+[[template]]
+id = "best_of-11"
+type = "best_of"
+text = "Which {colour} {card_type} card has the lowest mana value among those banned in {format}?"
+answer = "cards"
+shared = ["front_face", "colour", "card_type", "mana_value", "formats", "banned"]
+family = "filter-04"
+slots = { colour = "colour", card_type = "card_type", format = "banned_format" }
+query = """
+WITH matches AS (
+    SELECT cards.card_id, cards.name, cards.mana_value FROM cards
+    JOIN card_colour ON card_colour.card_id = cards.card_id AND card_colour.colour = %(colour)s
+    JOIN card_type ON card_type.card_id = cards.card_id AND card_type.type = %(card_type)s
+    JOIN card_legality ON card_legality.card_id = cards.card_id
+     AND card_legality.format = %(format)s AND card_legality.status = 'banned'
+)
+SELECT card_id, name, (SELECT count(*) FROM matches) FROM matches
+WHERE mana_value = (SELECT min(mana_value) FROM matches)
+"""
+
+[[template]]
+id = "best_of-12"
+type = "best_of"
+text = "Which {creature_subtype} creature was first printed most recently?"
+answer = "cards"
+shared = ["front_face", "creature_subtype", "creature", "first_printed", "printing", "promo_sets"]
+words = [
+  "first printed most recently: the latest first-printed date.",
+]
+family = "multi_step-06"
+slots = { creature_subtype = "creature_subtype" }
+query = """
+WITH matches AS (
+    SELECT cards.card_id, cards.name, cards.first_printed FROM cards
+    JOIN card_type ON card_type.card_id = cards.card_id AND card_type.type = 'Creature'
+    JOIN card_subtype ON card_subtype.card_id = cards.card_id
+     AND card_subtype.subtype = %(creature_subtype)s
+)
+SELECT card_id, name, (SELECT count(*) FROM matches) FROM matches
+WHERE first_printed = (SELECT max(first_printed) FROM matches)
+"""

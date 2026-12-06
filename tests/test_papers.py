@@ -523,3 +523,196 @@ def test_the_score_command_says_plainly_that_the_art_tags_miss_the_bar(root, cap
         f"{overall['share_right']:.1%} are right (95% interval {overall['share_low']:.0%} to "
         f"{overall['share_high']:.0%}), which misses the bar of {tags.BAR:.0%}."
     )
+
+
+def golden_record(root) -> dict:
+    return json.loads((root / "results/golden.json").read_text())
+
+
+def test_the_readme_gives_the_golden_records_own_numbers(root):
+    from topdeck import golden
+
+    readme = (root / "README.md").read_text()
+    record = golden_record(root)
+    templates, questions = record["templates"], record["questions"]
+    per_type = len(templates) // len(golden.TYPES)
+    held = sum(t["split"] == "held_back" for t in templates)
+    for claim in (
+        f"**{len(templates)} templates give {len(questions)} questions**",
+        f"Each type has {per_type} templates, and each template is filled "
+        f"{record['fillings_per_template']} ways",
+        f"each type has {per_type * record['fillings_per_template']} questions",
+        f"the same graph always gives the same {len(questions)}",
+        f"{len(templates) - held} templates are for tuning and {held} are held back, "
+        f"{per_type // 2} of each type, so {len(questions) // 2} questions sit on each side",
+        f"A list answer holds 1 to {record['list_max']} items",
+        f"A Best-of question has 1 to {record['tie_max']} tied at the top",
+        f"No value of a blank is used in more than {golden.SAME_VALUE_MAX} of a template's "
+        f"{record['fillings_per_template']} questions",
+        f"the {record['fillings_per_template']} questions of a template have "
+        f"{record['fillings_per_template']} different answers",
+        f"fills the {len(templates)} templates again",
+        f"checks all {len(questions)} true answers",
+        f"The first {len(questions)} questions every system will be scored on are written",
+        f"the {len(questions)} template questions and their true answers are in",
+        f"works out every one of the {len(questions)} again",
+        f"The {len(templates)} question templates",
+    ):
+        assert claim in readme, f"README is missing: {claim}"
+    assert "seconds" not in readme and "half a minute" not in readme
+    blueprint = (root / "docs/BLUEPRINT.md").read_text()
+    assert f"holds 1 to {record['list_max']} items" in blueprint
+    date = golden.SEED.removeprefix("topdeck-golden-")
+    for claim in (
+        f"**The template questions are written** ({date}, the first part of T4). "
+        f"The {len(templates)} templates are in",
+        f"Their {len(questions)} questions are recorded",
+        f"**{len(questions)} from templates.** Each of the six provable types gets {per_type} "
+        f"templates, and each template is filled in {record['fillings_per_template']} ways.",
+    ):
+        assert claim in blueprint, f"the blueprint is missing: {claim}"
+    sealed = (
+        "The held-back half is sealed by its hash now, and I open it once, for the final "
+        "table, when the hash proves it unchanged. The seal keeps the held-back questions "
+        "out of the repo and proves them unchanged; anyone who runs the build on the card "
+        "files can still read them."
+    )
+    assert sealed in readme and sealed in blueprint
+    assert "**The seal proves; it does not hide.**" in blueprint
+    held = [q for q in questions if q["split"] == "held_back"]
+    assert held and all(set(q) == {"id", "template", "type", "split"} for q in held)
+    assert len(record["held_back_sha256"]) == 64
+    assert "only its id, template and side, with one SHA-256 over the whole held-back half" in (
+        readme
+    )
+
+
+def test_what_is_left_in_phase_two_is_the_blueprints_own_count(root):
+    readme = (root / "README.md").read_text()
+    blueprint = (root / "docs/BLUEPRINT.md").read_text()
+    paraphrases = re.search(r"\*\*(\d+) paraphrases\*\* of template questions", blueprint)
+    chosen = re.search(r"\*\*(\d+) chosen by me in Phase 0", blueprint)
+    out_of_scope = re.search(r"\*\*(\d+) out of scope", blueprint)
+    assert paraphrases and chosen and out_of_scope
+    assert (
+        f"Left in Phase 2: {paraphrases[1]} paraphrases of these questions, "
+        f"{out_of_scope[1]} out-of-scope questions, and how each of my {chosen[1]} is scored."
+    ) in readme
+
+
+def test_what_the_papers_say_of_the_none_values_is_what_the_engine_does(root):
+    from topdeck import golden
+
+    blueprint = (root / "docs/BLUEPRINT.md").read_text()
+    assert "The twin's own values for that blank are tried first." in blueprint
+    wider = {name: golden.DOMAINS[name] for name in ("any_mana_value", "any_power")}
+    assert "generate_series(0, 16)" in wider["any_mana_value"]
+    assert "generate_series(0, 20)" in wider["any_power"]
+    assert "any mana value up to 16 or any power up to 20" in blueprint
+
+
+def test_the_readme_golden_examples_are_tuning_questions_with_those_answers(root):
+    readme = (root / "README.md").read_text()
+    section = readme.split("## 🎯 The golden questions", 1)[1].split("\n## ", 1)[0]
+    rows = re.findall(
+        r"^\| ([A-Z][A-Za-z -]*[a-z]) \| (.+?) \| (.+?) \|$", section, flags=re.MULTILINE
+    )
+    by_text = {q["text"]: q for q in golden_record(root)["questions"] if "text" in q}
+    shown = {kind: (text, answer) for kind, text, answer in rows if kind != "Type"}
+    assert set(shown) == {"Lookup", "Filter", "Count", "Best of", "Multi-step", "None"}
+    for text, _ in shown.values():
+        assert by_text[text]["split"] == "tuning", text
+
+    def answer(kind):
+        return by_text[shown[kind][0]]["answer"]
+
+    assert answer("Lookup")["card"]["name"] in shown["Lookup"][0]
+    assert shown["Filter"][1] == f"{len(answer('Filter')['cards'])} cards"
+    assert shown["Count"][1] == str(answer("Count")["count"])
+    assert shown["Best of"][1] == " and ".join(c["name"] for c in answer("Best of")["cards"])
+    assert shown["Multi-step"][1] == " and ".join(answer("Multi-step")["artists"])
+    none = by_text[shown["None"][0]]
+    assert none["answer"] == {"kind": "none"}
+    assert by_text[shown["Filter"][0]]["id"] == none["twin"]
+
+
+def test_the_papers_give_the_recorded_cross_check(root):
+    from topdeck import crosscheck
+
+    record = golden_record(root)
+    checked = record["cross_checked"]
+    assert checked == {"questions": len(record["questions"]), "templates": len(record["templates"])}
+    readme = (root / "README.md").read_text()
+    blueprint = (root / "docs/BLUEPRINT.md").read_text()
+    claim = f"works out all {checked['questions']} true answers again straight from the card files"
+    for paper in (readme, blueprint):
+        assert claim in paper
+        assert f"All {checked['questions']} match" in paper
+        assert "64 of the card answers" not in paper
+    assert f"each of its {len(crosscheck.PREDICATES)} checks" in readme
+    each = f"Each of the {len(crosscheck.PREDICATES)} templates that is not a None template"
+    assert each in readme and each in blueprint
+    assert len(crosscheck.PREDICATES) == sum(t["type"] != "none" for t in record["templates"])
+    assert "uv run topdeck golden --cross-check" in readme
+
+
+def test_the_papers_say_the_split_is_exactly_half_of_each_type(root):
+    from topdeck import golden
+
+    blueprint = (root / "docs/BLUEPRINT.md").read_text()
+    half = golden.TEMPLATES_PER_TYPE // 2
+    assert f"with exactly {half} templates of each type on each side" in blueprint
+    sides = {}
+    for template in golden_record(root)["templates"]:
+        key = (template["type"], template["split"])
+        sides[key] = sides.get(key, 0) + 1
+    assert set(sides.values()) == {half}
+
+
+def test_the_guards_the_blueprint_counts_are_the_ones_the_build_has(root):
+    from topdeck import golden
+
+    blueprint = (root / "docs/BLUEPRINT.md").read_text()
+    lead = "**The proving queries are guarded four ways.**"
+    assert lead in blueprint
+    paragraph = blueprint.split(lead, 1)[1].split("\n", 1)[0]
+    guards = ("First, a written check", "Second, while filling, the database's own plan")
+    guards += ("Third, every query runs in a read-only transaction", "Fourth, before filling")
+    assert all(guard in paragraph for guard in guards)
+    assert "Fifth" not in paragraph
+    code = (root / "src/topdeck/golden.py").read_text()
+    assert golden.problems and golden.plan_problems and golden.not_given
+    assert "SET LOCAL transaction_read_only = on" in code
+    assert "every way round the written check I know of" not in (root / "README.md").read_text()
+
+
+def test_the_cell_size_the_blueprint_gives_is_the_records(root):
+    from topdeck.answers import wilson
+
+    blueprint = (root / "docs/BLUEPRINT.md").read_text()
+    record = golden_record(root)
+    held = [q for q in record["questions"] if q["split"] == "held_back"]
+    per_type = {q["type"] for q in held}
+    questions = len(held) // len(per_type)
+    templates = sum(t["split"] == "held_back" for t in record["templates"]) // len(per_type)
+    assert all(sum(q["type"] == kind for q in held) == questions for kind in per_type)
+    low, high = wilson(questions // 2, questions)
+    for claim in (
+        f"Each type has {questions} held-back template questions, from {templates} templates.",
+        f"A score of half right on {questions} questions is only good to within about "
+        f"{round((high - low) / 2 * 100)} points either way",
+        f"{questions} held-back template questions per type, from {templates} templates,",
+    ):
+        assert claim in blueprint, claim
+    assert "about 24" not in blueprint
+
+
+def test_the_template_the_readme_says_is_drawn_one_at_a_time_is_the_records(root):
+    from topdeck import golden
+
+    readme = (root / "README.md").read_text()
+    drawn = golden_record(root)["drawn_one_at_a_time"]
+    assert len(drawn) == 1
+    (template,) = [t for t in golden.load(root / golden.TEMPLATES).templates if t.id in drawn]
+    assert sorted(template.slots.values()) == ["card", "creature_subtype"]
+    assert "One template, which pairs a card with a creature type, has far too many" in readme

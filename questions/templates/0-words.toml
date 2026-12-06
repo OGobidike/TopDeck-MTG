@@ -1,0 +1,36 @@
+# The meanings many templates share, each written once. A template names the ones it
+# uses in `shared`, and the record writes each out in full beside the template's own
+# words. Three are added without being named: "as_of" and "counted" to every template,
+# and "ties" to every Best-of template. {snapshot} stands for the date of the card files.
+
+[meanings]
+as_of = "Every fact is as of the card files of {snapshot}: what was printed, and what was legal or banned, is what those files say. A printing in them counts even when its release date is later than that day."
+counted = "Only cards that count are asked about or counted. A card counts when it is a card, not a token, an emblem, an art card, a plane, a scheme or a vanguard; when it was printed on paper outside joke sets, Planechase and Archenemy decks, and keepsake, token, minigame and Vanguard sets; and when Vintage lists it as legal, restricted or banned. So a card found only in joke sets such as Unfinity, or only in Planechase or Archenemy decks, never counts, even where a format lists it."
+card = "{card}: a card that counts, named as Scryfall's Oracle Cards file names it."
+front_face = "A card is its front face: its colours, types, supertypes, subtypes, mana value, power and toughness are its front face's. A split card is the exception: both halves are the card, so it has the colours, types, supertypes and subtypes of both, and its mana value is the total of both halves' costs."
+colour = "{colour}: that colour is among the card's colours. A card of two colours counts as each. Colour identity plays no part."
+creature = "creature: Creature is among the card's types."
+card_type = "{card_type}: that type is among the card's types, whatever else the card is."
+legendary = "legendary: Legendary is among the card's supertypes."
+creature_subtype = "{creature_subtype}: that subtype is among the card's subtypes."
+keyword = "{keyword}: the card has that keyword, as Scryfall lists keywords."
+keyword_faces = "Only cards whose keywords can't come from another face are asked about or counted: cards with one face, and split cards, whose two halves are both the card. A card with a back face, an adventure or any other second face is left out, so a keyword only that other face has never mixes with the front face's facts."
+mana_value = "mana value: the card's mana value, as the Oracle Cards file gives it; a melded card's is the total of its two halves' costs. \"Costs N or less\" means a mana value of N or less."
+power = "power: whole-number powers only; a power such as * never counts."
+toughness = "toughness: whole-number toughness only; a toughness such as * never counts."
+formats = "formats: Standard, Pioneer, Modern, Legacy, Vintage, Pauper, Commander and Premodern, named so. No other format is asked about or given in an answer."
+legal = "legal in a format: the card's status there is legal, so neither banned nor restricted."
+banned = "banned in a format: the card's status there is banned. Restricted is not banned."
+printing = "printing: a paper printing of the card in any set Scryfall lists, promo sets, Secret Lair drops, The List and Commander decks included. Joke sets such as Unfinity, Planechase and Archenemy decks, keepsake sets such as World Championship decks and Collectors' Edition, token, minigame and Vanguard sets, and digital-only sets hold no printings. Each collector number in a set is a printing of its own, so a showcase or borderless version is a printing beside the plain one."
+promo_sets = "Promo sets are sets of their own, and their dates count: a card printed as a promo before its main set came out was first printed in the promo set, on the promo's date."
+first_printed = "first printed: the date of the card's earliest printing."
+first_printed_in_set = "first printed in a set: the set holds one of the card's printings released on its first-printed date. A card first printed in two sets on the same day was first printed in both."
+first_printed_in_year = "first printed in a year: the card's first-printed date falls in that year."
+set = "{set}: an expansion or a core set, named as Scryfall names it."
+expansion_or_core = "expansion or core set: a set Scryfall types as an expansion or a core set, named as Scryfall names it. Reprint sets, promo sets and Commander decks are not among them."
+artist = "{artist}: one artist, named as Scryfall credits them on printings; never a joint credit."
+illustrated = "illustrated, or credited: the printing credits the artist under exactly that name. A joint credit, such as two names joined by \"&\", is an artist of its own and counts for neither person."
+in_a_set = "in a set: the printing is in that set."
+official_ruling = "official ruling: a ruling Wizards wrote. Scryfall's own notes are not counted."
+rarity = "{rarity}: the printing's own rarity in that set. Mythic rare is not rare."
+ties = "When several tie for the top, every one of them is the answer."

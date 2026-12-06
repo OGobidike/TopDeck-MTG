@@ -1,0 +1,213 @@
+# Filter: every card that meets the conditions, and no other. A filling is kept only when
+# 1 to 25 cards match; a longer answer is the Count type's job. Each template here has a
+# None twin in 6-none.toml, the same question with one condition changed so that nothing
+# matches. A Filter question is kept only if its None twin can be made from it, so the
+# Filter questions lean to values one step from empty. The meanings shared with other
+# templates are in 0-words.toml.
+
+[[template]]
+id = "filter-01"
+type = "filter"
+text = "Which {colour} creatures with {keyword} have a mana value of exactly {mana_value}?"
+answer = "cards"
+shared = ["front_face", "colour", "creature", "keyword", "keyword_faces", "mana_value"]
+slots = { colour = "colour", keyword = "keyword", mana_value = "mana_value" }
+query = """
+SELECT cards.card_id, cards.name FROM cards
+JOIN card_colour ON card_colour.card_id = cards.card_id AND card_colour.colour = %(colour)s
+JOIN card_type ON card_type.card_id = cards.card_id AND card_type.type = 'Creature'
+JOIN card_keyword ON card_keyword.card_id = cards.card_id AND card_keyword.keyword = %(keyword)s
+WHERE cards.mana_value = %(mana_value)s
+  AND (cards.layout = 'split' OR NOT EXISTS (SELECT 1 FROM faces WHERE faces.card_id = cards.card_id))
+"""
+
+[[template]]
+id = "filter-02"
+type = "filter"
+text = "Which {colour} {creature_subtype} creatures cost {mana_value} or less?"
+answer = "cards"
+shared = ["front_face", "colour", "creature_subtype", "creature", "mana_value"]
+slots = { colour = "colour", creature_subtype = "creature_subtype", mana_value = "mana_value" }
+thresholds = { mana_value = "or less" }
+query = """
+SELECT cards.card_id, cards.name FROM cards
+JOIN card_colour ON card_colour.card_id = cards.card_id AND card_colour.colour = %(colour)s
+JOIN card_type ON card_type.card_id = cards.card_id AND card_type.type = 'Creature'
+JOIN card_subtype ON card_subtype.card_id = cards.card_id
+ AND card_subtype.subtype = %(creature_subtype)s
+WHERE cards.mana_value <= %(mana_value)s
+"""
+
+[[template]]
+id = "filter-03"
+type = "filter"
+text = "Which legendary {colour} creatures have {keyword} and a mana value of {mana_value}?"
+answer = "cards"
+shared = ["front_face", "legendary", "colour", "creature", "keyword", "keyword_faces", "mana_value"]
+family = "filter-01"
+slots = { colour = "colour", keyword = "keyword", mana_value = "mana_value" }
+query = """
+SELECT cards.card_id, cards.name FROM cards
+JOIN card_supertype ON card_supertype.card_id = cards.card_id
+ AND card_supertype.supertype = 'Legendary'
+JOIN card_colour ON card_colour.card_id = cards.card_id AND card_colour.colour = %(colour)s
+JOIN card_type ON card_type.card_id = cards.card_id AND card_type.type = 'Creature'
+JOIN card_keyword ON card_keyword.card_id = cards.card_id AND card_keyword.keyword = %(keyword)s
+WHERE cards.mana_value = %(mana_value)s
+  AND (cards.layout = 'split' OR NOT EXISTS (SELECT 1 FROM faces WHERE faces.card_id = cards.card_id))
+"""
+
+[[template]]
+id = "filter-04"
+type = "filter"
+text = "Which {colour} {card_type} cards are banned in {format}?"
+answer = "cards"
+shared = ["front_face", "colour", "card_type", "formats", "banned"]
+slots = { colour = "colour", card_type = "card_type", format = "banned_format" }
+query = """
+SELECT cards.card_id, cards.name FROM cards
+JOIN card_colour ON card_colour.card_id = cards.card_id AND card_colour.colour = %(colour)s
+JOIN card_type ON card_type.card_id = cards.card_id AND card_type.type = %(card_type)s
+JOIN card_legality ON card_legality.card_id = cards.card_id
+ AND card_legality.format = %(format)s AND card_legality.status = 'banned'
+"""
+
+[[template]]
+id = "filter-05"
+type = "filter"
+text = "Which {colour} instants with a mana value of {mana_value} are legal in {format}?"
+answer = "cards"
+shared = ["front_face", "colour", "mana_value", "formats", "legal"]
+words = [
+  "instant: Instant is among the card's types.",
+]
+slots = { colour = "colour", mana_value = "mana_value", format = "legal_format" }
+query = """
+SELECT cards.card_id, cards.name FROM cards
+JOIN card_colour ON card_colour.card_id = cards.card_id AND card_colour.colour = %(colour)s
+JOIN card_type ON card_type.card_id = cards.card_id AND card_type.type = 'Instant'
+JOIN card_legality ON card_legality.card_id = cards.card_id
+ AND card_legality.format = %(format)s AND card_legality.status = 'legal'
+WHERE cards.mana_value = %(mana_value)s
+"""
+
+[[template]]
+id = "filter-06"
+type = "filter"
+text = "Which {creature_subtype} creatures have a power of {power} or more?"
+answer = "cards"
+shared = ["front_face", "creature_subtype", "creature", "power"]
+slots = { creature_subtype = "creature_subtype", power = "power" }
+thresholds = { power = "or more" }
+query = """
+SELECT cards.card_id, cards.name FROM cards
+JOIN card_type ON card_type.card_id = cards.card_id AND card_type.type = 'Creature'
+JOIN card_subtype ON card_subtype.card_id = cards.card_id
+ AND card_subtype.subtype = %(creature_subtype)s
+WHERE cards.power_number >= %(power)s
+"""
+
+[[template]]
+id = "filter-07"
+type = "filter"
+text = "Which {colour} {card_type} cards were first printed in {set}?"
+answer = "cards"
+shared = ["front_face", "colour", "card_type", "set", "first_printed_in_set", "printing", "promo_sets"]
+slots = { colour = "colour", card_type = "card_type", set = "set" }
+query = """
+SELECT cards.card_id, cards.name FROM cards
+JOIN card_colour ON card_colour.card_id = cards.card_id AND card_colour.colour = %(colour)s
+JOIN card_type ON card_type.card_id = cards.card_id AND card_type.type = %(card_type)s
+WHERE EXISTS (
+    SELECT 1 FROM printings
+    WHERE printings.card_id = cards.card_id AND printings.set_code = %(set)s
+      AND printings.released_at = cards.first_printed
+)
+"""
+
+[[template]]
+id = "filter-08"
+type = "filter"
+text = "Which {colour} {card_type} cards first printed in {year} have a mana value of {mana_value}?"
+answer = "cards"
+shared = ["front_face", "colour", "card_type", "first_printed_in_year", "first_printed", "printing", "promo_sets", "mana_value"]
+slots = { colour = "colour", card_type = "card_type", year = "year", mana_value = "mana_value" }
+query = """
+SELECT cards.card_id, cards.name FROM cards
+JOIN card_colour ON card_colour.card_id = cards.card_id AND card_colour.colour = %(colour)s
+JOIN card_type ON card_type.card_id = cards.card_id AND card_type.type = %(card_type)s
+WHERE extract(year FROM cards.first_printed) = %(year)s
+  AND cards.mana_value = %(mana_value)s
+"""
+
+[[template]]
+id = "filter-09"
+type = "filter"
+text = "Which {colour} creatures with {keyword} have a power of {power} or more?"
+answer = "cards"
+shared = ["front_face", "colour", "creature", "keyword", "keyword_faces", "power"]
+family = "filter-01"
+slots = { colour = "colour", keyword = "keyword", power = "power" }
+thresholds = { power = "or more" }
+query = """
+SELECT cards.card_id, cards.name FROM cards
+JOIN card_colour ON card_colour.card_id = cards.card_id AND card_colour.colour = %(colour)s
+JOIN card_type ON card_type.card_id = cards.card_id AND card_type.type = 'Creature'
+JOIN card_keyword ON card_keyword.card_id = cards.card_id AND card_keyword.keyword = %(keyword)s
+WHERE cards.power_number >= %(power)s
+  AND (cards.layout = 'split' OR NOT EXISTS (SELECT 1 FROM faces WHERE faces.card_id = cards.card_id))
+"""
+
+[[template]]
+id = "filter-10"
+type = "filter"
+text = "Which artifacts with {keyword} and a mana value of {mana_value} are legal in {format}?"
+answer = "cards"
+shared = ["front_face", "keyword", "keyword_faces", "mana_value", "formats", "legal"]
+words = [
+  "artifact: Artifact is among the card's types, whatever else it is.",
+]
+slots = { keyword = "keyword", mana_value = "mana_value", format = "legal_format" }
+query = """
+SELECT cards.card_id, cards.name FROM cards
+JOIN card_type ON card_type.card_id = cards.card_id AND card_type.type = 'Artifact'
+JOIN card_keyword ON card_keyword.card_id = cards.card_id AND card_keyword.keyword = %(keyword)s
+JOIN card_legality ON card_legality.card_id = cards.card_id
+ AND card_legality.format = %(format)s AND card_legality.status = 'legal'
+WHERE cards.mana_value = %(mana_value)s
+  AND (cards.layout = 'split' OR NOT EXISTS (SELECT 1 FROM faces WHERE faces.card_id = cards.card_id))
+"""
+
+[[template]]
+id = "filter-11"
+type = "filter"
+text = "Which cards did {artist} illustrate in {set}?"
+answer = "cards"
+shared = ["artist", "set", "printing", "promo_sets", "illustrated"]
+words = [
+  "illustrate in a set: the artist is credited on a printing of the card in that set.",
+]
+slots = { artist = "artist", set = "set" }
+query = """
+SELECT DISTINCT cards.card_id, cards.name FROM cards
+JOIN printings ON printings.card_id = cards.card_id AND printings.set_code = %(set)s
+JOIN printing_artist ON printing_artist.printing_id = printings.printing_id
+ AND printing_artist.artist_id = %(artist)s
+"""
+
+[[template]]
+id = "filter-12"
+type = "filter"
+text = "Which {colour} {creature_subtype} creatures have {keyword}?"
+answer = "cards"
+shared = ["front_face", "colour", "creature_subtype", "creature", "keyword", "keyword_faces"]
+slots = { colour = "colour", creature_subtype = "creature_subtype", keyword = "keyword" }
+query = """
+SELECT cards.card_id, cards.name FROM cards
+JOIN card_colour ON card_colour.card_id = cards.card_id AND card_colour.colour = %(colour)s
+JOIN card_type ON card_type.card_id = cards.card_id AND card_type.type = 'Creature'
+JOIN card_subtype ON card_subtype.card_id = cards.card_id
+ AND card_subtype.subtype = %(creature_subtype)s
+JOIN card_keyword ON card_keyword.card_id = cards.card_id AND card_keyword.keyword = %(keyword)s
+WHERE (cards.layout = 'split' OR NOT EXISTS (SELECT 1 FROM faces WHERE faces.card_id = cards.card_id))
+"""

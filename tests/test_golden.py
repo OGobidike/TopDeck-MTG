@@ -313,6 +313,29 @@ def test_the_tables_a_query_names_leave_out_the_names_its_own_with_gives():
     assert golden.tables_read(query) == {"cards", "sets", "printings"}
 
 
+def test_words_inside_a_string_are_not_read_as_tables():
+    pattern = "SELECT cards.name FROM cards WHERE cards.rules_text ~* 'protection from everything'"
+    assert golden.tables_read(pattern) == {"cards"}
+    doubled = "SELECT 1 FROM cards WHERE cards.name = 'it''s from sets' AND true"
+    assert golden.tables_read(doubled) == {"cards"}
+    escaped = "SELECT E'it\\'s from sets' FROM cards"
+    assert golden.tables_read(escaped) == {"cards"}
+    assert golden.tables_read("SELECT $$from sets$$ FROM cards") == {"cards"}
+
+
+def test_a_quote_mark_in_a_comment_or_a_quoted_name_hides_no_table():
+    # Each quote mark below would open a string that swallows the community table after
+    # it, if comments and quoted names were not set aside first.
+    for query in (
+        "-- the card's own text\nSELECT 1 FROM cards JOIN card_oracle_tag ON true WHERE x = 'y'",
+        "SELECT 1 FROM cards /* it's */ JOIN card_oracle_tag ON true WHERE x = 'y'",
+        "SELECT 1 FROM \"it's\" JOIN card_oracle_tag ON true WHERE x = 'y'",
+    ):
+        assert "card_oracle_tag" in golden.tables_read(query), query
+    # A table named only in a comment is still read: the check errs toward refusing.
+    assert "art_tags" in golden.tables_read("SELECT 1 FROM cards -- FROM art_tags")
+
+
 def test_a_condition_splits_into_its_top_level_parts():
     assert golden.conjuncts("(rulings.method = 'given'::text)") == [
         "rulings.method = 'given'::text"
@@ -1010,7 +1033,7 @@ def test_a_changed_tuning_answer_is_named_question_by_question(invented_graph, s
     edited["questions"][1]["answer"] = {"kind": "count", "count": 99}
     edited["questions"].pop()
     found = golden.differences(record, edited)
-    assert any("answer differ" in line for line in found)
+    assert any(line.endswith("differs in its answer") for line in found)
     assert any("not in the record" in line for line in found)
 
 

@@ -168,9 +168,35 @@ The predictions are written before any run. The results will sit beside them, an
 - **40 on meaning,** 20 Meaning and 20 Mixed. No query can prove these, and using my own extracted links as the truth would let the graph mark its own homework. So I write a definition for each question, then label by hand every card any system returns for it, without seeing which system returned it. Search engines are judged the same way.
 - **108 chosen by me in Phase 0,** before the graph had a layout, so the layout can't shape them. Model helpers that never saw the layout drafted them; I rated every draft and kept the ones I rated highest. They live in [`questions/chosen.md`](../questions/chosen.md).
 - **80 paraphrases** of template questions, to measure how much the wording alone moves the score.
-- **20 out of scope:** prices, deck advice, and how two cards interact where no ruling covers it.
+- **20 out of scope:** 10 on prices and 10 asking for deck advice.
 
-**Why the chosen 108 look the way they do.** I want TopDeck to be mainly about questions a web search can't easily answer. The drafts I rated highest share three things: they need judgement or a story (rules interactions, advice on a deck, "what happened to" and "why"); they turn on art, artists and flavour text with a twist; or they ask whether anything like this exists in an odd corner. Many can't be answered from card data at all, such as what is painted in a picture or what to cut from a deck. For those, a system scores by saying it can't answer, or by answering with a source a reader can check. How each of the 108 is scored is set in Phase 2, question by question.
+Four of the five are written: 496 questions. The 40 on meaning come later, when there are systems whose answers I can label.
+
+**Out of scope means prices and advice, not rules.** I first planned some out-of-scope questions on how two cards interact where no ruling covers it, and drafted 10. But under the rule that a ruling on any card counts when it states the rule that settles the question, each of the 10 is answered, by a ruling on some other card or by the two cards' own text, and calling it out of scope would mark a right, cited answer wrong. Interactions that no ruling settles turned out to be rare. The 10 are kept in [`questions/banked_rules.toml`](../questions/banked_rules.toml), each with the ruling or the card text that settles it, as a bank of rules questions outside the golden set and its counts. The 20 out-of-scope questions, in [`questions/out_of_scope.toml`](../questions/out_of_scope.toml), are public and not split, like the 108, and `topdeck out-of-scope` checks against the graph that every card they name counts and has the printing or legality they take as given.
+
+**Why the chosen 108 look the way they do.** I want TopDeck to be mainly about questions a web search can't easily answer. The drafts I rated highest share three things: they need judgement or a story (rules interactions, advice on a deck, "what happened to" and "why"); they turn on art, artists and flavour text with a twist; or they ask whether anything like this exists in an odd corner. Many can't be answered from card data at all, such as what is painted in a picture or what to cut from a deck. For those, a system scores by saying it can't answer, or by answering with a source a reader can check.
+
+**How each of the 108 is scored** (2026-12-06, the second part of T4). Each question gets the strictest of six methods that honestly fits, set question by question in [`questions/chosen_scoring.toml`](../questions/chosen_scoring.toml), and every question keeps the words I chose it in.
+
+| Method | Questions | What decides the true answer |
+| --- | --- | --- |
+| Proved | 37 | A query over the given links, held to the template queries' four guards |
+| Pooled | 18 | A broad query gathers every card or name that could count, and I mark each once, by a rule written first, before any system runs |
+| Ruling | 13 | An official ruling that states the rule, on whichever card it sits; the system must give the answer and cite a ruling in the key |
+| Labelled | 6 | My blind labels on what systems return, as for the meaning questions |
+| Cite or decline | 21 | Nothing in the graph; declining scores, and an answer scores only with a source I can check |
+| Out of scope | 13 | No checkable answer: a price, advice, taste, or a "most" no source settles |
+
+The 50 proved and ruling questions have their keys now, in [`results/chosen.json`](../results/chosen.json). A ruling key names each of its 18 rulings by card, by its place among the rulings kept and by a SHA-256 of its text, which stays out of the repo. `topdeck chosen` rebuilds every key from the graph and checks it against the record, and `--cross-check` works out the 37 proved keys and the 21 rulings and rules texts again straight from the card files. The 18 pools hold 1,222 cards or names for me to mark, and the record keeps each with its rule; the marks, and the labels, come in a later phase.
+
+Six choices pin the words, made before any system runs:
+
+- **Any ruling counts.** A ruling on any card counts when it states the rule that settles the question, here and for the out-of-scope set.
+- **Yes or no is an answer,** a value, where the question asks for one.
+- **Question 30 is the None twin of question 29,** so "none" on 30 scores only when 29 is right.
+- **A creature type is one on the type line.** A changeling has only the types its type line shows.
+- **Ward does not count as countering a spell.**
+- **Three more given fields wait for a later task:** the Reserved List flag, loyalty and flavour text. It is in the open items below.
 
 **Every word is pinned.** Each template states what its words mean: "red" means red is among the card's colours, and "legal" means legal, not banned or restricted. Words many templates share, such as what a printing is, how a split card counts and the date every fact is as of, are written once, and the record writes out every template's words in full.
 
@@ -183,6 +209,8 @@ The predictions are written before any run. The results will sit beside them, an
 **Every true answer is worked out a second way.** `topdeck golden --cross-check` works out all 288 true answers again straight from the card files, in plain Python with no database. Each of the 60 templates that is not a None template has its own check, written apart from its query; a None template is checked through its twin's. The held-back half is checked in memory, from a fresh build, so the check needs no sealed file. All 288 match. On invented cards, each check is tested against its query, filling by filling.
 
 **The split.** Half the templates are for tuning and half are held back, balanced by type. Templates that ask nearly the same thing, such as a Filter and the Count over the same conditions, form a family, and a whole family sits on one side. Every filling and every paraphrase of a template stays on the same side as its template, so no held-back question shares a template or a family with a tuning one. The split is drawn from the seed, family by family, with exactly 6 templates of each type on each side. The held-back half is sealed by its hash now, and I open it once, for the final table, when the hash proves it unchanged. The seal keeps the held-back questions out of the repo and proves them unchanged; anyone who runs the build on the card files can still read them.
+
+**The paraphrases are written** (2026-12-06, the second part of T4). 40 ask tuning questions again in other words and 40 ask held-back ones, and each stays on its original's side. A paraphrase's true answer is its original's, found by the original's id, so no answer is copied. The held-back 40 are sealed exactly as the held-back questions are: [`results/paraphrases.json`](../results/paraphrases.json) keeps the tuning 40 whole, and of the held-back 40 only their question ids and one SHA-256 over all 40, the same canonical JSON the golden record hashes; the 40 in full go to `sealed/`, which Git ignores. I read the 40 held-back paraphrases, not their answers, before any prompt was written. `topdeck paraphrases` checks the tuning half whole against the golden record and the held-back half by its ids and, where the sealed file is at hand, by its hash.
 
 **The cells are small, and I say so now.** Each type has 24 held-back template questions, from 6 templates. A score of half right on 24 questions is only good to within about 19 points either way, so only large gaps will be called.
 
@@ -300,7 +328,7 @@ Nine phases, twelve tasks, and each phase ends on a proof that one command can r
 | --- | --- | --- | --- |
 | 0. Ground | This blueprint in the repo, tooling, CI, the 2024 notebook moved aside unchanged, the data policies read, and my 108 chosen questions | CI green on an empty package | T0 |
 | 1. The cards | The rule for what counts as a card, the pinned download, the parser, the cards in Postgres, every given link, the rulings and the community tags, the 2024 questions answered, and my check of 50 art tags | Card and link counts reproduce from one command, and so does the score of my 50 art-tag verdicts. Done: both reproduce, and the art tags score 76.2% right, short of the 90% bar | T1, T2, T3 |
-| 2. The questions | Templates with their proving queries, paraphrases, the out-of-scope set, the split | Every true answer is rebuilt by its query, and a test checks it | T4 |
+| 2. The questions | Templates with their proving queries, paraphrases, the out-of-scope set, the split | Every true answer is rebuilt by its query, and a test checks it. Done: the 288 template questions, 80 paraphrases, 20 out of scope and how each of the 108 is scored, each rebuilt or checked by one command; my marks on the pools, my labels and the 40 meaning questions come in later phases | T4 |
 | 3. Search | Contenders A, B and C, searching the card text and the official rulings | The grid's first three rows, with intervals | T5 |
 | 4. The graph route | Contender D with its fence | The grid's fourth row; the fence's attack tests pass | T6, T7 |
 | 5. Extraction | The twelve effects and their rules, my labels, the patterns, the model pass, the new links | Each effect's score against held-back labels; the grid re-scored | T8 |
@@ -346,7 +374,10 @@ TopDeck measures graph answers on a clean, shallow graph of game cards; it does 
 - **A joint credit is an artist of its own.** Scryfall writes two artists on one printing as one name, "A & B", and the graph keeps that name. The words say such a credit counts for neither person, and no question names one, but a reader who counts people would count differently.
 - **The second check is mine too.** The cross-check is written apart from the proving queries, but by the same hand, so a word I misread the same way twice would pass both. The words are pinned in the record so a reader can catch that.
 - **A stranger can't fetch my exact card file.** They can rebuild every number from the stored outputs, and rerun on a newer file with the changes reported.
-- **TopDeck doesn't work out new rulings.** It answers a rules question only where an official ruling covers it, and cites that ruling; anything further is out of scope.
+- **TopDeck doesn't work out new rulings.** It answers a rules question only where an official ruling covers it, on whichever card it sits, and cites that ruling; anything further is out of scope.
+- **The pools are mine to mark.** A card that does the thing in words a pool's query missed is missed by its key too. The pools are broad so that this is rare, not so that it can't happen.
+- **A "none" with no twin can be right by luck.** Only question 30 of the 108 has a twin; 54 and 62 answer none without one, and so will 17, whose pool is empty. Other pools may too, once marked.
+- **One proved key names two cards' text.** Question 48 asks how Lightning Bolt and Chain Lightning differ, so its key quotes the rules text of both, where a template's Lookup quotes one card's. Scoring must read a list of cards for it.
 - **English cards, as of one pinned date.**
 
 **Checked against the pages themselves on 2026-11-21:**
@@ -364,6 +395,7 @@ TopDeck measures graph answers on a clean, shallow graph of game cards; it does 
 - [ ] The policy bars a list of logos, shown as pictures. By their file names they are the Magic and Arena logos, the planeswalker symbol and the mana symbols. TopDeck writes costs as text and uses no logo; I have yet to look at the pictures themselves.
 - [ ] Oracle Tags, where Scryfall's community labels what cards do, and Art Tags, where it labels what is in each picture. Both are now in the graph as community links, kept apart from the official ones. The first could be a second opinion on my effect labels; the second could help a system find cards for my art questions. Neither ever grades an answer. I checked a fixed sample of 50 art tags by eye: 76.2% are right (95% interval 59% to 88%), short of my 90% bar. Art Tags stay a search aid, as planned. Whether Oracle Tags are right is not checked.
 - [ ] Tagger's own pages: how it reviews volunteers' edits, and the terms its data comes under. I have not read them yet.
+- [ ] Load three more fields Scryfall already gives, in a later task: the Reserved List flag, loyalty and flavour text. With them, question 51 of the 108 could be proved, 52 too, and 21, 89 and 95, which need flavour text, pooled or labelled; until then they are cite or decline. The scoring is set again when they load.
 
 ## Decisions before the first task
 

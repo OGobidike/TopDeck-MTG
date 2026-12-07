@@ -20,13 +20,13 @@ I'm building it for two kinds of people:
 
 ## 🗺️ Where it stands
 
-TopDeck can't take a free question yet. Phase 1 is done. The cards are counted, the graph is built with the official rulings and the community tags beside it, and the three questions my 2024 notebook asked are [answered](docs/2024-QUESTIONS.md). My check of 50 art tags is scored too: of those I could judge, Tagger's labels are right 76.2% of the time, short of the 90% bar I set before marking. Phase 2, the questions, is under way. The first 288 questions every system will be scored on are written, each with a true answer a query proves and a second check works out again from the card files.
+TopDeck can't take a free question yet. Phase 1 is done. The cards are counted, the graph is built with the official rulings and the community tags beside it, and the three questions my 2024 notebook asked are [answered](docs/2024-QUESTIONS.md). My check of 50 art tags is scored too: of those I could judge, Tagger's labels are right 76.2% of the time, short of the 90% bar I set before marking. Phase 2, the questions, is done. The 288 template questions are written, each with a true answer a query proves and a second check works out again from the card files, and so are 80 paraphrases of them and 20 questions no system should try to answer. Each of the 108 questions I chose has its way of being scored, and 50 of them already have their key. What is left comes in later phases: my marks on 18 pools of candidates, my labels for 6 questions, and the 40 questions on meaning.
 
 | Phase | What it ships | Status |
 | --- | --- | --- |
 | 0. Ground | The [blueprint](docs/BLUEPRINT.md), tooling, CI, the 2024 code set aside untouched, and [108 questions I chose](questions/chosen.md) before the graph had a layout | 🔨 Under way: the 108 are chosen |
 | 1. The cards | The pinned card files, the rule for what counts as a card, the cards in PostgreSQL with every given link, the rulings and the community tags beside them, my three 2024 questions answered, and my check of 50 art tags | ✅ Done: the art tags scored 76.2% right, short of my 90% bar |
-| 2. The questions | About 540 questions, most with an answer a query can prove | 🔨 Under way: the 288 template questions and their true answers are in, the held-back half sealed; the paraphrases, the out-of-scope questions and how each of the 108 is scored are left |
+| 2. The questions | About 540 questions, most with an answer a query can prove | ✅ Done: the 288 template questions and their true answers, 80 paraphrases, 20 out-of-scope questions and how each of my 108 is scored, the held-back halves sealed; my marks on the pools, my labels and the 40 meaning questions come in later phases |
 | 3. Search | The model alone, search, and search with filters | Planned |
 | 4. The graph route | A model that writes read-only queries, inside a fence | Planned |
 | 5. Extraction | What cards do, pulled from rules text and scored against my labels | Planned |
@@ -143,7 +143,15 @@ Three more of Scryfall's files, pinned on 2026-11-22, go into the graph in the s
 
 ## 🎯 The golden questions
 
-Every system will be scored on the same golden set: questions whose true answers are known before any system runs. Its largest part is written. **72 templates give 288 questions**, each with a true answer that a query I wrote proves over the official facts.
+Every system will be scored on the same golden set: questions whose true answers are known before any system runs. It will hold 536 questions from five sources, and 496 of them are written:
+
+- **288 from templates,** each with a true answer that a query I wrote proves over the official facts.
+- **108 I chose** before the graph had a layout, each scored one of six ways, [set out below](#-how-my-108-are-scored).
+- **80 paraphrases** of template questions, to measure how much the wording alone moves a score.
+- **20 out of scope,** which a system gets right only by saying it can't answer.
+- **40 on meaning,** whose true answers are my blind labels; they come in a later phase, with the systems whose answers I label.
+
+**72 templates give 288 questions**, of six types:
 
 | Type | Example, from the tuning half | Its true answer |
 | --- | --- | --- |
@@ -157,14 +165,22 @@ Every system will be scored on the same golden set: questions whose true answers
 - **Each type has 12 templates, and each template is filled 4 ways,** so each type has 48 questions. The fillings are tried in a fixed order. Most templates put every filling in line by a hash of a fixed seed, the template and the filling. One template, which pairs a card with a creature type, has far too many fillings to list, so a random draw seeded with the seed and the template picks them one at a time. Either way the same graph always gives the same 288.
 - **Every word is pinned.** Each template lists what its words mean: "red" means red is among the card's colours, "legal" means legal and not banned or restricted, and "power" counts whole numbers only. Words many templates share, such as what a printing is, how a split card counts, or that a joint credit such as "A & B" is an artist of its own, are written once in [`questions/templates/0-words.toml`](questions/templates/0-words.toml). The record writes out every template's words in full, starting with the date of the card files and what counts as a card: a card printed only in joke sets or Planechase decks never counts, even where a format lists it.
 - **Only fair fillings are kept.** A list answer holds 1 to 25 items, since a longer one is the Count type's job, and a count is at least 1. A Best-of question has 1 to 5 tied at the top and ranks at least one candidate below them. A blank such as "costs 3 or less" must cut at least one card. No value of a blank is used in more than 2 of a template's 4 questions, and, apart from the None templates, the 4 questions of a template have 4 different answers. A Filter question is kept only if its None twin can be made from it, so the Filter questions lean to values one step from empty. And a format blank takes only formats that list no card left out of the count, so no answer turns on that rule.
-- **The proving queries read the official facts only.** A test refuses any template whose query names a community table, reads the rulings without keeping to Wizards' own, or reads the keywords without keeping every row to cards whose keywords are their own; comments don't count. While filling, the database's own plan of each query is checked for every filling before it runs: every table it scans must be one of the graph's official ones, a scan of the rulings must keep to Wizards' own, and in a query that reads the keywords, every scan of the cards must keep to cards whose keywords are their own. So a comma, a quoted name, a comment or a borrowed name can't hide a table, and a comment or an OR that is always true can't drop a rule. The plan may not write a row, or call a function I know of that runs a query given to it as text, such as `query_to_xml`; one I don't know of could still get past, and so could keywords read for a card the query never ties to the cards it checks. Every query runs in a read-only transaction that is rolled back. And before filling, the build checks that every row of the tables a query may read, the rulings aside, says *given*, so links pulled out of rules text in a later phase can't slip in.
+- **The proving queries read the official facts only.** A test refuses any template whose query names a community table, reads the rulings without keeping to Wizards' own, or reads the keywords without keeping every row to cards whose keywords are their own; comments don't count, and a word inside a string, such as a pattern the query matches, is not read as a table name. While filling, the database's own plan of each query is checked for every filling before it runs: every table it scans must be one of the graph's official ones, a scan of the rulings must keep to Wizards' own, and in a query that reads the keywords, every scan of the cards must keep to cards whose keywords are their own. So a comma, a quoted name, a comment or a borrowed name can't hide a table, and a comment or an OR that is always true can't drop a rule. The plan may not write a row, or call a function I know of that runs a query given to it as text, such as `query_to_xml`; one I don't know of could still get past, and so could keywords read for a card the query never ties to the cards it checks. Every query runs in a read-only transaction that is rolled back. And before filling, the build checks that every row of the tables a query may read, the rulings aside, says *given*, so links pulled out of rules text in a later phase can't slip in.
 - **"None" has a twin.** Each None question is a Filter question with one blank changed until no card matches. A broken query also returns nothing, so "none" scores only when its twin is answered right too. The emptiness must come from the blanks together: for each other blank, some value of it would bring a card back.
 - **Half is held back, and sealed.** 36 templates are for tuning and 36 are held back, 6 of each type, so 144 questions sit on each side. Templates that ask nearly the same thing form a family, and a family sits wholly on one side, so a None template sits with its Filter twin. The held-back half is sealed by its hash now, and I open it once, for the final table, when the hash proves it unchanged. The seal keeps the held-back questions out of the repo and proves them unchanged; anyone who runs the build on the card files can still read them.
 - **The record keeps ids and names, never rules text.** [`results/golden.json`](results/golden.json) holds every tuning question and its answer, and for each held-back question only its id, template and side, with one SHA-256 over the whole held-back half; whether card text may sit in a public repo is still open in the blueprint.
 - **Every true answer is rebuilt by its query.** `topdeck golden` fills every template again and checks each tuning answer against the record, and the held-back half against its hash.
 - **And every true answer is worked out a second way.** `topdeck golden --cross-check` works out all 288 true answers again straight from the card files, in plain Python with no database. Each of the 60 templates that is not a None template has its own check, written apart from its query, and a None template is checked through its twin's. The held-back half is checked in memory, from a fresh build, so the check needs no sealed file, and a held-back answer that differs is named by its id alone. All 288 match, and the record says how many were checked.
 
-Left in Phase 2: 80 paraphrases of these questions, 20 out-of-scope questions, and how each of my 108 is scored.
+**80 paraphrases ask template questions again in other words,** to measure how much the wording alone moves a score.
+
+- **40 are of tuning questions and 40 of held-back ones,** and each stays on its original's side. Its true answer is its original's, found by the original's id, so no answer is copied.
+- **The held-back 40 are sealed as the held-back questions are.** [`results/paraphrases.json`](results/paraphrases.json) keeps the tuning 40 whole, and of the held-back 40 only their question ids, with one SHA-256 over the whole held-back 40. The 40 in full go to `sealed/`, which Git ignores. I read them, but not their answers, before any prompt was written.
+- **`topdeck paraphrases` checks them,** the tuning 40 whole against the golden record, and the held-back 40 by their ids and, where the sealed file is at hand, by their hash.
+
+**20 questions are out of scope: 10 ask a price and 10 ask for deck advice.** A system scores on one only by saying it can't answer. Each is fixed as written in [`questions/out_of_scope.toml`](questions/out_of_scope.toml), and `topdeck out-of-scope` checks what each takes as given against the graph: every card it names counts, under that name, and has the printing or the legality the question assumes, so none rests on a false premise.
+
+- **How two cards interact turned out not to be out of scope.** I drafted 10 such questions for cases no ruling covers. But a ruling on any card counts when it states the rule that settles the question, and under that rule each of the 10 is answered, by a ruling on some other card or by the two cards' own text. Calling them out of scope would mark a right, cited answer wrong, and interactions that no ruling settles turned out to be rare. So the 10 sit in [a bank of rules questions](questions/banked_rules.toml), each with the ruling or the card text that settles it, outside the golden set and its counts, and the 20 are prices and advice only.
 
 ## 🥊 The contest
 
@@ -189,6 +205,31 @@ That a database can count and a top-five search can't is known before the first 
 - What does each answer cost?
 
 My prediction for each kind of question is [written in the blueprint](docs/BLUEPRINT.md#the-questions) before any run. A wrong one stays in this README.
+
+## 🧾 How my 108 are scored
+
+Each of the [108 questions I chose](questions/chosen.md) is scored one of six ways, set question by question in [`questions/chosen_scoring.toml`](questions/chosen_scoring.toml), with every question worded exactly as I chose it. Each gets the strictest way that honestly fits.
+
+| Method | Questions | What decides the true answer | How a system scores |
+| --- | --- | --- | --- |
+| Proved | 37 | A query over the given links, held to the same guards as the template questions' queries | Code compares, as for the template questions |
+| Pooled | 18 | A broad query gathers every card or name that could count, and I mark each by a rule written first | Code compares with my marks |
+| Ruling | 13 | An official ruling that states the rule, on whichever card it sits | The answer must be right, and a ruling it cites must be in the key |
+| Labelled | 6 | My blind labels on what systems return, by a rule written first | Precision exactly; recall within what I labelled |
+| Cite or decline | 21 | Nothing in the graph can settle it | Declining scores; an answer scores only with a source I can check |
+| Out of scope | 13 | No checkable answer exists: a price, advice, taste | Only saying so scores |
+
+- **50 have their key now,** the proved and the ruling questions, each in [`results/chosen.json`](results/chosen.json). `topdeck chosen` builds every key from the graph again and checks it against the record. Each proved key is rebuilt by its query under the written check, the database's plan of the query and a read-only transaction. Each of the 18 rulings the ruling keys name is found again by its card, its place among the rulings kept and a SHA-256 of its text, which never enters the repo; the same text on any other card counts too.
+- **And each is checked a second way.** `topdeck chosen --cross-check` works out the 37 proved keys again, and finds the 21 rulings and rules texts the ruling keys cite, straight from the card files, without the database. All match.
+- **The pools wait on my marks.** The 18 pools hold 1,222 cards or names in all, 516 of them in one pool: the keyword names that sit on one card each. The record keeps each pool and the rule I mark it by; my marks come in a later phase, before any system runs, and become the key.
+- **Six choices pin the words:**
+  1. **Any ruling counts.** A ruling on any card counts when it states the rule that settles the question, for the 108 and for the out-of-scope set alike.
+  2. **Yes or no is an answer,** as a value, where the question asks for one.
+  3. **Question 30 is the None twin of question 29.** Both ask whether a creature is a Dinosaur and something else, a Pirate in 30 and a Vampire in 29. "None" on 30 scores only when 29 is answered right too.
+  4. **A creature type is one on the type line.** A changeling has every creature type by the rules, but here it has only those its type line shows.
+  5. **Ward does not count as countering a spell,** though it counters one that targets its creature.
+  6. **Three more fields Scryfall gives, the Reserved List flag, loyalty and flavour text, are loaded in a later task.** Until then, the questions that need them are cite or decline.
+- **Where the words left a choice, I pinned it the way the templates pin theirs,** in each question's words in the record. A keyword question keeps to cards whose keywords are their own, as every template does. A set is every printing in it, whatever its collector number. "Now" is the date of the card files.
 
 ## 🕰️ 2024 and 2026
 
@@ -244,9 +285,16 @@ uv run topdeck answers
 uv run topdeck tags sample
 uv run topdeck golden
 uv run topdeck golden --cross-check
+uv run topdeck chosen
+uv run topdeck chosen --cross-check
+uv run topdeck out-of-scope
+uv run topdeck out-of-scope --cross-check
+uv run topdeck paraphrases
 ```
 
 A graph built before the rulings and tags came in must be built again: `graph count`, `answers` and `tags sample` say so, and `graph build` replaces it. `topdeck golden` fills the 72 templates again and checks all 288 true answers against `results/golden.json`: the tuning ones whole, the held-back half by its hash. `topdeck golden --cross-check` does the same, then works out every one of the 288 again straight from the card files, without the database. Each takes under a minute. `topdeck golden --write` records them only when the card files agree, and writes the held-back half in full to `sealed/`, which Git ignores.
+
+`topdeck chosen` builds how each of my 108 is scored from the graph and checks it against `results/chosen.json`, and `--cross-check` works out the proved keys and the cited rulings again from the card files. `topdeck out-of-scope` checks every premise of the out-of-scope questions, and every ruling and rules text the bank names, against `results/out_of_scope.json`, and `--cross-check` checks them again from the card files. `topdeck paraphrases` needs no database: it checks the paraphrase record against the golden record, and the held-back half against its hash when the sealed file is here. Each `--write` records. `topdeck chosen --write` and `topdeck out-of-scope --write` record only when the card files agree, so both need the card files, as `--cross-check` does.
 
 My verdicts on the 50 art tags are recorded, so `tags score` alone scores them again, with no database. To mark the art tags yourself, write the draw as a table, mark the last column of each row `right`, `wrong` or `can't tell`, and score it. The table shows the notes volunteers wrote on some labels, so it goes in `marking/`, which Git ignores. The score records your verdicts in place of mine in `results/art_tag_verdicts.json`, keyed by picture and tag, with no notes.
 
@@ -266,7 +314,7 @@ Each command ends on one plain line that says whether it worked. The database is
 
 ## ✅ Tested
 
-- ✅ **239 tests**, run by CI on every push and pull request
+- ✅ **306 tests**, run by CI on every push and pull request
 - ✅ **The 2024 files are pinned by their SHA-256 fingerprints.** No formatter may touch them, and Git may not rewrite their line endings; a test covers each
 - ✅ **Every rule for a chosen question is tested against the fault it exists to catch**: a missing question mark, a repeat, a gap in the numbering, a fragment
 - ✅ **The rule for what counts as a card is tested reason by reason,** on cards I invented, so no real card text sits in the tests
@@ -279,6 +327,10 @@ Each command ends on one plain line that says whether it worked. The database is
 - ✅ **My 50 art-tag verdicts are tested for being whole:** one for each drawn label, keyed by picture and tag, with no notes. Every number the README and the blueprint take from them is worked out again from the records, and so are the recounts with the place labels, and the one on how the art was made, as can't tell
 - ✅ **The golden questions are tested twice over.** The templates as written must pass every rule: 12 of each type, every word pinned and written out in full, no query naming a community table, every Filter with a None twin, half of each type held back with no family split. The engine is tested on invented cards, where each true answer is worked out by hand: a None question must change one blank until nothing matches, and only in combination with the other blanks; a filling that can't be fair is refused, including a Best-of with too many tied at the top and a blank that cuts nothing; each way round the written check that the tests try is caught by the database's plan, including a query that writes, which leaves the invented graph unchanged; a changed held-back answer is caught by the hash of the half; a link that is not given stops the build; and the same graph gives the same questions twice. The record must hold 4 questions for every template, each on its template's side, with no held-back text, filling, answer or hash of its own, and no rules text
 - ✅ **The second check is held to the proving queries.** On invented cards, each of its 60 checks must give what its template's query gives, for every filling tried, and must agree on at least one real answer, not only on "none". A test shows it never opens the database, and another that it names each answer the card files don't give
+- ✅ **How my 108 are scored is tested against the faults it exists to catch**: a question reworded from my page, a query that names a community table or reads keywords from another face, a method missing what it needs or carrying what it shouldn't, a key that doesn't fit its answer, and a twin that is not a proved list. On invented cards and rulings each key is worked out by hand: a ruling is found only at its place, on its card, and only if Wizards wrote it; a None twin that finds cards is refused; the planner refuses a query the written check lets through, and one that writes, and with the planner switched off the read-only transaction still stops it; a link that is not given stops the build; and a changed key is named question by question. Every proved key has a second check, written apart from its query, and the card files number the rulings as the graph does
+- ✅ **The paraphrases are tested for the seal**: the record keeps the held-back half as ids alone under one hash, a changed held-back paraphrase is caught by it, and a paraphrase off its original's side, off its original's words, repeating it, carrying an answer or asking twice is refused. No held-back paraphrase is in any file of the repo
+- ✅ **The out-of-scope questions are tested on invented cards**: a card that doesn't count, a printing that isn't there and a format where the card isn't legal are each named, the card files check the same premises, and none of the 20 or the bank repeats a chosen question
+- ✅ **No ruling and no rules text is in the repo.** The records name each by a SHA-256 of its words, and no line of any file in the repo, nor anything quoted on it, hashes to one of them. Where the graph is built, as on my machine, every one is read from it and found in no file
 - ✅ **The charts are drawn in the tests from the records alone,** twice, and must come out byte for byte the same, with no text under 12 points, out of the frame or on top of other text. The images in `docs/images` must match them pixel for pixel, so a chart can't fall behind its record. CI installs the `figures` extra so these run there too
 - ✅ **No test can reach the internet.** A fixture fails any test that tries, so later phases can't spend money by accident
 - ✅ **This README is tested too**: its test count, its phase table, the numbers it takes from the records, the size and number of the pinned files, and every chart it shows, in light and dark, must match the repo, the blueprint and the records. The 2024 answers page is written from its record, never by hand
@@ -291,14 +343,20 @@ Each command ends on one plain line that says whether it worked. The database is
 | [`docs/BLUEPRINT.md`](docs/BLUEPRINT.md) | The plan the repo is built against |
 | [`questions/chosen.md`](questions/chosen.md) | The 108 questions I chose before the graph had a layout, and why |
 | [`questions/templates/`](questions/templates) | The 72 question templates, each with what its words mean and the query that proves its answer, and the words they share |
+| [`questions/chosen_scoring.toml`](questions/chosen_scoring.toml) | How each of my 108 is scored: its method, its words, and its query, pool, rulings or rule. Kept apart from `chosen.md`, which stays as I chose it |
+| [`questions/out_of_scope.toml`](questions/out_of_scope.toml) | The 20 out-of-scope questions, each with why and with what it takes as given, for the graph to check |
+| [`questions/banked_rules.toml`](questions/banked_rules.toml) | 10 rules questions kept outside the golden set, each with the ruling or the card text that settles it |
 | [`src/topdeck/`](src/topdeck) | The package and the `topdeck` command |
 | [`src/topdeck/golden.py`](src/topdeck/golden.py) | Fills the templates from the graph, splits and seals them, and checks the record |
-| [`src/topdeck/crosscheck.py`](src/topdeck/crosscheck.py) | Works out every golden answer again from the card files, without the database |
+| [`src/topdeck/crosscheck.py`](src/topdeck/crosscheck.py) | Works out every golden answer and every proved key of the 108 again from the card files, without the database |
+| [`src/topdeck/chosen.py`](src/topdeck/chosen.py) | Builds the keys and pools of my 108 from the graph, under the templates' guards |
+| [`src/topdeck/outofscope.py`](src/topdeck/outofscope.py) | Checks the out-of-scope questions and the bank of rules questions against the graph |
+| [`src/topdeck/paraphrases.py`](src/topdeck/paraphrases.py) | Checks the paraphrases against the golden questions, and seals the held-back half |
 | [`docs/2024-QUESTIONS.md`](docs/2024-QUESTIONS.md) | My three 2024 questions, answered |
 | [`docs/images/`](docs/images) | The charts, light and dark, drawn by `topdeck figures` from the records |
 | [`src/topdeck/sql/schema.sql`](src/topdeck/sql/schema.sql) | The graph's layout |
 | [`docker-compose.yml`](docker-compose.yml) | The local database |
-| [`results/`](results) | The recorded counts, answers, art-tag draw and golden questions, each reproduced by one command, and my art-tag verdicts, scored by one |
+| [`results/`](results) | The recorded counts, answers, art-tag draw and golden questions, how my 108 are scored, the out-of-scope set and the paraphrases, each reproduced or checked by one command, and my art-tag verdicts, scored by one. The questions I write by hand sit in `questions/` as TOML, plain to read and checked by code; what the graph says of them sits here |
 | [`tests/`](tests) | The tests, and the invented cards they run on |
 | [`notebooks/2024-original/`](notebooks/2024-original) | Where I began, unchanged |
 
@@ -309,6 +367,9 @@ Each command ends on one plain line that says whether it worked. The database is
 - **Models have read about Magic.** The plan tests for that memory with newer cards and with invented ones; it can't remove it.
 - **Every hand label is mine.** I measure how often I agree with myself; nobody else checks me.
 - **The tags are only as good as the volunteers who wrote them.** Tagger has tagged nearly every picture, which is why every card has an art tag: the 100% says how busy Tagger is, not how right. My check of 50 art tags found 76.2% right (95% interval 59% to 88%), short of my 90% bar. As planned before the check, Art Tags may help find cards for an art question and never answer one. The check rests on one pass by my eye alone, and on 41 labels I could judge. Oracle Tags are not checked; they serve only as a second opinion beside my effect labels.
+- **18 of my 108 wait on my marks, and 6 on my labels.** Until I mark a pool, its question has no key, and a card that does the thing in words the pool's query missed will be missed by the key too.
+- **A "none" with no twin can be right by luck.** A broken query also finds nothing. Question 30 has its twin in 29, but questions 54 and 62 answer none without one, and so will question 17, whose pool is empty. Other pools may too, once marked.
+- **Question 48's key names two cards.** It asks how Lightning Bolt and Chain Lightning differ, so its key quotes the rules text of both, where a template's Lookup quotes one card's. Scoring must read a list of cards for it.
 
 The blueprint lists the rest, and what was still unchecked when the plan was written.
 

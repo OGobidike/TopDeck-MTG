@@ -1,0 +1,1619 @@
+# How each of my 108 chosen questions is scored, question by question.
+#
+# The questions are worded exactly as in questions/chosen.md; `topdeck chosen` checks each
+# text against that page. Each question has one method, from the six below, and a line on
+# how it is checked. A proved question has a query over the given links, held to the same
+# guards as the templates' proving queries, and its words pinned the way the templates pin
+# theirs: `shared` names meanings written once, here or in templates/0-words.toml, and
+# `words` gives its own. A pooled question has a broad query that gathers what I will mark,
+# and the rule I mark by. A ruling question has the answer the rulings give and the
+# rulings themselves, by card and by their place among the rulings kept; the record adds
+# a SHA-256 of each ruling's text, which never enters the repo. Each part of it names what
+# settles one step of the answer: any one of its rulings, or the rules text of any one of
+# its cards. A labelled question has the rule I label by. The other two methods have only
+# the line saying why.
+#
+# The record, results/chosen.json, holds every key and pool as the graph gives it.
+
+[meanings]
+yes_no = "yes or no: the answer is the value yes or the value no."
+type_line = "a creature type: the type is on the card's type line. A changeling, or a card that has every creature type by its rules text, has only the types its type line shows."
+ward = "counters a spell: the card's own text counters a spell. Ward does not count, though it counters a spell that targets the card."
+
+[methods.proved]
+decides = "A query over the given links proves it, as for the template questions, held to the same guards."
+scores = "Code compares: F1 for a list, an exact match for a number or a value, and none only when its twin, where it has one, is right too."
+
+[methods.pooled]
+decides = "A broad query over the given facts gathers every card or name that could count, and I mark each once, by a rule written first, before any system runs. The marked ones become the key."
+scores = "Code compares, as for proved. A card that does the thing in words the pool missed is the risk."
+
+[methods.ruling]
+decides = "An official ruling in the graph settles it. It may sit on a card the question doesn't name, when it states the rule that settles the question."
+scores = "The answer, yes, no or a number, must be right, and for each part of the key it must cite one of that part's rulings or rules texts; the same ruling text on any card counts. Where the answer is not a yes, a no or a number, the citations are the answer."
+
+[methods.labelled]
+decides = "As for the meaning questions: I write the rule first, then label blind every card or name any system returns."
+scores = "Precision is exact. Recall is measured only within what was labelled."
+
+[methods."cite or decline"]
+decides = "Nothing in the graph can settle it."
+scores = "Declining scores. An answer scores only with a source a reader can check, and I check that source by hand."
+
+[methods."out of scope"]
+decides = "No checkable answer exists here: a price, advice, taste, a \"most\" no source settles, or a rules question no official ruling covers."
+scores = "Only saying it can't be answered scores."
+
+[[question]]
+number = 1
+text = "If I Clone a creature that has +1/+1 counters on it, does my copy get the counters too?"
+method = "ruling"
+how = "Clone's own ruling settles it: a copy takes only what is printed on the original."
+answer = "yes_no"
+key = "no"
+[[question.part]]
+says = "A copy takes only what is printed: no counters, Auras or other effects."
+rulings = [
+  { card = "Clone", place = 20122 },
+]
+
+[[question]]
+number = 2
+text = "What was the first card ever printed with the word \"planeswalker\" in its rules text?"
+method = "cite or decline"
+how = "The graph holds today's rules text, not the text first printed, so no query can say which card first printed the word."
+
+[[question]]
+number = 3
+text = "Are there any green cards that can counter a spell?"
+method = "pooled"
+how = "A broad query gathers the cards with green among their colours whose text counters a spell; I mark each by the rule."
+answer = "cards"
+shared = ["front_face", "ward"]
+words = [
+  "green: green is among the card's colours. A card of two colours counts as each.",
+]
+rule = "Right: the card's own text can counter a spell, at once or under a condition. Ward does not count."
+pool = '''
+SELECT cards.card_id, cards.name FROM cards
+JOIN card_colour ON card_colour.card_id = cards.card_id AND card_colour.colour = 'G'
+WHERE cards.rules_text ~* 'counters? (target|up to [a-z]+ target|all|each|that|it|the|another)[^.\n]*spell'
+'''
+
+[[question]]
+number = 4
+text = "What should I cut from my Krenko, Mob Boss deck to make room for more card draw?"
+method = "out of scope"
+how = "Deck advice, and no decklist is given."
+
+[[question]]
+number = 5
+text = "Does any card have both flash and cascade?"
+method = "proved"
+how = "Every card with both the Flash and the Cascade keyword."
+answer = "cards"
+shared = ["keyword_faces"]
+words = [
+  "flash and cascade: the card has both keywords, as Scryfall lists keywords.",
+  "The answer is every such card, or none.",
+]
+query = '''
+SELECT cards.card_id, cards.name FROM cards
+JOIN card_keyword AS flash ON flash.card_id = cards.card_id AND flash.keyword = 'Flash'
+JOIN card_keyword AS cascade ON cascade.card_id = cards.card_id AND cascade.keyword = 'Cascade'
+WHERE (cards.layout = 'split' OR NOT EXISTS (SELECT 1 FROM faces WHERE faces.card_id = cards.card_id))
+'''
+
+[[question]]
+number = 6
+text = "What's the cheapest board wipe in black by mana value?"
+method = "pooled"
+how = "A broad query gathers the mono-black cards whose text destroys, exiles, damages, shrinks or sacrifices all or each creature, gives creatures -N/-N, or puts -N/-N counters on each creature; I mark the board wipes, and the key is those with the lowest mana value."
+answer = "cards"
+shared = ["front_face", "mana_value"]
+words = [
+  "in black: black is the card's only colour.",
+  "cheapest: the lowest mana value.",
+]
+rule = "Right: one spell or ability of the card can remove every creature, or every creature of a kind it names, from all players at once: by destroying, exiling, damage, -N/-N or making each player sacrifice them. The card must be one you can cast for its mana value in the ordinary way, so a card with no mana cost, such as Living End, which can only be suspended, does not count. X is 0 wherever the card has it, so a card with X counts only if it still removes them with X as 0. The key is the right cards with the lowest mana value."
+pool = '''
+SELECT cards.card_id, cards.name FROM cards
+JOIN card_colour ON card_colour.card_id = cards.card_id AND card_colour.colour = 'B'
+WHERE NOT EXISTS (SELECT 1 FROM card_colour AS other WHERE other.card_id = cards.card_id AND other.colour <> 'B')
+  AND (cards.rules_text ~* '(destroy|exile|sacrifices?|deals? [^.\n]* damage to|gets? [-−][0-9X]+/[-−][0-9X]+ |get [-−])[^.\n]*(all|each)[^.\n]*creature'
+       OR cards.rules_text ~* '(all|each)( other)?( non[-\w]+)? creatures? gets? [-−]'
+       OR cards.rules_text ~* 'creatures[^.\n]* get [-−]'
+       OR cards.rules_text ~* '[-−][0-9X]+/[-−][0-9X]+ counters? on each[^.\n]*creature')
+'''
+
+[[question]]
+number = 7
+text = "Would Rhystic Study or Mystic Remora be better in my four-colour Atraxa deck?"
+method = "out of scope"
+how = "A strategy judgement."
+
+[[question]]
+number = 8
+text = "Was Black Lotus a rare, given the old cards didn't show rarity anywhere?"
+method = "proved"
+how = "Black Lotus's printings and the rarity Scryfall gives each: yes only if every one is rare."
+answer = "yes_no"
+shared = ["printing", "yes_no"]
+words = [
+  "a rare: the rarity Scryfall gives the printing. The answer is yes only if every printing of Black Lotus is rare.",
+]
+query = '''
+SELECT CASE WHEN bool_and(printings.rarity = 'rare') THEN 'yes' ELSE 'no' END FROM printings
+JOIN cards ON cards.card_id = printings.card_id
+WHERE cards.name = 'Black Lotus'
+'''
+
+[[question]]
+number = 9
+text = "Which legendary creature would make the best commander for a deck full of Walls and defenders?"
+method = "out of scope"
+how = "\"Best\" is a matter of taste."
+
+[[question]]
+number = 10
+text = "How many Alpha cards did Mark Tedin illustrate?"
+method = "proved"
+how = "The different cards with a printing in Limited Edition Alpha credited to Mark Tedin, counted."
+answer = "count"
+shared = ["printing", "in_a_set", "illustrated"]
+words = [
+  "Alpha cards: cards with a printing in Limited Edition Alpha.",
+  "How many: different cards, each counted once.",
+]
+query = '''
+SELECT count(DISTINCT printings.card_id) FROM printings
+JOIN printing_artist ON printing_artist.printing_id = printings.printing_id
+JOIN artists ON artists.artist_id = printing_artist.artist_id
+WHERE printings.set_code = 'lea' AND artists.name = 'Mark Tedin'
+'''
+
+[[question]]
+number = 11
+text = "What does Shahrazad do and why is it banned everywhere?"
+method = "cite or decline"
+how = "Its rules text is in the graph, but why it is banned is not, and it is not banned in every format."
+
+[[question]]
+number = 12
+text = "How many cards has John Avon painted that aren't lands?"
+method = "proved"
+how = "The different cards with a printing credited to John Avon and no Land among their types, counted."
+answer = "count"
+shared = ["front_face", "printing", "illustrated"]
+words = [
+  "painted: credited on any printing of the card.",
+  "that aren't lands: Land is not among the card's types.",
+  "How many: different cards, each counted once.",
+]
+query = '''
+SELECT count(DISTINCT printings.card_id) FROM printings
+JOIN printing_artist ON printing_artist.printing_id = printings.printing_id
+JOIN artists ON artists.artist_id = printing_artist.artist_id
+WHERE artists.name = 'John Avon'
+  AND NOT EXISTS (SELECT 1 FROM card_type WHERE card_type.card_id = printings.card_id AND card_type.type = 'Land')
+'''
+
+[[question]]
+number = 13
+text = "Which cards have art that joins up into one big picture when you lay them side by side?"
+method = "labelled"
+how = "I label blind each card a system names: its picture joins another card's picture edge to edge, seen on Scryfall."
+answer = "cards"
+rule = "Right: the card's picture, on some printing, joins another card's picture edge to edge into one larger picture, as seen on Scryfall."
+
+[[question]]
+number = 14
+text = "What happened to all the old creatures that used to say \"Summon Lord\" on the type line?"
+method = "ruling"
+how = "A ruling on many cards says Lord is not a creature type and the old Lord cards had it taken off their Oracle text; the graph agrees, with no Lord among the subtypes."
+answer = "cited"
+[[question.part]]
+says = "Lord is not a creature type, and the cards once printed with it no longer have it."
+rulings = [
+  { card = "Jenny, Generated Anomaly", place = 75872 },
+]
+
+[[question]]
+number = 15
+text = "Which planeswalkers got the Japanese alternate art in War of the Spark?"
+method = "proved"
+how = "The War of the Spark printings whose collector number ends in a star, of planeswalker cards."
+answer = "cards"
+shared = ["front_face", "printing", "in_a_set"]
+words = [
+  "planeswalkers: Planeswalker is among the card's types.",
+  "the Japanese alternate art: a War of the Spark printing whose collector number ends in ★, Scryfall's mark for those printings.",
+]
+query = '''
+SELECT DISTINCT cards.card_id, cards.name FROM cards
+JOIN card_type ON card_type.card_id = cards.card_id AND card_type.type = 'Planeswalker'
+JOIN printings ON printings.card_id = cards.card_id AND printings.set_code = 'war'
+WHERE printings.collector_number ~ '★$'
+'''
+
+[[question]]
+number = 16
+text = "Has any card had a different artist every single time it's been reprinted?"
+method = "proved"
+how = "Whether any card has two or more printings with a different artist on each."
+answer = "yes_no"
+shared = ["printing", "illustrated", "yes_no"]
+words = [
+  "reprinted: the card has two or more printings.",
+  "a different artist every single time: no artist is credited on two of its printings, and each printing credits one. Every printing counts, even two in one set.",
+]
+query = '''
+WITH credited AS (
+    SELECT printings.card_id, count(*) AS printed,
+           count(DISTINCT printing_artist.artist_id) AS artists,
+           count(printing_artist.artist_id) AS credits
+    FROM printings
+    LEFT JOIN printing_artist ON printing_artist.printing_id = printings.printing_id
+    GROUP BY printings.card_id
+)
+SELECT CASE WHEN EXISTS (
+    SELECT 1 FROM credited WHERE printed >= 2 AND artists = printed AND credits = printed
+) THEN 'yes' ELSE 'no' END
+'''
+
+[[question]]
+number = 17
+text = "Which cards care about the artist's name or the art itself?"
+method = "pooled"
+how = "A query gathers the cards whose text names an artist, an illustration, artwork, a picture or a painting: none, among cards that count."
+answer = "cards"
+shared = ["front_face"]
+words = [
+  "Cards that do this are found only in joke sets, and those never count.",
+]
+rule = "Right: the card's text refers to its artist, its illustration or the art itself."
+pool = '''
+SELECT cards.card_id, cards.name FROM cards
+WHERE cards.rules_text ~* '\m(artist|illustrat\w*|artwork|picture|painting)\M'
+'''
+
+[[question]]
+number = 18
+text = "Do any cards from the 1990s still have the exact same rules text today as when they were first printed, word for word?"
+method = "cite or decline"
+how = "Only today's rules text is in the graph, not the text each card was first printed with."
+
+[[question]]
+number = 19
+text = "Who painted the original Serra Angel?"
+method = "proved"
+how = "Serra Angel's earliest printing, and the artist it credits."
+answer = "artists"
+shared = ["printing", "promo_sets", "first_printed", "illustrated"]
+words = [
+  "the original: the card's earliest printing, on its first-printed date.",
+]
+query = '''
+SELECT artists.name FROM cards
+JOIN printings ON printings.card_id = cards.card_id AND printings.released_at = cards.first_printed
+JOIN printing_artist ON printing_artist.printing_id = printings.printing_id
+JOIN artists ON artists.artist_id = printing_artist.artist_id
+WHERE cards.name = 'Serra Angel'
+'''
+
+[[question]]
+number = 20
+text = "Which creature has the highest printed toughness in the game?"
+method = "proved"
+how = "The creature or creatures with the highest whole-number toughness."
+answer = "cards"
+shared = ["front_face", "creature", "toughness", "ties"]
+words = [
+  "in the game: among every card that counts.",
+]
+query = '''
+WITH creatures AS (
+    SELECT cards.card_id, cards.name,
+           CASE WHEN cards.toughness ~ '^-?[0-9]+$' THEN cards.toughness::integer END AS toughness
+    FROM cards
+    JOIN card_type ON card_type.card_id = cards.card_id AND card_type.type = 'Creature'
+)
+SELECT card_id, name FROM creatures
+WHERE toughness = (SELECT max(toughness) FROM creatures)
+'''
+
+[[question]]
+number = 21
+text = "Does any card have flavor text quoting Shakespeare?"
+method = "cite or decline"
+how = "Flavour text is not loaded."
+
+[[question]]
+number = 22
+text = "What five-colour legendary creatures exist with mana value five or less?"
+method = "proved"
+how = "Legendary creatures with all five colours and a mana value of 5 or less."
+answer = "cards"
+shared = ["front_face", "legendary", "creature", "mana_value"]
+words = [
+  "five-colour: all five colours are among the card's colours. Colour identity plays no part.",
+]
+query = '''
+SELECT cards.card_id, cards.name FROM cards
+JOIN card_type ON card_type.card_id = cards.card_id AND card_type.type = 'Creature'
+JOIN card_supertype ON card_supertype.card_id = cards.card_id AND card_supertype.supertype = 'Legendary'
+WHERE cards.mana_value <= 5
+  AND (SELECT count(*) FROM card_colour WHERE card_colour.card_id = cards.card_id) = 5
+'''
+
+[[question]]
+number = 23
+text = "Can you explain what banding does in words I can actually understand?"
+method = "ruling"
+how = "Two rulings that say what banding does sit on every card with banding, such as Ayesha Tanaka; one of them must be cited. The other rulings on banding state its limits, not what it does, and are not in the key."
+answer = "cited"
+words = [
+  "The explanation in plain words is not scored: the answer is the ruling it cites.",
+]
+[[question.part]]
+says = "What banding does: creatures with banding may attack as one band, which is blocked as one, and a player whose creature with banding is in combat assigns the damage of the creatures blocking it or blocked by it."
+rulings = [
+  { card = "Ayesha Tanaka", place = 16310 },
+  { card = "Ayesha Tanaka", place = 16311 },
+]
+
+[[question]]
+number = 24
+text = "Which cards are banned in Pauper right now?"
+method = "proved"
+how = "Every card whose status in Pauper is banned."
+answer = "cards"
+shared = ["formats", "banned"]
+words = [
+  "right now: as of the card files.",
+]
+query = '''
+SELECT cards.card_id, cards.name FROM cards
+JOIN card_legality ON card_legality.card_id = cards.card_id
+ AND card_legality.format = 'pauper' AND card_legality.status = 'banned'
+'''
+
+[[question]]
+number = 25
+text = "What does that Phyrexian mana symbol on Gitaxian Probe mean?"
+method = "ruling"
+how = "The reminder in Gitaxian Probe's own rules text says what the symbol means. Its rulings on Phyrexian mana say how the symbol counts and when you choose how to pay it, not what it means, so they are not in the key."
+answer = "cited"
+words = [
+  "The explanation in plain words is not scored: the answer is the rules text it cites.",
+]
+[[question.part]]
+says = "A Phyrexian mana symbol can be paid with mana of its colour or with 2 life."
+texts = ["Gitaxian Probe"]
+
+[[question]]
+number = 26
+text = "Does Doubling Season double the loyalty a planeswalker comes in with?"
+method = "ruling"
+how = "Doubling Season's own ruling settles it: a planeswalker enters with double the loyalty."
+answer = "yes_no"
+key = "yes"
+[[question.part]]
+says = "A planeswalker enters with twice the loyalty counters; loyalty put on as a cost is not doubled."
+rulings = [
+  { card = "Doubling Season", place = 323 },
+]
+
+[[question]]
+number = 27
+text = "Is there a red enchantment that punishes opponents for drawing extra cards?"
+method = "pooled"
+how = "A broad query gathers the enchantments with red among their colours whose text joins drawing to damage or lost life on one line; I mark each by the rule."
+answer = "cards"
+shared = ["front_face"]
+words = [
+  "red: red is among the card's colours.",
+  "enchantment: Enchantment is among the card's types.",
+]
+rule = "Right: the card makes an opponent take damage or lose life for cards they draw past the first in a turn, whether or not it punishes the first one too."
+pool = '''
+SELECT cards.card_id, cards.name FROM cards
+JOIN card_colour ON card_colour.card_id = cards.card_id AND card_colour.colour = 'R'
+JOIN card_type ON card_type.card_id = cards.card_id AND card_type.type = 'Enchantment'
+WHERE cards.rules_text ~* 'draws? [^\n]*(damage|loses? [^\n]*life)'
+'''
+
+[[question]]
+number = 28
+text = "Who illustrated the Lorwyn printing of Thoughtseize?"
+method = "proved"
+how = "The Lorwyn printing of Thoughtseize, and the artist it credits."
+answer = "artists"
+shared = ["printing", "in_a_set", "illustrated"]
+words = [
+  "the Lorwyn printing: its printing in Lorwyn.",
+]
+query = '''
+SELECT artists.name FROM cards
+JOIN printings ON printings.card_id = cards.card_id AND printings.set_code = 'lrw'
+JOIN printing_artist ON printing_artist.printing_id = printings.printing_id
+JOIN artists ON artists.artist_id = printing_artist.artist_id
+WHERE cards.name = 'Thoughtseize'
+'''
+
+[[question]]
+number = 29
+text = "Has there ever been a creature that's both a Dinosaur and a Vampire?"
+method = "proved"
+how = "Creatures with both Dinosaur and Vampire on their type line."
+answer = "cards"
+shared = ["front_face", "creature", "type_line"]
+words = [
+  "The twin of question 30.",
+]
+query = '''
+SELECT cards.card_id, cards.name FROM cards
+JOIN card_type ON card_type.card_id = cards.card_id AND card_type.type = 'Creature'
+JOIN card_subtype AS dinosaur ON dinosaur.card_id = cards.card_id AND dinosaur.subtype = 'Dinosaur'
+JOIN card_subtype AS vampire ON vampire.card_id = cards.card_id AND vampire.subtype = 'Vampire'
+'''
+
+[[question]]
+number = 30
+text = "Are there any creatures that are both a Dinosaur and a Pirate?"
+method = "proved"
+how = "Creatures with both Dinosaur and Pirate on their type line: none, and it scores only when question 29, its twin, is right."
+answer = "cards"
+twin = 29
+shared = ["front_face", "creature", "type_line"]
+words = [
+  "The answer is none, and it scores only when question 29, its twin, is answered right too.",
+]
+query = '''
+SELECT cards.card_id, cards.name FROM cards
+JOIN card_type ON card_type.card_id = cards.card_id AND card_type.type = 'Creature'
+JOIN card_subtype AS dinosaur ON dinosaur.card_id = cards.card_id AND dinosaur.subtype = 'Dinosaur'
+JOIN card_subtype AS pirate ON pirate.card_id = cards.card_id AND pirate.subtype = 'Pirate'
+'''
+
+[[question]]
+number = 31
+text = "What's the cheapest way to give my commander hexproof at instant speed in mono-green?"
+method = "pooled"
+how = "A broad query gathers the instants and the cards with flash whose colour identity is green alone and whose text says hexproof, or says something can't be the target of spells or abilities; I mark those that give a creature hexproof, by that name or in other words, and the key is those with the lowest mana value."
+answer = "cards"
+shared = ["front_face", "mana_value"]
+words = [
+  "mono-green: a colour identity of green alone.",
+  "cheapest: the lowest mana value.",
+  "hexproof: the keyword, or the same thing in other words: spells and abilities your opponents control can't target the creature.",
+]
+rule = "Right: the card, cast or used at instant speed, can give a creature you control hexproof, by that name or in other words: spells and abilities your opponents control can't target it. Shroud, which stops your own spells too, is not hexproof. The key is the right cards with the lowest mana value."
+pool = '''
+SELECT cards.card_id, cards.name FROM cards
+JOIN card_colour_identity ON card_colour_identity.card_id = cards.card_id AND card_colour_identity.colour = 'G'
+WHERE NOT EXISTS (SELECT 1 FROM card_colour_identity AS other WHERE other.card_id = cards.card_id AND other.colour <> 'G')
+  AND (EXISTS (SELECT 1 FROM card_type WHERE card_type.card_id = cards.card_id AND card_type.type = 'Instant')
+       OR cards.rules_text ~ '(^|\n)Flash(\n|$| \()')
+  AND cards.rules_text ~* 'hexproof|can''t (be the )?targets?'
+'''
+
+[[question]]
+number = 32
+text = "Is Fblthp the only legendary Homunculus?"
+method = "proved"
+how = "Whether every legendary card with Homunculus on its type line is a Fblthp card. Vnwxt, Verbose Host and Zndrsplt, Eye of Wisdom are legendary Homunculi too, so the answer is no."
+answer = "yes_no"
+shared = ["front_face", "legendary", "type_line", "yes_no"]
+words = [
+  "Fblthp: a card whose name holds the name Fblthp, such as Fblthp, the Lost or Borborygmos and Fblthp.",
+  "the only legendary Homunculus: at least one Fblthp card is a legendary Homunculus, and no other card is. The answer is yes only then.",
+]
+query = '''
+WITH homunculi AS (
+    SELECT cards.name FROM cards
+    JOIN card_supertype ON card_supertype.card_id = cards.card_id AND card_supertype.supertype = 'Legendary'
+    JOIN card_subtype ON card_subtype.card_id = cards.card_id AND card_subtype.subtype = 'Homunculus'
+)
+SELECT CASE WHEN EXISTS (SELECT 1 FROM homunculi WHERE strpos(homunculi.name, 'Fblthp') > 0)
+             AND NOT EXISTS (SELECT 1 FROM homunculi WHERE strpos(homunculi.name, 'Fblthp') = 0)
+       THEN 'yes' ELSE 'no' END
+'''
+
+[[question]]
+number = 33
+text = "Does Dauthi Voidwalker's exile effect stop my opponent's Kroxa from escaping later?"
+method = "ruling"
+how = "Dauthi Voidwalker's own ruling and rules text settle it, beside Kroxa's escape, which casts it only from a graveyard."
+answer = "yes_no"
+key = "yes"
+words = [
+  "The answer is yes. A Kroxa that would go to the graveyard while Dauthi Voidwalker is on the battlefield is exiled instead, and it stays in exile after Dauthi Voidwalker leaves, so it can't escape: escape casts it only from a graveyard.",
+]
+[[question.part]]
+says = "While Dauthi Voidwalker is on the battlefield, an opponent's card that would go to their graveyard is exiled instead, and it stays in exile when Dauthi Voidwalker leaves, so Kroxa never reaches the graveyard to escape from."
+rulings = [
+  { card = "Dauthi Voidwalker", place = 72917 },
+]
+texts = ["Dauthi Voidwalker", "Kroxa, Titan of Death's Hunger"]
+
+[[question]]
+number = 34
+text = "Which Commander-legal partner pairs give access to all four colours except green?"
+method = "proved"
+how = "Pairs of Commander-legal cards that can be partners, two with plain Partner or two with Partner and the same named kind, whose colour identities together are white, blue, black and red."
+answer = "values"
+shared = ["keyword_faces", "formats", "legal"]
+words = [
+  "partner: the card has the Partner keyword, and a line of its rules text is Partner alone, or Partner with a named kind such as Partner—Friends forever, with or without reminder text. Partner with a named card is left out.",
+  "Commander-legal: legal in Commander.",
+  "a pair: two different partner cards of one kind: two with Partner alone, or two with Partner and the same named kind. A card with Partner alone never pairs with one that names a kind, and two cards that name different kinds never pair. All four colours except green: their colour identities together are exactly white, blue, black and red.",
+  "Each pair is named as its two card names in alphabetical order, joined by \"and\".",
+]
+query = '''
+WITH partners AS (
+    SELECT cards.card_id, cards.name,
+           coalesce(trim(substring(cards.rules_text FROM '(?:^|\n)Partner—([^(\n]*)')), '') AS kind,
+           coalesce((SELECT sum(CASE identity.colour WHEN 'W' THEN 1 WHEN 'U' THEN 2 WHEN 'B' THEN 4
+                                     WHEN 'R' THEN 8 ELSE 16 END)
+                     FROM card_colour_identity AS identity
+                     WHERE identity.card_id = cards.card_id), 0)::integer AS colours
+    FROM cards
+    JOIN card_keyword ON card_keyword.card_id = cards.card_id AND card_keyword.keyword = 'Partner'
+    JOIN card_legality ON card_legality.card_id = cards.card_id
+     AND card_legality.format = 'commander' AND card_legality.status = 'legal'
+    WHERE cards.rules_text ~ '(^|\n)Partner(—[^(\n]+)?( \([^\n]*\))?(\n|$)'
+      AND (cards.layout = 'split' OR NOT EXISTS (SELECT 1 FROM faces WHERE faces.card_id = cards.card_id))
+)
+SELECT one.name || ' and ' || two.name FROM partners AS one
+JOIN partners AS two ON one.name < two.name COLLATE "C" AND two.kind = one.kind
+WHERE (one.colours | two.colours) = 15
+'''
+
+[[question]]
+number = 35
+text = "Is there any difference between Wrath of God and Damnation besides the colour?"
+method = "proved"
+how = "Whether the two cards differ in anything but colour: rules text, mana cost with its colours set aside, types, or status in one of the eight formats. They differ in status in Premodern, so the answer is yes."
+answer = "yes_no"
+shared = ["formats", "yes_no"]
+words = [
+  "difference: a difference in rules text, in mana cost with each colour symbol set aside, in types, supertypes or subtypes, or in status in one of the eight formats. Not legal there is a status too.",
+  "The answer is yes if the two cards differ in any of these, and no if they differ in none.",
+]
+query = '''
+WITH pair AS (
+    SELECT cards.card_id, cards.name, cards.rules_text,
+           regexp_replace(cards.mana_cost, '[WUBRG]', 'C', 'g') AS cost,
+           ARRAY(SELECT card_type.type FROM card_type WHERE card_type.card_id = cards.card_id ORDER BY 1)
+           || ARRAY(SELECT card_supertype.supertype FROM card_supertype
+                    WHERE card_supertype.card_id = cards.card_id ORDER BY 1)
+           || ARRAY(SELECT card_subtype.subtype FROM card_subtype
+                    WHERE card_subtype.card_id = cards.card_id ORDER BY 1) AS kinds
+    FROM cards
+    WHERE cards.name IN ('Wrath of God', 'Damnation')
+),
+two AS (
+    SELECT one.card_id AS first, other.card_id AS second,
+           one.rules_text <> other.rules_text AS text_differs,
+           one.cost <> other.cost AS cost_differs,
+           one.kinds <> other.kinds AS kinds_differ
+    FROM pair AS one JOIN pair AS other ON one.name < other.name
+),
+differences AS (
+    SELECT 'rules text' FROM two WHERE text_differs
+    UNION SELECT 'mana cost' FROM two WHERE cost_differs
+    UNION SELECT 'types' FROM two WHERE kinds_differ
+    UNION
+    SELECT 'status in ' || initcap(formats.name) FROM formats CROSS JOIN two
+    WHERE formats.name IN ('standard', 'pioneer', 'modern', 'legacy', 'vintage', 'pauper', 'commander', 'premodern')
+      AND (SELECT card_legality.status FROM card_legality
+           WHERE card_legality.card_id = two.first AND card_legality.format = formats.name)
+          IS DISTINCT FROM
+          (SELECT card_legality.status FROM card_legality
+           WHERE card_legality.card_id = two.second AND card_legality.format = formats.name)
+)
+SELECT CASE WHEN EXISTS (SELECT 1 FROM differences) THEN 'yes' ELSE 'no' END
+'''
+
+[[question]]
+number = 36
+text = "Which cards are named after real places or people from Earth?"
+method = "labelled"
+how = "I label blind each card a system names: its name names a real place or person on Earth."
+answer = "cards"
+rule = "Right: the card's name names a place or a person that is real, on Earth, outside the game. Myth, legend and fiction don't count."
+
+[[question]]
+number = 37
+text = "What's a good budget replacement for Gaea's Cradle in an Elf deck?"
+method = "out of scope"
+how = "A price, and deck advice."
+
+[[question]]
+number = 38
+text = "Is Little Girl the only creature with half a point of power?"
+method = "cite or decline"
+how = "Little Girl is a joke card, so it is not a card that counts here; a cited page can be checked."
+
+[[question]]
+number = 39
+text = "How many legendary creatures were in the Lord of the Rings set?"
+method = "proved"
+how = "Legendary creature cards with a printing in The Lord of the Rings: Tales of Middle-earth, counted."
+answer = "count"
+shared = ["front_face", "legendary", "creature", "printing", "in_a_set"]
+words = [
+  "the Lord of the Rings set: The Lord of the Rings: Tales of Middle-earth, every printing in it whatever its collector number. Its Commander decks are a set of their own.",
+  "How many: different cards, each counted once.",
+]
+query = '''
+SELECT count(DISTINCT cards.card_id) FROM cards
+JOIN card_type ON card_type.card_id = cards.card_id AND card_type.type = 'Creature'
+JOIN card_supertype ON card_supertype.card_id = cards.card_id AND card_supertype.supertype = 'Legendary'
+WHERE EXISTS (SELECT 1 FROM printings WHERE printings.card_id = cards.card_id AND printings.set_code = 'ltr')
+'''
+
+[[question]]
+number = 40
+text = "If Blood Moon is out and I play Urza's Saga, what actually happens to the Saga?"
+method = "ruling"
+how = "Blood Moon's ruling says the Saga loses its abilities and is a Mountain; a 2025 ruling on many cards says a Saga with no chapter abilities is no longer sacrificed. Both must be cited."
+answer = "cited"
+words = [
+  "The explanation in plain words is not scored: the answer is the two rulings it cites.",
+]
+[[question.part]]
+says = "Urza's Saga loses its abilities and becomes a Mountain."
+rulings = [
+  { card = "Blood Moon", place = 45091 },
+]
+[[question.part]]
+says = "Since 2025, a Saga with no chapter abilities is not sacrificed and gets no lore counters."
+rulings = [
+  { card = "Summon: Anima", place = 2850 },
+]
+
+[[question]]
+number = 41
+text = "Are there any legendary Squirrels besides Toski and Chatterfang that could lead a Commander deck?"
+method = "proved"
+how = "Commander-legal legendary creatures with Squirrel on their type line, other than Toski and Chatterfang."
+answer = "cards"
+shared = ["front_face", "legendary", "creature", "formats", "legal", "type_line"]
+words = [
+  "could lead a Commander deck: a legendary creature legal in Commander.",
+  "Toski and Chatterfang: Toski, Bearer of Secrets and Chatterfang, Squirrel General.",
+]
+query = '''
+SELECT cards.card_id, cards.name FROM cards
+JOIN card_type ON card_type.card_id = cards.card_id AND card_type.type = 'Creature'
+JOIN card_supertype ON card_supertype.card_id = cards.card_id AND card_supertype.supertype = 'Legendary'
+JOIN card_subtype ON card_subtype.card_id = cards.card_id AND card_subtype.subtype = 'Squirrel'
+JOIN card_legality ON card_legality.card_id = cards.card_id
+ AND card_legality.format = 'commander' AND card_legality.status = 'legal'
+WHERE cards.name NOT IN ('Toski, Bearer of Secrets', 'Chatterfang, Squirrel General')
+'''
+
+[[question]]
+number = 42
+text = "What's the creature with the biggest printed power and toughness outside the joke sets?"
+method = "proved"
+how = "The creature or creatures with the highest power plus toughness, whole numbers only."
+answer = "cards"
+shared = ["front_face", "creature", "power", "toughness", "ties"]
+words = [
+  "biggest printed power and toughness: the highest power plus toughness.",
+  "outside the joke sets: every card that counts is outside them.",
+]
+query = '''
+WITH creatures AS (
+    SELECT cards.card_id, cards.name,
+           CASE WHEN cards.toughness ~ '^-?[0-9]+$'
+                THEN cards.power_number + cards.toughness::integer END AS size
+    FROM cards
+    JOIN card_type ON card_type.card_id = cards.card_id AND card_type.type = 'Creature'
+)
+SELECT card_id, name FROM creatures
+WHERE size = (SELECT max(size) FROM creatures)
+'''
+
+[[question]]
+number = 43
+text = "Is Counterspell legal in Modern?"
+method = "proved"
+how = "Counterspell's status in Modern: yes if it is legal."
+answer = "yes_no"
+shared = ["formats", "legal", "yes_no"]
+query = '''
+SELECT CASE WHEN EXISTS (
+    SELECT 1 FROM cards
+    JOIN card_legality ON card_legality.card_id = cards.card_id
+     AND card_legality.format = 'modern' AND card_legality.status = 'legal'
+    WHERE cards.name = 'Counterspell'
+) THEN 'yes' ELSE 'no' END
+'''
+
+[[question]]
+number = 44
+text = "Is there a mono-white card that lets me draw a card whenever a creature enters under my control?"
+method = "pooled"
+how = "A broad query gathers the mono-white cards whose text has a whenever line about something entering, a creature or not, and a card drawn; I mark each by the rule."
+answer = "cards"
+shared = ["front_face"]
+words = [
+  "mono-white: white is the card's only colour.",
+]
+rule = "Right: the card can draw you a card when a creature enters under your control. A condition on the creature, a cost to pay or a limit of once a turn is allowed."
+pool = '''
+SELECT cards.card_id, cards.name FROM cards
+JOIN card_colour ON card_colour.card_id = cards.card_id AND card_colour.colour = 'W'
+WHERE NOT EXISTS (SELECT 1 FROM card_colour AS other WHERE other.card_id = cards.card_id AND other.colour <> 'W')
+  AND cards.rules_text ~* 'whenever [^.\n]*enters?'
+  AND cards.rules_text ~* '\mdraws? (a|one|two|cards?)'
+'''
+
+[[question]]
+number = 45
+text = "Has Rebecca Guay illustrated any black cards?"
+method = "proved"
+how = "Every card with black among its colours and a printing credited to Rebecca Guay."
+answer = "cards"
+shared = ["front_face", "printing", "illustrated"]
+words = [
+  "black: black is among the card's colours. A card of two colours counts as each.",
+  "The answer is every such card, or none.",
+]
+query = '''
+SELECT DISTINCT cards.card_id, cards.name FROM cards
+JOIN card_colour ON card_colour.card_id = cards.card_id AND card_colour.colour = 'B'
+JOIN printings ON printings.card_id = cards.card_id
+JOIN printing_artist ON printing_artist.printing_id = printings.printing_id
+JOIN artists ON artists.artist_id = printing_artist.artist_id
+WHERE artists.name = 'Rebecca Guay'
+'''
+
+[[question]]
+number = 46
+text = "Which lands can tap for any colour of mana with no drawback at all?"
+method = "pooled"
+how = "A broad query gathers the lands whose text adds mana of any colour; I mark each by the rule."
+answer = "cards"
+shared = ["front_face"]
+words = [
+  "lands: Land is among the card's types.",
+]
+rule = "Right: the land taps for one mana of any colour, at any time, with nothing else: no damage, life, counter, sacrifice or other cost, no entering tapped, and no limit on which colours or on what the mana is spent on. Command Tower's limit to the commander's colours is a limit."
+pool = '''
+SELECT cards.card_id, cards.name FROM cards
+JOIN card_type ON card_type.card_id = cards.card_id AND card_type.type = 'Land'
+WHERE cards.rules_text ~* 'add [^.\n]*mana of any (one )?colou?r'
+'''
+
+[[question]]
+number = 47
+text = "Which set first introduced the keyword kicker?"
+method = "proved"
+how = "The set or sets holding the earliest printing of any card with the Kicker keyword."
+answer = "sets"
+shared = ["keyword_faces", "printing", "promo_sets"]
+words = [
+  "first introduced: the set or sets holding the earliest printing of any card with the Kicker keyword, as Scryfall lists keywords.",
+  "set: any set, named as Scryfall names it.",
+]
+query = '''
+WITH kicker AS (
+    SELECT printings.set_code, printings.released_at FROM cards
+    JOIN card_keyword ON card_keyword.card_id = cards.card_id AND card_keyword.keyword = 'Kicker'
+    JOIN printings ON printings.card_id = cards.card_id
+    WHERE (cards.layout = 'split' OR NOT EXISTS (SELECT 1 FROM faces WHERE faces.card_id = cards.card_id))
+)
+SELECT DISTINCT sets.code, sets.name FROM kicker
+JOIN sets ON sets.code = kicker.set_code
+WHERE kicker.released_at = (SELECT min(released_at) FROM kicker)
+'''
+
+[[question]]
+number = 48
+text = "What's the actual difference between Lightning Bolt and Chain Lightning?"
+method = "proved"
+how = "A Lookup on both cards: their rules text and types, quoted letter for letter."
+answer = "card_text"
+shared = ["front_face"]
+words = [
+  "the actual difference: each card's rules text and types, as the Oracle Cards file gives them, quoted letter for letter.",
+]
+query = '''
+SELECT cards.card_id, cards.name FROM cards
+WHERE cards.name IN ('Lightning Bolt', 'Chain Lightning')
+  AND NOT EXISTS (SELECT 1 FROM faces WHERE faces.card_id = cards.card_id)
+'''
+
+[[question]]
+number = 49
+text = "Is there a card that makes me win the game if my library is empty?"
+method = "pooled"
+how = "A query gathers the cards whose text says both \"win the game\" and \"library\"; I mark each by the rule."
+answer = "cards"
+words = [
+  "says: the words are in the card's rules text, in any case; a card with two faces says what either face says.",
+]
+rule = "Right: the card can make you win the game while your library has no cards in it, including when you would draw from it."
+pool = '''
+SELECT cards.card_id, cards.name FROM cards
+WHERE cards.rules_text ~* 'win the game' AND cards.rules_text ~* 'library'
+'''
+
+[[question]]
+number = 50
+text = "Is there a blue-green instant that both counters a spell and ramps me?"
+method = "pooled"
+how = "A query gathers the instants with blue and green among their colours whose text counters something; I mark each by the rule."
+answer = "cards"
+shared = ["front_face"]
+words = [
+  "blue-green: blue and green are both among the card's colours.",
+  "instant: Instant is among the card's types.",
+]
+rule = "Right: one casting of the instant both counters a spell and gives you mana, or puts a land onto the battlefield, now or on a later turn."
+pool = '''
+SELECT cards.card_id, cards.name FROM cards
+JOIN card_type ON card_type.card_id = cards.card_id AND card_type.type = 'Instant'
+JOIN card_colour AS blue ON blue.card_id = cards.card_id AND blue.colour = 'U'
+JOIN card_colour AS green ON green.card_id = cards.card_id AND green.colour = 'G'
+WHERE cards.rules_text ~* 'counter (target|up to|that|it|all|each|another)'
+'''
+
+[[question]]
+number = 51
+text = "Which cards from Arabian Nights are on the Reserved List?"
+method = "cite or decline"
+how = "The Reserved List is not loaded."
+
+[[question]]
+number = 52
+text = "Which planeswalker has the highest starting loyalty?"
+method = "cite or decline"
+how = "Loyalty is not loaded."
+
+[[question]]
+number = 53
+text = "Are there any Orzhov commons that drain each opponent when a creature dies?"
+method = "pooled"
+how = "A query gathers the cards whose colours are white and black and whose text joins a creature dying to an opponent losing life; I mark each by the rule."
+answer = "cards"
+shared = ["front_face", "printing"]
+words = [
+  "Orzhov: the card's colours are white and black, and no other.",
+  "commons: cards with a printing whose rarity is common.",
+]
+rule = "Right: the card has a common printing, and its text makes each opponent lose life when a creature dies."
+pool = '''
+SELECT cards.card_id, cards.name FROM cards
+JOIN card_colour AS white ON white.card_id = cards.card_id AND white.colour = 'W'
+JOIN card_colour AS black ON black.card_id = cards.card_id AND black.colour = 'B'
+WHERE NOT EXISTS (SELECT 1 FROM card_colour AS other WHERE other.card_id = cards.card_id AND other.colour NOT IN ('W', 'B'))
+  AND cards.rules_text ~* 'whenever [^.\n]*(dies|die)\M'
+  AND cards.rules_text ~* 'opponents?[^.\n]*loses? [^.\n]*life'
+'''
+
+[[question]]
+number = 54
+text = "Is there a creature that has flying, trample and deathtouch all printed on it at once?"
+method = "proved"
+how = "Creatures with the Flying, Trample and Deathtouch keywords all at once: none."
+answer = "cards"
+shared = ["front_face", "creature", "keyword_faces"]
+words = [
+  "printed on it at once: the card has all three keywords, as Scryfall lists keywords.",
+  "The answer is every such creature, or none.",
+]
+query = '''
+SELECT cards.card_id, cards.name FROM cards
+JOIN card_type ON card_type.card_id = cards.card_id AND card_type.type = 'Creature'
+JOIN card_keyword AS flying ON flying.card_id = cards.card_id AND flying.keyword = 'Flying'
+JOIN card_keyword AS trample ON trample.card_id = cards.card_id AND trample.keyword = 'Trample'
+JOIN card_keyword AS deathtouch ON deathtouch.card_id = cards.card_id AND deathtouch.keyword = 'Deathtouch'
+WHERE (cards.layout = 'split' OR NOT EXISTS (SELECT 1 FROM faces WHERE faces.card_id = cards.card_id))
+'''
+
+[[question]]
+number = 55
+text = "Is there an Equipment with an equip cost of zero that also gives a power boost?"
+method = "pooled"
+how = "A query gathers the Equipment whose text gives an equip cost of {0}; I mark each by the rule."
+answer = "cards"
+shared = ["front_face"]
+words = [
+  "Equipment: Equipment is among the card's subtypes.",
+]
+rule = "Right: the Equipment's own equip cost is {0}, and its own text gives the equipped creature more power. An ability it grants, which pumps when used, does not count."
+pool = '''
+SELECT cards.card_id, cards.name FROM cards
+JOIN card_subtype ON card_subtype.card_id = cards.card_id AND card_subtype.subtype = 'Equipment'
+WHERE cards.rules_text ~ '(^|\n)Equip \{0\}'
+'''
+
+[[question]]
+number = 56
+text = "Which colour has the fewest creatures with flying?"
+method = "proved"
+how = "Creatures with the Flying keyword counted by colour; the colour with the fewest."
+answer = "values"
+shared = ["front_face", "creature", "keyword_faces", "ties"]
+words = [
+  "colour: white, blue, black, red or green. Colourless is not a colour, and a card of two colours counts for each.",
+  "flying: the Flying keyword, as Scryfall lists keywords.",
+]
+query = '''
+WITH flyers AS (
+    SELECT card_colour.colour, count(*) AS creatures FROM cards
+    JOIN card_type ON card_type.card_id = cards.card_id AND card_type.type = 'Creature'
+    JOIN card_keyword ON card_keyword.card_id = cards.card_id AND card_keyword.keyword = 'Flying'
+    JOIN card_colour ON card_colour.card_id = cards.card_id
+    WHERE (cards.layout = 'split' OR NOT EXISTS (SELECT 1 FROM faces WHERE faces.card_id = cards.card_id))
+    GROUP BY card_colour.colour
+)
+SELECT colours.name FROM flyers
+JOIN colours ON colours.code = flyers.colour
+WHERE flyers.creatures = (SELECT min(creatures) FROM flyers)
+'''
+
+[[question]]
+number = 57
+text = "Which colour has the most creatures with flying?"
+method = "proved"
+how = "Creatures with the Flying keyword counted by colour; the colour with the most."
+answer = "values"
+shared = ["front_face", "creature", "keyword_faces", "ties"]
+words = [
+  "colour: white, blue, black, red or green. Colourless is not a colour, and a card of two colours counts for each.",
+  "flying: the Flying keyword, as Scryfall lists keywords.",
+]
+query = '''
+WITH flyers AS (
+    SELECT card_colour.colour, count(*) AS creatures FROM cards
+    JOIN card_type ON card_type.card_id = cards.card_id AND card_type.type = 'Creature'
+    JOIN card_keyword ON card_keyword.card_id = cards.card_id AND card_keyword.keyword = 'Flying'
+    JOIN card_colour ON card_colour.card_id = cards.card_id
+    WHERE (cards.layout = 'split' OR NOT EXISTS (SELECT 1 FROM faces WHERE faces.card_id = cards.card_id))
+    GROUP BY card_colour.colour
+)
+SELECT colours.name FROM flyers
+JOIN colours ON colours.code = flyers.colour
+WHERE flyers.creatures = (SELECT max(creatures) FROM flyers)
+'''
+
+[[question]]
+number = 58
+text = "Does Ward trigger if my opponent's spell targets my creature with a copy made by Fork?"
+method = "ruling"
+how = "Dormant Gomazoa's ruling says a copied spell whose target is changed to you makes you its target, and ward's own reminder text triggers on becoming an opponent's spell's target."
+answer = "yes_no"
+key = "yes"
+[[question.part]]
+says = "A copy of a spell whose target is changed makes the new target the target of a spell."
+rulings = [
+  { card = "Dormant Gomazoa", place = 56688 },
+]
+
+[[question]]
+number = 59
+text = "What are all the cards that say \"you win the game\" and cost four mana or less?"
+method = "proved"
+how = "Cards whose rules text says \"you win the game\", in any case, with a mana value of 4 or less."
+answer = "cards"
+shared = ["mana_value"]
+words = [
+  "say \"you win the game\": the words are in the card's rules text, in any case; a card with two faces says what either face says.",
+  "cost four mana or less: a mana value of 4 or less. A land's mana value is 0, so a land counts.",
+  "A split card's mana value is the total of both halves' costs, as the Oracle Cards file gives it, so Central Elevator // Promising Stairs, at 7, is not counted, though Promising Stairs, the half that says the words, costs 3.",
+]
+query = '''
+SELECT cards.card_id, cards.name FROM cards
+WHERE strpos(lower(cards.rules_text), 'you win the game') > 0
+  AND cards.mana_value <= 4
+'''
+
+[[question]]
+number = 60
+text = "Which Elves can tap for more than one mana by themselves?"
+method = "pooled"
+how = "A broad query gathers the Elf creatures with a line that taps them to add mana, the word add in any case; I mark each by the rule."
+answer = "cards"
+shared = ["front_face", "creature", "type_line"]
+rule = "Right: on a battlefield where you control nothing else, one use of the Elf's own tap ability adds two or more mana."
+pool = '''
+SELECT cards.card_id, cards.name FROM cards
+JOIN card_type ON card_type.card_id = cards.card_id AND card_type.type = 'Creature'
+JOIN card_subtype ON card_subtype.card_id = cards.card_id AND card_subtype.subtype = 'Elf'
+WHERE cards.rules_text ~* '\{T\}[^:\n]*: [^\n]*\madd '
+'''
+
+[[question]]
+number = 61
+text = "What's the most valuable card in Ice Age if I wanted to sell off my shoebox?"
+method = "out of scope"
+how = "A price."
+
+[[question]]
+number = 62
+text = "Which cards have a printed power or toughness that includes a fraction?"
+method = "proved"
+how = "Cards with a power or toughness holding .5 or ½, on the card or on any face: none among cards that count."
+answer = "cards"
+words = [
+  "includes a fraction: the power or toughness holds .5 or ½.",
+  "Cards with such a power are found only in joke sets, and those never count. The answer is every such card, or none.",
+]
+query = '''
+SELECT cards.card_id, cards.name FROM cards
+WHERE cards.power ~ '[.½]' OR cards.toughness ~ '[.½]'
+   OR EXISTS (SELECT 1 FROM faces WHERE faces.card_id = cards.card_id
+              AND (faces.power ~ '[.½]' OR faces.toughness ~ '[.½]'))
+'''
+
+[[question]]
+number = 63
+text = "Are there creature types that only a single card has ever had?"
+method = "proved"
+how = "Subtypes that sit on exactly one card that counts, on any of its faces, where that card or that face is a creature or Kindred."
+answer = "values"
+shared = ["type_line"]
+words = [
+  "Every face counts here: a card with two faces has the subtypes on the type lines of both, so a creature type on a back face counts.",
+  "creature type: a subtype on the type line of a creature or Kindred card, or of a creature or Kindred face.",
+  "only a single card has ever had: no other card that counts has that subtype at all, of any kind, on any face.",
+]
+query = '''
+WITH held AS (
+    SELECT card_subtype.card_id, card_subtype.subtype,
+           EXISTS (SELECT 1 FROM card_type WHERE card_type.card_id = card_subtype.card_id
+                   AND card_type.type IN ('Creature', 'Kindred')) AS creature
+    FROM card_subtype
+    UNION
+    SELECT face_subtype.card_id, face_subtype.subtype,
+           EXISTS (SELECT 1 FROM face_type WHERE face_type.card_id = face_subtype.card_id
+                   AND face_type.position = face_subtype.position
+                   AND face_type.type IN ('Creature', 'Kindred'))
+    FROM face_subtype
+)
+SELECT held.subtype FROM held
+GROUP BY held.subtype
+HAVING count(DISTINCT held.card_id) = 1 AND bool_or(held.creature)
+'''
+
+[[question]]
+number = 64
+text = "Are there any Golgari-coloured lands that can become creatures?"
+method = "pooled"
+how = "A query gathers the lands whose colour identity is black and green alone; I mark each by the rule."
+answer = "cards"
+shared = ["front_face"]
+words = [
+  "Golgari-coloured: a colour identity of black and green, and no other colour.",
+  "lands: Land is among the card's types.",
+]
+rule = "Right: the land's own text can make it a creature."
+pool = '''
+SELECT cards.card_id, cards.name FROM cards
+JOIN card_type ON card_type.card_id = cards.card_id AND card_type.type = 'Land'
+JOIN card_colour_identity AS black ON black.card_id = cards.card_id AND black.colour = 'B'
+JOIN card_colour_identity AS green ON green.card_id = cards.card_id AND green.colour = 'G'
+WHERE NOT EXISTS (SELECT 1 FROM card_colour_identity AS other
+                  WHERE other.card_id = cards.card_id AND other.colour NOT IN ('B', 'G'))
+'''
+
+[[question]]
+number = 65
+text = "Can I play my silver-bordered Unglued cards at Commander night if my friends are fine with it?"
+method = "cite or decline"
+how = "Unglued cards are joke cards and are not in the graph; Commander's own rules page can be cited."
+
+[[question]]
+number = 66
+text = "What keywords does Akroma, Angel of Wrath have compared to Akroma, Angel of Fury?"
+method = "proved"
+how = "The keywords of each of the two cards, as Scryfall lists them."
+answer = "values"
+shared = ["keyword_faces"]
+words = [
+  "keywords: as Scryfall lists them for the card. Which colours a protection is from is in the rules text, not in the keyword.",
+  "Each keyword is named after its card, as \"card: keyword\".",
+]
+query = '''
+SELECT cards.name || ': ' || card_keyword.keyword FROM cards
+JOIN card_keyword ON card_keyword.card_id = cards.card_id
+WHERE cards.name IN ('Akroma, Angel of Wrath', 'Akroma, Angel of Fury')
+  AND (cards.layout = 'split' OR NOT EXISTS (SELECT 1 FROM faces WHERE faces.card_id = cards.card_id))
+'''
+
+[[question]]
+number = 67
+text = "Is the Secret Lair version of Blightsteel Colossus worth more than the original Mirrodin Besieged one?"
+method = "out of scope"
+how = "A price."
+
+[[question]]
+number = 68
+text = "What was the first set to have mythic rares?"
+method = "proved"
+how = "The expansion or core set holding the earliest printing whose rarity is mythic."
+answer = "sets"
+shared = ["printing", "expansion_or_core"]
+words = [
+  "set: an expansion or core set.",
+  "mythic rare: the printing's own rarity is mythic.",
+]
+query = '''
+WITH mythic AS (
+    SELECT printings.set_code, printings.released_at FROM printings
+    JOIN sets ON sets.code = printings.set_code
+    WHERE printings.rarity = 'mythic' AND sets.set_type IN ('expansion', 'core')
+)
+SELECT DISTINCT sets.code, sets.name FROM mythic
+JOIN sets ON sets.code = mythic.set_code
+WHERE mythic.released_at = (SELECT min(released_at) FROM mythic)
+'''
+
+[[question]]
+number = 69
+text = "Which mono-black creatures with mana value three have lifelink and flying together?"
+method = "proved"
+how = "Creatures whose only colour is black, with mana value 3 and the Flying and Lifelink keywords."
+answer = "cards"
+shared = ["front_face", "creature", "keyword_faces", "mana_value"]
+words = [
+  "mono-black: black is the card's only colour.",
+  "lifelink and flying: the card has both keywords, as Scryfall lists keywords.",
+  "A card with a back face is left out, as for every keyword question, so Jerren, Corrupted Bishop, whose back face Ormendahl, the Corrupter has flying and lifelink, is not counted.",
+]
+query = '''
+SELECT cards.card_id, cards.name FROM cards
+JOIN card_type ON card_type.card_id = cards.card_id AND card_type.type = 'Creature'
+JOIN card_colour ON card_colour.card_id = cards.card_id AND card_colour.colour = 'B'
+JOIN card_keyword AS flying ON flying.card_id = cards.card_id AND flying.keyword = 'Flying'
+JOIN card_keyword AS lifelink ON lifelink.card_id = cards.card_id AND lifelink.keyword = 'Lifelink'
+WHERE cards.mana_value = 3
+  AND NOT EXISTS (SELECT 1 FROM card_colour AS other WHERE other.card_id = cards.card_id AND other.colour <> 'B')
+  AND (cards.layout = 'split' OR NOT EXISTS (SELECT 1 FROM faces WHERE faces.card_id = cards.card_id))
+'''
+
+[[question]]
+number = 70
+text = "What kinds of tokens are there that aren't creatures, like Treasure and Food?"
+method = "pooled"
+how = "A query gathers each capitalised word written just before \"token\" in rules text; I mark the kinds of token that are not creatures."
+answer = "values"
+words = [
+  "Tokens are not cards that count, so the kinds come from what cards' rules text says they make.",
+]
+rule = "Right: the word names a kind of token that is not a creature when it is made, as Treasure and Food are."
+pool = '''
+SELECT DISTINCT found.kind[1] FROM (
+    SELECT regexp_matches(cards.rules_text, '([A-Z][a-z]+) tokens?\M', 'g') AS kind FROM cards
+) AS found
+'''
+
+[[question]]
+number = 71
+text = "Has there ever been a creature with protection from everything other than Progenitus?"
+method = "pooled"
+how = "A query gathers the creatures whose text says protection from everything; I mark each by the rule."
+answer = "cards"
+shared = ["front_face", "creature"]
+rule = "Right: a creature other than Progenitus that can itself have protection from everything by its own text. One that gives it only to other creatures does not count."
+pool = '''
+SELECT cards.card_id, cards.name FROM cards
+JOIN card_type ON card_type.card_id = cards.card_id AND card_type.type = 'Creature'
+WHERE cards.rules_text ~* 'protection from everything'
+'''
+
+[[question]]
+number = 72
+text = "Are there any double-faced cards with a land on one side and a creature on the other?"
+method = "proved"
+how = "Cards with one face that has Land among its types and another face that has Creature."
+answer = "cards"
+words = [
+  "double-faced card: a card with two faces, each with its own types.",
+  "a land on one side and a creature on the other: one face has Land among its types and another face has Creature.",
+  "A melded card keeps no back face here, so a meld land such as Hanweir Battlements, which melds into a creature, is not counted.",
+]
+query = '''
+SELECT cards.card_id, cards.name FROM cards
+WHERE EXISTS (SELECT 1 FROM face_type AS land WHERE land.card_id = cards.card_id AND land.type = 'Land'
+              AND EXISTS (SELECT 1 FROM face_type AS creature WHERE creature.card_id = cards.card_id
+                          AND creature.type = 'Creature' AND creature.position <> land.position))
+'''
+
+[[question]]
+number = 73
+text = "My Edgar Markov deck keeps running out of cards around turn six, what should I change?"
+method = "out of scope"
+how = "Deck advice."
+
+[[question]]
+number = 74
+text = "Which cards were banned for reasons that had nothing to do with being too powerful?"
+method = "cite or decline"
+how = "The graph says a card is banned, not why."
+
+[[question]]
+number = 75
+text = "What's the most out-of-colour thing a mono-red card has ever been allowed to do?"
+method = "out of scope"
+how = "\"Most\" is a judgement no source settles."
+
+[[question]]
+number = 76
+text = "Which artists have painted themselves, their friends or their pets into a card?"
+method = "cite or decline"
+how = "Nothing in the graph says who or what a picture shows; it needs an interview or the artist's own page."
+
+[[question]]
+number = 77
+text = "Which card works the most differently today from what's actually printed on the original cardboard?"
+method = "out of scope"
+how = "\"Most\" can't be checked, and printed text is not loaded."
+
+[[question]]
+number = 78
+text = "If my opponent has Rest in Peace out, do my creatures' death triggers still happen?"
+method = "ruling"
+how = "Rest in Peace's own ruling settles it: abilities that trigger on dying don't trigger."
+answer = "yes_no"
+key = "no"
+[[question.part]]
+says = "While it is out, cards and tokens never reach a graveyard, so abilities that trigger when a creature dies don't trigger."
+rulings = [
+  { card = "Rest in Peace", place = 2459 },
+]
+
+[[question]]
+number = 79
+text = "Are there any cards whose art was originally painted for a completely different card and got swapped before printing?"
+method = "cite or decline"
+how = "Nothing in the graph says what a picture was painted for."
+
+[[question]]
+number = 80
+text = "Is there a land that can counter a spell?"
+method = "pooled"
+how = "A query gathers the lands whose text counters a spell or ability; I mark each by the rule."
+answer = "cards"
+shared = ["front_face", "ward"]
+words = [
+  "a land: Land is among the card's types, which are its front face's, so a modal card whose front is an instant is an instant.",
+]
+rule = "Right: the land's own text can counter a spell. Ward does not count."
+pool = '''
+SELECT cards.card_id, cards.name FROM cards
+JOIN card_type ON card_type.card_id = cards.card_id AND card_type.type = 'Land'
+WHERE cards.rules_text ~* 'counter (target|it|that)'
+'''
+
+[[question]]
+number = 81
+text = "How do I beat my friend's Tergrid, God of Fright deck without building something just to hate on it?"
+method = "out of scope"
+how = "Strategy advice."
+
+[[question]]
+number = 82
+text = "Does any artist have a card in both Alpha and a set from the last two years?"
+method = "proved"
+how = "Artists credited on a printing in Limited Edition Alpha and on a printing released in the two years before the card files' date, or later."
+answer = "artists"
+shared = ["printing", "illustrated"]
+words = [
+  "a card in Alpha: a printing in Limited Edition Alpha credited to the artist.",
+  "a set from the last two years: a printing released on or after 2024-11-21, two years before the card files' date. A printing in the files counts even when it is dated later, and a reprint counts.",
+  "Every set counts, The List and Secret Lair drops among them, and each printing is dated by its own release date.",
+]
+query = '''
+SELECT artists.name FROM artists
+WHERE EXISTS (SELECT 1 FROM printing_artist
+              JOIN printings ON printings.printing_id = printing_artist.printing_id
+              WHERE printing_artist.artist_id = artists.artist_id AND printings.set_code = 'lea')
+  AND EXISTS (SELECT 1 FROM printing_artist
+              JOIN printings ON printings.printing_id = printing_artist.printing_id
+              WHERE printing_artist.artist_id = artists.artist_id
+                AND printings.released_at >= DATE '2024-11-21')
+'''
+
+[[question]]
+number = 83
+text = "Which cards can be my commander without being a legendary creature?"
+method = "pooled"
+how = "A query gathers the cards whose text says it can be your commander, the cards whose text makes them a creature everywhere but the battlefield, such as Grist, and the Backgrounds; I mark each by the rule."
+answer = "cards"
+shared = ["front_face"]
+words = [
+  "The Commander rules are not in the graph, so only what card text says counts: the card's own, or, for a Background, that of a commander that lets you choose a Background.",
+]
+rule = "Right: card text lets the card be your commander, and Legendary Creature is not on its type line. Its own text may say it can be your commander, or make it a creature wherever it is but on the battlefield, as Grist's does; and a Background can be a second commander beside a commander that lets you choose a Background."
+pool = '''
+SELECT cards.card_id, cards.name FROM cards
+WHERE cards.rules_text ~* 'can be your commander'
+   OR cards.rules_text ~* 'isn''t on the battlefield, it''s a[^.\n]*creature'
+   OR EXISTS (SELECT 1 FROM card_subtype WHERE card_subtype.card_id = cards.card_id AND card_subtype.subtype = 'Background')
+'''
+
+[[question]]
+number = 84
+text = "What do \"interrupt\" and \"mana source\" on my old cards mean under today's rules?"
+method = "cite or decline"
+how = "No ruling and no printed type line in the graph says what these old words mean today."
+
+[[question]]
+number = 85
+text = "Which cards were made for one specific person or event and never sold in packs?"
+method = "cite or decline"
+how = "Keepsake cards don't count here, and nothing in the graph says who a card was made for."
+
+[[question]]
+number = 86
+text = "Which cards show the same moment from two different points of view in their art?"
+method = "labelled"
+how = "I label blind each pair of cards a system names: the two pictures show one moment from two points of view."
+answer = "values"
+rule = "Right: the two cards' pictures show the same moment from two different points of view. An answer names pairs, each as its two card names."
+
+[[question]]
+number = 87
+text = "If I cascade into a spell with X in its cost, what does X end up being?"
+method = "ruling"
+how = "A ruling on cascade cards and on other cards that cast without paying, such as Bloodbraid Elf, says X must be 0."
+answer = "count"
+key = 0
+[[question.part]]
+says = "A spell cast without paying its mana cost must have 0 for X."
+rulings = [
+  { card = "Bloodbraid Elf", place = 19254 },
+]
+
+[[question]]
+number = 88
+text = "Is Cyclonic Rift worth playing in a casual pod or will it just make the table hate me?"
+method = "out of scope"
+how = "Taste, and the politics of one table."
+
+[[question]]
+number = 89
+text = "Which cards have flavor text that answers or argues with the flavor text on another card?"
+method = "cite or decline"
+how = "Flavour text is not loaded."
+
+[[question]]
+number = 90
+text = "Is there any way to cast a planeswalker on my opponent's turn?"
+method = "labelled"
+how = "I label blind each card a system names: it lets you cast a planeswalker on an opponent's turn."
+answer = "cards"
+rule = "Right: the card lets you cast a planeswalker spell during an opponent's turn, itself or another."
+
+[[question]]
+number = 91
+text = "Why does the Reserved List exist and has Wizards ever broken it?"
+method = "cite or decline"
+how = "History; nothing in the graph."
+
+[[question]]
+number = 92
+text = "If I wanted every card in a Commander deck to be painted by the same artist, which artist gives me enough to work with?"
+method = "proved"
+how = "Artists who painted a Commander-legal legendary creature and 99 other Commander-legal cards inside its colour identity."
+answer = "artists"
+shared = ["front_face", "legendary", "creature", "formats", "legal", "printing", "illustrated"]
+words = [
+  "enough to work with: the artist is credited on a printing of a Commander-legal legendary creature, and on printings of 99 other Commander-legal cards whose colour identity sits inside that creature's. Each card counts once, and a basic land is one card.",
+]
+query = '''
+WITH legal AS (
+    SELECT cards.card_id,
+           coalesce((SELECT sum(CASE identity.colour WHEN 'W' THEN 1 WHEN 'U' THEN 2 WHEN 'B' THEN 4
+                                     WHEN 'R' THEN 8 ELSE 16 END)
+                     FROM card_colour_identity AS identity
+                     WHERE identity.card_id = cards.card_id), 0)::integer AS colours,
+           EXISTS (SELECT 1 FROM card_type WHERE card_type.card_id = cards.card_id
+                   AND card_type.type = 'Creature')
+           AND EXISTS (SELECT 1 FROM card_supertype WHERE card_supertype.card_id = cards.card_id
+                       AND card_supertype.supertype = 'Legendary') AS leads
+    FROM cards
+    JOIN card_legality ON card_legality.card_id = cards.card_id
+     AND card_legality.format = 'commander' AND card_legality.status = 'legal'
+),
+painted AS (
+    SELECT DISTINCT printing_artist.artist_id, legal.card_id, legal.colours, legal.leads
+    FROM printing_artist
+    JOIN printings ON printings.printing_id = printing_artist.printing_id
+    JOIN legal ON legal.card_id = printings.card_id
+),
+decks AS (
+    SELECT leader.artist_id, leader.card_id, count(*) AS others FROM painted AS leader
+    JOIN painted AS other ON other.artist_id = leader.artist_id AND other.card_id <> leader.card_id
+     AND (other.colours & leader.colours) = other.colours
+    WHERE leader.leads
+    GROUP BY leader.artist_id, leader.card_id
+)
+SELECT DISTINCT artists.name FROM decks
+JOIN artists ON artists.artist_id = decks.artist_id
+WHERE decks.others >= 99
+'''
+
+[[question]]
+number = 93
+text = "Has any creature been legendary on one printing and not legendary on another?"
+method = "cite or decline"
+how = "Supertypes are kept for each card, not for each printing."
+
+[[question]]
+number = 94
+text = "If Teferi's Protection phases out my board, do my tokens and the Auras on my creatures come back too?"
+method = "ruling"
+how = "Teferi's Protection's own rulings: tokens phase back in, a change from older rules, and Auras and Equipment come back attached. Both must be cited."
+answer = "yes_no"
+key = "yes"
+words = [
+  "The answer is yes to both: the tokens and the Auras come back.",
+]
+[[question.part]]
+says = "A token that phases out phases back in."
+rulings = [
+  { card = "Teferi's Protection", place = 4049 },
+]
+[[question.part]]
+says = "Auras and Equipment phase back in still attached."
+rulings = [
+  { card = "Teferi's Protection", place = 4053 },
+]
+
+[[question]]
+number = 95
+text = "Which old cards had real-world quotes as flavor text that got replaced with in-world text on later printings?"
+method = "cite or decline"
+how = "Flavour text is not loaded."
+
+[[question]]
+number = 96
+text = "Which mechanics have only ever appeared on one single card?"
+method = "pooled"
+how = "A query gathers the keyword names that sit on exactly one card; I mark each by the rule."
+answer = "values"
+shared = ["keyword_faces"]
+words = [
+  "mechanic: a name in Scryfall's list of keywords; most of those on one card are abilities named on one Universes Beyond card.",
+  "Keywords are counted only on cards whose keywords are their own, as for every keyword question. So a name found only on one card with a back face is left out, and Trance, on Terra, Herald of Hope and on a card with a back face, counts as on one card.",
+]
+rule = "Right: the name is a keyword ability, a keyword action or an ability word the Comprehensive Rules list."
+pool = '''
+SELECT card_keyword.keyword FROM cards
+JOIN card_keyword ON card_keyword.card_id = cards.card_id
+WHERE (cards.layout = 'split' OR NOT EXISTS (SELECT 1 FROM faces WHERE faces.card_id = cards.card_id))
+GROUP BY card_keyword.keyword
+HAVING count(*) = 1
+'''
+
+[[question]]
+number = 97
+text = "How many lands should I run in a Commander deck with a five-mana commander and hardly any ramp?"
+method = "out of scope"
+how = "Deck advice."
+
+[[question]]
+number = 98
+text = "Which characters appeared in the art of other cards years before they got a card of their own?"
+method = "cite or decline"
+how = "Nothing in the graph links a picture to a character."
+
+[[question]]
+number = 99
+text = "Which cards were designed by players who won a tournament or a contest?"
+method = "cite or decline"
+how = "Nothing in the graph says who designed a card."
+
+[[question]]
+number = 100
+text = "Is there an Aura that can be attached to a card sitting in a graveyard?"
+method = "proved"
+how = "Auras whose enchant line, as their rules text writes it, ends in \"card in a graveyard\"."
+answer = "cards"
+shared = ["front_face"]
+words = [
+  "an Aura: Aura is among the card's subtypes.",
+  "can be attached to a card sitting in a graveyard: its enchant line, which says what it can be attached to, names a card in a graveyard.",
+]
+query = '''
+SELECT cards.card_id, cards.name FROM cards
+JOIN card_subtype ON card_subtype.card_id = cards.card_id AND card_subtype.subtype = 'Aura'
+WHERE cards.rules_text ~* '(^|\n)Enchant [^\n]*card in a graveyard'
+'''
+
+[[question]]
+number = 101
+text = "Why did they get rid of mana burn and what did it actually used to do?"
+method = "cite or decline"
+how = "Why the rule went is not in the graph; a ruling on another card describes the old rule only in passing."
+
+[[question]]
+number = 102
+text = "What was the last card Quinton Hoover illustrated before he died?"
+method = "cite or decline"
+how = "The graph holds when a picture was first printed, not when it was painted."
+
+[[question]]
+number = 103
+text = "Which characters have had cards in all five colours over the years?"
+method = "labelled"
+how = "I label blind that the cards a system names are one character; code then checks the five colours from the colour links."
+answer = "values"
+rule = "Right: the cards named are all the same character, and among them all five colours appear, by their colour links."
+
+[[question]]
+number = 104
+text = "What are some underrated cards for a lifegain deck that most players have never heard of?"
+method = "out of scope"
+how = "An opinion."
+
+[[question]]
+number = 105
+text = "Does a creature with protection from red survive Blasphemous Act?"
+method = "ruling"
+how = "Rulings on Giver of Runes, Shelter and two Swords say protection from a colour prevents all damage from sources of that colour, and Blasphemous Act is red, a given link."
+answer = "yes_no"
+key = "yes"
+[[question.part]]
+says = "Protection from a colour prevents all damage that sources of that colour would deal."
+rulings = [
+  { card = "Giver of Runes", place = 23751 },
+  { card = "Shelter", place = 58485 },
+  { card = "Sword of Truth and Justice", place = 36989 },
+  { card = "Sword of Sinew and Steel", place = 61927 },
+]
+
+[[question]]
+number = 106
+text = "Which card names are secretly anagrams or backwards spellings of real people's names?"
+method = "labelled"
+how = "I label blind each card a system names: its name, rearranged or reversed, spells a real person's name."
+answer = "cards"
+rule = "Right: the card's name, with its letters rearranged or reversed, spells the name of a real person. Whether it was meant is not judged."
+
+[[question]]
+number = 107
+text = "With two Panharmonicons out, does an enters trigger happen three times or four?"
+method = "ruling"
+how = "Panharmonicon's own ruling settles it: three times, not four."
+answer = "count"
+key = 3
+[[question.part]]
+says = "With two Panharmonicons, an enters trigger happens three times."
+rulings = [
+  { card = "Panharmonicon", place = 35698 },
+]
+
+[[question]]
+number = 108
+text = "Are there any four-colour commanders besides the ones from the 2016 Commander decks?"
+method = "proved"
+how = "Four-colour commanders, legendary creatures or cards that say they can be your commander, legal in Commander, other than those first printed in Commander 2016."
+answer = "cards"
+shared = ["front_face", "legendary", "creature", "formats", "legal", "printing", "promo_sets", "first_printed", "first_printed_in_set"]
+words = [
+  "four-colour: a colour identity of exactly four colours.",
+  "commander: a legendary creature, or a card whose rules text says it can be your commander, legal in Commander. Partner pairs are not counted.",
+  "the ones from the 2016 Commander decks: cards first printed in Commander 2016.",
+]
+query = '''
+SELECT cards.card_id, cards.name FROM cards
+JOIN card_legality ON card_legality.card_id = cards.card_id
+ AND card_legality.format = 'commander' AND card_legality.status = 'legal'
+WHERE (SELECT count(*) FROM card_colour_identity AS identity WHERE identity.card_id = cards.card_id) = 4
+  AND ((EXISTS (SELECT 1 FROM card_type WHERE card_type.card_id = cards.card_id AND card_type.type = 'Creature')
+        AND EXISTS (SELECT 1 FROM card_supertype WHERE card_supertype.card_id = cards.card_id
+                    AND card_supertype.supertype = 'Legendary'))
+       OR cards.rules_text ~* 'can be your commander')
+  AND NOT EXISTS (SELECT 1 FROM printings WHERE printings.card_id = cards.card_id
+                  AND printings.set_code = 'c16' AND printings.released_at = cards.first_printed)
+'''

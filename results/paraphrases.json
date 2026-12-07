@@ -1,0 +1,370 @@
+{
+  "snapshot": "2026-11-21",
+  "golden_held_back_sha256": "c1cb6b28b4911b08b8437e6ff9b365a82135da1371f9684048801619928953a7",
+  "per_side": 40,
+  "held_back_sha256": "78f0b47278c4a80809643f68c19d97152f86d3dc765c9c9113c10b8a801c0b4a",
+  "tuning": [
+    {
+      "question_id": "best_of-05-2",
+      "type": "best_of",
+      "split": "tuning",
+      "original": "Which black instant card has the most official rulings?",
+      "paraphrase": "Looking at black instants, which one has racked up the most official rulings?",
+      "why": "Black among the colours, instant among the types whatever else the card is; 'racked up the most' is having the most. 'Official' is kept, so only rulings Wizards wrote count, not Scryfall's notes."
+    },
+    {
+      "question_id": "best_of-09-1",
+      "type": "best_of",
+      "split": "tuning",
+      "original": "Which creature with vigilance and a mana value of 3 has the highest power?",
+      "paraphrase": "What's the highest-power creature with vigilance and mana value three?",
+      "why": "A creature, the vigilance keyword, mana value = 3 written as a word; 'highest-power' is the highest power. The question is turned into one noun phrase, with no condition added."
+    },
+    {
+      "question_id": "best_of-09-4",
+      "type": "best_of",
+      "split": "tuning",
+      "original": "Which creature with lifelink and a mana value of 7 has the highest power?",
+      "paraphrase": "Out of the lifelink creatures at mana value seven, which has the most power?",
+      "why": "Same three conditions: a creature, the lifelink keyword, mana value = 7 written as a word ('at' is the exact value, as 'a mana value of 7' was). 'The most power' is the highest power, and ties still all count by the pinned words."
+    },
+    {
+      "question_id": "best_of-10-1",
+      "type": "best_of",
+      "split": "tuning",
+      "original": "Which legendary black creature has the most printings?",
+      "paraphrase": "Of all the black legendary creatures, which has the highest printing count?",
+      "why": "Legendary supertype, black among the colours, a creature, reordered; 'highest printing count' is 'the most printings', each printing still counted on its own across every set."
+    },
+    {
+      "question_id": "best_of-10-4",
+      "type": "best_of",
+      "split": "tuning",
+      "original": "Which legendary green creature has the most printings?",
+      "paraphrase": "Name the green legendary creature with the most printings.",
+      "why": "A request instead of a question, with colour and supertype reordered: Legendary among the supertypes, green among the colours, Creature among the types. 'The most printings' keeps the pinned word, so each paper printing still counts on its own across all sets together, and nothing is added."
+    },
+    {
+      "question_id": "best_of-11-1",
+      "type": "best_of",
+      "split": "tuning",
+      "original": "Which black sorcery card has the lowest mana value among those banned in Premodern?",
+      "paraphrase": "Which black sorcery on the Premodern banned list has the smallest mana value?",
+      "why": "Being on the Premodern banned list is having the status banned in Premodern, so the 'among those banned' clause folds into the noun; 'smallest' is 'lowest' mana value. Black among the colours, sorcery among the types."
+    },
+    {
+      "question_id": "best_of-11-3",
+      "type": "best_of",
+      "split": "tuning",
+      "original": "Which black creature card has the lowest mana value among those banned in Modern?",
+      "paraphrase": "Of the black creatures banned in Modern, which has the lowest mana value?",
+      "why": "Same colour, type and format: black among the colours, Creature among the types, status banned in Modern. The 'among those banned' clause moves to the front as 'of the X banned in Modern', and it asks which card, so the answer is still the card, not the number."
+    },
+    {
+      "question_id": "count-05-1",
+      "type": "count",
+      "split": "tuning",
+      "original": "How many green cards are banned in Standard?",
+      "paraphrase": "Green cards that are banned in Standard: how many are there?",
+      "why": "Same two conditions, green among the colours and a Standard status of banned, put as a topic and then a question. Nothing about past bans is added, so it is still the status in the card files."
+    },
+    {
+      "question_id": "count-05-3",
+      "type": "count",
+      "split": "tuning",
+      "original": "How many green cards are banned in Pioneer?",
+      "paraphrase": "Of the cards banned in Pioneer, how many are green?",
+      "why": "Same set: cards whose Pioneer status is banned and that have green among their colours. Only the order of the two conditions changes; a card of two colours still counts as green, and restricted is still not banned."
+    },
+    {
+      "question_id": "count-08-2",
+      "type": "count",
+      "split": "tuning",
+      "original": "How many legendary artifact cards are white?",
+      "paraphrase": "How many white legendary artifacts are there?",
+      "why": "Same three conditions: Legendary among the supertypes, artifact among the types whatever else the card is, white among the colours. White moves from the end to the front; nothing added or dropped."
+    },
+    {
+      "question_id": "count-09-1",
+      "type": "count",
+      "split": "tuning",
+      "original": "How many sorcery cards with a mana value of 1 have at least one official ruling?",
+      "paraphrase": "Looking at sorceries with mana value 1, how many have at least one official ruling?",
+      "why": "'Sorceries' is sorcery among the types, whatever else the card is; mana value 1; 'at least one official ruling' is kept word for word, still rulings Wizards wrote. Only the frame of the sentence changes."
+    },
+    {
+      "question_id": "count-09-2",
+      "type": "count",
+      "split": "tuning",
+      "original": "How many enchantment cards with a mana value of 5 have at least one official ruling?",
+      "paraphrase": "Of all the enchantments at mana value five, how many have one or more official rulings?",
+      "why": "'Enchantments' is enchantment among the types, whatever else the card is; mana value 5; 'one or more official rulings' is 'at least one official ruling', still rulings Wizards wrote."
+    },
+    {
+      "question_id": "count-11-2",
+      "type": "count",
+      "split": "tuning",
+      "original": "How many white creatures have a power of 3 or more and cost 7 or less?",
+      "paraphrase": "Count the white creatures at mana value seven or less that have at least 3 power.",
+      "why": "The pinned words make 'cost 7 or less' mean mana value 7 or less, so 'mana value seven or less' is the same; 'at least 3 power' is power 3 or more, whole numbers only as pinned; white among the colours, a creature. Conditions reordered, none added; 'count' asks for the same number."
+    },
+    {
+      "question_id": "count-12-3",
+      "type": "count",
+      "split": "tuning",
+      "original": "How many green cards have a printing in Core Set 2021?",
+      "paraphrase": "How many different green cards were printed in Core Set 2021?",
+      "why": "Being printed in a set is having a printing there; 'different' keeps each card counted once however many printings it has; green among the colours; the same set, under the name Scryfall gives it."
+    },
+    {
+      "question_id": "filter-01-3",
+      "type": "filter",
+      "split": "tuning",
+      "original": "Which blue creatures with flash have a mana value of exactly 6?",
+      "paraphrase": "Give me every blue creature that has flash and a mana value of six, exactly.",
+      "why": "Blue among the colours, a creature, the flash keyword, mana value = 6; 'exactly' is kept, so nothing is added or dropped."
+    },
+    {
+      "question_id": "filter-03-1",
+      "type": "filter",
+      "split": "tuning",
+      "original": "Which legendary black creatures have first strike and a mana value of 5?",
+      "paraphrase": "Show me all the black legendary creatures with first strike at mana value 5.",
+      "why": "Black among the colours, legendary, a creature, the first strike keyword, mana value = 5; 'at mana value 5' is the exact value, as in the original."
+    },
+    {
+      "question_id": "filter-03-2",
+      "type": "filter",
+      "split": "tuning",
+      "original": "Which legendary black creatures have flash and a mana value of 3?",
+      "paraphrase": "Name all the legendary creatures that are black, have flash, and have a mana value of 3.",
+      "why": "The same five conditions, reordered: legendary among the supertypes, creature among the types, black among the colours, the flash keyword, and mana value = 3."
+    },
+    {
+      "question_id": "filter-07-4",
+      "type": "filter",
+      "split": "tuning",
+      "original": "Which green enchantment cards were first printed in Eventide?",
+      "paraphrase": "Show me the green enchantments that first saw print in Eventide.",
+      "why": "'First saw print in' is the usual player phrase for 'were first printed in'; 'enchantments' is enchantment among the types, whatever else the card is; green among the colours; same set. Asks for all of them."
+    },
+    {
+      "question_id": "filter-09-1",
+      "type": "filter",
+      "split": "tuning",
+      "original": "Which red creatures with indestructible have a power of 6 or more?",
+      "paraphrase": "Show me the red creatures with 6+ power that also have indestructible.",
+      "why": "Red among the colours, a creature, power >= 6 written as '6+', and the indestructible keyword; conditions reordered, none added."
+    },
+    {
+      "question_id": "filter-09-3",
+      "type": "filter",
+      "split": "tuning",
+      "original": "Which blue creatures with menace have a power of 5 or more?",
+      "paraphrase": "List the blue creatures that have menace and at least five power.",
+      "why": "Blue among the colours, a creature, the menace keyword; 'at least five power' is power >= 5."
+    },
+    {
+      "question_id": "filter-09-4",
+      "type": "filter",
+      "split": "tuning",
+      "original": "Which white creatures with indestructible have a power of 7 or more?",
+      "paraphrase": "I need white creatures that have indestructible and seven or more power. Which ones are there?",
+      "why": "Same three conditions: white among the colours, a creature, the indestructible keyword; 'seven or more power' is power >= 7. Asks for all of them, as the original does."
+    },
+    {
+      "question_id": "lookup-01-4",
+      "type": "lookup",
+      "split": "tuning",
+      "original": "What does Pyrewild Shaman do?",
+      "paraphrase": "What's the rules text on Pyrewild Shaman?",
+      "why": "The pinned word 'do' means the card's rules text, so asking for the rules text asks for the same thing. Same card, nothing added or dropped."
+    },
+    {
+      "question_id": "lookup-02-4",
+      "type": "lookup",
+      "split": "tuning",
+      "original": "What is the mana cost of Worldly Tutor?",
+      "paraphrase": "I need Worldly Tutor's mana cost. What is it?",
+      "why": "Keeps the pinned term 'mana cost', the cost as written, and only reshapes the ask into a statement and a short question. Same card, nothing added or dropped."
+    },
+    {
+      "question_id": "lookup-09-2",
+      "type": "lookup",
+      "split": "tuning",
+      "original": "Which keywords does Feral Ridgewolf have?",
+      "paraphrase": "List Feral Ridgewolf's keywords.",
+      "why": "An order to list its keywords asks for the same set as asking which keywords it has: every keyword Scryfall lists for it. Same card, no new condition, and 'keywords' is not narrowed to keyword abilities."
+    },
+    {
+      "question_id": "lookup-10-1",
+      "type": "lookup",
+      "split": "tuning",
+      "original": "In which formats is Time Walk banned?",
+      "paraphrase": "Which formats ban Time Walk?",
+      "why": "A format that bans the card is a format where its status is banned. The format list and the rule that restricted is not banned come from the pinned words and are untouched."
+    },
+    {
+      "question_id": "lookup-11-1",
+      "type": "lookup",
+      "split": "tuning",
+      "original": "When was Cactus Preserve first printed?",
+      "paraphrase": "What was the date of Cactus Preserve's first printing?",
+      "why": "The date of its first printing is when it was first printed, and the pinned answer is a date either way. Same card, no new condition."
+    },
+    {
+      "question_id": "lookup-11-4",
+      "type": "lookup",
+      "split": "tuning",
+      "original": "When was Zada's Commando first printed?",
+      "paraphrase": "What date was Zada's Commando printed for the first time?",
+      "why": "'Printed for the first time' is 'first printed', the date of its earliest printing, and the pinned answer is already a date. Same card."
+    },
+    {
+      "question_id": "lookup-12-1",
+      "type": "lookup",
+      "split": "tuning",
+      "original": "Who illustrated the first printing of Goblin Striker?",
+      "paraphrase": "When Goblin Striker was first printed, who did the art for it?",
+      "why": "'Did the art for' is 'illustrated', and 'when it was first printed' points at the printings on its first-printed date, which is what 'the first printing' means. 'Who' still allows more than one artist."
+    },
+    {
+      "question_id": "multi_step-02-2",
+      "type": "multi_step",
+      "split": "tuning",
+      "original": "In which sets has Harold and Bob, First Numens been printed?",
+      "paraphrase": "Which sets include a printing of Harold and Bob, First Numens?",
+      "why": "'Include a printing of' is the pinned 'printed in a set' (the set holds a printing of the card), for every set of any kind; same card, still asks for the whole list, now as a question with a new verb and shape."
+    },
+    {
+      "question_id": "multi_step-04-3",
+      "type": "multi_step",
+      "split": "tuning",
+      "original": "Which black creatures were first printed in the same set as Master of Arms?",
+      "paraphrase": "Which black creatures debuted in the set where Master of Arms debuted?",
+      "why": "'Debuted in' is 'first printed in', used for both the named card and the answer cards, so the set is still one where Master of Arms was first printed and the answer is the black creatures first printed there. Black among the colours, a creature; nothing excludes or adds the named card."
+    },
+    {
+      "question_id": "multi_step-05-1",
+      "type": "multi_step",
+      "split": "tuning",
+      "original": "Which Wizard creatures has Ben Thompson illustrated?",
+      "paraphrase": "List the Wizard creatures with art credited to Ben Thompson.",
+      "why": "'Illustrated' is pinned as 'the printing credits the artist under exactly that name', which 'art credited to Ben Thompson' says. Wizard among the subtypes and Creature among the types are kept; a question becomes a request for the list."
+    },
+    {
+      "question_id": "multi_step-05-4",
+      "type": "multi_step",
+      "split": "tuning",
+      "original": "Which Shapeshifter creatures has Justyna Dura illustrated?",
+      "paraphrase": "Justyna Dura has done the art for which Shapeshifter creatures?",
+      "why": "'Done the art for' is 'illustrated': a printing credits Justyna Dura. Shapeshifter among the subtypes and Creature among the types are both kept; the sentence turns around to start with the artist."
+    },
+    {
+      "question_id": "multi_step-09-2",
+      "type": "multi_step",
+      "split": "tuning",
+      "original": "In which years was Auriok Champion printed?",
+      "paraphrase": "List every year that saw a printing of Auriok Champion.",
+      "why": "'Printed in a year' is pinned as 'one of the card's printings was released that year'; 'a year that saw a printing' says the same. Same card, all such years."
+    },
+    {
+      "question_id": "multi_step-09-4",
+      "type": "multi_step",
+      "split": "tuning",
+      "original": "In which years was Forbidden Friendship printed?",
+      "paraphrase": "Give me every year a printing of Forbidden Friendship came out.",
+      "why": "'Came out' is released: a year is in the answer when one of the card's printings was released that year, the pinned 'printed in a year'. Same card; 'every year' is the same open list as 'In which years' and says nothing about how many there are."
+    },
+    {
+      "question_id": "none-03-2",
+      "type": "none",
+      "split": "tuning",
+      "original": "Which legendary black creatures have flash and a mana value of 1?",
+      "paraphrase": "Among legendary black creatures, which ones have both flash and a mana value of 1?",
+      "why": "Same conditions, legendary among the supertypes, black among the colours, a creature, the flash keyword and mana value exactly 1, framed as a pick among legendary black creatures; 'both' only joins the two conditions, and like the original it asks which without assuming any exist. Its twin, filter-03-2, keeps its own wording."
+    },
+    {
+      "question_id": "none-03-4",
+      "type": "none",
+      "split": "tuning",
+      "original": "Which legendary red creatures have indestructible and a mana value of 6?",
+      "paraphrase": "Give me the red legendary creatures at mana value 6 that have indestructible.",
+      "why": "Legendary among the supertypes, red among the colours, a creature, the indestructible keyword, mana value = 6; 'at mana value 6' is the exact value, as 'a mana value of 6' was. A question becomes a request and the conditions are reordered; none added or dropped. Its twin, filter-03-4, keeps its own wording."
+    },
+    {
+      "question_id": "none-07-2",
+      "type": "none",
+      "split": "tuning",
+      "original": "Which black enchantment cards were first printed in Secrets of Strixhaven?",
+      "paraphrase": "Which cards first printed in Secrets of Strixhaven are black enchantments?",
+      "why": "Keeps the pinned 'first printed in' (the set holds a printing from the card's first-printed date, so a card first printed there and elsewhere the same day counts) and turns the clauses round: cards first printed in that set that are black (among the colours) and enchantments (among the types, whatever else they are); nothing added or dropped. Its twin, filter-07-2, keeps its own wording."
+    },
+    {
+      "question_id": "none-07-3",
+      "type": "none",
+      "split": "tuning",
+      "original": "Which white artifact cards were first printed in The Brothers' War?",
+      "paraphrase": "In The Brothers' War, which white artifacts were printed for the first time?",
+      "why": "Being printed for the first time in the set is 'first printed in' it: the set holds a printing from the card's first-printed date. 'Artifacts' is artifact among the types, whatever else the card is; white among the colours; the set name is kept as Scryfall gives it and moved to the front. Nothing added or dropped. Its twin, filter-07-3, keeps its own wording."
+    },
+    {
+      "question_id": "none-09-1",
+      "type": "none",
+      "split": "tuning",
+      "original": "Which red creatures with indestructible have a power of 9 or more?",
+      "paraphrase": "I'm after red creatures with at least nine power that also have indestructible. Which ones?",
+      "why": "Red among the colours, a creature, the indestructible keyword; 'at least nine power' is power 9 or more, whole numbers only as pinned. Conditions reordered and the number written as a word; it still asks for every match and says nothing about how many there are. Its twin, filter-09-1, keeps its own wording."
+    },
+    {
+      "question_id": "none-09-2",
+      "type": "none",
+      "split": "tuning",
+      "original": "Which white creatures with flash have a power of 8 or more?",
+      "paraphrase": "Need a list of white flash creatures with eight or more power.",
+      "why": "'Flash creatures' are creatures with the flash keyword; white among the colours; 'eight or more power' is power 8 or more, whole numbers only as pinned. A request for the full list asks for the same set as 'which'. Its twin, filter-09-2, keeps its own wording."
+    }
+  ],
+  "held_back": [
+    "best_of-02-1",
+    "best_of-02-3",
+    "best_of-02-4",
+    "best_of-07-4",
+    "best_of-08-3",
+    "best_of-12-4",
+    "count-01-2",
+    "count-03-1",
+    "count-03-4",
+    "count-04-1",
+    "count-07-3",
+    "count-07-4",
+    "filter-02-3",
+    "filter-05-4",
+    "filter-06-2",
+    "filter-06-3",
+    "filter-08-4",
+    "filter-10-2",
+    "filter-10-3",
+    "lookup-03-1",
+    "lookup-03-3",
+    "lookup-03-4",
+    "lookup-04-1",
+    "lookup-05-3",
+    "lookup-07-4",
+    "lookup-08-2",
+    "multi_step-01-4",
+    "multi_step-07-4",
+    "multi_step-08-1",
+    "multi_step-10-4",
+    "multi_step-12-1",
+    "multi_step-12-3",
+    "multi_step-12-4",
+    "none-05-1",
+    "none-05-3",
+    "none-05-4",
+    "none-06-1",
+    "none-06-2",
+    "none-08-3",
+    "none-12-1"
+  ]
+}

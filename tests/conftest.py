@@ -147,3 +147,21 @@ def invented_graph(database_url, schema, card_files, source_files):
         counts = graph.build(connection, cards, printings, schema, sources)
         connection.commit()
         yield connection, schema, counts
+
+
+# Folders that hold nothing of the repo's own: tools, caches, downloads and the files Git
+# ignores, such as the sealed halves.
+NOT_THE_REPO = frozenset(
+    {".git", ".venv", "sealed", "data", "marking", ".pytest_cache", ".ruff_cache", "__pycache__"}
+)
+
+
+def repo_texts(root: Path):
+    """Every text file of the repo, as (path, text)."""
+    for path in sorted(root.rglob("*")):
+        if not path.is_file() or NOT_THE_REPO & set(path.relative_to(root).parts):
+            continue
+        try:
+            yield path, path.read_text(encoding="utf-8")
+        except UnicodeDecodeError:
+            continue

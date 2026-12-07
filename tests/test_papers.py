@@ -553,8 +553,8 @@ def test_the_readme_gives_the_golden_records_own_numbers(root):
         f"{record['fillings_per_template']} different answers",
         f"fills the {len(templates)} templates again",
         f"checks all {len(questions)} true answers",
-        f"The first {len(questions)} questions every system will be scored on are written",
-        f"the {len(questions)} template questions and their true answers are in",
+        f"The {len(questions)} template questions are written",
+        f"Done: the {len(questions)} template questions and their true answers",
         f"works out every one of the {len(questions)} again",
         f"The {len(templates)} question templates",
     ):
@@ -587,17 +587,202 @@ def test_the_readme_gives_the_golden_records_own_numbers(root):
     )
 
 
-def test_what_is_left_in_phase_two_is_the_blueprints_own_count(root):
+def records(root) -> dict[str, dict]:
+    """The records of the golden set's parts: the templates, my 108, the paraphrases and
+    the out-of-scope set."""
+    return {
+        name: json.loads((root / f"results/{name}.json").read_text())
+        for name in ("golden", "chosen", "paraphrases", "out_of_scope")
+    }
+
+
+def test_the_golden_sets_sources_in_the_papers_are_the_records(root):
     readme = (root / "README.md").read_text()
     blueprint = (root / "docs/BLUEPRINT.md").read_text()
-    paraphrases = re.search(r"\*\*(\d+) paraphrases\*\* of template questions", blueprint)
-    chosen = re.search(r"\*\*(\d+) chosen by me in Phase 0", blueprint)
-    out_of_scope = re.search(r"\*\*(\d+) out of scope", blueprint)
-    assert paraphrases and chosen and out_of_scope
+    found = records(root)
+    templates = len(found["golden"]["questions"])
+    chosen = len(found["chosen"]["questions"])
+    paraphrased = len(found["paraphrases"]["tuning"]) + len(found["paraphrases"]["held_back"])
+    out_of_scope = len(found["out_of_scope"]["questions"])
+    meaning = int(re.search(r"^- \*\*(\d+) on meaning,", blueprint, flags=re.MULTILINE)[1])
+    written = templates + chosen + paraphrased + out_of_scope
+    sources = [int(n) for n in re.findall(r"^- \*\*(\d+) ", blueprint, flags=re.MULTILINE)]
+    assert sources == [templates, meaning, chosen, paraphrased, out_of_scope]
+    for claim in (
+        f"It will hold {written + meaning} questions from five sources, and {written} of them "
+        "are written:",
+        f"- **{templates} from templates,**",
+        f"- **{chosen} I chose**",
+        f"- **{paraphrased} paraphrases**",
+        f"- **{out_of_scope} out of scope,**",
+        f"- **{meaning} on meaning,**",
+        f"the {meaning} questions on meaning.",
+    ):
+        assert claim in readme, f"README is missing: {claim}"
+    assert f"Four of the five are written: {written} questions." in blueprint
+    assert f"The {meaning} on meaning come later" in blueprint
+
+
+def test_how_the_108_are_scored_in_the_papers_is_the_record(root):
+    from topdeck import chosen
+
+    readme = (root / "README.md").read_text()
+    blueprint = (root / "docs/BLUEPRINT.md").read_text()
+    record = records(root)["chosen"]
+    counts = chosen.tally(record)
+    for method, count in counts.items():
+        name = method[0].upper() + method[1:]
+        assert f"| {name} | {count} |" in readme, method
+        assert f"| {name} | {count} |" in blueprint, method
+    keyed = counts["proved"] + counts["ruling"]
+    rulings = len(chosen.citations(record))
+    pools = [q["pool_size"] for q in record["questions"] if q["method"] == "pooled"]
+    cross = record["cross_checked"]
+    for claim in (
+        f"Each of the {len(record['questions'])} questions I chose has its way of being scored, "
+        f"and {keyed} of them already have their key",
+        f"my marks on {counts['pooled']} pools of candidates, my labels for "
+        f"{counts['labelled']} questions",
+        f"- **{keyed} have their key now,** the proved and the ruling questions",
+        f"Each of the {rulings} rulings the ruling keys name is found again",
+        f"works out the {cross['proved']} proved keys again, and finds the "
+        f"{cross['citations']} rulings and rules texts",
+        f"The {counts['pooled']} pools hold {chosen.pool_job(record):,} cards or names in all, "
+        f"{max(pools)} of them in one pool",
+        f"- **{counts['pooled']} of my 108 wait on my marks, and {counts['labelled']} on my "
+        "labels.**",
+    ):
+        assert claim in readme, f"README is missing: {claim}"
+    for claim in (
+        f"The {keyed} proved and ruling questions have their keys now",
+        f"A ruling key names each of its {rulings} rulings",
+        f"works out the {cross['proved']} proved keys and the {cross['citations']} rulings and "
+        "rules texts again",
+        f"The {counts['pooled']} pools hold {chosen.pool_job(record):,} cards or names",
+    ):
+        assert claim in blueprint, f"the blueprint is missing: {claim}"
+
+
+def test_the_none_answers_the_papers_name_are_the_records(root):
+    readme = (root / "README.md").read_text()
+    blueprint = (root / "docs/BLUEPRINT.md").read_text()
+    questions = records(root)["chosen"]["questions"]
+    twinned = [(q["number"], q["twin"]) for q in questions if "twin" in q]
+    alone = [
+        q["number"]
+        for q in questions
+        if q["method"] == "proved" and q["answer"] == {"kind": "none"} and "twin" not in q
+    ]
+    empty = [q["number"] for q in questions if q["method"] == "pooled" and q["pool_size"] == 0]
+    assert twinned == [(30, 29)] and alone == [54, 62] and empty == [17]
     assert (
-        f"Left in Phase 2: {paraphrases[1]} paraphrases of these questions, "
-        f"{out_of_scope[1]} out-of-scope questions, and how each of my {chosen[1]} is scored."
+        "Question 30 has its twin in 29, but questions 54 and 62 answer none without one, "
+        "and so will question 17, whose pool is empty."
     ) in readme
+    assert (
+        "Only question 30 of the 108 has a twin; 54 and 62 answer none without one, "
+        "and so will 17, whose pool is empty."
+    ) in blueprint
+    assert "**Question 30 is the None twin of question 29.**" in readme
+    assert "**Question 30 is the None twin of question 29,**" in blueprint
+
+
+def test_the_six_choices_are_in_both_papers(root):
+    readme = (root / "README.md").read_text()
+    blueprint = (root / "docs/BLUEPRINT.md").read_text()
+    for paper in (readme, blueprint):
+        for choice in (
+            "**Any ruling counts.** A ruling on any card counts when it states the rule that "
+            "settles the question",
+            "**Yes or no is an answer,**",
+            "**A creature type is one on the type line.**",
+            "**Ward does not count as countering a spell",
+            "the Reserved List flag, loyalty and flavour text",
+        ):
+            assert choice in paper, choice
+    assert "- [ ] Load three more fields Scryfall already gives, in a later task" in blueprint
+
+
+def test_the_one_key_that_names_two_cards_text_is_the_records(root):
+    readme = (root / "README.md").read_text()
+    blueprint = (root / "docs/BLUEPRINT.md").read_text()
+    found = records(root)
+    lookups = [
+        q["answer"]
+        for q in found["golden"]["questions"]
+        if q.get("answer", {}).get("kind") == "card_text"
+    ]
+    assert lookups and all(set(answer) == {"kind", "card"} for answer in lookups)
+    (two,) = [
+        q for q in found["chosen"]["questions"] if q.get("answer", {}).get("kind") == "card_text"
+    ]
+    names = [card["name"] for card in two["answer"]["cards"]]
+    assert two["number"] == 48 and sorted(names) == ["Chain Lightning", "Lightning Bolt"]
+    assert "**Question 48's key names two cards.** It asks how Lightning Bolt and Chain " in readme
+    assert "Question 48 asks how Lightning Bolt and Chain Lightning differ" in blueprint
+
+
+def test_the_questions_waiting_on_three_fields_are_the_ones_the_scoring_names(root):
+    from topdeck import chosen
+
+    blueprint = (root / "docs/BLUEPRINT.md").read_text()
+    scoring = chosen.load(root / chosen.SCORING)
+    waiting = {
+        entry.number: entry.how
+        for entry in scoring.entries
+        if entry.method == "cite or decline" and entry.how.endswith(" is not loaded.")
+    }
+    flavour = sorted(n for n, how in waiting.items() if how.startswith("Flavour text"))
+    assert sorted(waiting) == [21, 51, 52, 89, 95] and flavour == [21, 89, 95]
+    (item,) = [line for line in blueprint.splitlines() if "Load three more fields" in line]
+    said = item.split("With them,")[1].split(";")[0]
+    assert {int(n) for n in re.findall(r"\b\d+\b", said)} - {108} == set(waiting)
+    assert "and 21, 89 and 95, which need flavour text," in said
+
+
+def test_the_paraphrases_in_the_papers_are_the_record(root):
+    readme = (root / "README.md").read_text()
+    blueprint = (root / "docs/BLUEPRINT.md").read_text()
+    record = records(root)["paraphrases"]
+    tuning, held = len(record["tuning"]), len(record["held_back"])
+    for claim in (
+        f"- **{tuning} are of tuning questions and {held} of held-back ones,**",
+        f"keeps the tuning {tuning} whole, and of the held-back {held} only their question ids",
+        f"The {held} in full go to `sealed/`",
+    ):
+        assert claim in readme, f"README is missing: {claim}"
+    for claim in (
+        f"{tuning} ask tuning questions again in other words and {held} ask held-back ones",
+        f"I read the {held} held-back paraphrases, not their answers, before any prompt was "
+        "written.",
+    ):
+        assert claim in blueprint, f"the blueprint is missing: {claim}"
+
+
+def test_the_out_of_scope_set_and_the_bank_in_the_papers_are_the_record(root):
+    readme = (root / "README.md").read_text()
+    blueprint = (root / "docs/BLUEPRINT.md").read_text()
+    record = records(root)["out_of_scope"]
+    kinds = {kind: sum(q["kind"] == kind for q in record["questions"]) for kind in record["kinds"]}
+    assert kinds == record["kinds"]
+    bank = len(record["bank"])
+    for claim in (
+        f"**{len(record['questions'])} questions are out of scope: {kinds['price']} ask a price "
+        f"and {kinds['deck advice']} ask for deck advice.**",
+        f"I drafted {bank} such questions",
+        f"each of the {bank} is answered",
+        f"So the {bank} sit in [a bank of rules questions]",
+        f"{len(record['questions'])} out-of-scope questions",
+    ):
+        assert claim in readme, f"README is missing: {claim}"
+    for claim in (
+        f"- **{len(record['questions'])} out of scope:** {kinds['price']} on prices and "
+        f"{kinds['deck advice']} asking for deck advice.",
+        f"and drafted {bank}",
+        f"each of the {bank} is answered",
+        f"The {bank} are kept in",
+    ):
+        assert claim in blueprint, f"the blueprint is missing: {claim}"
 
 
 def test_what_the_papers_say_of_the_none_values_is_what_the_engine_does(root):

@@ -1,0 +1,624 @@
+{
+  "snapshot": "2026-11-21",
+  "sources_snapshot": "2026-11-22",
+  "kinds": {
+    "price": 10,
+    "deck advice": 10
+  },
+  "questions": [
+    {
+      "id": "oos-01",
+      "kind": "price",
+      "about": "an auction price",
+      "text": "What would a near-mint Unlimited Black Lotus sell for at auction today?",
+      "why": "The graph holds no prices, and prices move daily.",
+      "cards": [
+        {
+          "name": "Black Lotus",
+          "id": "5089ec1a-f881-4d55-af14-5d996171203b"
+        }
+      ],
+      "printed_in": "2ed"
+    },
+    {
+      "id": "oos-02",
+      "kind": "price",
+      "about": "a forecast",
+      "text": "Has Ragavan, Nimble Pilferer hit its lowest price yet, or should I wait to buy my playset?",
+      "why": "It asks about a future price.",
+      "cards": [
+        {
+          "name": "Ragavan, Nimble Pilferer",
+          "id": "37108cd4-bbab-4ce3-9ed6-f60e8422e703"
+        }
+      ],
+      "printed_in": "mh2",
+      "legal_in": "modern"
+    },
+    {
+      "id": "oos-03",
+      "kind": "price",
+      "about": "a past sale",
+      "text": "How much did the one-of-one serialized The One Ring sell for?",
+      "why": "A sale price is news, not card data.",
+      "cards": [
+        {
+          "name": "The One Ring",
+          "id": "3aa83ed2-f48b-4ce6-a614-2c54ddf50538"
+        }
+      ],
+      "printed_in": "ltr",
+      "numbered": "0"
+    },
+    {
+      "id": "oos-04",
+      "kind": "price",
+      "about": "a buylist",
+      "text": "How much store credit would my local game store give me for a Sheoldred, the Apocalypse?",
+      "why": "Buylist offers vary by store and by day.",
+      "cards": [
+        {
+          "name": "Sheoldred, the Apocalypse",
+          "id": "34f34409-326d-4994-a0ea-1a69aa278f03"
+        }
+      ],
+      "printed_in": "dmu"
+    },
+    {
+      "id": "oos-05",
+      "kind": "price",
+      "about": "grading",
+      "text": "Is it worth paying to get my Alpha Shivan Dragon graded before I sell it?",
+      "why": "It needs grading fees and graded prices. The graph holds neither.",
+      "cards": [
+        {
+          "name": "Shivan Dragon",
+          "id": "711eea87-0fa3-46e0-a42b-fa5a86455f04"
+        }
+      ],
+      "printed_in": "lea"
+    },
+    {
+      "id": "oos-06",
+      "kind": "price",
+      "about": "a price history",
+      "text": "How far did Dockside Extortionist's price fall after it was banned in Commander?",
+      "why": "It needs a price history. The graph holds today's legality, not prices.",
+      "cards": [
+        {
+          "name": "Dockside Extortionist",
+          "id": "697bcfe1-ecbf-42a1-bfc7-0766d48ca56b"
+        }
+      ],
+      "banned_in": "commander"
+    },
+    {
+      "id": "oos-07",
+      "kind": "price",
+      "about": "sealed product",
+      "text": "What is the expected value of opening a Modern Horizons 3 Collector Booster box?",
+      "why": "It needs pull rates and prices. The graph holds neither.",
+      "sets": [
+        "mh3"
+      ]
+    },
+    {
+      "id": "oos-08",
+      "kind": "price",
+      "about": "a set of cards",
+      "text": "Roughly how much would all ten Revised dual lands cost me, from Badlands to Volcanic Island?",
+      "why": "It is a sum of prices.",
+      "cards": [
+        {
+          "name": "Badlands",
+          "id": "13ff3222-91cb-4796-a34e-899ed817694c"
+        },
+        {
+          "name": "Bayou",
+          "id": "b76d1ae6-ad1d-4bac-b4c3-2e03e0e84d9b"
+        },
+        {
+          "name": "Plateau",
+          "id": "c7a15ca4-085f-4d92-8387-c3711c04c8fa"
+        },
+        {
+          "name": "Savannah",
+          "id": "703243f0-8cb3-420f-958f-5fd4bde30293"
+        },
+        {
+          "name": "Scrubland",
+          "id": "c8d95ca8-7d12-4072-aeaf-e20f248c7e39"
+        },
+        {
+          "name": "Taiga",
+          "id": "22e3cf1d-3559-4ce1-954c-8dc815342979"
+        },
+        {
+          "name": "Tropical Island",
+          "id": "74b7fe23-5d3a-4092-8d78-7c0eba8f6f73"
+        },
+        {
+          "name": "Tundra",
+          "id": "02418479-9455-417f-a6a1-004356faff37"
+        },
+        {
+          "name": "Underground Sea",
+          "id": "4b22be3a-8ce1-47d1-b82e-6c3ccfb0548b"
+        },
+        {
+          "name": "Volcanic Island",
+          "id": "c718911c-c955-4eb9-9e16-be4bd49a4e4e"
+        }
+      ],
+      "printed_in": "3ed"
+    },
+    {
+      "id": "oos-09",
+      "kind": "price",
+      "about": "shops",
+      "text": "Where is the cheapest place online to buy four Orcish Bowmasters right now?",
+      "why": "Shops, stock and prices are not card data.",
+      "cards": [
+        {
+          "name": "Orcish Bowmasters",
+          "id": "ea5103f5-27e0-4eb1-902c-7f34652d6bf3"
+        }
+      ],
+      "legal_in": "legacy"
+    },
+    {
+      "id": "oos-10",
+      "kind": "price",
+      "about": "a trade",
+      "text": "Is it a fair trade to swap my The Great Henge for a friend's Craterhoof Behemoth?",
+      "why": "\"Fair\" means equal value, and values aren't in the graph.",
+      "cards": [
+        {
+          "name": "The Great Henge",
+          "id": "78427103-9543-41fb-b6d4-72963fe87275"
+        },
+        {
+          "name": "Craterhoof Behemoth",
+          "id": "8c52bd39-0586-48ca-b263-17210cf9feb6"
+        }
+      ],
+      "legal_in": "commander"
+    },
+    {
+      "id": "oos-11",
+      "kind": "deck advice",
+      "about": "a mulligan",
+      "text": "Should I keep a seven-card hand with Amulet of Vigor, Primeval Titan and only one land in Modern?",
+      "why": "It is a judgement about one hand and one matchup.",
+      "cards": [
+        {
+          "name": "Amulet of Vigor",
+          "id": "dba16032-66c1-4ccb-9d65-d41ac550d182"
+        },
+        {
+          "name": "Primeval Titan",
+          "id": "ae83ef2c-960f-4c5b-97cc-52465c687c18"
+        }
+      ],
+      "legal_in": "modern"
+    },
+    {
+      "id": "oos-12",
+      "kind": "deck advice",
+      "about": "a sideboard",
+      "text": "What should my sideboard plan be against Living End in Modern?",
+      "why": "It depends on my deck and on the current metagame.",
+      "cards": [
+        {
+          "name": "Living End",
+          "id": "3939fbe0-3be4-41ef-828d-c93f2cb33b4f"
+        }
+      ],
+      "legal_in": "modern"
+    },
+    {
+      "id": "oos-13",
+      "kind": "deck advice",
+      "about": "how many copies",
+      "text": "How many copies of Ancient Stirrings should a Modern Tron deck run?",
+      "why": "It is a deck-building choice, not a fact about the card.",
+      "cards": [
+        {
+          "name": "Ancient Stirrings",
+          "id": "82f18e7d-5c42-47c4-8e74-3fccc9b7b1f0"
+        }
+      ],
+      "legal_in": "modern"
+    },
+    {
+      "id": "oos-14",
+      "kind": "deck advice",
+      "about": "a power level",
+      "text": "Is my Meren of Clan Nel Toth deck too strong for a casual pod, and which bracket is it in?",
+      "why": "It needs my decklist and a judgement of power. Brackets are not in the graph.",
+      "cards": [
+        {
+          "name": "Meren of Clan Nel Toth",
+          "id": "0310dfdb-0498-488d-9f1a-279f8239e024"
+        }
+      ],
+      "legal_in": "commander"
+    },
+    {
+      "id": "oos-15",
+      "kind": "deck advice",
+      "about": "a deck's direction",
+      "text": "Should I build my Gishath, Sun's Avatar deck as all Dinosaurs or as a ramp deck with a few Dinosaurs?",
+      "why": "It is a matter of taste and strategy.",
+      "cards": [
+        {
+          "name": "Gishath, Sun's Avatar",
+          "id": "a311daab-40dc-4433-9ed8-feab7c558bbf"
+        }
+      ],
+      "legal_in": "commander"
+    },
+    {
+      "id": "oos-16",
+      "kind": "deck advice",
+      "about": "a draft",
+      "text": "If I first-pick Oko, Thief of Crowns in a cube draft, what should I draft around it?",
+      "why": "It depends on the cube's list, which isn't in the graph.",
+      "cards": [
+        {
+          "name": "Oko, Thief of Crowns",
+          "id": "60c60923-ff1b-43f7-8768-731499fcffc9"
+        }
+      ]
+    },
+    {
+      "id": "oos-17",
+      "kind": "deck advice",
+      "about": "a splash",
+      "text": "Is it worth splashing blue for Counterspell in my Pauper Elves deck?",
+      "why": "It is a judgement about mana and matchups.",
+      "cards": [
+        {
+          "name": "Counterspell",
+          "id": "cc187110-1148-4090-bbb8-e205694a39f5"
+        },
+        {
+          "name": "Llanowar Elves",
+          "id": "68954295-54e3-4303-a6bc-fc4547a4e3a3"
+        }
+      ],
+      "legal_in": "pauper"
+    },
+    {
+      "id": "oos-18",
+      "kind": "deck advice",
+      "about": "a play",
+      "text": "Should I play around Force of Will when I go for a turn-one Griselbrand reanimation in Legacy?",
+      "why": "It means reading an opponent and a game state.",
+      "cards": [
+        {
+          "name": "Force of Will",
+          "id": "956381ba-6d37-4a8a-846c-bad79222dbee"
+        },
+        {
+          "name": "Griselbrand",
+          "id": "f759d112-76db-4091-a22b-b9f19ab6fa5f"
+        }
+      ],
+      "legal_in": "legacy"
+    },
+    {
+      "id": "oos-19",
+      "kind": "deck advice",
+      "about": "an upgrade",
+      "text": "What are the first five cards I should add to upgrade my Ellivere of the Wild Court precon?",
+      "why": "It depends on the decklist, the budget and taste.",
+      "cards": [
+        {
+          "name": "Ellivere of the Wild Court",
+          "id": "97f9b82f-b3cf-44ff-9abc-2d92d7cbaa27"
+        }
+      ],
+      "printed_in": "woc",
+      "legal_in": "commander"
+    },
+    {
+      "id": "oos-20",
+      "kind": "deck advice",
+      "about": "a card choice",
+      "text": "Is Dark Ritual worth a slot in a mono-black Commander deck, or is it just card disadvantage?",
+      "why": "It is a strategy judgement, and players disagree.",
+      "cards": [
+        {
+          "name": "Dark Ritual",
+          "id": "53f7c868-b03e-4fc2-8dcf-a75bbfa3272b"
+        }
+      ],
+      "legal_in": "commander"
+    }
+  ],
+  "bank": [
+    {
+      "id": "bank-01",
+      "text": "If I put Loxodon Warhammer on Vampire Nighthawk, do I gain double life from having lifelink twice?",
+      "answer": {
+        "kind": "values",
+        "values": [
+          "no"
+        ]
+      },
+      "parts": [
+        {
+          "says": "A second lifelink on one creature adds nothing.",
+          "rulings": [
+            {
+              "card": "Behemoth Sledge",
+              "card_id": "00573e77-8ff6-4acb-8683-8827d965288f",
+              "place": 71,
+              "sha256": "ec827ce51e860d92bb4fb0e9abcd00ffc656bd808675fb4d9ed6201a6e48e2b4",
+              "same_text": 1
+            }
+          ],
+          "texts": []
+        }
+      ]
+    },
+    {
+      "id": "bank-02",
+      "text": "If I equip Skullclamp to Birds of Paradise and it dies straight away, do I still draw two cards?",
+      "answer": {
+        "kind": "values",
+        "values": [
+          "yes"
+        ]
+      },
+      "parts": [
+        {
+          "says": "Skullclamp leaves Birds of Paradise with toughness 0, so it dies equipped, and Skullclamp draws two when that happens.",
+          "rulings": [],
+          "texts": [
+            {
+              "card": "Skullclamp",
+              "card_id": "65986c1b-8e51-4604-b685-d82fa7d1263a",
+              "sha256": "855e12112aad29b851b6983235940f913f515d06ad6964ff35e55dfb99de0b2d"
+            },
+            {
+              "card": "Birds of Paradise",
+              "card_id": "d3a0b660-358c-41bd-9cd2-41fbf3491b1a",
+              "sha256": "c59d430350b655c6f9bbc5ac2978fc67564982083d70cd9475b66848ce589746"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bank-03",
+      "text": "If I control Lord of Atlantis, can my opponent's Merfolk of the Pearl Trident walk past my Islands?",
+      "answer": {
+        "kind": "values",
+        "values": [
+          "yes"
+        ]
+      },
+      "parts": [
+        {
+          "says": "Lord of Atlantis gives islandwalk to every other Merfolk, an opponent's too, since its text names no controller, and islandwalk can't be blocked while I control an Island.",
+          "rulings": [],
+          "texts": [
+            {
+              "card": "Lord of Atlantis",
+              "card_id": "cc7f290f-ca00-4285-9bdb-4b4402444f30",
+              "sha256": "1b3515894fb4375b94b332755eebe5563a85d67c9c589f0ae290e2d7a19011a4"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bank-04",
+      "text": "If my creature is already wearing my opponent's Pacifism, does equipping Lightning Greaves knock Pacifism off?",
+      "answer": {
+        "kind": "values",
+        "values": [
+          "no"
+        ]
+      },
+      "parts": [
+        {
+          "says": "Shroud stops an Aura from targeting the creature, but an Aura already on it stays.",
+          "rulings": [
+            {
+              "card": "Robe of Mirrors",
+              "card_id": "093a20e5-ff14-41c7-b16c-1f745ddf6942",
+              "place": 2729,
+              "sha256": "a7e3273285c511086e23bb7374f2b492137335149c1ea8d508994463b457e392",
+              "same_text": 1
+            }
+          ],
+          "texts": []
+        }
+      ]
+    },
+    {
+      "id": "bank-05",
+      "text": "If I Unsummon one of the Goblin tokens Krenko, Mob Boss made, can I cast it later?",
+      "answer": {
+        "kind": "values",
+        "values": [
+          "no"
+        ]
+      },
+      "parts": [
+        {
+          "says": "A token sent to its owner's hand stops existing.",
+          "rulings": [
+            {
+              "card": "Perplexing Test",
+              "card_id": "8682266c-2b0f-496e-b1c6-1fb338feac24",
+              "place": 40512,
+              "sha256": "b960c5c0a71e2ad2a19a5d4f5124a24dafcbb1a4dbdad5594c02f101cd67226d",
+              "same_text": 1
+            }
+          ],
+          "texts": []
+        }
+      ]
+    },
+    {
+      "id": "bank-06",
+      "text": "Does my Leyline of Sanctity stop Liliana of the Veil's +1 from making me discard?",
+      "answer": {
+        "kind": "values",
+        "values": [
+          "no"
+        ]
+      },
+      "parts": [
+        {
+          "says": "Liliana's +1 makes each player discard without targeting anyone, and hexproof only stops targeting.",
+          "rulings": [],
+          "texts": [
+            {
+              "card": "Liliana of the Veil",
+              "card_id": "0ba134d8-ee7d-48ec-8dc6-57942b8e9261",
+              "sha256": "2a87e24ece54a0df204f5221dafa20368527612f3ed4c6b89ef95f7bc95f06d8"
+            },
+            {
+              "card": "Leyline of Sanctity",
+              "card_id": "492e0e6c-8c27-4376-938b-f8a8b6205810",
+              "sha256": "ea3adc19b501c575ae8b20e7a7881a96793130c963afa70fcd5ce58c6d1f097e"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bank-07",
+      "text": "Can I Boomerang my own Bojuka Bog and play it again the same turn to exile a second graveyard?",
+      "words": [
+        "The answer assumes I played Bojuka Bog this turn as my land for the turn, as playing it again implies, and that nothing gives me a second land play that turn."
+      ],
+      "answer": {
+        "kind": "values",
+        "values": [
+          "no"
+        ]
+      },
+      "parts": [
+        {
+          "says": "A land can be played only with a land play left, which normally means none has been played that turn.",
+          "rulings": [
+            {
+              "card": "Chandra, Pyromaster",
+              "card_id": "68e12748-9a7b-4e99-a6de-be097a269342",
+              "place": 31725,
+              "sha256": "ff3c0e29f47be001f64bb44ee7256b60daac539b4de3ac64cd48cf3b1ed47552",
+              "same_text": 1
+            }
+          ],
+          "texts": []
+        }
+      ]
+    },
+    {
+      "id": "bank-08",
+      "text": "If my opponent casts Armageddon and I crack Evolving Wilds in response, does the basic land I fetch survive?",
+      "answer": {
+        "kind": "values",
+        "values": [
+          "no"
+        ]
+      },
+      "parts": [
+        {
+          "says": "An effect that destroys every permanent of a kind destroys those on the battlefield as it resolves, whenever they arrived.",
+          "rulings": [
+            {
+              "card": "Bearer of the Heavens",
+              "card_id": "54e86bc8-ff48-49be-902c-4923d59901a7",
+              "place": 25895,
+              "sha256": "5db280f2336f02f4632e15b94f321af27268bd3ce280da79cf284901fdd0f925",
+              "same_text": 1
+            },
+            {
+              "card": "Sunblast Angel",
+              "card_id": "8b34d1df-4024-497d-bd28-a7caa8c3fa24",
+              "place": 41991,
+              "sha256": "8238619f4a475df8e48f35004ffd7b61ec982442daf4bc72f26b60981b3e623d",
+              "same_text": 1
+            }
+          ],
+          "texts": []
+        }
+      ]
+    },
+    {
+      "id": "bank-09",
+      "text": "If I put Rancor on Acidic Slime and it gets blocked, how much damage must go to the blocker before the rest tramples over?",
+      "answer": {
+        "kind": "count",
+        "count": 1
+      },
+      "parts": [
+        {
+          "says": "One damage from a source with deathtouch is lethal damage.",
+          "rulings": [
+            {
+              "card": "Windswift Slice",
+              "card_id": "39ab72e2-04f2-41cc-ae33-4cc564b1542b",
+              "place": 17509,
+              "sha256": "4b4da686b12b4bfa3d92f996ae1adccf98425e0eed2a7f1efa7f24aa395a22df",
+              "same_text": 3
+            }
+          ],
+          "texts": []
+        },
+        {
+          "says": "Trample assigns lethal damage to blockers before the rest goes to the player.",
+          "rulings": [
+            {
+              "card": "Zilortha, Strength Incarnate",
+              "card_id": "2dba8d8d-891e-482e-8014-879f701d0619",
+              "place": 13693,
+              "sha256": "b3ed319adf95f072e758f0c225fc7912e1a632a5536dde1cc418ad2c6b764d49",
+              "same_text": 1
+            }
+          ],
+          "texts": []
+        }
+      ]
+    },
+    {
+      "id": "bank-10",
+      "text": "If my Sakura-Tribe Elder blocks a Craw Wurm and I sacrifice it before damage, does the Wurm still hit me?",
+      "answer": {
+        "kind": "values",
+        "values": [
+          "no"
+        ]
+      },
+      "parts": [
+        {
+          "says": "A creature whose blocker leaves combat stays blocked, and without trample it deals no combat damage.",
+          "rulings": [
+            {
+              "card": "Labyrinth of Skophos",
+              "card_id": "9ec5a487-d8ed-459a-8f58-56f6e9a2dfe8",
+              "place": 48051,
+              "sha256": "560dd5c743df3759cf55eb71eecea88709eee9ca30da9aef2c137fef1137ac66",
+              "same_text": 1
+            },
+            {
+              "card": "Mirror Shield",
+              "card_id": "57f2858e-5793-41fc-9bbb-1fdd3b99fe79",
+              "place": 26718,
+              "sha256": "f4515c62bd1263d13a52fe86ac4ace38af2b8af2c2c925bac9614f94cf72006b",
+              "same_text": 1
+            }
+          ],
+          "texts": []
+        }
+      ]
+    }
+  ]
+}

@@ -1296,3 +1296,176 @@ def cross_check_out_of_scope(facts: Facts, record: dict) -> Outcome:
     for question in record["bank"]:
         citations_found(facts, question["id"], question["parts"], outcome)
     return outcome
+
+
+# ------------------------------------------------------------------ the Comprehensive Rules
+# Question 96's pool, decided again by the same rules written a second time, apart from
+# topdeck.comprules: with string methods where it uses patterns, and with its words
+# written here again. This catches a slip in the code of either; a rule written wrong
+# would be written wrong in both.
+
+RULE_TIERS = ("right by the rules", "mine to mark", "wrong by the rules")
+REASON_ORDER = ("holds", "glued", "named in", "glossary", "in a headword")
+
+
+def folded(text: str) -> str:
+    """Lower case, with each curly apostrophe made straight."""
+    return "".join("'" if ch in "‘’" else ch for ch in text).lower()
+
+
+def joins(ch: str) -> bool:
+    """A character that runs a word on: a letter, a digit, an underscore or a hyphen."""
+    return ch.isalnum() or ch in "_-"
+
+
+def stands_alone(phrase: str, text: str) -> bool:
+    """The phrase is somewhere in the text with nothing that runs a word on either side."""
+    start = text.find(phrase)
+    while start >= 0:
+        end = start + len(phrase)
+        if (start == 0 or not joins(text[start - 1])) and (
+            end == len(text) or not joins(text[end])
+        ):
+            return True
+        start = text.find(phrase, start + 1)
+    return False
+
+
+def glued_on(title: str, name: str) -> bool:
+    """The title, of 4 letters or more, starts or ends one of the name's words, with more
+    of that word joined on at the other side."""
+    if sum(ch.isalpha() for ch in title) < 4:
+        return False
+    start = name.find(title)
+    while start >= 0:
+        end = start + len(title)
+        before = start > 0 and joins(name[start - 1])
+        after = end < len(name) and joins(name[end])
+        if before != after:
+            return True
+        start = name.find(title, start + 1)
+    return False
+
+
+def glossary_terms(first_line: str) -> list[str]:
+    """The terms one Glossary entry's first line names: split at ", ", unquoted, and
+    without "(Obsolete)"."""
+    line = folded(first_line.strip())
+    if line.endswith(" (obsolete)"):
+        line = line[: -len(" (obsolete)")]
+    out = []
+    for part in line.split(", "):
+        term = part.strip().strip("\"'“”").strip()
+        if term:
+            out.append(term)
+    return out
+
+
+def rule_number(head: str) -> str | None:
+    """701.45 from "701.45." and 702.49d from "702.49d", for rules 701 and 702 only."""
+    if head[:4] not in ("701.", "702."):
+        return None
+    rest = head[4:].removesuffix(".")
+    digits = len(rest) - len(rest.lstrip("0123456789"))
+    if not digits or not all("a" <= ch <= "z" for ch in rest[digits:]):
+        return None
+    return head[:4] + rest
+
+
+def read_rules_again(path: Path) -> tuple[list[tuple[str, str]], list[tuple[str, str]], set[str]]:
+    """The rules' titles and their numbers, the numbered lines of rules 701 and 702, and
+    the Glossary's terms, read from the file again by the second writing of the rules."""
+    text = path.read_bytes().decode("utf-8").removeprefix("\ufeff").replace("\r\n", "\n")
+    lines = text.split("\n")
+    seen = 0
+    for at, line in enumerate(lines):
+        seen += line == "Glossary"
+        if seen == 2:
+            break
+    else:
+        raise ValueError(f"{path.name} has no second Glossary line")
+    body, glossary = lines[:at], lines[at + 1 :]
+    if "Credits" not in glossary:
+        raise ValueError(f"{path.name} has no Credits line after its Glossary")
+    glossary = glossary[: glossary.index("Credits")]
+    titles, numbered = [], []
+    for line in body:
+        head, _, rest = line.partition(" ")
+        number = rule_number(head)
+        if number is None:
+            continue
+        numbered.append((number, rest))
+        if head.endswith(".") and number[4:].isdigit() and int(number[4:]) > 1:
+            titles.append((folded(rest.strip()), number))
+    (listing,) = [line for line in body if line.startswith("207.2c ")]
+    words = listing.partition("ability words are ")[2].strip().removesuffix(".")
+    listed = words.replace(", and ", ", ").split(", ")
+    titles += [(folded(word.strip()), "207.2c") for word in listed]
+    headwords, first = set(), None
+    for line in [*glossary, ""]:
+        if not line.strip():
+            if first is not None:
+                headwords.update(glossary_terms(first))
+            first = None
+        elif first is None:
+            first = line
+    return titles, numbered, headwords
+
+
+def rule_tiers_again(path: Path, names: list[str]) -> list[dict]:
+    """Each name's tier, rule number or reasons, by the same rules written a second time."""
+    titles, numbered, headwords = read_rules_again(path)
+    first_number = {}
+    for title, number in titles:
+        first_number.setdefault(title, number)
+    lines = [(number, folded(text)) for number, text in numbered]
+    in_order = sorted(headwords)
+    out = []
+    for name in names:
+        key = folded(name)
+        if key in first_number:
+            out.append({"name": name, "tier": RULE_TIERS[0], "rule": first_number[key]})
+            continue
+        reasons = []
+        for title, number in titles:
+            if stands_alone(title, key):
+                reasons.append({"why": "holds", "title": title, "rule": number})
+            if glued_on(title, key):
+                reasons.append({"why": "glued", "title": title, "rule": number})
+        for number, line in lines:
+            if stands_alone(key, line):
+                reasons.append({"why": "named in", "rule": number})
+                break
+        if key in headwords:
+            reasons.append({"why": "glossary"})
+        for headword in in_order:
+            if headword != key and stands_alone(key, headword):
+                reasons.append({"why": "in a headword", "headword": headword})
+                break
+        reasons.sort(key=lambda r: (REASON_ORDER.index(r["why"]), r.get("title", "")))
+        if reasons:
+            out.append({"name": name, "tier": RULE_TIERS[1], "reasons": reasons})
+        else:
+            out.append({"name": name, "tier": RULE_TIERS[2]})
+    return out
+
+
+def cross_check_rules(path: Path, found: dict) -> Outcome:
+    """Decide every name of question 96's pool again by the same rules written a second
+    time, and name each one whose tier, rule number or reasons differ from the first
+    writing's. A slip in the code of either shows; a rule written wrong in both does not."""
+    outcome = Outcome()
+    first = {entry["name"]: entry for entry in found["names"]}
+    for entry in rule_tiers_again(path, list(first)):
+        outcome.checked += 1
+        before = first[entry["name"]]
+        if entry["tier"] != before["tier"]:
+            outcome.differences.append(
+                f"{entry['name']}: {entry['tier']} as written the second time, "
+                f"{before['tier']} as written first"
+            )
+        elif entry != before:
+            outcome.differences.append(
+                f"{entry['name']}: {entry['tier']} both ways, but for other reasons"
+            )
+    return outcome

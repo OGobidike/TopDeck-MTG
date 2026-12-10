@@ -1,0 +1,2538 @@
+{
+  "question": 96,
+  "rules": {
+    "name": "Comprehensive Rules",
+    "file": "MagicCompRules 20261106.txt",
+    "effective": "2026-11-06",
+    "bytes": 985613,
+    "sha256": "524f5195a1e5f54bb13c735edf399ac717a4458e2713f398d1a3e6877186b829"
+  },
+  "pool": {
+    "size": 516,
+    "query_sha256": "c09b12fead2df23368fe8428804c76c50cdaeb615c845aa0c2a768730ef7f6ac"
+  },
+  "titles": {
+    "keyword actions": 71,
+    "keyword abilities": 195,
+    "ability words": 66
+  },
+  "tiers": {
+    "right by the rules": 4,
+    "mine to mark": 59,
+    "wrong by the rules": 453
+  },
+  "names": [
+    {
+      "name": "... Catch",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "10,000 Needles",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "A Test of Your Reflexes!",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "A Thousand Souls Die Every Day",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "AV Bead",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Abandon Ship",
+      "tier": "mine to mark",
+      "reasons": [
+        {
+          "why": "holds",
+          "title": "abandon",
+          "rule": "701.33"
+        }
+      ]
+    },
+    {
+      "name": "Aberrant Tinkering",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Ability",
+      "tier": "mine to mark",
+      "reasons": [
+        {
+          "why": "named in",
+          "rule": "701.2a"
+        },
+        {
+          "why": "glossary"
+        },
+        {
+          "why": "in a headword",
+          "headword": "ability word"
+        }
+      ]
+    },
+    {
+      "name": "Abraxas",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Advanced Species",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Aegis of the Emperor",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Affirmative",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Allies",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Allons-y!",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Allure of Slaanesh",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Alluring Eyes",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Alter the Past",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Angelo Cannon",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Animal May-Ham",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Animate Chains",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Arcane Life-support",
+      "tier": "mine to mark",
+      "reasons": [
+        {
+          "why": "glued",
+          "title": "support",
+          "rule": "701.41"
+        }
+      ]
+    },
+    {
+      "name": "Architect of Deception",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Armour of Shrieking Souls",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Arrest",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Assemble",
+      "tier": "right by the rules",
+      "rule": "701.45"
+    },
+    {
+      "name": "Atomic Transmutation",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Attack",
+      "tier": "mine to mark",
+      "reasons": [
+        {
+          "why": "named in",
+          "rule": "701.35a"
+        },
+        {
+          "why": "glossary"
+        },
+        {
+          "why": "in a headword",
+          "headword": "attack alone"
+        }
+      ]
+    },
+    {
+      "name": "Aura Swap",
+      "tier": "right by the rules",
+      "rule": "702.65"
+    },
+    {
+      "name": "Avalanche!",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Avian Telepathy",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Avoidance",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Bad Breath",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Bad Wolf",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Battle Cannon",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Battle Stations",
+      "tier": "mine to mark",
+      "reasons": [
+        {
+          "why": "glued",
+          "title": "station",
+          "rule": "702.184"
+        }
+      ]
+    },
+    {
+      "name": "Bear Witness",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Begin Negotiations",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Benediction of the Omnissiah",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Berzerker",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Betrayal",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Bigby's Hand",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Bio-Plasmic Scream",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Bio-plasmic Barrage",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Blade Beam",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Blade of Magnus",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Blind Betrayal",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Blitzball Captain",
+      "tier": "mine to mark",
+      "reasons": [
+        {
+          "why": "glued",
+          "title": "blitz",
+          "rule": "702.152"
+        }
+      ]
+    },
+    {
+      "name": "Blizzaga",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Blizzara",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Blizzard",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Blood Chalice",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Blood Drain",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Bloody Mary",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Blow Up",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Blue Magic",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Body-print",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Boomerang",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Brand-new Sky",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Brave Heart",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Bribe the Guards",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Bring Down",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Bring it Down!",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Brontosaurus",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Brood Telepathy",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Bull Rush",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Buy Information",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Caan",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Call for Aid",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Ceaseless Tempest",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Chainsword",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Chaos",
+      "tier": "mine to mark",
+      "reasons": [
+        {
+          "why": "in a headword",
+          "headword": "chaos ability"
+        }
+      ]
+    },
+    {
+      "name": "Chaos Control",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Chaosbringer",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Chapter Master",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Check Map",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Cheer",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Chef's Knife",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Children of the Cult",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Cloaking Device",
+      "tier": "mine to mark",
+      "reasons": [
+        {
+          "why": "glued",
+          "title": "cloak",
+          "rule": "701.58"
+        }
+      ]
+    },
+    {
+      "name": "Combine Powers!",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Come Fly With Me",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Come in Peace",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Command Protocols",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Command Section",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Commander ninjutsu",
+      "tier": "mine to mark",
+      "reasons": [
+        {
+          "why": "holds",
+          "title": "ninjutsu",
+          "rule": "702.49"
+        },
+        {
+          "why": "named in",
+          "rule": "702.49d"
+        },
+        {
+          "why": "glossary"
+        }
+      ]
+    },
+    {
+      "name": "Communication Bead",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Conceal",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Concealed Position",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Confounding Clouds",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Conjure Elemental",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Consume Anomaly",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Continue the Pilgrimage",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Coruscating Flames",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Cosmic Awareness",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Cosmo Memory",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Crash Landing",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Cross-Slash",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Crown of Madness",
+      "tier": "mine to mark",
+      "reasons": [
+        {
+          "why": "holds",
+          "title": "madness",
+          "rule": "702.35"
+        }
+      ]
+    },
+    {
+      "name": "Crushing Teeth",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Cura",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Curaga",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Cure",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Cure Cancer",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Curse of the Walking Pox",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Cybernetic Senses",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Daemon Sword",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Dance",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Darkforce Inversion",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Dash Attack",
+      "tier": "mine to mark",
+      "reasons": [
+        {
+          "why": "holds",
+          "title": "dash",
+          "rule": "702.109"
+        }
+      ]
+    },
+    {
+      "name": "Date Night",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Deal with the Black Guardian",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Death Frenzy",
+      "tier": "mine to mark",
+      "reasons": [
+        {
+          "why": "holds",
+          "title": "frenzy",
+          "rule": "702.68"
+        }
+      ]
+    },
+    {
+      "name": "Death Gigas",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Death Ray",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Death Sickle",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Decayed",
+      "tier": "right by the rules",
+      "rule": "702.147"
+    },
+    {
+      "name": "Decimate",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Defense!",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Density Control",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Designed Only for Killing",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Destroy the Relic",
+      "tier": "mine to mark",
+      "reasons": [
+        {
+          "why": "holds",
+          "title": "destroy",
+          "rule": "701.8"
+        }
+      ]
+    },
+    {
+      "name": "Detonate",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Devastating Charge",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Devour Intellect",
+      "tier": "mine to mark",
+      "reasons": [
+        {
+          "why": "holds",
+          "title": "devour",
+          "rule": "702.82"
+        }
+      ]
+    },
+    {
+      "name": "Devourer of Souls",
+      "tier": "mine to mark",
+      "reasons": [
+        {
+          "why": "glued",
+          "title": "devour",
+          "rule": "702.82"
+        }
+      ]
+    },
+    {
+      "name": "Devouring Monster",
+      "tier": "mine to mark",
+      "reasons": [
+        {
+          "why": "glued",
+          "title": "devour",
+          "rule": "702.82"
+        }
+      ]
+    },
+    {
+      "name": "Diana",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Dinosaur Formula",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Disarm",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Disintegration Ray",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Distract the Horde",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Do Homework",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Double agenda",
+      "tier": "mine to mark",
+      "reasons": [
+        {
+          "why": "holds",
+          "title": "double",
+          "rule": "701.10"
+        },
+        {
+          "why": "named in",
+          "rule": "702.106f"
+        },
+        {
+          "why": "glossary"
+        }
+      ]
+    },
+    {
+      "name": "Drain Life",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Draw Arcanum",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Dualcast",
+      "tier": "mine to mark",
+      "reasons": [
+        {
+          "why": "glued",
+          "title": "cast",
+          "rule": "701.5"
+        }
+      ]
+    },
+    {
+      "name": "Dynastic Advisor",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Dynastic Codes",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Dynastic Command Node",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "ED-E My Love",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Echo of the First Murder",
+      "tier": "mine to mark",
+      "reasons": [
+        {
+          "why": "holds",
+          "title": "echo",
+          "rule": "702.30"
+        }
+      ]
+    },
+    {
+      "name": "Elite Troops",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Embiggen Fist",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Endless Swarm",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Endurant",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Enmitic Exterminator",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Enthralling Performance",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Eternity Gate",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Eukrasia",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Executioner Round",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Exile Cannon",
+      "tier": "mine to mark",
+      "reasons": [
+        {
+          "why": "holds",
+          "title": "exile",
+          "rule": "701.13"
+        }
+      ]
+    },
+    {
+      "name": "Explosive",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Exterminate!",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Fabricator Claw Array",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Fallen Warrior",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Fancy Lads Snack Cakes",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Fast Healing",
+      "tier": "mine to mark",
+      "reasons": [
+        {
+          "why": "glued",
+          "title": "heal",
+          "rule": "701.69"
+        }
+      ]
+    },
+    {
+      "name": "Fateful Bite",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Fear Gas",
+      "tier": "mine to mark",
+      "reasons": [
+        {
+          "why": "holds",
+          "title": "fear",
+          "rule": "702.36"
+        }
+      ]
+    },
+    {
+      "name": "Feed",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Feeder Mandibles",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Field Reprogramming",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Fight Crime",
+      "tier": "mine to mark",
+      "reasons": [
+        {
+          "why": "holds",
+          "title": "fight",
+          "rule": "701.14"
+        }
+      ]
+    },
+    {
+      "name": "Final Heaven",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Find Another Way",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Find New Host",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Fira",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Firaga",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Fire",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Fire Cross",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Fire of Tzeentch",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "First Contact",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Flesh Flayer",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Flesh Hooks",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Follow the 3rd Rule",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Follow the 98th Rule",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Foot Toss",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "For Auld Lang Syne",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Frenzied Metabolism",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Frenzied Rampage",
+      "tier": "mine to mark",
+      "reasons": [
+        {
+          "why": "holds",
+          "title": "rampage",
+          "rule": "702.23"
+        }
+      ]
+    },
+    {
+      "name": "Friends",
+      "tier": "mine to mark",
+      "reasons": [
+        {
+          "why": "named in",
+          "rule": "702.124i"
+        }
+      ]
+    },
+    {
+      "name": "From the Future",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Full Party",
+      "tier": "mine to mark",
+      "reasons": [
+        {
+          "why": "glossary"
+        }
+      ]
+    },
+    {
+      "name": "GOOOOAAAALLL!",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Gae Bolg",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Galian Beast",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Gather Your Courage",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Gathered Swarm",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Gatling Blaster",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Genestealer's Kiss",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Genius Industrialist",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Genomic Enhancement",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Ghost",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Gift of Chaos",
+      "tier": "mine to mark",
+      "reasons": [
+        {
+          "why": "holds",
+          "title": "gift",
+          "rule": "702.174"
+        }
+      ]
+    },
+    {
+      "name": "Glory of Battle",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Go for the Goal!",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Golden Rule",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Gotta Go Fast",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Grand Strategist",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Grand Summon",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Grav-cannon",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Grenades!",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Guardian Protocols",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Gust of Wind",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Hagneia",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Hail",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Hailing Frequencies",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Halflingcycling",
+      "tier": "mine to mark",
+      "reasons": [
+        {
+          "why": "glued",
+          "title": "cycling",
+          "rule": "702.29"
+        }
+      ]
+    },
+    {
+      "name": "Harbinger of Despair",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Healing Tears",
+      "tier": "mine to mark",
+      "reasons": [
+        {
+          "why": "glued",
+          "title": "heal",
+          "rule": "701.69"
+        }
+      ]
+    },
+    {
+      "name": "Heavy Power Hammer",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Heavy Rock Cutter",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Heckle",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Hellmasker",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Hero Worship",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Hire a Mercenary",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "History Teacher",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Hive Mind",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Homunculus Servant",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Horrific Symbiosis",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "How Civil of You",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Hunt for Heresy",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Hunters for Hire",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Hyperfrag Round",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Hyperphase Threshers",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Hypertoxic Miasma",
+      "tier": "mine to mark",
+      "reasons": [
+        {
+          "why": "glued",
+          "title": "toxic",
+          "rule": "702.164"
+        }
+      ]
+    },
+    {
+      "name": "I Am Klingon",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "I Am Starfleet",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "I LOVE Squirrels!",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "I. AM. TALKING!",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Immune",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Impossible Girl",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Impound",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "In You, All Things Are Possible",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Infesting Spores",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Inquisition Agents",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Insatiable Hunger",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Intangibility",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Interfere",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Into the TARDIS",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Invasion Beams",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Investigative Journalism",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Item",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Jast",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Jenova Cells",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Jolly Gutpipes",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Jump Kick",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Kal-if-fee",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Keen Sight",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Kill",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Krishna",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Leading from the Front",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Leap Strike",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Leap of Faith",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Legal Justice",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Let the World Burn",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Lethal Voice",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Light Party",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Lizard Formula",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Locus of Slaanesh",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Look Around",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Look to the Stars",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Lord of Chaos",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Lord of Torment",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Lord of the Pyrrhian Legions",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Loud Ruckus",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Lucky Slots",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Lure the Unwary",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Machina",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Magic",
+      "tier": "mine to mark",
+      "reasons": [
+        {
+          "why": "named in",
+          "rule": "701.18c"
+        },
+        {
+          "why": "in a headword",
+          "headword": "nontraditional magic card"
+        }
+      ]
+    },
+    {
+      "name": "Make Them Pay",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Mama's Coming",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Mantle of Inspiration",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Mark of Chaos Ascendant",
+      "tier": "mine to mark",
+      "reasons": [
+        {
+          "why": "glued",
+          "title": "ascend",
+          "rule": "702.131"
+        }
+      ]
+    },
+    {
+      "name": "Martyrdom",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Mary",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Master Tactician",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Master of Machines",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Matter Absorption",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Medicus Ministorum",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Meet in Reverse",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Mental Organism",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Meteor Strikes",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Midnight Entity",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Mind Swap",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Mine Vibranium",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Mold Earth",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Mold Harvest",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Mug",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Multi-threat Eliminator",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Murasame",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Mutsunokami",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "My Will Be Done",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Natural Recovery",
+      "tier": "mine to mark",
+      "reasons": [
+        {
+          "why": "glued",
+          "title": "recover",
+          "rule": "702.59"
+        }
+      ]
+    },
+    {
+      "name": "Natural Shelter",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Negative",
+      "tier": "mine to mark",
+      "reasons": [
+        {
+          "why": "named in",
+          "rule": "701.10c"
+        }
+      ]
+    },
+    {
+      "name": "Net",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Neurotraumal Rod",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Nitro-9",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "No",
+      "tier": "mine to mark",
+      "reasons": [
+        {
+          "why": "named in",
+          "rule": "701.3d"
+        }
+      ]
+    },
+    {
+      "name": "No Mercy",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "No One Dies!",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Nonbasic landwalk",
+      "tier": "mine to mark",
+      "reasons": [
+        {
+          "why": "holds",
+          "title": "landwalk",
+          "rule": "702.14"
+        },
+        {
+          "why": "named in",
+          "rule": "702.14c"
+        }
+      ]
+    },
+    {
+      "name": "Nosh",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Obliterate the Transwarp Network",
+      "tier": "mine to mark",
+      "reasons": [
+        {
+          "why": "glued",
+          "title": "warp",
+          "rule": "702.185"
+        }
+      ]
+    },
+    {
+      "name": "Observe",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Of the Obsidian Order",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Omnislash",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "One for My Baby",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Open a Channel",
+      "tier": "mine to mark",
+      "reasons": [
+        {
+          "why": "holds",
+          "title": "channel",
+          "rule": "207.2c"
+        }
+      ]
+    },
+    {
+      "name": "Origami-Fu",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Parallel Universe",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Particle Beam",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Patrol Night",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Pavitr's Sevā",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Peaceful Coexistence",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Phaeron",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Phalanx Commander",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Pheromone Trail",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Photographic Reflexes",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Picard Maneuver",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Pick a Perk",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Plain, Simple Garak",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Plasma Incinerator",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Play Arcanum",
+      "tier": "mine to mark",
+      "reasons": [
+        {
+          "why": "holds",
+          "title": "play",
+          "rule": "701.18"
+        }
+      ]
+    },
+    {
+      "name": "Polymorphine",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Power to Engines",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Power to Life Support",
+      "tier": "mine to mark",
+      "reasons": [
+        {
+          "why": "holds",
+          "title": "support",
+          "rule": "701.41"
+        }
+      ]
+    },
+    {
+      "name": "Praesidium Protectiva",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Pray",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Pray for Protection",
+      "tier": "mine to mark",
+      "reasons": [
+        {
+          "why": "holds",
+          "title": "protection",
+          "rule": "702.16"
+        }
+      ]
+    },
+    {
+      "name": "Primarch of the Death Guard",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Prime Bead",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Prince of Chaos",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Prismatic Gallery",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Probing Telepathy",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Proclamator Hailer",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Project Image",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Protection Fighting Style",
+      "tier": "mine to mark",
+      "reasons": [
+        {
+          "why": "holds",
+          "title": "protection",
+          "rule": "702.16"
+        },
+        {
+          "why": "glued",
+          "title": "fight",
+          "rule": "701.14"
+        }
+      ]
+    },
+    {
+      "name": "Protector",
+      "tier": "mine to mark",
+      "reasons": [
+        {
+          "why": "glossary"
+        }
+      ]
+    },
+    {
+      "name": "Psychic Abomination",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Psychic Blades",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Psychic Defense",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Psychic Stimulus",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Puff Piece",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "RadAway",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Radar Sense",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Rage",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Raise",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Rapacious Hunger",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Rapid Regeneration",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Rapid-fire Battle Cannon",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Rat Tail",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Reckless Behavior",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Release Juno",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Relentless March",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Remain Fused",
+      "tier": "mine to mark",
+      "reasons": [
+        {
+          "why": "glued",
+          "title": "fuse",
+          "rule": "702.102"
+        }
+      ]
+    },
+    {
+      "name": "Repair",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Repair Barge",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Repair the Timeline",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Revelation",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Reverberating Summons",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Rewrite the Past",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Rites of Banishment",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Rogue Trader",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Ronso Rage",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Rope Dart",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Rosarius",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Rot Fly",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Rough Divide",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Royal Guard",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Ruinous Ascension",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Run and Hide",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Sage Project",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Sanctified Rules of Combat",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Sarcophagus",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Scavenge the Dead",
+      "tier": "mine to mark",
+      "reasons": [
+        {
+          "why": "holds",
+          "title": "scavenge",
+          "rule": "702.97"
+        }
+      ]
+    },
+    {
+      "name": "Science Teacher",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Scions' Secretary",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Scorching Ray",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Sec",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Secrets of the Soul",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Seismic Takedown",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Selfie Shot",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Sell Contraband",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Sensational Save",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Sense the Good",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Sensors",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Shaka, When the Walls Fell",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Share",
+      "tier": "mine to mark",
+      "reasons": [
+        {
+          "why": "named in",
+          "rule": "702.13b"
+        }
+      ]
+    },
+    {
+      "name": "Share Intelligence",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Shieldwall",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Shiva's Aid",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Shoot to Kill",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Shooting Star",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Shrieking Gargoyles",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Sigil of Corruption",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Sketch and Lore",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Skilled Outrider",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Skyswarm",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Sleight of Hand",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Slivercycling",
+      "tier": "mine to mark",
+      "reasons": [
+        {
+          "why": "glued",
+          "title": "cycling",
+          "rule": "702.29"
+        },
+        {
+          "why": "glossary"
+        }
+      ]
+    },
+    {
+      "name": "Smear Campaign",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Sokratic Dialogue",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Solar Beam",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Somersault",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Sonic Attack",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Sonic Blast",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Sonic Blaster",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Sonic Booster",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Sorcerous Elixir",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Sorcerous Inspiration",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Sort Inventory",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Spawn Termagants",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Spear of the Void Dragon",
+      "tier": "mine to mark",
+      "reasons": [
+        {
+          "why": "holds",
+          "title": "void",
+          "rule": "207.2c"
+        }
+      ]
+    },
+    {
+      "name": "Spiked Retribution",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Spirit of the Whalaqee",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Spiritual Leader",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Spoilers",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Spore Chimney",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Stagger",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Stall for Time",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Standoff",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Starscourge",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Steal",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Stimpak",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Stowage",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Strategic Coordinator",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Street Justice",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Strike a Deal",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Stun",
+      "tier": "mine to mark",
+      "reasons": [
+        {
+          "why": "in a headword",
+          "headword": "stun counter"
+        }
+      ]
+    },
+    {
+      "name": "Subterranean Assault",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Summary Execution",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Suppressing Fire",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Surgical Separation",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Survey the Realm",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Symphony of Pain",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Synapse Creature",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Synaptic Disintegrator",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Take 59 Flights of Stairs",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Take the Elevator",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Targeting Relay",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Tax",
+      "tier": "mine to mark",
+      "reasons": [
+        {
+          "why": "in a headword",
+          "headword": "commander tax"
+        }
+      ]
+    },
+    {
+      "name": "Team TARDIS",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Technopathy",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Temba, His Arms Wide",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Temporal Foresight",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Terror from the Deep",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "That Is Irrelevant",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Thay",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "The Allagan Eye",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "The Betrayer",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "The Last Centurion",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "The Most Important Punch in History",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "The Nuka-Cola Challenge",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "The Reunion",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "The Seven-fold Chant",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "The Will of the Hive Mind",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Those Who Came Before",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Threaten the Merchant",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Three Autostubs",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Throw ...",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Throw Wide the Gates",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Thundaga",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Thundara",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Thunder",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Time Lord's Prerogative",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Timey-Wimey",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Titanic",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Tools",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Top of the Food Chain",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Toxic Spores",
+      "tier": "mine to mark",
+      "reasons": [
+        {
+          "why": "holds",
+          "title": "toxic",
+          "rule": "702.164"
+        }
+      ]
+    },
+    {
+      "name": "Trace Aether",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Trance",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Transdimensional Scout",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Transfer Symbiont",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Transfigure",
+      "tier": "right by the rules",
+      "rule": "702.71"
+    },
+    {
+      "name": "Translocation Protocols",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Transport",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Treasure Hunter",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Trick Arrows",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Tunnel Snakes Rule!",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Turn People into Dinosaurs",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Two-Headed Coin",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Typhoid Mary",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Tyrannosaurus Rex",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Ultima Founding",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Ultimate Sacrifice",
+      "tier": "mine to mark",
+      "reasons": [
+        {
+          "why": "holds",
+          "title": "sacrifice",
+          "rule": "701.21"
+        }
+      ]
+    },
+    {
+      "name": "Unbreakable Skin",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Undying Vengeance",
+      "tier": "mine to mark",
+      "reasons": [
+        {
+          "why": "holds",
+          "title": "undying",
+          "rule": "702.93"
+        }
+      ]
+    },
+    {
+      "name": "Unearthly Power",
+      "tier": "mine to mark",
+      "reasons": [
+        {
+          "why": "glued",
+          "title": "unearth",
+          "rule": "702.84"
+        }
+      ]
+    },
+    {
+      "name": "Unlock Ability",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Unquestionable Wisdom",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Unreliable Visions",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Unrivaled Lethality",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Use the Relic",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Vanguard Species",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Veil of Time",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Venom Blast",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Vibro-Shock Gauntlets",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Vicious Mockery",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Void Shields",
+      "tier": "mine to mark",
+      "reasons": [
+        {
+          "why": "holds",
+          "title": "void",
+          "rule": "207.2c"
+        }
+      ]
+    },
+    {
+      "name": "Warp Blast",
+      "tier": "mine to mark",
+      "reasons": [
+        {
+          "why": "holds",
+          "title": "warp",
+          "rule": "702.185"
+        }
+      ]
+    },
+    {
+      "name": "Warp Vortex",
+      "tier": "mine to mark",
+      "reasons": [
+        {
+          "why": "holds",
+          "title": "warp",
+          "rule": "702.185"
+        }
+      ]
+    },
+    {
+      "name": "Warp-Strike",
+      "tier": "mine to mark",
+      "reasons": [
+        {
+          "why": "glued",
+          "title": "warp",
+          "rule": "702.185"
+        }
+      ]
+    },
+    {
+      "name": "Wasp's Sting",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Water Always Wins",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Wave Cannon",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Web Support",
+      "tier": "mine to mark",
+      "reasons": [
+        {
+          "why": "holds",
+          "title": "support",
+          "rule": "701.41"
+        }
+      ]
+    },
+    {
+      "name": "Weird Insight",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Wild Card",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Wind Walk",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Woman Who Walked the Earth",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Wraith Form",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Xenos Cunning",
+      "tier": "wrong by the rules"
+    },
+    {
+      "name": "Yes",
+      "tier": "wrong by the rules"
+    }
+  ],
+  "cross_checked": 516
+}

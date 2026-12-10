@@ -49,6 +49,9 @@ ANSWERS = {
     "labelled": ("cards", "values"),
 }
 YES_NO = ("yes", "no")
+# How a pooled question's key may keep only some of the cards marked right, by key_keeps,
+# with the words its rule must say it in.
+KEY_KEEPS = {"lowest mana value": "the right cards with the lowest mana value"}
 # Meanings a question may share: those with no blank, since the 108 have none to fill.
 BLANK = re.compile(r"\{(?!snapshot\})\w+\}")
 
@@ -97,6 +100,7 @@ class Entry:
     query: str = ""
     pool: str = ""
     parts: tuple[Part, ...] = ()
+    key_keeps: str = ""
 
 
 @dataclass
@@ -131,6 +135,7 @@ def load(path: Path = SCORING) -> Scoring:
                 query=raw.get("query", ""),
                 pool=raw.get("pool", ""),
                 parts=parts_of(raw),
+                key_keeps=raw.get("key_keeps", ""),
             )
         )
     return scoring
@@ -227,6 +232,7 @@ def method_problems(entry: Entry, by_number: dict[int, Entry]) -> list[str]:
         found += answer_problems(where, entry.answer, entry.key, entry.parts)
     elif entry.key is not None:
         found.append(f"{where}: only a ruling question has a key written by hand")
+    found += key_keeps_problems(entry)
     if entry.twin is not None:
         twin = by_number.get(entry.twin)
         if entry.method != "proved" or entry.answer != "cards":
@@ -235,6 +241,23 @@ def method_problems(entry: Entry, by_number: dict[int, Entry]) -> list[str]:
             found.append(f"{where}: its twin {entry.twin} is not a proved question listing cards")
         elif twin.twin is not None:
             found.append(f"{where}: its twin {entry.twin} has a twin of its own")
+    return found
+
+
+def key_keeps_problems(entry: Entry) -> list[str]:
+    """A pooled question listing cards may keep only some of its right cards in its key,
+    and only in a way its rule says in words: the rule and the field must agree."""
+    where = f"question {entry.number}"
+    found = []
+    if entry.key_keeps and (entry.method != "pooled" or entry.answer != "cards"):
+        found.append(f"{where}: only a pooled question listing cards keeps part of its key")
+    if entry.key_keeps and entry.key_keeps not in KEY_KEEPS:
+        found.append(f"{where}: its key keeps {entry.key_keeps!r}, which is not a way I know")
+    for keeps, words in KEY_KEEPS.items():
+        if entry.method == "pooled" and (words in entry.rule) != (entry.key_keeps == keeps):
+            found.append(
+                f"{where}: its rule and its key_keeps disagree on whether the key is {words}"
+            )
     return found
 
 
@@ -404,6 +427,8 @@ def build(
                 out["query_sha256"] = query_sha256(entry.pool)
                 out["pool"] = pool_of(entry.answer, rows)
                 out["pool_size"] = len(out["pool"])
+                if entry.key_keeps:
+                    out["key_keeps"] = entry.key_keeps
             elif entry.method == "ruling":
                 out["answer"] = answer_key(entry.answer, entry.key)
                 out["parts"] = cited_parts(run, where, entry.parts)
@@ -447,7 +472,7 @@ def tally(record: dict) -> dict[str, int]:
 
 
 def pool_job(record: dict) -> int:
-    """How many cards or names I mark, in all the pools together."""
+    """How many cards or names the pools hold, all together."""
     return sum(q["pool_size"] for q in record["questions"] if q["method"] == "pooled")
 
 

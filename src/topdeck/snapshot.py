@@ -5,6 +5,10 @@ against one pinned download. This module names each download and refuses any oth
 
 Two snapshots are pinned. The card files are of 2026-11-21. The rulings and the two
 community tag files were added a day later, so they are of 2026-11-22.
+
+One more file is pinned the same way, though it is not Scryfall's: Wizards of the Coast's
+Comprehensive Rules, effective 2026-11-06. They decide part of one pool of my 108 chosen
+questions (topdeck.comprules says how), and their text never enters the repo.
 """
 
 from __future__ import annotations
@@ -29,7 +33,9 @@ USER_AGENT = f"TopDeck-MTG/{__version__} (+https://github.com/OGobidike/TopDeck-
 
 @dataclass(frozen=True)
 class BulkFile:
-    """One of Scryfall's bulk files, as it stood on the snapshot date."""
+    """One pinned file, as it stood on its date: one of Scryfall's bulk files, or the
+    Comprehensive Rules. The rules come as plain text and are kept as they come, so their
+    packed size is their whole size."""
 
     name: str
     filename: str
@@ -87,6 +93,19 @@ ART_TAGS = BulkFile(
 )
 SOURCE_FILES = (RULINGS, ORACLE_TAGS, ART_TAGS)
 ALL_FILES = FILES + SOURCE_FILES
+
+# Wizards of the Coast's Comprehensive Rules, the full rules of the game, as the plain text
+# file Wizards publishes. Its name holds a space, which its address writes as %20. Wizards
+# replaces it when the rules change, so this one is pinned by its fingerprint like the rest.
+RULES_DATE = "2026-11-06"
+COMPREHENSIVE_RULES = BulkFile(
+    name="Comprehensive Rules",
+    filename="MagicCompRules 20261106.txt",
+    url="https://media.wizards.com/2026/downloads/MagicCompRules%2020261106.txt",
+    packed_bytes=985_613,
+    sha256="524f5195a1e5f54bb13c735edf399ac717a4458e2713f398d1a3e6877186b829",
+    snapshot=RULES_DATE,
+)
 
 
 def fingerprint(path: Path) -> str:

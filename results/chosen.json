@@ -1303,7 +1303,8 @@
           "name": "Zombie Mob"
         }
       ],
-      "pool_size": 246
+      "pool_size": 246,
+      "key_keeps": "lowest mana value"
     },
     {
       "number": 7,
@@ -2407,7 +2408,8 @@
           "name": "Woodcutter's Grit"
         }
       ],
-      "pool_size": 36
+      "pool_size": 36,
+      "key_keeps": "lowest mana value"
     },
     {
       "number": 32,
@@ -5364,7 +5366,7 @@
       "number": 96,
       "text": "Which mechanics have only ever appeared on one single card?",
       "method": "pooled",
-      "how": "A query gathers the keyword names that sit on exactly one card; I mark each by the rule.",
+      "how": "A query gathers the keyword names that sit on exactly one card. The Comprehensive Rules of 2026-11-06 settle the names they can: a name they list is right, and a name that none of five checks finds near their titles, their rules on keywords or their Glossary is wrong. I mark the rest by the rule.",
       "words": [
         "Every fact is as of the card files of 2026-11-21: what was printed, and what was legal or banned, is what those files say. A printing in them counts even when its release date is later than that day.",
         "Only cards that count are asked about or counted. A card counts when it is a card, not a token, an emblem, an art card, a plane, a scheme or a vanguard; when it was printed on paper outside joke sets, Planechase and Archenemy decks, and keepsake, token, minigame and Vanguard sets; and when Vintage lists it as legal, restricted or banned. So a card found only in joke sets such as Unfinity, or only in Planechase or Archenemy decks, never counts, even where a format lists it.",

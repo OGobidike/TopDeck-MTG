@@ -211,6 +211,46 @@ def test_each_method_carries_what_it_needs_and_nothing_else(scoring, library):
     ]
 
 
+def test_a_key_that_keeps_only_some_right_cards_says_so_in_its_rule_and_its_field(scoring, library):
+    by_number = scoring.by_number()
+    lowest = "lowest mana value"
+    found = faults(
+        scoring,
+        library,
+        replace(by_number[3], key_keeps=lowest),
+        replace(by_number[5], key_keeps=lowest),
+        replace(by_number[6], key_keeps=""),
+        replace(by_number[31], key_keeps="highest power"),
+    )
+    disagree = (
+        "its rule and its key_keeps disagree on whether the key is the right cards with the "
+        "lowest mana value"
+    )
+    assert found == [
+        f"question 3: {disagree}",
+        "question 5: only a pooled question listing cards keeps part of its key",
+        f"question 6: {disagree}",
+        "question 31: its key keeps 'highest power', which is not a way I know",
+        f"question 31: {disagree}",
+    ]
+
+
+def test_every_pooled_rule_that_keys_the_lowest_mana_value_carries_it_to_the_record(
+    scoring, record
+):
+    """Each pooled question whose rule says "lowest mana value" keeps only the right cards
+    at the lowest mana value in its key: its key_keeps says so, and the record carries it
+    to the score."""
+    said = {
+        e.number for e in scoring.entries if e.method == "pooled" and "lowest mana value" in e.rule
+    }
+    assert said == {6, 31}
+    assert {e.number for e in scoring.entries if e.key_keeps == "lowest mana value"} == said
+    by_number = {q["number"]: q for q in record["questions"]}
+    assert {n for n, q in by_number.items() if "key_keeps" in q} == said
+    assert all(by_number[n]["key_keeps"] == "lowest mana value" for n in said)
+
+
 def test_a_twin_must_be_a_proved_list_without_a_twin_of_its_own(scoring, library):
     by_number = scoring.by_number()
     assert faults(scoring, library, replace(by_number[30], twin=10)) == [
@@ -300,6 +340,7 @@ def test_the_record_keeps_no_rules_text(record):
             "rule",
             "pool",
             "pool_size",
+            "key_keeps",
             "parts",
         }
 

@@ -13,7 +13,7 @@ import psycopg
 
 from topdeck import answers as answers_module
 from topdeck import chosen as chosen_module
-from topdeck import crosscheck, graph, outofscope
+from topdeck import comprules, crosscheck, graph, outofscope, pools
 from topdeck import golden as golden_module
 from topdeck import paraphrases as paraphrases_module
 from topdeck import tags as tags_module
@@ -29,6 +29,7 @@ from topdeck.ground import (
 from topdeck.pages import ANSWERS_PAGE, render_answers
 from topdeck.snapshot import (
     ALL_FILES,
+    COMPREHENSIVE_RULES,
     DATA_DIR,
     DEFAULT_CARDS,
     FILES,
@@ -74,6 +75,8 @@ CHOSEN_RESULTS = Path("results/chosen.json")
 OUT_OF_SCOPE_RESULTS = Path("results/out_of_scope.json")
 PARAPHRASE_RESULTS = paraphrases_module.PARAPHRASES
 PARAPHRASE_SEALED = paraphrases_module.SEALED
+POOL_RULES_RESULTS = Path("results/pool_rules.json")
+POOL_MARKS_RESULTS = Path("results/pool_marks.json")
 
 
 def ground(root: Path) -> int:
@@ -147,6 +150,57 @@ def fetch_cards(
         print(f"  {'already here, verified' if held else 'fetched and verified'}: {file.filename}")
     print(f"\nEvery pinned file is in {folder}/ and matches its fingerprint.")
     return 0
+
+
+def fetch_rules(
+    folder: Path,
+    agreed: bool,
+    file: BulkFile = COMPREHENSIVE_RULES,
+    open_url: Callable = urllib.request.urlopen,
+) -> int:
+    """Download the pinned Comprehensive Rules, as `topdeck cards fetch` downloads the card
+    files: it says what they will cost first, and waits for --yes."""
+    held = (folder / file.filename).is_file()
+    print("Wizards of the Coast's pinned rules:")
+    print(
+        f"  {file.name:20} {megabytes(file.packed_bytes):>7} ({file.packed_bytes:,} bytes)  "
+        f"effective {file.snapshot}  {file.filename}{' (already here)' if held else ''}"
+    )
+    print(f"  kept as they come in {folder}/; their text never enters the repo")
+    if not agreed:
+        if held:
+            print(
+                "\nThe pinned rules are already here; nothing to download. Run it again with "
+                "--yes to check their fingerprint."
+            )
+            return 0
+        print("\nNothing was downloaded. Run it again with --yes to fetch them.")
+        return 0
+    print()
+    if held:
+        try:
+            verify(folder / file.filename, file)
+        except ValueError as error:
+            print(f"{error}.")
+            print(damaged(folder / file.filename, file))
+            return 1
+    try:
+        fetch(file, folder, open_url)
+    except (OSError, ValueError) as error:
+        print(f"\nCould not fetch the {file.name}: {error}")
+        print("Wizards replaces the rules when they change, so this pinned file may be gone.")
+        return 1
+    print(f"  {'already here, verified' if held else 'fetched and verified'}: {file.filename}")
+    print(f"\nThe pinned {file.name} are in {folder}/ and match their fingerprint.")
+    return 0
+
+
+def damaged(path: Path, file: BulkFile) -> str:
+    """What to do about a local copy of the rules that is not the pinned file."""
+    return (
+        f"The local copy of the {file.name} at {path} differs from the pin. Delete it and "
+        "fetch it again with: topdeck rules fetch --yes"
+    )
 
 
 def show(census: dict) -> None:
@@ -943,6 +997,426 @@ def check_paraphrases(
     return 0
 
 
+def rules_are_in_place(folder: Path, file: BulkFile) -> bool:
+    """Check the pinned rules are there and whole, and say so plainly if not."""
+    try:
+        verify(folder / file.filename, file)
+    except OSError:
+        print(f"The {file.name} aren't in {folder}/. Fetch them with: topdeck rules fetch --yes")
+        return False
+    except ValueError as error:
+        print(f"{error}.")
+        print(damaged(folder / file.filename, file))
+        return False
+    return True
+
+
+def decide_by_the_rules(
+    results: Path,
+    write: bool,
+    cross_check: bool = False,
+    data: Path = DATA_DIR,
+    chosen_results: Path = CHOSEN_RESULTS,
+    file: BulkFile = COMPREHENSIVE_RULES,
+) -> int:
+    """Decide question 96's pool by the Comprehensive Rules: each name right by the rules,
+    mine to mark, or wrong by the rules, and check it against the record. With --write,
+    the record is written.
+
+    With --cross-check, and always with --write, every name is decided again by the same
+    rules written a second time, apart from the first, and must fall the same way. That
+    catches a slip in the code, not a rule written wrong."""
+    chosen_record, problem = read_record(chosen_results)
+    if problem:
+        print(problem)
+        return 1
+    try:
+        pool = comprules.pool_of(chosen_record)
+    except ValueError as error:
+        print(f"Nothing was decided: {first_line(error)}, at {chosen_results}.")
+        return 1
+    if not rules_are_in_place(data, file):
+        return 1
+    try:
+        rules = comprules.read(data / file.filename)
+    except (OSError, ValueError) as error:
+        print(f"The {file.name} could not be read: {first_line(error)}.")
+        return 1
+    decided = comprules.tiers(pool["pool"], rules)
+    found = comprules.record(decided, rules, pool, file)
+    titles, tiers = found["titles"], found["tiers"]
+    print(
+        f"The {file.name} of {file.snapshot} list {titles['keyword actions']} keyword actions, "
+        f"{titles['keyword abilities']} keyword abilities and {titles['ability words']} "
+        "ability words."
+    )
+    print(f"Of question {comprules.QUESTION}'s {len(decided):,} names, each on one card:")
+    for tier in comprules.TIERS:
+        print(f"  {tiers[tier]:>5,}  {tier}")
+
+    outcome = None
+    if write or cross_check:
+        try:
+            outcome = crosscheck.cross_check_rules(data / file.filename, found)
+        except (OSError, ValueError) as error:
+            print(f"\nThe rules could not be read the second time: {first_line(error)}.")
+            return 1
+        verdict = (
+            f"{len(outcome.differences)} fall otherwise"
+            if outcome.differences
+            else "each falls the same way"
+        )
+        print(
+            f"\nDecided {outcome.checked:,} names again by the same rules written a second "
+            f"time: {verdict}."
+        )
+        for difference in outcome.differences[:20]:
+            print(f"  - {difference}")
+        if write and outcome.differences:
+            print("\nNothing was recorded: the rules written a second time decide otherwise.")
+            return 1
+    if write:
+        found["cross_checked"] = outcome.checked
+        results.parent.mkdir(parents=True, exist_ok=True)
+        results.write_text(json.dumps(found, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        print(f"\nRecorded in {results}.")
+        return 0
+    recorded, problem = read_record(results)
+    if problem:
+        print(f"\n{problem}")
+        return 1
+    problems = comprules.differences(found, recorded)
+    if problems:
+        print("\nWhere it differs:")
+        for difference in problems[:20]:
+            print(f"  - {difference}")
+        print(f"\nWhat the rules decide does not match {results}.")
+        return 1
+    print(
+        f"\nEvery name matches {results}: {tiers[comprules.RIGHT]} right by the rules, "
+        f"{tiers[comprules.MINE]} mine to mark and {tiers[comprules.WRONG]} wrong by the rules."
+    )
+    if outcome is None:
+        return 0
+    if outcome.differences:
+        print(
+            f"{len(outcome.differences)} of the {outcome.checked:,} names decided again by "
+            "the rules written a second time fall otherwise."
+        )
+        return 1
+    if outcome.checked != recorded.get("cross_checked"):
+        print(
+            f"All {outcome.checked:,} names decided again fall the same way, but {results} "
+            "records another cross-check."
+        )
+        return 1
+    print(
+        f"All {outcome.checked:,} names, decided again by the same rules written a second "
+        "time, fall in the same tier for the same reasons."
+    )
+    return 0
+
+
+def read_pool_records(chosen_results: Path, rules_results: Path):
+    """The record of my 108 and the record of what the rules decide, with the sheets they
+    give, or None after a plain line saying why they can't be read."""
+    chosen_record, problem = read_record(chosen_results)
+    if problem is None:
+        rules_record, problem = read_record(rules_results)
+    if problem:
+        print(problem)
+        return None
+    try:
+        sheets = pools.plan(chosen_record, rules_record)
+    except (ValueError, KeyError, TypeError) as error:
+        print(f"The pools could not be laid out: {first_line(error)}.")
+        return None
+    return chosen_record, rules_record, sheets
+
+
+def write_sheets(
+    folder: Path = pools.SHEETS,
+    data: Path = DATA_DIR,
+    chosen_results: Path = CHOSEN_RESULTS,
+    rules_results: Path = POOL_RULES_RESULTS,
+    scoring_file: Path = chosen_module.SCORING,
+    files: tuple[BulkFile, BulkFile] = FILES,
+) -> int:
+    """Write one sheet to mark for each pool, with the card text from the pinned card
+    files. A sheet already there that holds marks is never written over."""
+    laid_out = read_pool_records(chosen_results, rules_results)
+    if laid_out is None:
+        return 1
+    chosen_record, rules_record, sheets = laid_out
+    try:
+        scoring = chosen_module.load(scoring_file)
+    except (OSError, ValueError, KeyError) as error:
+        print(f"The scoring could not be read: {first_line(error)}")
+        return 1
+    if not files_are_in_place(data, files):
+        return 1
+    cards = pools.read_cards(data, *files)
+    try:
+        written = {
+            sheet.name: pools.write(sheet, scoring, chosen_record, rules_record, cards)
+            for sheet in sheets
+        }
+    except (ValueError, KeyError) as error:
+        print(f"No sheet was written: {first_line(error)}.")
+        return 1
+    for name in written:
+        target = folder / name
+        if not target.is_file():
+            continue
+        try:
+            held = target.read_text(encoding="utf-8-sig")
+        except UnicodeDecodeError:
+            print(
+                f"No sheet was written: {target} is already there and is not UTF-8 text, so "
+                "I can't tell whether it holds marks. Save it as UTF-8, or move it, first."
+            )
+            return 1
+        if pools.has_marks(held):
+            print(
+                f"No sheet was written: {target} is already there and holds marks. Move it "
+                "first, or write the sheets elsewhere with --folder."
+            )
+            return 1
+    folder.mkdir(parents=True, exist_ok=True)
+    for name, text in written.items():
+        (folder / name).write_text(text, encoding="utf-8")
+    print("The sheets to mark, one for each pool that holds anything:")
+    for sheet in sheets:
+        print(f"  {sheet.name}  {len(sheet.items):>4} rows  question {sheet.number}")
+    rows = sum(len(sheet.items) for sheet in sheets)
+    print(f"\nWrote {len(sheets)} sheets to mark in {folder}/: {rows:,} rows, each mark blank.")
+    return 0
+
+
+def rules_checked_again(
+    data: Path, file: BulkFile, chosen_record: dict, rules_record: dict, rules_results: Path
+) -> bool | None:
+    """Decide question 96's pool again by the rules, when they are here, and check it
+    against the record of what they decide. True when it matches, None when the rules are
+    not here, and False, after a plain line saying why, when it can't be trusted."""
+    if not (data / file.filename).exists():
+        return None
+    if not rules_are_in_place(data, file):
+        return False
+    try:
+        pool = comprules.pool_of(chosen_record)
+        rules = comprules.read(data / file.filename)
+    except (OSError, ValueError) as error:
+        print(f"The {file.name} could not be read: {first_line(error)}.")
+        return False
+    found = comprules.record(comprules.tiers(pool["pool"], rules), rules, pool, file)
+    problems = comprules.differences(found, rules_record)
+    if problems:
+        print("What the rules decide in question 96's pool differs from its record:")
+        for difference in problems[:20]:
+            print(f"  - {difference}")
+        print(
+            f"\nNothing was recorded: the rules no longer decide question 96's pool as "
+            f"{rules_results} says. Check it with: topdeck pools rules"
+        )
+        return False
+    return True
+
+
+def score_pools(
+    folder: Path = pools.SHEETS,
+    results: Path = POOL_MARKS_RESULTS,
+    show_left: bool = False,
+    chosen_results: Path = CHOSEN_RESULTS,
+    rules_results: Path = POOL_RULES_RESULTS,
+    data: Path = DATA_DIR,
+    files: tuple[BulkFile, BulkFile] = FILES,
+    rules_file: BulkFile = COMPREHENSIVE_RULES,
+) -> int:
+    """Read my marks back from the sheets and, when every row is marked, record them with
+    each pooled question's key, or why it is unsettled. A sheet whose fingerprint line
+    shows it was written under another question text, answer form, rule or snapshot of
+    the card files, or, with no fingerprint line, whose heading is not the record's words,
+    a row that is not the one drawn under its number, or a mark that is not y, n or ? stops
+    it. Blank marks stop it too.
+    With --left, it only says how many are left on each sheet, and never records.
+
+    Where the pinned rules are here, question 96's pool is decided by them again first and
+    must match its record; where they are not, the last line says so."""
+    laid_out = read_pool_records(chosen_results, rules_results)
+    if laid_out is None:
+        return 1
+    chosen_record, rules_record, sheets = laid_out
+    questions = {q["number"]: q for q in chosen_record["questions"]}
+    rechecked = rules_checked_again(data, rules_file, chosen_record, rules_record, rules_results)
+    if rechecked is False:
+        return 1
+    marked = {}
+    for sheet in sheets:
+        path = folder / sheet.name
+        try:
+            text = path.read_text(encoding="utf-8-sig")
+        except UnicodeDecodeError:
+            print(
+                f"Nothing was recorded: {path} is not UTF-8 text. Save it as UTF-8 and score again."
+            )
+            return 1
+        except OSError:
+            print(
+                f"Nothing was recorded: there is no sheet at {path}. Write the sheets with: "
+                "topdeck pools sheet"
+            )
+            return 1
+        try:
+            question = questions[sheet.number]
+            under = pools.sheet_under(question, chosen_record, rules_record)
+            marked[sheet.number] = pools.read(sheet, text, question, under)
+        except ValueError as error:
+            print(f"Nothing was recorded: in {path}, {first_line(error)}.")
+            return 1
+    total = sum(len(marks) for marks in marked.values())
+    blank = {number: pools.left(marks) for number, marks in marked.items()}
+    waiting = sum(len(rows) for rows in blank.values())
+    if show_left:
+        print("Left to mark, sheet by sheet:")
+        for sheet in sheets:
+            print(f"  {sheet.name}  {len(blank[sheet.number]):>4} of {len(sheet.items):>4}")
+        if waiting:
+            print(f"\n{waiting:,} of the {total:,} rows are left to mark, so nothing was recorded.")
+        else:
+            print(
+                f"\nAll {total:,} rows are marked; nothing was recorded. Record them with: "
+                "topdeck pools score"
+            )
+        return 0
+    if waiting:
+        first = next(sheet for sheet in sheets if blank[sheet.number])
+        print(
+            f"Nothing was recorded: {waiting:,} of the {total:,} rows are not marked yet, the "
+            f"first of them row {blank[first.number][0]} of {folder / first.name}. To see "
+            "how many are left on each sheet: topdeck pools score --left"
+        )
+        return 1
+    if not files_are_in_place(data, files):
+        return 1
+    cards = pools.read_cards(data, *files)
+    try:
+        found = pools.record(
+            chosen_record,
+            rules_record,
+            marked,
+            {card_id: card["mana_value"] for card_id, card in cards.items()},
+        )
+    except ValueError as error:
+        print(f"Nothing was recorded: {first_line(error)}.")
+        return 1
+    results.parent.mkdir(parents=True, exist_ok=True)
+    results.write_text(json.dumps(found, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    print(f"Read {total:,} marks from {len(sheets)} sheets in {folder}/:")
+    for question in found["questions"]:
+        by_rules = question.get("by_the_rules")
+        more = f", and {len(by_rules['right'])} right by the rules" if by_rules else ""
+        print(
+            f"  question {question['number']:>3}  {len(question['right']):>3} right, "
+            f"{len(question['wrong']):>3} wrong, {len(question['cant_tell']):>3} can't tell"
+            f"{more}: {said_key(question)}"
+        )
+    open_questions = pools.unsettled(found)
+    keyed = len(found["questions"]) - len(open_questions)
+    if open_questions:
+        listed = ", ".join(map(str, open_questions[:-1]))
+        listed = f"{listed} and {open_questions[-1]}" if listed else str(open_questions[0])
+        last = (
+            f"Recorded my {total:,} marks in {results}: {keyed} pooled questions have their "
+            f"key, and {len(open_questions)} {'is' if len(open_questions) == 1 else 'are'} "
+            f"unsettled until I settle a row marked ?: question"
+            f"{'s' if len(open_questions) > 1 else ''} {listed}"
+        )
+    else:
+        last = (
+            f"Recorded my {total:,} marks in {results}, with the key of each of the "
+            f"{keyed} pooled questions"
+        )
+    if rechecked is None:
+        last += (
+            f"; what the rules decide in question 96's pool was not checked again, as "
+            f"{data / rules_file.filename} is not here"
+        )
+    print(f"\n{last}.")
+    return 0
+
+
+def said_key(question: dict) -> str:
+    """A question's key in a few words, for the score's summary."""
+    if "unsettled" in question:
+        return f"unsettled, as {question['unsettled']}"
+    key = question["key"]
+    if key["kind"] == "none":
+        return "its key is none"
+    held = len(key[key["kind"]])
+    at = f" at mana value {key['lowest_mana_value']}" if "lowest_mana_value" in key else ""
+    left_out = f", leaving out {len(key['excluded'])} marked ?" if key["excluded"] else ""
+    dearer = len(question["cant_tell"]) - len(key["excluded"])
+    if dearer:
+        said = "costs more, so counts" if dearer == 1 else "cost more, so count"
+        left_out += f"; {dearer} marked ? {said} as outside it"
+    return f"its key holds {held}{at}{left_out}"
+
+
+def check_pool_marks(
+    results: Path = POOL_MARKS_RESULTS,
+    chosen_results: Path = CHOSEN_RESULTS,
+    rules_results: Path = POOL_RULES_RESULTS,
+    data: Path = DATA_DIR,
+    files: tuple[BulkFile, BulkFile] = FILES,
+) -> int:
+    """Check the record of my marks against the records as they are now and against its
+    own marks: each fingerprint of what the marks were made under must still hold, each
+    question's lists must cover its sheet exactly, question 96's names by the rules must be
+    those the rules decided, and each key must be the one its marks give, built again with
+    the mana values of the pinned card files."""
+    if not results.is_file():
+        print(f"There are no recorded marks to check: {results} is not there.")
+        return 1
+    records = []
+    for path in (results, chosen_results, rules_results):
+        found, problem = read_record(path)
+        if problem:
+            print(problem)
+            return 1
+        records.append(found)
+    marks_record, chosen_record, rules_record = records
+    if not files_are_in_place(data, files):
+        return 1
+    cards = pools.read_cards(data, *files)
+    try:
+        problems = pools.check(
+            marks_record,
+            chosen_record,
+            rules_record,
+            {card_id: card["mana_value"] for card_id, card in cards.items()},
+        )
+    except (ValueError, KeyError, TypeError) as error:
+        print(f"The marks could not be checked: {first_line(error)}.")
+        return 1
+    if problems:
+        print("Where the record of my marks is not what it should be:")
+        for problem in problems[:20]:
+            print(f"  - {problem}")
+        more = f", and {len(problems) - 20} more" if len(problems) > 20 else ""
+        print(
+            f"\nThe marks in {results} don't pass{more}: score the sheets again, or mark "
+            "again what changed."
+        )
+        return 1
+    print(
+        f"The marks in {results} were made under the question texts, answer forms, rules, "
+        "queries and pools the records hold now, cover each pool exactly, and give every key "
+        "recorded."
+    )
+    return 0
+
+
 def score_tags(draw_record: Path, verdicts: Path, table: Path | None = None) -> int:
     """Score my verdicts on the 50 drawn art tags, by weight and weighted overall.
 
@@ -1109,9 +1583,52 @@ def main(argv: list[str] | None = None) -> int:
         metavar="FILE",
         help="read all 80 paraphrases in full from FILE, check them, and record them",
     )
+    rules_parser = commands.add_parser("rules", help="fetch the pinned Comprehensive Rules")
+    rules_actions = rules_parser.add_subparsers(dest="action", required=True)
+    rules_fetch_parser = rules_actions.add_parser(
+        "fetch", help="download the pinned Comprehensive Rules"
+    )
+    rules_fetch_parser.add_argument("--yes", action="store_true", help="agree to the download")
+    pools_parser = commands.add_parser(
+        "pools", help="the pools of my 108, made ready to mark, and my marks read back"
+    )
+    pools_actions = pools_parser.add_subparsers(dest="action", required=True)
+    pool_rules_parser = pools_actions.add_parser(
+        "rules",
+        help="decide question 96's pool by the Comprehensive Rules, and check the record",
+    )
+    pool_rules_parser.add_argument(
+        "--write", action="store_true", help="record the result instead of checking it"
+    )
+    pool_rules_parser.add_argument(
+        "--cross-check",
+        action="store_true",
+        help="also decide every name again by the same rules written a second time",
+    )
+    sheet_parser = pools_actions.add_parser(
+        "sheet", help="write one sheet to mark for each pool, with the card text"
+    )
+    pool_score_parser = pools_actions.add_parser(
+        "score", help="read my marks back from the sheets, and record each pool's key"
+    )
+    pool_score_parser.add_argument(
+        "--left",
+        action="store_true",
+        help="only say how many rows are left on each sheet; never records",
+    )
+    pool_score_parser.add_argument(
+        "--check",
+        action="store_true",
+        help="check the recorded marks against the records as they are now, and each key "
+        "against its marks",
+    )
+    for sub in (sheet_parser, pool_score_parser):
+        sub.add_argument("--folder", type=Path, default=pools.SHEETS, help="where the sheets live")
 
-    for sub in (fetch_parser, count_parser, build_parser):
+    for sub in (fetch_parser, count_parser, build_parser, rules_fetch_parser):
         sub.add_argument("--data", type=Path, default=DATA_DIR, help="where the card files live")
+    for sub in (pool_rules_parser, sheet_parser, pool_score_parser):
+        sub.add_argument("--data", type=Path, default=DATA_DIR, help="where the pinned files live")
 
     arguments = parser.parse_args(argv)
     if arguments.command == "ground":
@@ -1141,6 +1658,21 @@ def main(argv: list[str] | None = None) -> int:
         )
     if arguments.command == "paraphrases":
         return check_paraphrases(PARAPHRASE_RESULTS, PARAPHRASE_SEALED, source=arguments.write)
+    if arguments.command == "rules":
+        return fetch_rules(arguments.data, arguments.yes)
+    if arguments.command == "pools":
+        if arguments.action == "rules":
+            return decide_by_the_rules(
+                POOL_RULES_RESULTS,
+                arguments.write,
+                cross_check=arguments.cross_check,
+                data=arguments.data,
+            )
+        if arguments.action == "sheet":
+            return write_sheets(arguments.folder, arguments.data)
+        if arguments.check:
+            return check_pool_marks(data=arguments.data)
+        return score_pools(arguments.folder, show_left=arguments.left, data=arguments.data)
     if arguments.command == "graph":
         if arguments.action == "build":
             return build_graph(arguments.data)

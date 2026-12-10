@@ -637,11 +637,13 @@ def test_how_the_108_are_scored_in_the_papers_is_the_record(root):
     keyed = counts["proved"] + counts["ruling"]
     rulings = len(chosen.citations(record))
     pools = [q["pool_size"] for q in record["questions"] if q["method"] == "pooled"]
+    holding = sum(size > 0 for size in pools)
+    assert holding == counts["pooled"] - 1, "one pool, question 17's, is empty"
     cross = record["cross_checked"]
     for claim in (
         f"Each of the {len(record['questions'])} questions I chose has its way of being scored, "
         f"and {keyed} of them already have their key",
-        f"my marks on {counts['pooled']} pools of candidates, my labels for "
+        f"my marks on the {holding} pools that hold anything, my labels for "
         f"{counts['labelled']} questions",
         f"- **{keyed} have their key now,** the proved and the ruling questions",
         f"Each of the {rulings} rulings the ruling keys name is found again",
@@ -649,8 +651,9 @@ def test_how_the_108_are_scored_in_the_papers_is_the_record(root):
         f"{cross['citations']} rulings and rules texts",
         f"The {counts['pooled']} pools hold {chosen.pool_job(record):,} cards or names in all, "
         f"{max(pools)} of them in one pool",
-        f"- **{counts['pooled']} of my 108 wait on my marks, and {counts['labelled']} on my "
-        "labels.**",
+        f"- **{holding} of my 108 wait on my marks, and {counts['labelled']} on my labels.**",
+        f"The {counts['pooled']}th pool, question 17's, is empty, so its key is none, as its "
+        "scoring says.",
     ):
         assert claim in readme, f"README is missing: {claim}"
     for claim in (
@@ -901,3 +904,156 @@ def test_the_template_the_readme_says_is_drawn_one_at_a_time_is_the_records(root
     (template,) = [t for t in golden.load(root / golden.TEMPLATES).templates if t.id in drawn]
     assert sorted(template.slots.values()) == ["card", "creature_subtype"]
     assert "One template, which pairs a card with a creature type, has far too many" in readme
+
+
+def pool_records(root) -> tuple[dict, dict]:
+    """The record of my 108 and the record of what the rules decide in question 96's pool."""
+    return records(root)["chosen"], json.loads((root / "results/pool_rules.json").read_text())
+
+
+def test_what_the_rules_decide_in_the_papers_is_the_record(root):
+    from topdeck import comprules
+    from topdeck.snapshot import COMPREHENSIVE_RULES
+
+    readme = (root / "README.md").read_text()
+    blueprint = (root / "docs/BLUEPRINT.md").read_text()
+    chosen_record, decided = pool_records(root)
+    pin, tiers, titles = decided["rules"], decided["tiers"], decided["titles"]
+    assert pin == {
+        "name": COMPREHENSIVE_RULES.name,
+        "file": COMPREHENSIVE_RULES.filename,
+        "effective": COMPREHENSIVE_RULES.snapshot,
+        "bytes": COMPREHENSIVE_RULES.packed_bytes,
+        "sha256": COMPREHENSIVE_RULES.sha256,
+    }
+    size = decided["pool"]["size"]
+    (pool,) = [q for q in chosen_record["questions"] if q["number"] == comprules.QUESTION]
+    assert size == pool["pool_size"] == sum(tiers.values()) == decided["cross_checked"]
+    right, mine, wrong = (tiers[tier] for tier in comprules.TIERS)
+    listed = [
+        f"{e['name']} ({e['rule']})" for e in decided["names"] if e["tier"] == comprules.RIGHT
+    ]
+    named = f"{', '.join(listed[:-1])} and {listed[-1]}"
+    kinds = (
+        f"{titles['keyword actions']} keyword actions, {titles['keyword abilities']} keyword "
+        f"abilities and {titles['ability words']} ability words"
+    )
+    settled = size - mine
+    checks = NUMBER_WORDS[len(comprules.REASONS)]
+    cards = json.loads((root / "results/cards.json").read_text())["snapshot"]
+    twice = (
+        f"`--cross-check` decides every name again by the same rules written a second time, "
+        f"apart from the first, and all {size} names fall in the same tier for the same "
+        "reasons. That catches a slip in the code of either, not a rule I wrote wrong"
+    )
+    for claim in (
+        "Comprehensive Rules, pinned as a fifth source, settle most of the largest pool: of its "
+        f"{size} names, {right} are right by the rules and {wrong} wrong, so {mine} are left "
+        "for me",
+        f"the rules settle {settled} of the {size} names in the largest |",
+        "**The Comprehensive Rules are a fifth source,**",
+        f"I pin the rules effective {pin['effective']}, {pin['bytes']:,} bytes, by their SHA-256",
+        f"**The rules settle {settled} of question 96's {size} names.**",
+        f"The rules list {kinds}, and each name falls in one of three tiers",
+        f"| Right by the rules | {right} | The rules list it: {named} |",
+        f"| Mine to mark | {mine} | The rules don't list it, but one of {checks} checks finds "
+        "it near them",
+        f"| Wrong by the rules | {wrong} | None of the {checks} checks finds it. The rules may "
+        "still use its words elsewhere",
+        f"a listed name of {comprules.GLUED_LETTERS} letters or more",
+        twice,
+        f"Question 96's key adds the {right} right by the rules",
+        f"what it would download ({COMPREHENSIVE_RULES.packed_bytes / 1e6:.1f} MB, kept as it "
+        "comes)",
+        f"The rules are those of {pin['effective']}, and the card files those of {cards}.",
+    ):
+        assert claim in readme, f"README is missing: {claim}"
+    for claim in (
+        "**The Comprehensive Rules join as a fifth source**",
+        f"| Comprehensive Rules | The rules of the game, effective {pin['effective']} | Deciding "
+        f"which of question 96's names the rules list | {kinds}; {pin['bytes']:,} bytes, kept as "
+        "it comes |",
+        f"Its pool is the {size} keyword names that sit on one card each",
+        f"- **Right by the rules: {right}.** The rules list {named}.",
+        f"- **Mine to mark: {mine}.** The rules don't list the name, but one of {checks} checks "
+        "finds it near them",
+        f"a listed name of {comprules.GLUED_LETTERS} letters or more",
+        f"- **Wrong by the rules: {wrong}.** None of the {checks} checks finds the name.",
+        twice,
+        f"with question 96's {right} right by the rules added",
+        f"and I mark the {mine} names they can't place",
+        f"The rules are those of {pin['effective']}, and the card files those of {cards}.",
+        f"MagicCompRules%20{pin['file'].split()[-1]}",
+    ):
+        assert claim in blueprint, f"the blueprint is missing: {claim}"
+
+
+def test_recorded_marks_were_made_under_the_records_as_they_are_now(root):
+    """No skip: with no marks recorded, the README must say none are; with marks, the
+    record must pass the check topdeck pools score --check makes. Each fingerprint must
+    match the question text, answer form, rule, query and pool the records hold now, and
+    for question 96 the rules file and what it decided; each question's lists must cover
+    its sheet exactly; question 96's names by the rules must be those the rules decided;
+    and each key must be the one its marks give. The mana values come from the card files
+    where they are here. Where they are not, as in CI, they come from those the record
+    keeps, so there a mana value edited together with its key passes: only topdeck pools
+    score --check, which always reads the card files, holds them to the files."""
+    from topdeck import pools
+    from topdeck.snapshot import DATA_DIR, FILES
+
+    readme = (root / "README.md").read_text()
+    path = root / "results/pool_marks.json"
+    if not path.exists():
+        assert "I haven't marked a row yet." in readme, "no marks are recorded"
+        return
+    assert "I haven't marked a row yet." not in readme, "marks are recorded"
+    marks = json.loads(path.read_text())
+    chosen_record, decided = pool_records(root)
+    data = root / DATA_DIR
+    if all((data / file.filename).is_file() for file in FILES):
+        cards = pools.read_cards(data, *FILES)
+        mana_values = {card_id: card["mana_value"] for card_id, card in cards.items()}
+    else:
+        mana_values = pools.recorded_mana_values(marks)
+    assert pools.check(marks, chosen_record, decided, mana_values) == []
+
+
+def test_the_pools_to_mark_in_the_papers_are_the_records(root):
+    from topdeck import comprules, pools
+
+    readme = (root / "README.md").read_text()
+    blueprint = (root / "docs/BLUEPRINT.md").read_text()
+    chosen_record, decided = pool_records(root)
+    sheets = pools.plan(chosen_record, decided)
+    pooled = [q for q in chosen_record["questions"] if q["method"] == "pooled"]
+    others = [q for q in pooled if q["number"] != comprules.QUESTION and q["pool_size"]]
+    empty = [q["number"] for q in pooled if not q["pool_size"]]
+    held = sum(q["pool_size"] for q in others)
+    mine = decided["tiers"][comprules.MINE]
+    rows = sum(len(sheet.items) for sheet in sheets)
+    assert rows == held + mine and len(sheets) == len(others) + 1
+    assert [sheet.number for sheet in sheets] == sorted(
+        q["number"] for q in pooled if q["pool_size"]
+    )
+    assert empty == [17]
+    for claim in (
+        f"With the other pools, I mark {rows:,} items in all, on {len(sheets)} sheets.",
+        f"| 🔨 Under way: the pools are ready to mark, {rows:,} items on {len(sheets)} sheets,",
+        f"**{rows:,} items wait on my marks, on {len(sheets)} sheets.**",
+        f"the other {len(others)} pools, with {held:,} cards or names, and question 96's {mine}.",
+        f"Question {empty[0]}'s pool is empty, so it has no sheet, and its key is none, as its "
+        "scoring says.",
+        f"A row of question 70 gives a kind of token, with up to {NUMBER_WORDS[pools.EXAMPLES]} "
+        "cards that name it",
+        "Phase 3, search, has begun with [the pools, made ready to mark]",
+    ):
+        assert claim in readme, f"README is missing: {claim}"
+    for claim in (
+        f"{len(sheets)} sheets, with the other {len(others)} pools' {held:,} cards or names and "
+        f"question 96's {mine}, so I mark {rows:,} items in all",
+        f"Begun: the pools are ready to mark, {rows:,} items on {len(sheets)} sheets | T5 |",
+        "**The pools are ready to mark** (2026-12-07, the first part of T5).",
+    ):
+        assert claim in blueprint, f"the blueprint is missing: {claim}"
+    for command in ("rules fetch", "rules fetch --yes", "pools rules", "pools sheet"):
+        assert f"uv run topdeck {command}\n" in readme, command

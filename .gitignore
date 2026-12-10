@@ -16,6 +16,8 @@ build/
 
 # My marked table of the art-tag check: it shows notes volunteers wrote on Tagger,
 # and their words stay out of the repo. The verdicts it gives are kept in results/.
+# The sheets I mark the pools on go here too: they show card text. My marks are kept
+# in results/pool_marks.json, as ids and names.
 marking/
 
 # The held-back golden questions in full: sealed by their hash in results/golden.json,

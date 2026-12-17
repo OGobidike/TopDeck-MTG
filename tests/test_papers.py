@@ -54,6 +54,7 @@ def test_no_placeholder_is_left_in_any_paper(root):
         "README.md",
         "docs/BLUEPRINT.md",
         "docs/2024-QUESTIONS.md",
+        "docs/POOL-MARKING.md",
         "questions/chosen.md",
     ):
         found = PLACEHOLDER.findall((root / name).read_text())
@@ -642,16 +643,18 @@ def test_how_the_108_are_scored_in_the_papers_is_the_record(root):
     cross = record["cross_checked"]
     for claim in (
         f"Each of the {len(record['questions'])} questions I chose has its way of being scored, "
-        f"and {keyed} of them already have their key",
-        f"my marks on the {holding} pools that hold anything, my labels for "
-        f"{counts['labelled']} questions",
+        f"and {keyed + counts['pooled']} of them have their key: the {keyed} proved and ruling "
+        f"questions, and the {counts['pooled']} pooled.",
+        f"What is left: my labels for {counts['labelled']} questions, and the 40 "
+        "questions on meaning.",
         f"- **{keyed} have their key now,** the proved and the ruling questions",
         f"Each of the {rulings} rulings the ruling keys name is found again",
         f"works out the {cross['proved']} proved keys again, and finds the "
         f"{cross['citations']} rulings and rules texts",
         f"The {counts['pooled']} pools hold {chosen.pool_job(record):,} cards or names in all, "
         f"{max(pools)} of them in one pool",
-        f"- **{holding} of my 108 wait on my marks, and {counts['labelled']} on my labels.**",
+        f"- **{counts['labelled']} of my 108 wait on my labels, and the "
+        f"{counts['pooled']} pooled keys rest on Claude's marks.**",
         f"The {counts['pooled']}th pool, question 17's, is empty, so its key is none, as its "
         "scoring says.",
     ):
@@ -680,11 +683,11 @@ def test_the_none_answers_the_papers_name_are_the_records(root):
     assert twinned == [(30, 29)] and alone == [54, 62] and empty == [17]
     assert (
         "Question 30 has its twin in 29, but questions 54 and 62 answer none without one, "
-        "and so will question 17, whose pool is empty."
+        "and so do question 17, whose pool is empty,"
     ) in readme
     assert (
         "Only question 30 of the 108 has a twin; 54 and 62 answer none without one, "
-        "and so will 17, whose pool is empty."
+        "and so do 17, whose pool is empty,"
     ) in blueprint
     assert "**Question 30 is the None twin of question 29.**" in readme
     assert "**Question 30 is the None twin of question 29,**" in blueprint
@@ -949,8 +952,7 @@ def test_what_the_rules_decide_in_the_papers_is_the_record(root):
     for claim in (
         "Comprehensive Rules, pinned as a fifth source, settle most of the largest pool: of its "
         f"{size} names, {right} are right by the rules and {wrong} wrong, so {mine} are left "
-        "for me",
-        f"the rules settle {settled} of the {size} names in the largest |",
+        "to mark",
         "**The Comprehensive Rules are a fifth source,**",
         f"I pin the rules effective {pin['effective']}, {pin['bytes']:,} bytes, by their SHA-256",
         f"**The rules settle {settled} of question 96's {size} names.**",
@@ -981,7 +983,7 @@ def test_what_the_rules_decide_in_the_papers_is_the_record(root):
         f"- **Wrong by the rules: {wrong}.** None of the {checks} checks finds the name.",
         twice,
         f"with question 96's {right} right by the rules added",
-        f"and I mark the {mine} names they can't place",
+        f"and Claude marked the {mine} names they can't place",
         f"The rules are those of {pin['effective']}, and the card files those of {cards}.",
         f"MagicCompRules%20{pin['file'].split()[-1]}",
     ):
@@ -1007,6 +1009,7 @@ def test_recorded_marks_were_made_under_the_records_as_they_are_now(root):
         assert "I haven't marked a row yet." in readme, "no marks are recorded"
         return
     assert "I haven't marked a row yet." not in readme, "marks are recorded"
+    assert "Claude marked all" in readme, "the README says who made the marks"
     marks = json.loads(path.read_text())
     chosen_record, decided = pool_records(root)
     data = root / DATA_DIR
@@ -1037,9 +1040,9 @@ def test_the_pools_to_mark_in_the_papers_are_the_records(root):
     )
     assert empty == [17]
     for claim in (
-        f"With the other pools, I mark {rows:,} items in all, on {len(sheets)} sheets.",
-        f"| 🔨 Under way: the pools are ready to mark, {rows:,} items on {len(sheets)} sheets,",
-        f"**{rows:,} items wait on my marks, on {len(sheets)} sheets.**",
+        f"With the other pools, {rows:,} items are to be marked in all, on {len(sheets)} sheets.",
+        f"| 🔨 Under way: the pools are marked, {rows:,} items on {len(sheets)} sheets,",
+        f"**{rows:,} items to mark, on {len(sheets)} sheets.**",
         f"the other {len(others)} pools, with {held:,} cards or names, and question 96's {mine}.",
         f"Question {empty[0]}'s pool is empty, so it has no sheet, and its key is none, as its "
         "scoring says.",
@@ -1050,10 +1053,114 @@ def test_the_pools_to_mark_in_the_papers_are_the_records(root):
         assert claim in readme, f"README is missing: {claim}"
     for claim in (
         f"{len(sheets)} sheets, with the other {len(others)} pools' {held:,} cards or names and "
-        f"question 96's {mine}, so I mark {rows:,} items in all",
-        f"Begun: the pools are ready to mark, {rows:,} items on {len(sheets)} sheets | T5 |",
+        f"question 96's {mine}, so {rows:,} items are to be marked in all",
+        f"Begun: the pools are marked, {rows:,} items on {len(sheets)} sheets,",
         "**The pools are ready to mark** (2026-12-07, the first part of T5).",
     ):
         assert claim in blueprint, f"the blueprint is missing: {claim}"
     for command in ("rules fetch", "rules fetch --yes", "pools rules", "pools sheet"):
         assert f"uv run topdeck {command}\n" in readme, command
+
+
+def pooled_keys(root) -> list[dict]:
+    """Each pooled question in the record of the marks: its number, rights, wrongs and key."""
+    return json.loads((root / "results/pool_marks.json").read_text())["questions"]
+
+
+def key_cell(question: dict) -> str:
+    """A question's key as the README's table of keys words it."""
+    key = question["key"]
+    if key["kind"] == "none":
+        return "None: the pool is empty" if not question["pool_size"] else "None"
+    items = key[key["kind"]]
+    noun = {"cards": "card", "values": "value"}[key["kind"]]
+    cell = f"{len(items)} {noun}{'' if len(items) == 1 else 's'}"
+    if "lowest_mana_value" in key:
+        cell += f", at mana value {key['lowest_mana_value']}"
+    if question.get("by_the_rules"):
+        cell += f", with the {len(question['by_the_rules']['right'])} right by the rules"
+    return cell
+
+
+def test_the_keys_in_the_papers_are_the_recorded_marks(root):
+    """The README's table of keys, its totals and the blueprint's are the record's: each
+    pooled question's rights, wrongs and key, the questions keyed none, and who marked."""
+    readme = (root / "README.md").read_text()
+    blueprint = (root / "docs/BLUEPRINT.md").read_text()
+    questions = pooled_keys(root)
+    chosen_record, _ = pool_records(root)
+    pooled = sorted(q["number"] for q in chosen_record["questions"] if q["method"] == "pooled")
+    assert [q["number"] for q in questions] == pooled
+    table = readme.split("| Question | Right | Wrong | Key |\n| --- | --- | --- | --- |\n")
+    assert len(table) == 2, "the README holds one table of keys"
+    rows = table[1].split("\n\n")[0].splitlines()
+    assert rows == [
+        f"| {q['number']} | {len(q['right'])} | {len(q['wrong'])} | {key_cell(q)} |"
+        for q in questions
+    ], "the README's table of keys is the record's, row for row"
+    assert not any(q["cant_tell"] for q in questions), "the papers say no ? is left"
+    by_number = {q["number"]: q for q in questions}
+
+    def names(number: int, part: str) -> set[str]:
+        items = (
+            by_number[number]["key"][by_number[number]["key"]["kind"]]
+            if part == "key"
+            else (by_number[number][part])
+        )
+        return {item["name"] if isinstance(item, dict) else item for item in items}
+
+    named = {
+        (6, "right"): ["Mutilate"],
+        (6, "wrong"): ["Sphere of Annihilation", "Forced March"],
+        (31, "key"): ["Smuggler's Surprise", "Silkguard", "Tyvar's Stand"],
+        (46, "wrong"): ["Forbidden Orchard"],
+        (83, "wrong"): ["Faceless One"],
+        (96, "right"): [
+            "Commander ninjutsu",
+            "Double agenda",
+            "Nonbasic landwalk",
+            "Slivercycling",
+            "Halflingcycling",
+        ],
+    }
+    for (number, part), cards in named.items():
+        for card in cards:
+            assert card in readme, f"the README names {card}"
+            assert card in names(number, part), f"question {number}'s {part} holds {card}"
+    assert "| Query writing and answers | Claude, through its API |" in blueprint, (
+        "the papers say Claude writes the answers scored here"
+    )
+    marking = (root / "docs/POOL-MARKING.md").read_text()
+    changed = re.findall(
+        r"^\| (\d+) \| (\d+) \| ([^|]+) \| ([yn?]) \| ([yn?]) \| ([yn]) \|", marking, re.MULTILINE
+    )
+    assert len(changed) == 7, "the marking page lists the 7 rows the final look changed"
+    for number, _, card, first, second, recorded in changed:
+        part = {"y": "right", "n": "wrong"}[recorded]
+        assert card in names(int(number), part), f"{card} is recorded {recorded}"
+        assert first != recorded or second != recorded, f"{card} was changed by the final look"
+    right = sum(len(q["right"]) for q in questions)
+    wrong = sum(len(q["wrong"]) for q in questions)
+    rows = right + wrong
+    none = [q["number"] for q in questions if q["key"]["kind"] == "none"]
+    empty = [q["number"] for q in questions if not q["pool_size"]]
+    full = [number for number in none if number not in empty]
+    listed = ", ".join(str(number) for number in full[:-1]) + f" and {full[-1]}"
+    for claim in (
+        f"Claude marked all {rows:,} rows, at my request, and I haven't checked its marks.",
+        f"- **{right} rows are right and {wrong} wrong.**",
+        f"Four pooled questions answer none: {empty[0]}, whose pool is empty, and {listed}, "
+        "where no row is right.",
+        f"and so do question {empty[0]}, whose pool is empty, and questions {listed}, whose "
+        "pools hold no right row.",
+        f"each of the {len(questions)} pooled questions has its key",
+    ):
+        assert claim in readme, f"README is missing: {claim}"
+    for claim in (
+        f"Claude marked all {rows:,} rows, at my request, in two blind passes and a final look",
+        f"{right} right and {wrong} wrong, and each of the {len(questions)} pooled questions "
+        f"keyed, {', '.join(str(n) for n in none[:-1])} and {none[-1]} as none.",
+        f"and so do {empty[0]}, whose pool is empty, and {listed}, whose pools hold no right row.",
+    ):
+        assert claim in blueprint, f"the blueprint is missing: {claim}"
+    assert len(none) == 4, "the papers say four pooled questions answer none"

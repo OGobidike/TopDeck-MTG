@@ -1,0 +1,4287 @@
+{
+  "snapshot": "2026-11-21",
+  "rules": {
+    "file": "MagicCompRules 20261106.txt",
+    "effective": "2026-11-06",
+    "sha256": "524f5195a1e5f54bb13c735edf399ac717a4458e2713f398d1a3e6877186b829"
+  },
+  "marked": 765,
+  "questions": [
+    {
+      "number": 3,
+      "answer_form": "cards",
+      "pool_size": 16,
+      "marked": 16,
+      "made_under": {
+        "text_sha256": "55f928b4b3f6fdb982cd2233905decf1d2b775000dcda9c836a0200aed6e587c",
+        "answer_form": "cards",
+        "rule_sha256": "4743db331efb530d842f8c7f7a922b0f6783d447bbfc866908c66fbec0c034c2",
+        "query_sha256": "7438c3f69471c7dc4c49afbd595156d1fd855be798cbf3df681cabcb4384f52b",
+        "pool_sha256": "f1d604a1e9e10bece0a05e8e15a68fc007c894cf37a4ab29a324d23dc38d9f03"
+      },
+      "right": [
+        {
+          "id": "c04dd88f-fb7f-43be-b586-7fc5642073dc",
+          "name": "Avoid Fate"
+        },
+        {
+          "id": "324889d6-c857-41ed-bb60-408809fc9964",
+          "name": "Bant Charm"
+        },
+        {
+          "id": "2d0bd780-b754-44a3-894c-a9c8aa711f05",
+          "name": "Decisive Denial"
+        },
+        {
+          "id": "06343800-b555-4a13-ad4d-19e37d200138",
+          "name": "Fangkeeper's Familiar"
+        },
+        {
+          "id": "724bc69c-cd09-4ff8-91e7-70500b9474e1",
+          "name": "Frilled Mystic"
+        },
+        {
+          "id": "9fb80575-9c8e-4745-9a8f-d48cdcbbb868",
+          "name": "Guttural Response"
+        },
+        {
+          "id": "07ae1fe5-5c3e-4d94-b809-8defd2ef44e3",
+          "name": "Lifeforce"
+        },
+        {
+          "id": "58940a7e-3827-43fa-8bf5-cc88dc295df0",
+          "name": "Mystic Genesis"
+        },
+        {
+          "id": "161b6d06-e6a7-488e-9f9c-d266c1402a3a",
+          "name": "Mystic Snake"
+        },
+        {
+          "id": "3673219d-d2b5-43ad-b0c8-58b583491158",
+          "name": "Plasm Capture"
+        },
+        {
+          "id": "f43e36ea-6bf5-45bd-a4ad-cc507ae45641",
+          "name": "Quandrix Charm"
+        },
+        {
+          "id": "9c0f7cdc-9095-40ae-bf83-75a5ffda72b9",
+          "name": "Quandrix Command"
+        },
+        {
+          "id": "611bfaa6-b098-48d9-9e49-1e7dc8687f15",
+          "name": "Repulsive Mutation"
+        },
+        {
+          "id": "418bc6c8-972b-4f07-aac0-8d003b9c1b17",
+          "name": "Temur Charm"
+        },
+        {
+          "id": "d64adb26-62c4-44aa-bc2e-d05bd1cf657b",
+          "name": "Trap Essence"
+        },
+        {
+          "id": "c4851768-e210-4aaf-935e-715942e198f9",
+          "name": "Voidslime"
+        }
+      ],
+      "wrong": [],
+      "cant_tell": [],
+      "key": {
+        "kind": "cards",
+        "cards": [
+          {
+            "id": "c04dd88f-fb7f-43be-b586-7fc5642073dc",
+            "name": "Avoid Fate"
+          },
+          {
+            "id": "324889d6-c857-41ed-bb60-408809fc9964",
+            "name": "Bant Charm"
+          },
+          {
+            "id": "2d0bd780-b754-44a3-894c-a9c8aa711f05",
+            "name": "Decisive Denial"
+          },
+          {
+            "id": "06343800-b555-4a13-ad4d-19e37d200138",
+            "name": "Fangkeeper's Familiar"
+          },
+          {
+            "id": "724bc69c-cd09-4ff8-91e7-70500b9474e1",
+            "name": "Frilled Mystic"
+          },
+          {
+            "id": "9fb80575-9c8e-4745-9a8f-d48cdcbbb868",
+            "name": "Guttural Response"
+          },
+          {
+            "id": "07ae1fe5-5c3e-4d94-b809-8defd2ef44e3",
+            "name": "Lifeforce"
+          },
+          {
+            "id": "58940a7e-3827-43fa-8bf5-cc88dc295df0",
+            "name": "Mystic Genesis"
+          },
+          {
+            "id": "161b6d06-e6a7-488e-9f9c-d266c1402a3a",
+            "name": "Mystic Snake"
+          },
+          {
+            "id": "3673219d-d2b5-43ad-b0c8-58b583491158",
+            "name": "Plasm Capture"
+          },
+          {
+            "id": "f43e36ea-6bf5-45bd-a4ad-cc507ae45641",
+            "name": "Quandrix Charm"
+          },
+          {
+            "id": "9c0f7cdc-9095-40ae-bf83-75a5ffda72b9",
+            "name": "Quandrix Command"
+          },
+          {
+            "id": "611bfaa6-b098-48d9-9e49-1e7dc8687f15",
+            "name": "Repulsive Mutation"
+          },
+          {
+            "id": "418bc6c8-972b-4f07-aac0-8d003b9c1b17",
+            "name": "Temur Charm"
+          },
+          {
+            "id": "d64adb26-62c4-44aa-bc2e-d05bd1cf657b",
+            "name": "Trap Essence"
+          },
+          {
+            "id": "c4851768-e210-4aaf-935e-715942e198f9",
+            "name": "Voidslime"
+          }
+        ],
+        "excluded": []
+      }
+    },
+    {
+      "number": 6,
+      "answer_form": "cards",
+      "pool_size": 246,
+      "marked": 246,
+      "made_under": {
+        "text_sha256": "d60ed15e416bb90f7ff8d55fc7d582aa717d3abef902c5c775958e450fff58be",
+        "answer_form": "cards",
+        "rule_sha256": "28df2de19ad48d116fb5b35bee52b966c3d87b55c1bfba914beb5995d069018e",
+        "query_sha256": "a0cea888aecc5852b5180914e0f7e17471e578ef291e2538d61f165559bf5938",
+        "pool_sha256": "3e1f84ef3376c00154aa59993fd20285994debabe5390caddd6d61842aa324e2"
+      },
+      "key_keeps": "lowest mana value",
+      "right": [
+        {
+          "id": "75f5d372-4ff9-430c-8302-72472439e0d2",
+          "name": "Blood Money"
+        },
+        {
+          "id": "45f386ba-ad62-4c0e-b6ad-ae02ca8f2bec",
+          "name": "Blood on the Snow"
+        },
+        {
+          "id": "c010d833-1873-4132-b4ff-8d78b3d7c2d7",
+          "name": "Bontu's Last Reckoning"
+        },
+        {
+          "id": "0fb9a8a2-4331-4259-9460-a37397554962",
+          "name": "Bringer of the Last Gift"
+        },
+        {
+          "id": "1f6056be-67c8-40a9-86ef-1606961644eb",
+          "name": "Cacophony Unleashed"
+        },
+        {
+          "id": "c2555c38-1bfc-48c1-85aa-7e40117db78b",
+          "name": "Consume the Meek"
+        },
+        {
+          "id": "52a0dae4-2a95-487e-acd4-eabdb2d031e2",
+          "name": "Crux of Fate"
+        },
+        {
+          "id": "d57a8f0b-7989-4db5-8756-6f2690097252",
+          "name": "Damnation"
+        },
+        {
+          "id": "04e2afbe-0c08-42bc-93e6-662066a958bf",
+          "name": "Deadly Cover-Up"
+        },
+        {
+          "id": "b5516bc9-ec8d-4323-8748-96c49d7d0622",
+          "name": "Deadly Tempest"
+        },
+        {
+          "id": "71b5fdf2-4475-4102-85eb-9be164a9ae29",
+          "name": "Deathbringer Regent"
+        },
+        {
+          "id": "932668fa-d6e3-41c0-ad0c-8e0a00e68d11",
+          "name": "Decree of Pain"
+        },
+        {
+          "id": "db982577-1c75-4bc9-ab15-1888ea0be16d",
+          "name": "Endemic Plague"
+        },
+        {
+          "id": "f3f01fe8-0a2c-4afa-94d2-268d27c0d252",
+          "name": "Extinction"
+        },
+        {
+          "id": "0a11a3a8-ee5f-4caf-bf84-c8248e07c825",
+          "name": "Extinction Event"
+        },
+        {
+          "id": "c7ca25f3-7a22-477b-8546-4c2597d5d1ff",
+          "name": "Extinguish All Hope"
+        },
+        {
+          "id": "335a6c6a-030f-45d4-806c-467a22962eed",
+          "name": "Final Act"
+        },
+        {
+          "id": "e326b5a1-f8ce-471b-8663-ec1ba649b24f",
+          "name": "Game Over"
+        },
+        {
+          "id": "71ff4603-9f7a-459e-b5b3-9b39583f1dc7",
+          "name": "Genesis of the Daleks"
+        },
+        {
+          "id": "9270eb03-4600-40cc-83a5-ea987d5d4978",
+          "name": "Gix's Command"
+        },
+        {
+          "id": "cb9b317b-bb31-4c19-8b78-0fb9a61324b3",
+          "name": "Heartless Conscription"
+        },
+        {
+          "id": "e7b1975d-9574-4333-8530-33167948078a",
+          "name": "Hellfire"
+        },
+        {
+          "id": "48e3d832-2fe9-4ffd-8258-75451100dcfc",
+          "name": "Hythonia the Cruel"
+        },
+        {
+          "id": "7209f2b6-8851-42ab-bac6-5cf06e211e46",
+          "name": "Invasion of Fiora // Marchesa, Resolute Monarch"
+        },
+        {
+          "id": "ccaa44f2-96be-44e2-884f-c31baa3908d5",
+          "name": "Kindred Dominance"
+        },
+        {
+          "id": "0c1d5e6b-f6b6-4dc6-9bc1-3cc00b78da36",
+          "name": "Life's Finale"
+        },
+        {
+          "id": "7fca595e-1902-40fd-a359-622caa612b6a",
+          "name": "Liliana, Death's Majesty"
+        },
+        {
+          "id": "9e6a3df4-67a3-452e-a6ef-f04dbadb21ef",
+          "name": "Living Death"
+        },
+        {
+          "id": "20582c7b-edd3-4189-98ec-8fabd39034b0",
+          "name": "Mandate of Abaddon"
+        },
+        {
+          "id": "698e79ec-c2bc-4973-a095-f3c57b50e39c",
+          "name": "Mutilate"
+        },
+        {
+          "id": "d119ca9a-ee82-42c2-81e6-684205ca5183",
+          "name": "Nature's Ruin"
+        },
+        {
+          "id": "b48a149c-aead-43b2-a99e-c964d6d28aa0",
+          "name": "Necromantic Selection"
+        },
+        {
+          "id": "aa1c40fb-c230-4e7f-99b1-4e2e8c39a168",
+          "name": "Necroplasm"
+        },
+        {
+          "id": "285fecb7-f872-454d-ac2f-bc5615c70cd8",
+          "name": "Nightmare Unmaking"
+        },
+        {
+          "id": "c75add5e-4e9d-4c68-a8ad-b878b1dbc0a4",
+          "name": "One Ring to Rule Them All"
+        },
+        {
+          "id": "d0372cde-bf30-4a1b-93bb-9ff4ac1c116d",
+          "name": "Overwrite the Multiverse"
+        },
+        {
+          "id": "d41987b0-2ea0-4cc7-8608-70c486db76eb",
+          "name": "Path of Peril"
+        },
+        {
+          "id": "dd84d291-cb7a-4f44-81cd-9f1181bb5ae5",
+          "name": "Perish"
+        },
+        {
+          "id": "11173ad3-c007-478f-bce0-d756eac07ccb",
+          "name": "Phyrexian Scriptures"
+        },
+        {
+          "id": "67d12a5a-9e0c-4550-86ad-cd1e173fea8f",
+          "name": "Reign of Terror"
+        },
+        {
+          "id": "7dcb95a9-c114-4333-8b45-4380f92d9695",
+          "name": "Reiver Demon"
+        },
+        {
+          "id": "29e9cf1c-a6bd-4bee-9000-ac1b4e19d6b0",
+          "name": "Ritual of Soot"
+        },
+        {
+          "id": "af6124cf-e8c5-44f3-964a-4ac0caa6f22b",
+          "name": "Sanguine Praetor"
+        },
+        {
+          "id": "b9019332-2f02-48d9-be0a-a2b41b79e136",
+          "name": "Sever the Bloodline"
+        },
+        {
+          "id": "83e99691-bc25-4b3e-b828-670ef2027592",
+          "name": "Shadows' Verdict"
+        },
+        {
+          "id": "6c134ef7-5c2f-4e4c-ae40-ef338fbf41e6",
+          "name": "Spreading Plague"
+        },
+        {
+          "id": "50e7ae38-2a66-4e32-bfb3-fefbae0caa61",
+          "name": "Swarmyard Massacre"
+        },
+        {
+          "id": "58ebaaba-7e35-4588-9679-23b22e39789b",
+          "name": "Tegwyll's Scouring"
+        },
+        {
+          "id": "03c1e376-1410-4321-90fe-a6997e8db85a",
+          "name": "Terisiare's Devastation"
+        },
+        {
+          "id": "9b0b217d-cc9d-4187-89cb-f13160ed2983",
+          "name": "The Rise of Sozin // Fire Lord Sozin"
+        },
+        {
+          "id": "97f9aa5e-e34d-4029-9213-b32ebaf9859c",
+          "name": "Their Name Is Death"
+        },
+        {
+          "id": "1c7c1867-20cb-4035-bb2a-42760edf0a55",
+          "name": "Villainous Wrath"
+        },
+        {
+          "id": "fc070e97-73ac-4028-9432-ff2012f2e778",
+          "name": "Virtue's Ruin"
+        },
+        {
+          "id": "2346be19-7344-4f11-be2c-a22750cb7e1d",
+          "name": "Wave of Terror"
+        },
+        {
+          "id": "fddd1c39-bdf8-4aee-897c-666498cc4dd3",
+          "name": "Withering Curse"
+        }
+      ],
+      "wrong": [
+        {
+          "id": "535e2af0-7b08-4026-b1bf-87626407dd42",
+          "name": "Archfiend of Ifnir"
+        },
+        {
+          "id": "fe84966e-0f0c-4df8-b61c-e9693492dfd8",
+          "name": "Archfiend of Sorrows"
+        },
+        {
+          "id": "c15e5cb8-b94c-4157-9327-410e66606b82",
+          "name": "Arms of Hadar"
+        },
+        {
+          "id": "e32c0de7-132d-4a39-85fb-da0ed1132878",
+          "name": "Ascendant Evincar"
+        },
+        {
+          "id": "dfd8e6c2-e425-41fa-af55-985271f771b3",
+          "name": "Balthor the Defiled"
+        },
+        {
+          "id": "c99e4768-192c-49bf-8f51-c204a2248326",
+          "name": "Bane of the Living"
+        },
+        {
+          "id": "bb203cf5-1545-43c7-8278-3720616c22f4",
+          "name": "Battle of Wolf 359"
+        },
+        {
+          "id": "0dd95516-893d-477e-a38c-3cc37c6e7ae0",
+          "name": "Bile Blight"
+        },
+        {
+          "id": "4db04e23-e1da-4c41-9dba-5502dfff73fb",
+          "name": "Bite of the Black Rose"
+        },
+        {
+          "id": "485cfaca-9348-418b-a751-2ecb19f3f210",
+          "name": "Biting Rain"
+        },
+        {
+          "id": "038c0165-32b6-4e81-8180-604b49905207",
+          "name": "Black Sun's Zenith"
+        },
+        {
+          "id": "e8815686-8c47-4067-9dfa-744b2f5c1ba2",
+          "name": "Black Widow, Daring Operative"
+        },
+        {
+          "id": "ae24b863-974c-4efa-ab41-23cfa1906c54",
+          "name": "Blight Grenade"
+        },
+        {
+          "id": "c2db2c28-3ddc-41ce-a0c2-ddc555dea133",
+          "name": "Call to the Void"
+        },
+        {
+          "id": "527e4eec-0983-46a9-a4f7-451080200aea",
+          "name": "Carnifex Demon"
+        },
+        {
+          "id": "158aaeab-1646-4160-9615-bc8747620a03",
+          "name": "Choking Miasma"
+        },
+        {
+          "id": "1941239b-e131-4bde-b493-1c8c805b6a3c",
+          "name": "Cloudkill"
+        },
+        {
+          "id": "02a8a4e6-2081-4903-81ad-96e5a949dff8",
+          "name": "Coils of the Medusa"
+        },
+        {
+          "id": "94daa0c2-4790-4193-aaa8-ba492e8c8fe7",
+          "name": "Conductor of Cacophony"
+        },
+        {
+          "id": "f1519fe3-af13-4491-9020-4a8d8f474713",
+          "name": "Cower in Fear"
+        },
+        {
+          "id": "e7a7ba65-ad14-41d5-889b-9bbeae9ab3f7",
+          "name": "Crippling Fear"
+        },
+        {
+          "id": "1b9a5170-39c0-4cbf-a041-f3c15f1359ae",
+          "name": "Cry of the Carnarium"
+        },
+        {
+          "id": "ce00e0d0-c6f4-4fe8-97c3-7279b06d8fdb",
+          "name": "Crypt Incursion"
+        },
+        {
+          "id": "104095ed-55e3-408e-bf70-4fe06bb16d2f",
+          "name": "Crypt Rats"
+        },
+        {
+          "id": "7194cf15-69fc-46f0-987a-2cea8b498f50",
+          "name": "Curse of Death's Hold"
+        },
+        {
+          "id": "ae5ee92a-5915-49ce-aa4c-611ab711b2ef",
+          "name": "D'Ghor Bloodletter"
+        },
+        {
+          "id": "a6cc516d-5a4b-455a-ab16-367d64215527",
+          "name": "Dakmor Plague"
+        },
+        {
+          "id": "a3435757-d049-4aaf-a2cb-897dd4940997",
+          "name": "Darkness Descends"
+        },
+        {
+          "id": "4d877c28-5276-4ea6-91c6-eeed890ca545",
+          "name": "Dead of Winter"
+        },
+        {
+          "id": "d445032b-b243-4203-9c88-a0ac357fb9b5",
+          "name": "Death Pit Offering"
+        },
+        {
+          "id": "0dd73855-6a7a-4eb4-80e0-1509f9397e5a",
+          "name": "Death's-Head Buzzard"
+        },
+        {
+          "id": "bea40c67-73ca-4b5e-b902-5de07f21585c",
+          "name": "Death-Rattle Oni"
+        },
+        {
+          "id": "a81fcdf8-59e7-471d-96ce-f87e656572b1",
+          "name": "Deluge of Doom"
+        },
+        {
+          "id": "2b2f2abd-6c0f-49a5-a44b-f366614c944d",
+          "name": "Demon of Dark Schemes"
+        },
+        {
+          "id": "f25af42d-f1bf-4bd3-aded-ecadafdbf6e6",
+          "name": "Do or Die"
+        },
+        {
+          "id": "ba069664-9f92-47c7-b556-9e5143a22579",
+          "name": "Doomwake Giant"
+        },
+        {
+          "id": "c4d7a200-7401-4c9a-a7cf-6c98fa8eb61a",
+          "name": "Drag to the Bottom"
+        },
+        {
+          "id": "89b24b5f-d837-4274-8877-8ff7dc2708ba",
+          "name": "Drana, Liberator of Malakir"
+        },
+        {
+          "id": "1d34e78e-4fe9-44e1-88d3-a98fd64555a9",
+          "name": "Dread Cacodemon"
+        },
+        {
+          "id": "b431a73b-cf4c-4154-810f-82b7c6099e66",
+          "name": "Dread of Night"
+        },
+        {
+          "id": "5c93ec85-f87f-4121-9fbf-61fd598d1e65",
+          "name": "Drown in Sorrow"
+        },
+        {
+          "id": "980a9957-6b52-45c6-b847-f84974d5a653",
+          "name": "Dry Spell"
+        },
+        {
+          "id": "f8b12c43-d83a-4e5b-a525-5ee1ae850817",
+          "name": "Dusk Legion Sergeant"
+        },
+        {
+          "id": "a1e46cc7-47da-4165-8c6b-f1cd2aa79aa5",
+          "name": "Echoing Decay"
+        },
+        {
+          "id": "51b9d8ea-b0df-4a57-804e-6d395e301242",
+          "name": "Elvish Dreadlord"
+        },
+        {
+          "id": "dc8210b4-8e17-4156-994b-e95e215e3e34",
+          "name": "Engineered Plague"
+        },
+        {
+          "id": "06b7987d-c876-4369-9c2d-ce1d35a01097",
+          "name": "Eradicator Valkyrie"
+        },
+        {
+          "id": "0d4bd5e0-8346-4025-8694-d2e1897ee0c2",
+          "name": "Essence Pulse"
+        },
+        {
+          "id": "c0d3dfc0-1ff2-4ac3-98eb-32eaa5b84c05",
+          "name": "Evincar's Justice"
+        },
+        {
+          "id": "3b90dd70-798e-4dc4-99e7-b36d6823af2b",
+          "name": "Eyeblight Massacre"
+        },
+        {
+          "id": "1f82fe6b-1ec7-400b-a80d-40921b359723",
+          "name": "Famine"
+        },
+        {
+          "id": "c3601f22-7b22-4116-8633-ba67841524bd",
+          "name": "Feast of Succession"
+        },
+        {
+          "id": "5fd78088-53db-453b-90a3-b8426b0a8269",
+          "name": "Fell Shepherd"
+        },
+        {
+          "id": "0f7f841a-1913-4396-9c94-bbd49dfdb9d1",
+          "name": "Festercreep"
+        },
+        {
+          "id": "a653ac26-e9c9-4319-88f6-c83cc64d3bdb",
+          "name": "Festergloom"
+        },
+        {
+          "id": "0581b047-ffa1-42cc-a175-b7bf928e279e",
+          "name": "Festering Evil"
+        },
+        {
+          "id": "5a1d5b0d-335f-4ae4-94d8-60494fedb570",
+          "name": "Festering March"
+        },
+        {
+          "id": "978aef8e-6af8-4838-97ce-afb84baa9edc",
+          "name": "Final Revels"
+        },
+        {
+          "id": "0f2d038e-6dab-4352-9ba7-ed9e063bb304",
+          "name": "Force of Despair"
+        },
+        {
+          "id": "457dc141-bc72-42ad-b482-c78183462e34",
+          "name": "Forced March"
+        },
+        {
+          "id": "e5342529-dc1a-4ebb-a0fd-843e01147402",
+          "name": "Foundry Hornet"
+        },
+        {
+          "id": "d0d844f2-6cf4-49f2-95db-64e932a15b17",
+          "name": "Gangrenous Zombies"
+        },
+        {
+          "id": "b868de48-3271-4f33-94a4-3dd9b67dd72c",
+          "name": "Geth, Thane of Contracts"
+        },
+        {
+          "id": "3bf20e68-0e19-4242-bfba-a8a1bb244685",
+          "name": "Ghastly Conscription"
+        },
+        {
+          "id": "706833f7-af50-45bf-8f1d-d3a5a31cf2c8",
+          "name": "Glistening Deluge"
+        },
+        {
+          "id": "cfc1156c-b787-4212-96e0-a8e3609069b7",
+          "name": "Gloomdrifter"
+        },
+        {
+          "id": "a3b3e02f-c75d-4cd6-8c57-d85ce00975fb",
+          "name": "Glyph of Doom"
+        },
+        {
+          "id": "188a3f61-3f7c-450d-8ee7-e12ad13b86c6",
+          "name": "Gnashing of Teeth"
+        },
+        {
+          "id": "e4648fa3-0343-414b-b04d-07fe0d132145",
+          "name": "Golden Demise"
+        },
+        {
+          "id": "02847b0d-03a1-4e30-902e-60bdf6952c58",
+          "name": "Greater Werewolf"
+        },
+        {
+          "id": "c24e34e7-0ac6-451a-b73b-31c7f96d123f",
+          "name": "Gruesome Realization"
+        },
+        {
+          "id": "9827d01d-c822-4f1b-9042-a2092c72c914",
+          "name": "Harbinger of Night"
+        },
+        {
+          "id": "a0d3bb63-2977-41b2-bcc3-2488e6696cb8",
+          "name": "Harvester of Misery"
+        },
+        {
+          "id": "246d7f6b-7ffa-46dc-b5cb-6959f47a7dc3",
+          "name": "Havoc Demon"
+        },
+        {
+          "id": "fa1be67e-a07e-42ce-88be-446acd643dc6",
+          "name": "Heartless Summoning"
+        },
+        {
+          "id": "f8df23ed-e239-435a-a4a9-cf10da6df28f",
+          "name": "Hell Swarm"
+        },
+        {
+          "id": "0d977dc5-807b-4fab-b44b-ccad5e3d63e3",
+          "name": "Hemlock Vial"
+        },
+        {
+          "id": "e9022d1c-2f5c-4a1f-a44e-0e4f9651e729",
+          "name": "Hideous Laughter"
+        },
+        {
+          "id": "d97fd43b-146f-4d13-9c45-51bceaff742e",
+          "name": "Hour of Glory"
+        },
+        {
+          "id": "d33aa11b-011b-4d12-85a9-4f956153fb1d",
+          "name": "Ichor Explosion"
+        },
+        {
+          "id": "a6899b94-427d-4851-a474-4087e0a0918a",
+          "name": "In Garruk's Wake"
+        },
+        {
+          "id": "448396b8-b691-457a-8569-1282c3fca65a",
+          "name": "Infected Vermin"
+        },
+        {
+          "id": "d6850616-7db5-4141-9ab0-ae8d1f08114f",
+          "name": "Infest"
+        },
+        {
+          "id": "2cee861f-d28c-47e6-baee-2da9b7fa89d8",
+          "name": "Inner Demon"
+        },
+        {
+          "id": "7c69cb2b-14f1-4215-aba8-c107493c3036",
+          "name": "Kaervek's Hex"
+        },
+        {
+          "id": "b338d879-189d-4b74-9d63-42920fdb9855",
+          "name": "Kaervek, the Spiteful"
+        },
+        {
+          "id": "da3e399f-6801-4e4d-9b1d-ba15fcfb7ee4",
+          "name": "Kagemaro, First to Suffer"
+        },
+        {
+          "id": "ef1a83f2-6707-41a2-b5ed-861c8e45ae07",
+          "name": "Languish"
+        },
+        {
+          "id": "5facb256-b993-43f8-b971-b3a59a7434bf",
+          "name": "Last Laugh"
+        },
+        {
+          "id": "7df8a8aa-1856-4fe6-a543-5de65da4f49f",
+          "name": "Legion's End"
+        },
+        {
+          "id": "dd893746-e8bd-49fa-a1ce-755d5bd4f513",
+          "name": "Let's Play a Game"
+        },
+        {
+          "id": "7fe67cef-38c8-4071-86df-71053818d908",
+          "name": "Liliana's Influence"
+        },
+        {
+          "id": "3939fbe0-3be4-41ef-828d-c93f2cb33b4f",
+          "name": "Living End"
+        },
+        {
+          "id": "5e0bd136-e7e9-49f0-910b-a9fb0b9c481a",
+          "name": "Lotleth Giant"
+        },
+        {
+          "id": "e82daa7b-d9fd-48c4-b5b2-f3b1f6ef1a24",
+          "name": "Lychguard"
+        },
+        {
+          "id": "fe7cc414-42d0-4dad-8516-7a0be0860a67",
+          "name": "M.O.D.O.K."
+        },
+        {
+          "id": "97dea59e-2090-4653-9ed9-86820a20605f",
+          "name": "Maddening Imp"
+        },
+        {
+          "id": "3ce755f5-855f-4b88-aa10-22f4ee76b28a",
+          "name": "Make Obsolete"
+        },
+        {
+          "id": "5beb8d6e-d3c1-46a5-8516-d6bf66413cff",
+          "name": "Malicious Eclipse"
+        },
+        {
+          "id": "c7ecaa1a-fbf7-436b-a1c9-d7810b0dc5dc",
+          "name": "Malicious Malfunction"
+        },
+        {
+          "id": "d2bd182c-532f-4c77-adb8-754f2c2fcd82",
+          "name": "Marsh Casualties"
+        },
+        {
+          "id": "08ae9f91-48c8-4721-a82d-063defc1b727",
+          "name": "Marsh Gas"
+        },
+        {
+          "id": "ce1866e9-28de-4bcc-9999-11958e6c13a6",
+          "name": "Massacre"
+        },
+        {
+          "id": "63e6cb7d-cc27-4200-85fc-ff6472318c1a",
+          "name": "Massacre Girl"
+        },
+        {
+          "id": "93cf50cf-0ecc-4d3e-abea-778c1ebacec4",
+          "name": "Massacre Wurm"
+        },
+        {
+          "id": "5731ecb5-6ddc-4452-990c-b69986367f25",
+          "name": "Mephitic Vapors"
+        },
+        {
+          "id": "b1df6475-e1e8-4ef3-a7b2-919d5f121c57",
+          "name": "Miasma Demon"
+        },
+        {
+          "id": "dd8b6067-a97f-402f-bba1-70ebc6ee1599",
+          "name": "Midnight Banshee"
+        },
+        {
+          "id": "5d5b63a4-c9d9-4971-9d4e-2eab86f251e2",
+          "name": "Minister of Pain"
+        },
+        {
+          "id": "2b8abae2-dd15-41ee-81ae-6a463723b43e",
+          "name": "Nausea"
+        },
+        {
+          "id": "9391f8ee-3435-400c-8a50-79a75de18a90",
+          "name": "Nefashu"
+        },
+        {
+          "id": "b793141d-581c-4cc7-b09f-1fe8bd5536c5",
+          "name": "Neutralize the Guards"
+        },
+        {
+          "id": "4d2abfe1-f5f8-4ed5-915d-bfe98c6321ee",
+          "name": "Night Clubber"
+        },
+        {
+          "id": "abd1c415-8fd3-4852-92c6-4557453dfc41",
+          "name": "Night Incarnate"
+        },
+        {
+          "id": "916bd025-c44f-49c9-8d76-4b7b2f9a8ba3",
+          "name": "Night of Souls' Betrayal"
+        },
+        {
+          "id": "d03fd358-ff3f-45ab-9601-07dbb535cb51",
+          "name": "No Rest for the Wicked"
+        },
+        {
+          "id": "c75ec3c6-2786-4386-b758-ac03610f2a99",
+          "name": "Noxious Field"
+        },
+        {
+          "id": "602e421e-afab-4488-8a52-af66b4fdce4b",
+          "name": "Noxious Ghoul"
+        },
+        {
+          "id": "9aebd891-c8c5-4309-a07b-6cab1b204172",
+          "name": "Olivia's Wrath"
+        },
+        {
+          "id": "05079cee-b190-42d7-b59f-130cb545cab7",
+          "name": "Outbreak"
+        },
+        {
+          "id": "bdccceb6-ad3c-4a75-a8a6-ca796ede4185",
+          "name": "Overwhelming Forces"
+        },
+        {
+          "id": "dafe63ef-f3d6-45e7-877a-573da92ba85e",
+          "name": "Pestilence"
+        },
+        {
+          "id": "2572add6-c0b1-44bd-8713-1e94e3fe69d6",
+          "name": "Pestilence Demon"
+        },
+        {
+          "id": "b24d1540-ed8b-4df3-abfe-1b8492a58388",
+          "name": "Pestilent Haze"
+        },
+        {
+          "id": "a7cc69fd-0c67-44fc-be9d-d8f5b1bd54f5",
+          "name": "Plague Dogs"
+        },
+        {
+          "id": "df130616-8efe-42ed-a7f0-b58bef3f11c4",
+          "name": "Plague Engineer"
+        },
+        {
+          "id": "4cd096ac-dd67-4208-a3ad-8e6061b442c6",
+          "name": "Plague Mare"
+        },
+        {
+          "id": "eef50ef8-958b-4f5c-b261-16926d9fe672",
+          "name": "Plague Reaver"
+        },
+        {
+          "id": "5feedfb0-30e6-400d-9e28-d541ea1aa14e",
+          "name": "Plague Spitter"
+        },
+        {
+          "id": "18ec721f-c1ac-4581-a61d-2f0b09d6bf92",
+          "name": "Plague Wind"
+        },
+        {
+          "id": "1ba36042-8902-4abb-a4ae-a8d26d81a0de",
+          "name": "Planar Despair"
+        },
+        {
+          "id": "2c9bf40b-ddcb-4f46-a81e-56b91dfc784f",
+          "name": "Poison the Waters"
+        },
+        {
+          "id": "2ad8ff62-d090-4835-9274-3b755ba0f8e6",
+          "name": "Priest of Forgotten Gods"
+        },
+        {
+          "id": "7d679591-f8ea-4c4c-ab98-7b9e3438cf57",
+          "name": "Primaris Eliminator"
+        },
+        {
+          "id": "4b6aa5e2-b539-46cd-804b-cd9e996a9456",
+          "name": "Psychotic Haze"
+        },
+        {
+          "id": "e2048201-6dc9-4cf5-916f-1d867ae8dbdd",
+          "name": "Rain of Daggers"
+        },
+        {
+          "id": "c1972a20-5308-4ee4-b234-751b805d30e4",
+          "name": "Rancid Earth"
+        },
+        {
+          "id": "c0b8ab40-3c27-48bd-ae19-fb1a155a0522",
+          "name": "Rank and File"
+        },
+        {
+          "id": "8f0738ce-1f07-422c-9895-8ac3c65f9054",
+          "name": "Ravenous Rotbelly"
+        },
+        {
+          "id": "57ea9f63-8267-4303-a3dd-9ded220294dc",
+          "name": "Rise of the Deathbringer"
+        },
+        {
+          "id": "83fb7dfb-64a4-4320-b544-830c29f24df9",
+          "name": "Rising Miasma"
+        },
+        {
+          "id": "9fee2572-8864-475c-bade-a64e36ef69c4",
+          "name": "Rot-Curse Rakshasa"
+        },
+        {
+          "id": "7d3a0216-871b-4c1b-adb1-de99b832f577",
+          "name": "Ruinous Waterbending"
+        },
+        {
+          "id": "dcd12cb6-6920-4bff-af73-104ad32f7d59",
+          "name": "Ruthless Disposal"
+        },
+        {
+          "id": "f2b376d2-a2f4-4d23-a1fb-eb7b6ebd0b7a",
+          "name": "Sandman's Quicksand"
+        },
+        {
+          "id": "7e97a242-0bac-4f18-9228-e98ecca36254",
+          "name": "Scavenger Regent // Exude Toxin"
+        },
+        {
+          "id": "831bb507-aaf0-4e6a-98d9-f010f96aff96",
+          "name": "Screams of the Damned"
+        },
+        {
+          "id": "307813c5-c3a8-46c5-8ed4-3b244dd169dc",
+          "name": "Season of the Witch"
+        },
+        {
+          "id": "223794f2-67a3-4ab5-81c5-046c63307c6c",
+          "name": "Seeker's Folly"
+        },
+        {
+          "id": "4f0c72ff-cd93-46a6-8649-2cd9ce8b8625",
+          "name": "Shadow of the Enemy"
+        },
+        {
+          "id": "06355d3f-a82d-4f12-a399-016a12824795",
+          "name": "Shefet Archfiend"
+        },
+        {
+          "id": "71ac4d8c-5b58-4ea8-996b-f0289717c4bb",
+          "name": "Shilgengar, Sire of Famine"
+        },
+        {
+          "id": "1be478ee-87f3-4265-94d7-08521703c888",
+          "name": "Shrivel"
+        },
+        {
+          "id": "070d82db-0851-4f6d-8bf7-1a79c4c2cfee",
+          "name": "Sick and Tired"
+        },
+        {
+          "id": "728d2e30-2f36-4054-81db-29b01e376a82",
+          "name": "Sickening Dreams"
+        },
+        {
+          "id": "8e51a07d-8618-4908-8798-bd28bc9b5bbb",
+          "name": "Smog Elemental"
+        },
+        {
+          "id": "cdd227fc-0809-45d6-bed0-e85c0c0b6c94",
+          "name": "Soul Snuffers"
+        },
+        {
+          "id": "caff40b1-28d1-4ef6-90d1-51a1dc06cbcd",
+          "name": "Specter of Mortality"
+        },
+        {
+          "id": "b96399f9-c0ba-4507-be13-65cf716b7757",
+          "name": "Sphere of Annihilation"
+        },
+        {
+          "id": "4d4fbb16-0421-4e9c-af9e-e2c12a11c4ed",
+          "name": "Stench of Decay"
+        },
+        {
+          "id": "bb77b63f-e679-463c-b983-4f2a4ef7bafe",
+          "name": "Stronghold Overseer"
+        },
+        {
+          "id": "7a2b134d-9d7e-4d43-98fc-c776fc4bad45",
+          "name": "Stronghold Taskmaster"
+        },
+        {
+          "id": "80c7b1b4-4e37-4aef-9432-d629d71b7045",
+          "name": "Suffocating Fumes"
+        },
+        {
+          "id": "7eaf3fd0-e141-42c2-874d-b471f4a94ad2",
+          "name": "Swift Demise"
+        },
+        {
+          "id": "f0d8bde1-76db-4bd2-ae90-3e3a3418de0b",
+          "name": "Szat's Will"
+        },
+        {
+          "id": "fc638800-6aec-4a48-ad2c-c9a5ce93c236",
+          "name": "Tainted Specter"
+        },
+        {
+          "id": "12be58f4-1c12-4bca-8069-1f049cd8a90c",
+          "name": "Terror Tide"
+        },
+        {
+          "id": "7565c101-a479-4812-9d18-63918084bfca",
+          "name": "Tetzimoc, Primal Death"
+        },
+        {
+          "id": "c0afbb32-dc50-436a-bd24-2990c103a4f8",
+          "name": "The Black Breath"
+        },
+        {
+          "id": "028d6812-55db-40df-9288-89c2e478c76c",
+          "name": "The Destruction of Praxis"
+        },
+        {
+          "id": "127de52b-df75-4342-95a0-20d84c5bf916",
+          "name": "The Meathook Massacre"
+        },
+        {
+          "id": "5f089ac6-9e92-4ec2-bf46-a0b08d1e2979",
+          "name": "Thought Distortion"
+        },
+        {
+          "id": "ef220824-fab4-4d8e-9ba4-65ff5ba1db66",
+          "name": "Thrashing Wumpus"
+        },
+        {
+          "id": "f7cac691-960f-4e36-8eae-f24bcdc1269b",
+          "name": "Tip the Scales"
+        },
+        {
+          "id": "afaef788-34d1-460b-b884-9d7ae6ddeb18",
+          "name": "Toxic Deluge"
+        },
+        {
+          "id": "c71b2325-bde6-4364-a93b-8477ffeb25d8",
+          "name": "Toxrill, the Corrosive"
+        },
+        {
+          "id": "4e0de4d9-7a30-4a2b-94ba-8239baad2a0a",
+          "name": "Tsabo's Decree"
+        },
+        {
+          "id": "d8e2dea9-0e96-4ce4-a070-9893f44cf0cc",
+          "name": "Urborg Justice"
+        },
+        {
+          "id": "7947a210-32d0-4c99-82b4-4b5969447832",
+          "name": "Urborg Shambler"
+        },
+        {
+          "id": "14df239a-c7cc-492a-94f5-2971f6efe17b",
+          "name": "Vampirism"
+        },
+        {
+          "id": "fc0abdf3-3a88-4cb2-ba79-35fcaebbf7d2",
+          "name": "Wail of War"
+        },
+        {
+          "id": "dcf503b5-c7ef-49e5-87ed-3b8758197446",
+          "name": "Wail of the Nim"
+        },
+        {
+          "id": "7b0d9139-b3ad-4065-9b55-aeeda8950bee",
+          "name": "Witch's Vengeance"
+        },
+        {
+          "id": "2eb1b429-8d11-42f3-8815-5a60b6a4e2d5",
+          "name": "Witch-king of Angmar"
+        },
+        {
+          "id": "ce65c6ed-e5d4-48d8-b569-4e2774b2912c",
+          "name": "Withering Wisps"
+        },
+        {
+          "id": "dd2bbc90-0474-42b7-afe4-3655a120ab02",
+          "name": "Xathrid Demon"
+        },
+        {
+          "id": "692babfa-9b74-415e-a560-abae4ccb006b",
+          "name": "Yahenni's Expertise"
+        },
+        {
+          "id": "10026343-a8cd-4a99-b4d9-ff7611f52052",
+          "name": "Yukora, the Prisoner"
+        },
+        {
+          "id": "8f52fc65-a914-421a-9426-21eb520d55d5",
+          "name": "Zenos yae Galvus // Shinryu, Transcendent Rival"
+        },
+        {
+          "id": "835abd35-27ea-45fe-b55d-25081c57bd4a",
+          "name": "Zero Point Ballad"
+        },
+        {
+          "id": "c56f0f4c-c85a-4931-b22a-42dc5d1dc7dd",
+          "name": "Zombie Mob"
+        }
+      ],
+      "cant_tell": [],
+      "mana_values": {
+        "75f5d372-4ff9-430c-8302-72472439e0d2": 7,
+        "45f386ba-ad62-4c0e-b6ad-ae02ca8f2bec": 6,
+        "c010d833-1873-4132-b4ff-8d78b3d7c2d7": 3,
+        "0fb9a8a2-4331-4259-9460-a37397554962": 8,
+        "1f6056be-67c8-40a9-86ef-1606961644eb": 7,
+        "c2555c38-1bfc-48c1-85aa-7e40117db78b": 5,
+        "52a0dae4-2a95-487e-acd4-eabdb2d031e2": 5,
+        "d57a8f0b-7989-4db5-8756-6f2690097252": 4,
+        "04e2afbe-0c08-42bc-93e6-662066a958bf": 5,
+        "b5516bc9-ec8d-4323-8748-96c49d7d0622": 6,
+        "71b5fdf2-4475-4102-85eb-9be164a9ae29": 7,
+        "932668fa-d6e3-41c0-ad0c-8e0a00e68d11": 8,
+        "db982577-1c75-4bc9-ab15-1888ea0be16d": 4,
+        "f3f01fe8-0a2c-4afa-94d2-268d27c0d252": 5,
+        "0a11a3a8-ee5f-4caf-bf84-c8248e07c825": 4,
+        "c7ca25f3-7a22-477b-8546-4c2597d5d1ff": 6,
+        "335a6c6a-030f-45d4-806c-467a22962eed": 6,
+        "e326b5a1-f8ce-471b-8663-ec1ba649b24f": 5,
+        "71ff4603-9f7a-459e-b5b3-9b39583f1dc7": 6,
+        "9270eb03-4600-40cc-83a5-ea987d5d4978": 5,
+        "cb9b317b-bb31-4c19-8b78-0fb9a61324b3": 8,
+        "e7b1975d-9574-4333-8530-33167948078a": 5,
+        "48e3d832-2fe9-4ffd-8258-75451100dcfc": 6,
+        "7209f2b6-8851-42ab-bac6-5cf06e211e46": 6,
+        "ccaa44f2-96be-44e2-884f-c31baa3908d5": 7,
+        "0c1d5e6b-f6b6-4dc6-9bc1-3cc00b78da36": 6,
+        "7fca595e-1902-40fd-a359-622caa612b6a": 5,
+        "9e6a3df4-67a3-452e-a6ef-f04dbadb21ef": 5,
+        "20582c7b-edd3-4189-98ec-8fabd39034b0": 4,
+        "698e79ec-c2bc-4973-a095-f3c57b50e39c": 4,
+        "d119ca9a-ee82-42c2-81e6-684205ca5183": 3,
+        "b48a149c-aead-43b2-a99e-c964d6d28aa0": 7,
+        "aa1c40fb-c230-4e7f-99b1-4e2e8c39a168": 3,
+        "285fecb7-f872-454d-ac2f-bc5615c70cd8": 5,
+        "c75add5e-4e9d-4c68-a8ad-b878b1dbc0a4": 4,
+        "d0372cde-bf30-4a1b-93bb-9ff4ac1c116d": 6,
+        "d41987b0-2ea0-4cc7-8608-70c486db76eb": 3,
+        "dd84d291-cb7a-4f44-81cd-9f1181bb5ae5": 3,
+        "11173ad3-c007-478f-bce0-d756eac07ccb": 4,
+        "67d12a5a-9e0c-4550-86ad-cd1e173fea8f": 5,
+        "7dcb95a9-c114-4333-8b45-4380f92d9695": 8,
+        "29e9cf1c-a6bd-4bee-9000-ac1b4e19d6b0": 4,
+        "af6124cf-e8c5-44f3-964a-4ac0caa6f22b": 8,
+        "b9019332-2f02-48d9-be0a-a2b41b79e136": 4,
+        "83e99691-bc25-4b3e-b828-670ef2027592": 5,
+        "6c134ef7-5c2f-4e4c-ae40-ef338fbf41e6": 5,
+        "50e7ae38-2a66-4e32-bfb3-fefbae0caa61": 5,
+        "58ebaaba-7e35-4588-9679-23b22e39789b": 6,
+        "03c1e376-1410-4321-90fe-a6997e8db85a": 4,
+        "9b0b217d-cc9d-4187-89cb-f13160ed2983": 6,
+        "97f9aa5e-e34d-4029-9213-b32ebaf9859c": 6,
+        "1c7c1867-20cb-4035-bb2a-42760edf0a55": 5,
+        "fc070e97-73ac-4028-9432-ff2012f2e778": 3,
+        "2346be19-7344-4f11-be2c-a22750cb7e1d": 3,
+        "fddd1c39-bdf8-4aee-897c-666498cc4dd3": 3
+      },
+      "key": {
+        "kind": "cards",
+        "cards": [
+          {
+            "id": "c010d833-1873-4132-b4ff-8d78b3d7c2d7",
+            "name": "Bontu's Last Reckoning"
+          },
+          {
+            "id": "d119ca9a-ee82-42c2-81e6-684205ca5183",
+            "name": "Nature's Ruin"
+          },
+          {
+            "id": "aa1c40fb-c230-4e7f-99b1-4e2e8c39a168",
+            "name": "Necroplasm"
+          },
+          {
+            "id": "d41987b0-2ea0-4cc7-8608-70c486db76eb",
+            "name": "Path of Peril"
+          },
+          {
+            "id": "dd84d291-cb7a-4f44-81cd-9f1181bb5ae5",
+            "name": "Perish"
+          },
+          {
+            "id": "fc070e97-73ac-4028-9432-ff2012f2e778",
+            "name": "Virtue's Ruin"
+          },
+          {
+            "id": "2346be19-7344-4f11-be2c-a22750cb7e1d",
+            "name": "Wave of Terror"
+          },
+          {
+            "id": "fddd1c39-bdf8-4aee-897c-666498cc4dd3",
+            "name": "Withering Curse"
+          }
+        ],
+        "lowest_mana_value": 3,
+        "excluded": []
+      }
+    },
+    {
+      "number": 17,
+      "answer_form": "cards",
+      "pool_size": 0,
+      "marked": 0,
+      "made_under": {
+        "text_sha256": "26e7cd76b2be67c278e3da63007c3cb305a8a9959a7167df77a3c3c35e991786",
+        "answer_form": "cards",
+        "rule_sha256": "2d4577056acd54a9a48f13f4297e09e47f19ff4a4d2c0b04d11084e1fcf919e1",
+        "query_sha256": "c15f4d4df10f3d59d0e3a4ca13269285752789c05587cbae6439ce947fb6b2ae",
+        "pool_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "right": [],
+      "wrong": [],
+      "cant_tell": [],
+      "key": {
+        "kind": "none",
+        "excluded": []
+      }
+    },
+    {
+      "number": 27,
+      "answer_form": "cards",
+      "pool_size": 11,
+      "marked": 11,
+      "made_under": {
+        "text_sha256": "7ae8ef280cae0ec7abd211dcf7d350d3d693ccb1bac8032572434e872d4d52c7",
+        "answer_form": "cards",
+        "rule_sha256": "20e28e5ed1a30346201a04d4fd2ddee04e377f9e18b291a11497ed1c00935a0b",
+        "query_sha256": "38c6f12931f50aadf209fddba7fe3ef78edd9f199ee1bba969cd12d61efa24a8",
+        "pool_sha256": "546c525404314e3fd455218f459bb7d26597c083d10e33fdc9ef944218b8b87b"
+      },
+      "right": [
+        {
+          "id": "55082cd0-a33c-4f1d-9f46-9578f63e6bb6",
+          "name": "Phyrexian Tyranny"
+        },
+        {
+          "id": "922cf963-2b1b-43ad-819e-6e49133e6aae",
+          "name": "Spiteful Visions"
+        }
+      ],
+      "wrong": [
+        {
+          "id": "70763549-4b4e-4cb8-8c02-0639ba18bb1a",
+          "name": "Fevered Visions"
+        },
+        {
+          "id": "807e35c0-8ea1-44a5-abac-51fd516aad03",
+          "name": "Invasion of the Giants"
+        },
+        {
+          "id": "2bd6f13a-ae02-426d-8f99-c20c5c08cf55",
+          "name": "Keranos, God of Storms"
+        },
+        {
+          "id": "645dbd86-fe30-4897-a3ca-633f07ec5b54",
+          "name": "Love on the Battlefield"
+        },
+        {
+          "id": "9fe77f70-85cf-4a18-9451-2fad4c341f07",
+          "name": "Summon: Kujata"
+        },
+        {
+          "id": "fd9cd2b0-3f43-41a6-b963-c781d0f285e8",
+          "name": "The Bloodsky Massacre"
+        },
+        {
+          "id": "8419d1d5-bb0e-4a2d-bb6f-67957d035dde",
+          "name": "Thunder of Unity"
+        },
+        {
+          "id": "76d6d4cc-607f-4a33-a964-a38b5dbfe710",
+          "name": "Words of War"
+        },
+        {
+          "id": "83f426db-3b25-4407-afd0-0465e3900c24",
+          "name": "Year of Hell"
+        }
+      ],
+      "cant_tell": [],
+      "key": {
+        "kind": "cards",
+        "cards": [
+          {
+            "id": "55082cd0-a33c-4f1d-9f46-9578f63e6bb6",
+            "name": "Phyrexian Tyranny"
+          },
+          {
+            "id": "922cf963-2b1b-43ad-819e-6e49133e6aae",
+            "name": "Spiteful Visions"
+          }
+        ],
+        "excluded": []
+      }
+    },
+    {
+      "number": 31,
+      "answer_form": "cards",
+      "pool_size": 36,
+      "marked": 36,
+      "made_under": {
+        "text_sha256": "463df4131c2d8c9affa31538c00c82f4453e7a737d81d3818f9a750a0bb0687e",
+        "answer_form": "cards",
+        "rule_sha256": "dbf3d7f29e22f7512e40ebeebca1acab721de3f63dedfb38f5dc157e1df28f47",
+        "query_sha256": "94a65318703fe1a419ab67525875d242a997cc268a2e890aa02778ca1324d247",
+        "pool_sha256": "de405fac5345d43f1455a0cf41df57b344a7761291183a3ecc157485cbfe3812"
+      },
+      "key_keeps": "lowest mana value",
+      "right": [
+        {
+          "id": "6401d0ae-4635-497d-91ef-ce2eabefb893",
+          "name": "Accelerated Evolution"
+        },
+        {
+          "id": "cb666ea8-55e3-4e27-ae6d-806677dfc17a",
+          "name": "Airtight Alibi"
+        },
+        {
+          "id": "50555471-a03c-4735-a6ce-6ae96e27d7c0",
+          "name": "Blinding Fog"
+        },
+        {
+          "id": "5a851367-1c4a-4cc9-a9c3-3d2775986b4c",
+          "name": "Blossoming Defense"
+        },
+        {
+          "id": "60092fb4-98db-4f2d-a5d7-24b5f11c8acc",
+          "name": "Bombadil's Song"
+        },
+        {
+          "id": "bffdfe7b-f17a-41b6-a460-80280fe497d4",
+          "name": "Collective Resistance"
+        },
+        {
+          "id": "561af57d-d43d-4d98-9ef6-18a0843f22ae",
+          "name": "Defend the Rider"
+        },
+        {
+          "id": "2cb95721-56c8-4008-8055-579a5a97fc8b",
+          "name": "Gaea's Gift"
+        },
+        {
+          "id": "d925e560-faa1-40a9-b25a-47065ee891e6",
+          "name": "Guardian Augmenter"
+        },
+        {
+          "id": "143d3fcf-2152-4911-b95a-d23b91662f33",
+          "name": "Hapatra's Mark"
+        },
+        {
+          "id": "24882fa2-3fe9-4c1b-aa3d-0e6488b9db27",
+          "name": "Heroic Intervention"
+        },
+        {
+          "id": "59154c04-6bc5-4b95-af1f-6de5fed05649",
+          "name": "Legolas's Quick Reflexes"
+        },
+        {
+          "id": "b4e85b7c-3047-46d1-a6e6-2ec5eac0268a",
+          "name": "Maze's Mantle"
+        },
+        {
+          "id": "c8c3a293-ae6d-4c52-be2d-2d4b6a8edb66",
+          "name": "Overprotect"
+        },
+        {
+          "id": "694cb93a-bcc5-44b0-a76c-19ae4a4e5e0f",
+          "name": "Ranger's Guile"
+        },
+        {
+          "id": "fd0f8fdc-4065-41f4-b8fb-ecb8f185774d",
+          "name": "Royal Treatment"
+        },
+        {
+          "id": "b6a21e53-6f62-4874-b9cc-84ae177a0da6",
+          "name": "Saru, Unthreatened"
+        },
+        {
+          "id": "7ef5c812-ad7d-4d6c-8ee5-68561e7e4bd7",
+          "name": "Saved by the Shell"
+        },
+        {
+          "id": "ce19b337-9266-471d-bec3-49eb7f0e62ac",
+          "name": "Selfless Safewright"
+        },
+        {
+          "id": "77aaaad5-7960-453d-b024-6dacbca3d606",
+          "name": "Sheltering Word"
+        },
+        {
+          "id": "6dbeeb49-55c6-4ceb-94dd-3e4110dff8c0",
+          "name": "Silkguard"
+        },
+        {
+          "id": "2f946c13-cfab-415f-9df7-6d621761b2fc",
+          "name": "Slippery Bogbonder"
+        },
+        {
+          "id": "605f719d-01f8-406c-9d4c-3f4992c6a69f",
+          "name": "Smuggler's Surprise"
+        },
+        {
+          "id": "1e6a24be-8281-41c1-a5ba-b68f0ef1d7b8",
+          "name": "Snakeskin Veil"
+        },
+        {
+          "id": "0928ddda-20ea-462e-9f00-6c10ef1cfb4b",
+          "name": "Swift Warden"
+        },
+        {
+          "id": "bb2b324c-970a-4920-884e-c92ba49669f0",
+          "name": "Tamiyo's Safekeeping"
+        },
+        {
+          "id": "4247b667-a0a8-4995-97c7-622d20132f7d",
+          "name": "Tyvar's Stand"
+        },
+        {
+          "id": "8998d211-5ca6-41d2-bc64-f51f70bd41e5",
+          "name": "Vines of Vastwood"
+        },
+        {
+          "id": "d1663b51-37a1-45a0-b477-2d3e7dd0828e",
+          "name": "Warg Tactics"
+        },
+        {
+          "id": "99f4a22a-ba33-43f0-bc58-9df8388706cd",
+          "name": "Wild Shape"
+        },
+        {
+          "id": "7756d2b9-7b10-4d05-8ad3-8d8f39c1eb23",
+          "name": "Woodcutter's Grit"
+        }
+      ],
+      "wrong": [
+        {
+          "id": "03f5946b-e000-4b39-a49f-1c31668b51bd",
+          "name": "Autumn's Veil"
+        },
+        {
+          "id": "4a2233de-50bd-49be-ac49-4a3c0f02dd52",
+          "name": "Display of Dominance"
+        },
+        {
+          "id": "ffcedb73-538a-45ea-8564-7b92624537e0",
+          "name": "Skyshroud Blessing"
+        },
+        {
+          "id": "35f09a11-1d9b-4dfd-9695-b809c871f10d",
+          "name": "Stonewood Invocation"
+        },
+        {
+          "id": "002965be-a36f-4a09-9ce0-c6535bca1703",
+          "name": "Veil of Summer"
+        }
+      ],
+      "cant_tell": [],
+      "mana_values": {
+        "6401d0ae-4635-497d-91ef-ce2eabefb893": 3,
+        "cb666ea8-55e3-4e27-ae6d-806677dfc17a": 3,
+        "50555471-a03c-4735-a6ce-6ae96e27d7c0": 3,
+        "5a851367-1c4a-4cc9-a9c3-3d2775986b4c": 1,
+        "60092fb4-98db-4f2d-a5d7-24b5f11c8acc": 2,
+        "bffdfe7b-f17a-41b6-a460-80280fe497d4": 2,
+        "561af57d-d43d-4d98-9ef6-18a0843f22ae": 1,
+        "2cb95721-56c8-4008-8055-579a5a97fc8b": 2,
+        "d925e560-faa1-40a9-b25a-47065ee891e6": 3,
+        "143d3fcf-2152-4911-b95a-d23b91662f33": 1,
+        "24882fa2-3fe9-4c1b-aa3d-0e6488b9db27": 2,
+        "59154c04-6bc5-4b95-af1f-6de5fed05649": 1,
+        "b4e85b7c-3047-46d1-a6e6-2ec5eac0268a": 3,
+        "c8c3a293-ae6d-4c52-be2d-2d4b6a8edb66": 2,
+        "694cb93a-bcc5-44b0-a76c-19ae4a4e5e0f": 1,
+        "fd0f8fdc-4065-41f4-b8fb-ecb8f185774d": 1,
+        "b6a21e53-6f62-4874-b9cc-84ae177a0da6": 3,
+        "7ef5c812-ad7d-4d6c-8ee5-68561e7e4bd7": 2,
+        "ce19b337-9266-471d-bec3-49eb7f0e62ac": 5,
+        "77aaaad5-7960-453d-b024-6dacbca3d606": 2,
+        "6dbeeb49-55c6-4ceb-94dd-3e4110dff8c0": 1,
+        "2f946c13-cfab-415f-9df7-6d621761b2fc": 4,
+        "605f719d-01f8-406c-9d4c-3f4992c6a69f": 1,
+        "1e6a24be-8281-41c1-a5ba-b68f0ef1d7b8": 1,
+        "0928ddda-20ea-462e-9f00-6c10ef1cfb4b": 3,
+        "bb2b324c-970a-4920-884e-c92ba49669f0": 1,
+        "4247b667-a0a8-4995-97c7-622d20132f7d": 1,
+        "8998d211-5ca6-41d2-bc64-f51f70bd41e5": 1,
+        "d1663b51-37a1-45a0-b477-2d3e7dd0828e": 2,
+        "99f4a22a-ba33-43f0-bc58-9df8388706cd": 1,
+        "7756d2b9-7b10-4d05-8ad3-8d8f39c1eb23": 3
+      },
+      "key": {
+        "kind": "cards",
+        "cards": [
+          {
+            "id": "5a851367-1c4a-4cc9-a9c3-3d2775986b4c",
+            "name": "Blossoming Defense"
+          },
+          {
+            "id": "561af57d-d43d-4d98-9ef6-18a0843f22ae",
+            "name": "Defend the Rider"
+          },
+          {
+            "id": "143d3fcf-2152-4911-b95a-d23b91662f33",
+            "name": "Hapatra's Mark"
+          },
+          {
+            "id": "59154c04-6bc5-4b95-af1f-6de5fed05649",
+            "name": "Legolas's Quick Reflexes"
+          },
+          {
+            "id": "694cb93a-bcc5-44b0-a76c-19ae4a4e5e0f",
+            "name": "Ranger's Guile"
+          },
+          {
+            "id": "fd0f8fdc-4065-41f4-b8fb-ecb8f185774d",
+            "name": "Royal Treatment"
+          },
+          {
+            "id": "6dbeeb49-55c6-4ceb-94dd-3e4110dff8c0",
+            "name": "Silkguard"
+          },
+          {
+            "id": "605f719d-01f8-406c-9d4c-3f4992c6a69f",
+            "name": "Smuggler's Surprise"
+          },
+          {
+            "id": "1e6a24be-8281-41c1-a5ba-b68f0ef1d7b8",
+            "name": "Snakeskin Veil"
+          },
+          {
+            "id": "bb2b324c-970a-4920-884e-c92ba49669f0",
+            "name": "Tamiyo's Safekeeping"
+          },
+          {
+            "id": "4247b667-a0a8-4995-97c7-622d20132f7d",
+            "name": "Tyvar's Stand"
+          },
+          {
+            "id": "8998d211-5ca6-41d2-bc64-f51f70bd41e5",
+            "name": "Vines of Vastwood"
+          },
+          {
+            "id": "99f4a22a-ba33-43f0-bc58-9df8388706cd",
+            "name": "Wild Shape"
+          }
+        ],
+        "lowest_mana_value": 1,
+        "excluded": []
+      }
+    },
+    {
+      "number": 44,
+      "answer_form": "cards",
+      "pool_size": 25,
+      "marked": 25,
+      "made_under": {
+        "text_sha256": "ab93ad29110dd7d4a49bef5298dbfcef23a3af9576870301bbd472deb456152b",
+        "answer_form": "cards",
+        "rule_sha256": "3ea27aff8dd2e3c4d1cd9d729496fe1093ad8cc075fa7718ee5da6a56556665f",
+        "query_sha256": "9491cbd7c9d369edbb39fddaf95ff487f9c13fa530260d83218a4333ee688f55",
+        "pool_sha256": "59df2f7414fade2e635f8e924bfef161d5d26e00a1c2f2b7ce63cb572ffc5ea3"
+      },
+      "right": [
+        {
+          "id": "011da9c5-aa8a-4fa0-b1f2-62b9f3760476",
+          "name": "Belladonna Took"
+        },
+        {
+          "id": "c97957a2-8310-4cff-8aad-871b7901d124",
+          "name": "Caretaker's Talent"
+        },
+        {
+          "id": "98a389f4-2905-47f3-b60e-3d4afb3e5cb0",
+          "name": "Enduring Innocence"
+        },
+        {
+          "id": "56208bdc-2eed-4ccc-8c34-c0eba9db0aa9",
+          "name": "Harvestrite Host"
+        },
+        {
+          "id": "ba5f7f37-352a-4b9c-b648-0ba5c8d842fc",
+          "name": "Invasion of Theros // Ephara, Ever-Sheltering"
+        },
+        {
+          "id": "840de40b-590e-4bf0-8d16-22b0eff61202",
+          "name": "Kíli the Resourceful"
+        },
+        {
+          "id": "f8c2a972-e38f-47e5-a355-6f30ad09b1ae",
+          "name": "Losheel, Clockwork Scholar"
+        },
+        {
+          "id": "1196a4cb-544c-4e7b-91cd-f0820b21a80d",
+          "name": "Lucy MacLean, Positively Armed"
+        },
+        {
+          "id": "b9f4f96b-6e54-4fe6-8df7-623e0fc72409",
+          "name": "Mentor of the Meek"
+        },
+        {
+          "id": "74a62c7b-4753-4af2-b7a1-9a4ae8988801",
+          "name": "Puresteel Paladin"
+        },
+        {
+          "id": "3ceca713-38de-4428-a4f1-2146f6e98393",
+          "name": "Rumor Gatherer"
+        },
+        {
+          "id": "c5173332-68ad-456e-ad85-dd7475464d94",
+          "name": "South Pole Voyager"
+        },
+        {
+          "id": "25c983e0-a8c9-4784-91a4-8fe04c6df882",
+          "name": "Tocasia's Welcome"
+        },
+        {
+          "id": "605c1ee0-5e8a-4e0a-a99b-42a38873f822",
+          "name": "Welcoming Vampire"
+        }
+      ],
+      "wrong": [
+        {
+          "id": "7e7d7f4d-2c22-4803-ba5e-5eb653c25b5e",
+          "name": "Aerial Extortionist"
+        },
+        {
+          "id": "60c77b18-c111-4e16-ad19-2ef32582cd9e",
+          "name": "Angelic Sell-Sword"
+        },
+        {
+          "id": "68d3084b-0f4b-44a6-8954-6ebaf1db9269",
+          "name": "Case of the Pilfered Proof"
+        },
+        {
+          "id": "d9bc0f83-c522-44c9-baa6-fffdeb02a0f5",
+          "name": "Ensign Harry Kim, Operations"
+        },
+        {
+          "id": "9b0af3ad-1b4d-4480-af91-fe9baee5d1c5",
+          "name": "Haliya, Guided by Light"
+        },
+        {
+          "id": "ee524e82-35c4-4cae-b65e-3e147eac2927",
+          "name": "Mila, Crafty Companion // Lukka, Wayward Bonder"
+        },
+        {
+          "id": "70f26726-0373-4e50-a1de-37392ca94890",
+          "name": "Ox Drover"
+        },
+        {
+          "id": "0bbceb51-1fb8-44d7-8afc-b4746d292262",
+          "name": "Political Triumph"
+        },
+        {
+          "id": "8dfd9baf-c3cc-4d2f-a0b0-b323b6480562",
+          "name": "Prowl, Stoic Strategist // Prowl, Pursuit Vehicle"
+        },
+        {
+          "id": "713bcfb6-e5ea-411e-b4b3-52e5eed5cdf1",
+          "name": "Sanctuary Warden"
+        },
+        {
+          "id": "d090131d-428c-4a98-afc5-595b9bc7adce",
+          "name": "Sulu, Space Swashbuckler"
+        }
+      ],
+      "cant_tell": [],
+      "key": {
+        "kind": "cards",
+        "cards": [
+          {
+            "id": "011da9c5-aa8a-4fa0-b1f2-62b9f3760476",
+            "name": "Belladonna Took"
+          },
+          {
+            "id": "c97957a2-8310-4cff-8aad-871b7901d124",
+            "name": "Caretaker's Talent"
+          },
+          {
+            "id": "98a389f4-2905-47f3-b60e-3d4afb3e5cb0",
+            "name": "Enduring Innocence"
+          },
+          {
+            "id": "56208bdc-2eed-4ccc-8c34-c0eba9db0aa9",
+            "name": "Harvestrite Host"
+          },
+          {
+            "id": "ba5f7f37-352a-4b9c-b648-0ba5c8d842fc",
+            "name": "Invasion of Theros // Ephara, Ever-Sheltering"
+          },
+          {
+            "id": "840de40b-590e-4bf0-8d16-22b0eff61202",
+            "name": "Kíli the Resourceful"
+          },
+          {
+            "id": "f8c2a972-e38f-47e5-a355-6f30ad09b1ae",
+            "name": "Losheel, Clockwork Scholar"
+          },
+          {
+            "id": "1196a4cb-544c-4e7b-91cd-f0820b21a80d",
+            "name": "Lucy MacLean, Positively Armed"
+          },
+          {
+            "id": "b9f4f96b-6e54-4fe6-8df7-623e0fc72409",
+            "name": "Mentor of the Meek"
+          },
+          {
+            "id": "74a62c7b-4753-4af2-b7a1-9a4ae8988801",
+            "name": "Puresteel Paladin"
+          },
+          {
+            "id": "3ceca713-38de-4428-a4f1-2146f6e98393",
+            "name": "Rumor Gatherer"
+          },
+          {
+            "id": "c5173332-68ad-456e-ad85-dd7475464d94",
+            "name": "South Pole Voyager"
+          },
+          {
+            "id": "25c983e0-a8c9-4784-91a4-8fe04c6df882",
+            "name": "Tocasia's Welcome"
+          },
+          {
+            "id": "605c1ee0-5e8a-4e0a-a99b-42a38873f822",
+            "name": "Welcoming Vampire"
+          }
+        ],
+        "excluded": []
+      }
+    },
+    {
+      "number": 46,
+      "answer_form": "cards",
+      "pool_size": 113,
+      "marked": 113,
+      "made_under": {
+        "text_sha256": "8d110b00824d20d9d18bb18c1c5702154a7d0ea3f3aab64d958abfb8f78df17d",
+        "answer_form": "cards",
+        "rule_sha256": "d1693eb837a6e7e00f20b5b895945ce0a2746e9e2e6994f8c80beebba478f227",
+        "query_sha256": "8f509889a1e1e80ec846bca64b235e4abab32c5b920678c451ab32349d92ede5",
+        "pool_sha256": "edc9459a44f747df279d40df7e6b780a889291c5ddacaa160d761db2c3dc74ba"
+      },
+      "right": [],
+      "wrong": [
+        {
+          "id": "5a70ccfa-d12d-4e62-a1a4-f05cda2fd442",
+          "name": "Abandoned Outpost"
+        },
+        {
+          "id": "d06a8026-1657-4404-8dff-64e44f1a14f8",
+          "name": "Abstergo Entertainment"
+        },
+        {
+          "id": "e3eb6f90-ccfc-41e7-bff6-0b378226bc7e",
+          "name": "Abundant Countryside"
+        },
+        {
+          "id": "61c89b11-65c9-4fda-bbcd-d84de25df801",
+          "name": "Aether Hub"
+        },
+        {
+          "id": "9d293b69-12b7-4b50-a0a7-c4f493dee30b",
+          "name": "Ally Encampment"
+        },
+        {
+          "id": "0baabe39-72ae-47bd-a095-cbf7eb8a6361",
+          "name": "Ancient Ziggurat"
+        },
+        {
+          "id": "cf438848-da86-4db6-b3b8-4dd8570be3b8",
+          "name": "Archaeological Dig"
+        },
+        {
+          "id": "69c63055-ed44-4b32-b591-f3c6c2f3e7d1",
+          "name": "Archway Commons"
+        },
+        {
+          "id": "7e550295-eaf4-4962-bc52-261d7c2d71ae",
+          "name": "Artificial Anomaly"
+        },
+        {
+          "id": "c5fc8e7c-a87e-4586-a13c-d30e0a3aafbf",
+          "name": "Avengers Tower"
+        },
+        {
+          "id": "da307ea2-4df7-4d6b-be0f-9dc6ac93db61",
+          "name": "Baldur's Gate"
+        },
+        {
+          "id": "41fbf835-baee-4530-9155-e2c1b9045567",
+          "name": "Base Camp"
+        },
+        {
+          "id": "bce32541-3bc4-4553-ace2-784a58f164aa",
+          "name": "Bog Wreckage"
+        },
+        {
+          "id": "7a30316b-dcd5-4a4b-b959-eecde7ca92e7",
+          "name": "Branch of Vitu-Ghazi"
+        },
+        {
+          "id": "0d3a06d5-5bb9-4733-a55b-9e2c75de6b6e",
+          "name": "Brotherhood Headquarters"
+        },
+        {
+          "id": "8f5902bf-4bc4-4d0c-84ea-a425307a4eb2",
+          "name": "Bucolic Ranch"
+        },
+        {
+          "id": "2c96ab90-155b-4bf4-acc9-65a2f0cd3189",
+          "name": "Capital City"
+        },
+        {
+          "id": "4c77767a-8133-43bc-b7a5-09a73259d354",
+          "name": "Captivating Cave"
+        },
+        {
+          "id": "9bd013df-ad75-4099-940b-1765c58faf26",
+          "name": "Castle Doom"
+        },
+        {
+          "id": "75540897-53f6-433b-bd70-9851551df6ef",
+          "name": "Cave of Temptation"
+        },
+        {
+          "id": "89ca686a-7c72-4d8f-9290-e89635624a83",
+          "name": "Cavern of Souls"
+        },
+        {
+          "id": "f25351e3-539b-4bbc-b92d-6480acf4d722",
+          "name": "City of Brass"
+        },
+        {
+          "id": "87c8e1ed-258a-4a89-bcc6-211405e49692",
+          "name": "Command Bridge"
+        },
+        {
+          "id": "0895c9b7-ae7d-4bb3-af17-3b75deb50a25",
+          "name": "Command Tower"
+        },
+        {
+          "id": "37f924e1-7c25-4f06-88bb-054693a21e5a",
+          "name": "Conduit Pylons"
+        },
+        {
+          "id": "6276a985-7630-476d-a94f-6c6adc88f6c4",
+          "name": "Corrupted Crossroads"
+        },
+        {
+          "id": "3c1fe86a-3696-4634-bc26-cd45846529ec",
+          "name": "Crumbling Vestige"
+        },
+        {
+          "id": "f15fb0cc-8e96-4f03-94d0-b51410415afd",
+          "name": "Crystal Grotto"
+        },
+        {
+          "id": "483e0c6c-8131-486c-b482-cc3396c9786b",
+          "name": "Daily Bugle Building"
+        },
+        {
+          "id": "5715ed43-395c-4877-99a7-8e28e7bf9dce",
+          "name": "Eclipsed Realms"
+        },
+        {
+          "id": "27b047e3-0d41-45e2-98e9-9391d7923a1e",
+          "name": "Exotic Orchard"
+        },
+        {
+          "id": "cfd60d1f-9832-4408-b84e-0fd3018b015b",
+          "name": "Forbidden Orchard"
+        },
+        {
+          "id": "71393988-ad6f-43fd-9978-c0de15ae8e87",
+          "name": "Forgotten Monument"
+        },
+        {
+          "id": "6bb00a28-8b5a-4049-93b7-3db02de88aeb",
+          "name": "Forsaken City"
+        },
+        {
+          "id": "26e4b49e-77e7-41d9-94c5-924669a82591",
+          "name": "Gallifrey Council Chamber"
+        },
+        {
+          "id": "1fb736bf-c9bd-45ab-86ce-7f138f1724b2",
+          "name": "Gaseous Anomaly"
+        },
+        {
+          "id": "a6543f71-0326-4e1f-b58f-9ce325d5d036",
+          "name": "Gateway Plaza"
+        },
+        {
+          "id": "c0adbddc-b070-4c5f-afe0-0474c72a9251",
+          "name": "Gemstone Caverns"
+        },
+        {
+          "id": "0c828f10-4775-492f-9224-1e2814ad2cad",
+          "name": "Gemstone Mine"
+        },
+        {
+          "id": "b92e9854-4527-4133-8615-e282a213e7e3",
+          "name": "Glimmervoid"
+        },
+        {
+          "id": "4306938b-c0db-4e63-a4fb-61628e5ff41f",
+          "name": "Gond Gate"
+        },
+        {
+          "id": "1cea9b82-d2e9-4758-8ec8-729fcf4bb7d7",
+          "name": "Grand Coliseum"
+        },
+        {
+          "id": "a8c70dab-1e27-4a9c-bd2d-910d5720d02d",
+          "name": "Great Hall of the Biblioplex"
+        },
+        {
+          "id": "ace6403d-9fac-4d0f-a6ea-eb2ff3da259d",
+          "name": "Guildmages' Forum"
+        },
+        {
+          "id": "0bb896ba-e15e-43a9-9120-e674d7ba003c",
+          "name": "Hall of Oracles"
+        },
+        {
+          "id": "fd809587-773c-47ec-8676-cefef6d1e38f",
+          "name": "Hall of Tagsin"
+        },
+        {
+          "id": "acc9c16a-5e72-43bd-87e1-56a16aa892f5",
+          "name": "Haven of the Spirit Dragon"
+        },
+        {
+          "id": "35922a30-6b84-44dd-a2f0-306554a1ae90",
+          "name": "Heap Gate"
+        },
+        {
+          "id": "829474df-6413-4323-aef6-f878cb0e797c",
+          "name": "Henge of Ramos"
+        },
+        {
+          "id": "382d18a2-438e-4ae7-a83f-1658ef1f9b07",
+          "name": "Hidden Grotto"
+        },
+        {
+          "id": "b639e1fe-d099-4cab-a0d0-a1b33c7f31dd",
+          "name": "Hidden Hideout"
+        },
+        {
+          "id": "e6b77545-de5c-4f4a-b7ea-83498fb33ba8",
+          "name": "Holdout Settlement"
+        },
+        {
+          "id": "d9a24444-289f-473f-9985-8df275257555",
+          "name": "Jasmine Dragon Tea Shop"
+        },
+        {
+          "id": "0d2fa39a-9cac-4a1f-bb1e-b6162e6d5169",
+          "name": "Lazotep Quarry"
+        },
+        {
+          "id": "134d5b82-7940-4b33-a922-7f9d1f403e50",
+          "name": "Lotus Field"
+        },
+        {
+          "id": "01fc5bb3-ebd7-4ab4-8aef-2ece1e1d9b7c",
+          "name": "Lotus Vale"
+        },
+        {
+          "id": "49e9fba7-8465-4bbb-95db-73a7e149f494",
+          "name": "Maelstrom of the Spirit Dragon"
+        },
+        {
+          "id": "d0ee5bdc-2b69-4b73-9a20-ffcc18783b29",
+          "name": "Mana Confluence"
+        },
+        {
+          "id": "abc04775-171d-41f3-83ea-4b4eb72723d5",
+          "name": "Mech Hangar"
+        },
+        {
+          "id": "5502741a-e3b9-454e-8121-4360a6db6750",
+          "name": "Mirrex"
+        },
+        {
+          "id": "ea53adbe-3f9a-4847-87c7-723ac2789918",
+          "name": "Mirrodin's Core"
+        },
+        {
+          "id": "aa6723a2-75da-49f5-a1ba-cbfa82c55301",
+          "name": "Opal Palace"
+        },
+        {
+          "id": "b66deeb5-7371-4f06-b10e-d65165bc07b2",
+          "name": "Painted Bluffs"
+        },
+        {
+          "id": "cf682012-de36-4ab4-ad94-c3c0fd7bce3f",
+          "name": "Paliano, the High City"
+        },
+        {
+          "id": "b473e293-59e3-4e04-acf2-622604aeb25f",
+          "name": "Path of Ancestry"
+        },
+        {
+          "id": "677b8ce7-f922-4ee3-b311-f199da9b352b",
+          "name": "Pillar of the Paruns"
+        },
+        {
+          "id": "26005003-afcb-4c32-a760-be950246ff0f",
+          "name": "Planar Nexus"
+        },
+        {
+          "id": "9c58d241-4d9f-4b46-b8ee-f4587f9acfd6",
+          "name": "Plaza of Heroes"
+        },
+        {
+          "id": "64687880-03f9-4f38-985b-1027c797e33f",
+          "name": "Power Depot"
+        },
+        {
+          "id": "541744d9-449d-420a-a5a1-2fffba18450f",
+          "name": "Primal Beyond"
+        },
+        {
+          "id": "de5b995c-9691-4555-9070-66bcbc29f955",
+          "name": "Public Thoroughfare"
+        },
+        {
+          "id": "76695b15-d0ba-41eb-85f1-52ba5d14b8ba",
+          "name": "Rainbow Vale"
+        },
+        {
+          "id": "68919931-b995-4aa0-9d2a-e80eae2f335f",
+          "name": "Ravaged Highlands"
+        },
+        {
+          "id": "83f2470e-2114-4cd9-ab1a-21b76e9cdf63",
+          "name": "Rumble Arena"
+        },
+        {
+          "id": "7eadffcb-1e15-44c1-b1db-78c71b8ec1ce",
+          "name": "Rupture Spire"
+        },
+        {
+          "id": "ba11a517-1dbd-4797-9f5e-46ce0f6c77c0",
+          "name": "Scene of the Crime"
+        },
+        {
+          "id": "5028dfe8-c505-4643-b493-760b1f19d47f",
+          "name": "School of the Unseen"
+        },
+        {
+          "id": "eef64810-4187-40c1-8e59-1cb8773ebea3",
+          "name": "Seafloor Debris"
+        },
+        {
+          "id": "79ba18fd-f184-43c1-86df-56ee18ce806c",
+          "name": "Secluded Courtyard"
+        },
+        {
+          "id": "bae49475-fe01-400b-8959-f0dde959577c",
+          "name": "Shimmering Grotto"
+        },
+        {
+          "id": "e7286688-ffbe-4d25-ad55-27990f005368",
+          "name": "Sliver Hive"
+        },
+        {
+          "id": "a4f31512-a91c-42e0-9929-5069386c3c71",
+          "name": "Spatial Anomaly"
+        },
+        {
+          "id": "55a519b4-61cb-448a-875b-4d6dbe00580f",
+          "name": "Spire of Industry"
+        },
+        {
+          "id": "9eaadbbc-818b-4c21-9d4b-1bba48504d38",
+          "name": "Springjack Pasture"
+        },
+        {
+          "id": "d04e0975-f401-41b8-a9db-9bcf9cbbce66",
+          "name": "Starting Town"
+        },
+        {
+          "id": "eb735501-19e7-4910-aa6a-6667fff6f4e5",
+          "name": "Study Hall"
+        },
+        {
+          "id": "1a28a83a-de27-4aaa-b35f-1e7075fc1e43",
+          "name": "Subspace Anomaly"
+        },
+        {
+          "id": "a3648376-dc8b-409b-b2d1-c29e326a059c",
+          "name": "Surveillance Room"
+        },
+        {
+          "id": "152e7e91-4eda-4e72-a9fb-bd5cb2e68239",
+          "name": "Survivors' Encampment"
+        },
+        {
+          "id": "8c45bf9d-a017-43bf-9e32-67810a8a217b",
+          "name": "Talon Gates of Madara"
+        },
+        {
+          "id": "66ae2562-68e9-4c77-ba0a-57f8ff37f656",
+          "name": "Tarnished Citadel"
+        },
+        {
+          "id": "cf0d1859-699e-47d4-bc91-7c5ff61fabe9",
+          "name": "Temporal Anomaly"
+        },
+        {
+          "id": "9e006a4b-8dde-4416-8cb4-8401562d0fd5",
+          "name": "Tendo Ice Bridge"
+        },
+        {
+          "id": "a1a9695e-073b-4a65-b3ec-2cfddc23202a",
+          "name": "The Grey Havens"
+        },
+        {
+          "id": "03f5c566-825c-4c46-9c01-a2f9b1e70a13",
+          "name": "The Mycosynth Gardens"
+        },
+        {
+          "id": "249fdd3e-376c-4ec2-a612-4353e0e61ee2",
+          "name": "The Seedcore"
+        },
+        {
+          "id": "3437d504-bf62-4c27-b15f-f6330182ff7e",
+          "name": "The World Tree"
+        },
+        {
+          "id": "57b4da3f-361a-4cbe-b77f-190ec33eefd8",
+          "name": "Thran Quarry"
+        },
+        {
+          "id": "7e8198e9-0f3b-420b-ab09-74f13f4fd548",
+          "name": "Throne of Makindi"
+        },
+        {
+          "id": "29c7f059-2eeb-40f9-8f50-03eba2d0d5e0",
+          "name": "Timberland Ruins"
+        },
+        {
+          "id": "98334bfa-c516-4c20-bdc5-9e32e7127adc",
+          "name": "Transguild Promenade"
+        },
+        {
+          "id": "eb002bbc-08df-4bf0-bea3-46494ad261b6",
+          "name": "Turtle Lair"
+        },
+        {
+          "id": "584b15f2-6ae9-413a-8b8d-9244dbea4878",
+          "name": "Unclaimed Territory"
+        },
+        {
+          "id": "76c33d54-ce55-400e-bec5-79d33a5a20fb",
+          "name": "Undiscovered Paradise"
+        },
+        {
+          "id": "82c5ec8e-27be-475a-9921-ad61209fd022",
+          "name": "Unknown Shores"
+        },
+        {
+          "id": "cd2888aa-71f3-47ee-ba33-7bb95d5bc836",
+          "name": "Villainous Hideout"
+        },
+        {
+          "id": "d8e2efe0-33a4-4303-9e83-ac42ea5df8cb",
+          "name": "Vivid Crag"
+        },
+        {
+          "id": "2da7c49f-cc1e-45d9-9cbf-067e92b0daef",
+          "name": "Vivid Creek"
+        },
+        {
+          "id": "b7a68899-c0d3-49e0-854b-19268ae9b89d",
+          "name": "Vivid Grove"
+        },
+        {
+          "id": "20b32052-f66f-4eb8-b56e-00d531907f19",
+          "name": "Vivid Marsh"
+        },
+        {
+          "id": "dee99df5-628f-4a4e-a203-4dfddc927373",
+          "name": "Vivid Meadow"
+        },
+        {
+          "id": "fb0c0426-f1a6-4e52-9242-627786d3119a",
+          "name": "Voldaren Estate"
+        },
+        {
+          "id": "2cdbfda3-98fc-4108-b551-c7049168924e",
+          "name": "White Lotus Hideout"
+        }
+      ],
+      "cant_tell": [],
+      "key": {
+        "kind": "none",
+        "excluded": []
+      }
+    },
+    {
+      "number": 49,
+      "answer_form": "cards",
+      "pool_size": 9,
+      "marked": 9,
+      "made_under": {
+        "text_sha256": "5584792b3238a49791b7a2bedaffa9caaf6e0f8423cf7d6bea780d319de736b8",
+        "answer_form": "cards",
+        "rule_sha256": "163f5d44a269bc222012ef3390613c9ce37bc343ea759f8507d08b4cd29b0934",
+        "query_sha256": "da4c4640ac0bd5114fd1bbb269a0963d0d88d073aa82ce73afa87d6e7236b463",
+        "pool_sha256": "37d98e9fc92019c2a5cc2c94512f3381cb40c8d182885314fbba04c0c5374dbb"
+      },
+      "right": [
+        {
+          "id": "cb3dd50b-ce78-4727-b174-06f99fc5ec74",
+          "name": "Doctor Doom, Unrivaled"
+        },
+        {
+          "id": "17e7212e-69d8-4014-af98-447baed2cae7",
+          "name": "Fblthp, Impossibly Lost"
+        },
+        {
+          "id": "5277a68e-1ceb-4b40-8e10-3d0564f5d7be",
+          "name": "Jace, Wielder of Mysteries"
+        },
+        {
+          "id": "aa286dd5-aa19-446d-9003-684d81eb57ca",
+          "name": "Laboratory Maniac"
+        },
+        {
+          "id": "1de1b591-a73f-4974-b507-8c63e07a0868",
+          "name": "Thassa's Oracle"
+        }
+      ],
+      "wrong": [
+        {
+          "id": "e4125377-34c0-4b54-bdf8-4e88f5d24565",
+          "name": "Approach of the Second Sun"
+        },
+        {
+          "id": "9b544415-841d-4038-841b-efb0cede5c24",
+          "name": "Battle of Wits"
+        },
+        {
+          "id": "927fa223-69a3-4563-80b1-b578f3d031f1",
+          "name": "Central Elevator // Promising Stairs"
+        },
+        {
+          "id": "49479778-c4c0-43ba-a7b7-45f00d067462",
+          "name": "Maze's End"
+        }
+      ],
+      "cant_tell": [],
+      "key": {
+        "kind": "cards",
+        "cards": [
+          {
+            "id": "cb3dd50b-ce78-4727-b174-06f99fc5ec74",
+            "name": "Doctor Doom, Unrivaled"
+          },
+          {
+            "id": "17e7212e-69d8-4014-af98-447baed2cae7",
+            "name": "Fblthp, Impossibly Lost"
+          },
+          {
+            "id": "5277a68e-1ceb-4b40-8e10-3d0564f5d7be",
+            "name": "Jace, Wielder of Mysteries"
+          },
+          {
+            "id": "aa286dd5-aa19-446d-9003-684d81eb57ca",
+            "name": "Laboratory Maniac"
+          },
+          {
+            "id": "1de1b591-a73f-4974-b507-8c63e07a0868",
+            "name": "Thassa's Oracle"
+          }
+        ],
+        "excluded": []
+      }
+    },
+    {
+      "number": 50,
+      "answer_form": "cards",
+      "pool_size": 12,
+      "marked": 12,
+      "made_under": {
+        "text_sha256": "c0b27f9e26bf80354c99fe679448b7423e3b10afa9abbf2378c4d19458aa72fa",
+        "answer_form": "cards",
+        "rule_sha256": "24c0916e806105519fbfd670922b6a63d2cf603d6b21bdfe21636f82fca6888c",
+        "query_sha256": "e8717250a25c1010112a8f78ceb12bb9197e6e0cfcda5743b2235dc2cf085f9d",
+        "pool_sha256": "bf3d6b1ebab0011ece5ea0404e913adf2658a85b41aec80d0c875c4dbdff0c97"
+      },
+      "right": [
+        {
+          "id": "3673219d-d2b5-43ad-b0c8-58b583491158",
+          "name": "Plasm Capture"
+        }
+      ],
+      "wrong": [
+        {
+          "id": "324889d6-c857-41ed-bb60-408809fc9964",
+          "name": "Bant Charm"
+        },
+        {
+          "id": "d9c6c9cc-2dbf-48ac-ad3a-c500e7074c62",
+          "name": "Brokers Confluence"
+        },
+        {
+          "id": "2d0bd780-b754-44a3-894c-a9c8aa711f05",
+          "name": "Decisive Denial"
+        },
+        {
+          "id": "58940a7e-3827-43fa-8bf5-cc88dc295df0",
+          "name": "Mystic Genesis"
+        },
+        {
+          "id": "f43e36ea-6bf5-45bd-a4ad-cc507ae45641",
+          "name": "Quandrix Charm"
+        },
+        {
+          "id": "9c0f7cdc-9095-40ae-bf83-75a5ffda72b9",
+          "name": "Quandrix Command"
+        },
+        {
+          "id": "a43ecf8b-5dc9-4ac4-ae1f-b663aa8c9d7b",
+          "name": "Repudiate // Replicate"
+        },
+        {
+          "id": "611bfaa6-b098-48d9-9e49-1e7dc8687f15",
+          "name": "Repulsive Mutation"
+        },
+        {
+          "id": "418bc6c8-972b-4f07-aac0-8d003b9c1b17",
+          "name": "Temur Charm"
+        },
+        {
+          "id": "d64adb26-62c4-44aa-bc2e-d05bd1cf657b",
+          "name": "Trap Essence"
+        },
+        {
+          "id": "c4851768-e210-4aaf-935e-715942e198f9",
+          "name": "Voidslime"
+        }
+      ],
+      "cant_tell": [],
+      "key": {
+        "kind": "cards",
+        "cards": [
+          {
+            "id": "3673219d-d2b5-43ad-b0c8-58b583491158",
+            "name": "Plasm Capture"
+          }
+        ],
+        "excluded": []
+      }
+    },
+    {
+      "number": 53,
+      "answer_form": "cards",
+      "pool_size": 6,
+      "marked": 6,
+      "made_under": {
+        "text_sha256": "7ebab48eae7d315e15a4eba94163254c66f386056127a12451cfadd5c30b1446",
+        "answer_form": "cards",
+        "rule_sha256": "bb05e03f08590c30cbfc72b8b194ca1ff746497b660216653f2a1d36591526f8",
+        "query_sha256": "7e6c1a3567d3ef677fee868855bc16726f30c1508c38f1e39eafb2275f3e4cb1",
+        "pool_sha256": "0737d586a4cf16c624f6a6f2a1c008137470b2223d85f7abb6aaf86f2792ad11"
+      },
+      "right": [],
+      "wrong": [
+        {
+          "id": "3ba19659-461f-482c-b882-b4fca7d5d1f8",
+          "name": "Assault Intercessor"
+        },
+        {
+          "id": "3ee78cfc-0e9e-4737-a7e2-b42f94228040",
+          "name": "Cruel Celebrant"
+        },
+        {
+          "id": "a4d33e21-d3fe-4d5b-903c-b75e859d6f7f",
+          "name": "Elas il-Kor, Sadistic Pilgrim"
+        },
+        {
+          "id": "2f4d7988-3f5b-45d7-9838-02897d7180be",
+          "name": "Embalmed Ascendant"
+        },
+        {
+          "id": "50779f73-c538-4364-aca4-4ab069a00814",
+          "name": "Life Insurance"
+        },
+        {
+          "id": "fb82cd81-0e71-43ab-88f9-b1fa158f5138",
+          "name": "Zahur, Glory's Past"
+        }
+      ],
+      "cant_tell": [],
+      "key": {
+        "kind": "none",
+        "excluded": []
+      }
+    },
+    {
+      "number": 55,
+      "answer_form": "cards",
+      "pool_size": 5,
+      "marked": 5,
+      "made_under": {
+        "text_sha256": "057b7d8f07dd81bb5d0f84f6b146b979b2f551b810bf7e7e5d825d52a4f20e8b",
+        "answer_form": "cards",
+        "rule_sha256": "c2f70441a9a406ba5595d65bf812ad6487a8bc817dee3287fd9360aac4a76131",
+        "query_sha256": "ff81febd7a7382f4e2d534cb9c9cc5c2b3a5aeeec542877d44f6043e8c8db3fe",
+        "pool_sha256": "d35f081415d81343fb97e11229b79565e43275c6ff7bfe13365536e5e77e7f30"
+      },
+      "right": [
+        {
+          "id": "c48cf069-eb20-4a61-b58c-b031ec22a5f0",
+          "name": "Grafted Wargear"
+        },
+        {
+          "id": "8abe0577-8fdb-4e4a-a871-01b21732c961",
+          "name": "Shuko"
+        }
+      ],
+      "wrong": [
+        {
+          "id": "7a6ce270-c261-422f-845f-11c22602a274",
+          "name": "Leather Armor"
+        },
+        {
+          "id": "ca204b66-8d0c-431a-8d34-282f7c2d17da",
+          "name": "Lightning Greaves"
+        },
+        {
+          "id": "44f3241f-af82-4f2e-b15d-7f279bf6e816",
+          "name": "Umbral Mantle"
+        }
+      ],
+      "cant_tell": [],
+      "key": {
+        "kind": "cards",
+        "cards": [
+          {
+            "id": "c48cf069-eb20-4a61-b58c-b031ec22a5f0",
+            "name": "Grafted Wargear"
+          },
+          {
+            "id": "8abe0577-8fdb-4e4a-a871-01b21732c961",
+            "name": "Shuko"
+          }
+        ],
+        "excluded": []
+      }
+    },
+    {
+      "number": 60,
+      "answer_form": "cards",
+      "pool_size": 80,
+      "marked": 80,
+      "made_under": {
+        "text_sha256": "69eec2aadc3fa1cb6960981c6ae0cdf817938ecfb48a14eda8640625efc50477",
+        "answer_form": "cards",
+        "rule_sha256": "519e5f9e9e769890667516c310e1f0d086cd7d293144a077fee6f8ce72cfff9f",
+        "query_sha256": "cfa76792cc931a7dafb56aae11bc56618f048ebb32969a29b7a8434385668e19",
+        "pool_sha256": "5f5bb3589450bd3502a055288d7d6d3435fd73443503fc6d2dd660155ab855d2"
+      },
+      "right": [
+        {
+          "id": "8b20d6f4-6322-4435-92d5-acaae74774f4",
+          "name": "Canopy Tactician"
+        },
+        {
+          "id": "519fccdb-fde4-42cb-b2ca-35fc36cf984a",
+          "name": "Elfhame Druid"
+        },
+        {
+          "id": "1d25b831-c1de-4f79-bbb3-1582eda96452",
+          "name": "Elvish Aberration"
+        },
+        {
+          "id": "507bdb1a-90b4-4fd3-a1a3-e8be316e97f3",
+          "name": "Fyndhorn Elder"
+        },
+        {
+          "id": "5e35a7c9-1e6e-41a7-9f59-5ea1bc53bc65",
+          "name": "Greenweaver Druid"
+        },
+        {
+          "id": "7d95e72a-461e-4993-a190-847466a4b17c",
+          "name": "Gwenna, Eyes of Gaea"
+        },
+        {
+          "id": "a011aefe-5853-4435-b686-179e931ba897",
+          "name": "Joraga Treespeaker"
+        },
+        {
+          "id": "5d045695-e4b3-4daa-bfab-d77640fedfd6",
+          "name": "Knotvine Mystic"
+        },
+        {
+          "id": "cfd0f0e6-1bbf-4450-97d2-c54907abb7e4",
+          "name": "Llanowar Tribe"
+        },
+        {
+          "id": "ce7582a2-e014-41fb-8753-00d29cffc81a",
+          "name": "Lys Alana Dignitary"
+        },
+        {
+          "id": "d3daca53-d40e-4537-a16a-f1e97333bc87",
+          "name": "Mul Daya Channelers"
+        },
+        {
+          "id": "5146b291-1170-481f-a4b9-709dd5c4b09c",
+          "name": "Overgrown Zealot"
+        },
+        {
+          "id": "d82618e7-494a-46d0-a19e-9cc647f96cfe",
+          "name": "Sage of the Maze"
+        },
+        {
+          "id": "1d725121-e50c-42f0-9128-56802f07c89e",
+          "name": "Selvala, Heart of the Wilds"
+        }
+      ],
+      "wrong": [
+        {
+          "id": "97e18a8d-9068-4782-a744-280d28c68228",
+          "name": "Accomplished Alchemist"
+        },
+        {
+          "id": "e28227eb-b3b5-42fa-b597-1fefd2a70186",
+          "name": "Beastcaller Savant"
+        },
+        {
+          "id": "351091cb-1263-4202-9447-021c6019cff1",
+          "name": "Blightsoil Druid"
+        },
+        {
+          "id": "0c23fefe-9891-4dd8-9bb1-eebdb3274e31",
+          "name": "Bloom Tender"
+        },
+        {
+          "id": "2fcc69ff-8ab5-4e14-afe3-db892049a872",
+          "name": "Boreal Druid"
+        },
+        {
+          "id": "1c857fa4-e823-494d-9ea4-7eb9e719c9b6",
+          "name": "Circle of Dreams Druid"
+        },
+        {
+          "id": "ce291948-125d-493d-8770-8b3aac515f9b",
+          "name": "Citanul Stalwart"
+        },
+        {
+          "id": "0c7f9701-c39e-4f14-844a-15f2e3c41ca9",
+          "name": "Deathbloom Gardener"
+        },
+        {
+          "id": "b52148c3-fe97-4cc0-a814-a5a0f5d426f6",
+          "name": "Deathbloom Ritualist"
+        },
+        {
+          "id": "22f1a4a4-c423-4d1c-8775-0ed604a9fa51",
+          "name": "Deathrite Shaman"
+        },
+        {
+          "id": "cb814e16-acf7-41d5-a357-1323dcc369f3",
+          "name": "Devoted Druid"
+        },
+        {
+          "id": "2699005b-a471-429f-a9d8-fbf2077ee2fd",
+          "name": "Disciple of Freyalise // Garden of Freyalise"
+        },
+        {
+          "id": "8d7933c4-4c74-492f-a9cd-50b339a4b29e",
+          "name": "Druid of the Anima"
+        },
+        {
+          "id": "b1793c3b-25d6-4fae-a99d-cfdd2210ca67",
+          "name": "Druid of the Cowl"
+        },
+        {
+          "id": "20347559-95a9-4689-bb79-c5bb3809b719",
+          "name": "Elves of Deep Shadow"
+        },
+        {
+          "id": "6e2c2423-d854-4478-99e6-64f29851f026",
+          "name": "Elvish Archdruid"
+        },
+        {
+          "id": "28ddc23c-5b0b-4747-9a33-6845acf27bec",
+          "name": "Elvish Harbinger"
+        },
+        {
+          "id": "3f3b2c10-21f8-4e13-be83-4ef3fa36e123",
+          "name": "Elvish Mystic"
+        },
+        {
+          "id": "df317532-7d36-40fd-938f-e972749c8792",
+          "name": "Fyndhorn Elves"
+        },
+        {
+          "id": "d0c0a2ef-27b4-4186-8538-6ba5d35d85bb",
+          "name": "Galadriel, Gift-Giver"
+        },
+        {
+          "id": "4bda947d-493f-47a0-b0d2-516a6ef6b2c0",
+          "name": "Gilanra, Caller of Wirewood"
+        },
+        {
+          "id": "184c763c-b52a-471c-bd87-d01729ebe5e4",
+          "name": "Glittermonger"
+        },
+        {
+          "id": "d3cc22ea-2ccf-409b-b471-51adb63c7fda",
+          "name": "Gnarlroot Trapper"
+        },
+        {
+          "id": "e3aa16cf-079b-4737-9ffd-7bfdffef0cb2",
+          "name": "Gyre Sage"
+        },
+        {
+          "id": "babcc551-39bb-4b1c-92a0-e60b236a59b2",
+          "name": "Heart Warden"
+        },
+        {
+          "id": "c8b3a070-408e-4a8f-8597-6476eeec0a5f",
+          "name": "Heartwood Crafter // Soul Tether"
+        },
+        {
+          "id": "34428f42-03ac-4795-8286-6cbea796df2b",
+          "name": "Incubation Druid"
+        },
+        {
+          "id": "0aeeb0d7-15a3-4722-ad67-8fc7fe89220d",
+          "name": "Jaheira, Friend of the Forest"
+        },
+        {
+          "id": "e2f98813-4f39-4135-b05b-407e9eb797f6",
+          "name": "Jaspera Sentinel"
+        },
+        {
+          "id": "139b098c-d4be-4dca-9bde-9eb8ea97c7bf",
+          "name": "Joiner Adept"
+        },
+        {
+          "id": "4fca09ac-8134-43d9-a84b-686db5e2bf69",
+          "name": "Kalain, Reclusive Painter"
+        },
+        {
+          "id": "61324e37-4b79-4325-bf46-621b4270afe2",
+          "name": "Leaf Gilder"
+        },
+        {
+          "id": "165c1b17-2bde-4c96-892d-4a8fdc7a57b7",
+          "name": "Lifespring Druid"
+        },
+        {
+          "id": "3a48541a-240b-4406-945c-1d0d032eca25",
+          "name": "Llanowar Dead"
+        },
+        {
+          "id": "68954295-54e3-4303-a6bc-fc4547a4e3a3",
+          "name": "Llanowar Elves"
+        },
+        {
+          "id": "08377424-619e-48ae-bc3c-fb199cd77cf9",
+          "name": "Llanowar Loamspeaker"
+        },
+        {
+          "id": "bc7b6508-6522-4772-93b0-3985e7e75048",
+          "name": "Llanowar Mentor"
+        },
+        {
+          "id": "f75ed312-3a23-4624-80c5-03980aa22d0b",
+          "name": "Llanowar Visionary"
+        },
+        {
+          "id": "ee35de1c-aef1-4bd4-85fd-fe77bc927790",
+          "name": "Marwyn, the Nurturer"
+        },
+        {
+          "id": "e119869d-1f66-402b-8251-d351965cf0d3",
+          "name": "Paradise Druid"
+        },
+        {
+          "id": "3a198a16-17b9-481e-b516-5bc945c7e247",
+          "name": "Priest of Titania"
+        },
+        {
+          "id": "e2975a88-5a5a-462a-90b9-d8c00150b6d3",
+          "name": "Quirion Elves"
+        },
+        {
+          "id": "766c8a68-9c51-44ea-903c-1f5cb30941d1",
+          "name": "Quirion Explorer"
+        },
+        {
+          "id": "61d94fe7-b559-4bd4-94a7-f4ed4c853b4b",
+          "name": "Radha, Heir to Keld"
+        },
+        {
+          "id": "7db1402e-a434-45d2-9d21-9e0faeeaff10",
+          "name": "Rakish Revelers"
+        },
+        {
+          "id": "f9deeea1-bf80-4832-aac3-373fc1f4b41d",
+          "name": "Rift Sower"
+        },
+        {
+          "id": "761021ce-4559-464e-aa03-85c2fe78e267",
+          "name": "Rishkar, Peema Renegade"
+        },
+        {
+          "id": "3015882b-4897-4d2c-8e33-6731c85a0d03",
+          "name": "Rofellos, Llanowar Emissary"
+        },
+        {
+          "id": "639a8804-8513-4ba4-8683-ea1e2e5a9530",
+          "name": "Rosethorn Acolyte // Seasonal Ritual"
+        },
+        {
+          "id": "891e9a08-35ec-422f-87a8-1f3f5c705699",
+          "name": "Sacellum Godspeaker"
+        },
+        {
+          "id": "95b20721-1af9-4f3f-a39b-7cd1d4ce0b20",
+          "name": "Selvala, Eager Trailblazer"
+        },
+        {
+          "id": "b628a39b-c923-473d-900a-1617f47ecb76",
+          "name": "Selvala, Explorer Returned"
+        },
+        {
+          "id": "df1a8846-b4da-4e9b-8cf3-ee687e4c606b",
+          "name": "Servant of the Conduit"
+        },
+        {
+          "id": "3b4b6af2-f929-4082-a5ae-61a4e074bf14",
+          "name": "Silhana Starfletcher"
+        },
+        {
+          "id": "84a666a0-e453-4b34-815c-48dbfc9b4f4b",
+          "name": "Skyshroud Elf"
+        },
+        {
+          "id": "b5a40cd8-e1f9-4294-99ef-26fb455d4f95",
+          "name": "Skyshroud Troopers"
+        },
+        {
+          "id": "7bef91cd-df65-4135-86a6-d17b71470452",
+          "name": "Thranduil the Strategist"
+        },
+        {
+          "id": "ab8d5f5c-1976-4f77-8ed2-8d28ee666741",
+          "name": "Tireless Provisioner"
+        },
+        {
+          "id": "5f5fe039-4be4-42ae-9fa4-4392328aa665",
+          "name": "Topiary Lecturer"
+        },
+        {
+          "id": "9c382817-5c62-44ff-8f29-d283e65712a1",
+          "name": "Urborg Elf"
+        },
+        {
+          "id": "9db7d8f0-0712-4e32-825c-1339e7a8d768",
+          "name": "Viridian Acolyte"
+        },
+        {
+          "id": "84244aa6-11be-4940-b102-e029f955fc9a",
+          "name": "Viridian Joiner"
+        },
+        {
+          "id": "8badfd34-9b63-4ada-8012-b8cddaf5b492",
+          "name": "Wirewood Channeler"
+        },
+        {
+          "id": "4aab6794-506f-413c-91e0-d886e0019dce",
+          "name": "Wirewood Elf"
+        },
+        {
+          "id": "6996c354-d3fa-40c3-8534-27d2f5b74756",
+          "name": "Woodland Mystic"
+        },
+        {
+          "id": "28ffddca-a3c4-467d-a2dc-2c5e62393e11",
+          "name": "Woodland Weavemaster"
+        }
+      ],
+      "cant_tell": [],
+      "key": {
+        "kind": "cards",
+        "cards": [
+          {
+            "id": "8b20d6f4-6322-4435-92d5-acaae74774f4",
+            "name": "Canopy Tactician"
+          },
+          {
+            "id": "519fccdb-fde4-42cb-b2ca-35fc36cf984a",
+            "name": "Elfhame Druid"
+          },
+          {
+            "id": "1d25b831-c1de-4f79-bbb3-1582eda96452",
+            "name": "Elvish Aberration"
+          },
+          {
+            "id": "507bdb1a-90b4-4fd3-a1a3-e8be316e97f3",
+            "name": "Fyndhorn Elder"
+          },
+          {
+            "id": "5e35a7c9-1e6e-41a7-9f59-5ea1bc53bc65",
+            "name": "Greenweaver Druid"
+          },
+          {
+            "id": "7d95e72a-461e-4993-a190-847466a4b17c",
+            "name": "Gwenna, Eyes of Gaea"
+          },
+          {
+            "id": "a011aefe-5853-4435-b686-179e931ba897",
+            "name": "Joraga Treespeaker"
+          },
+          {
+            "id": "5d045695-e4b3-4daa-bfab-d77640fedfd6",
+            "name": "Knotvine Mystic"
+          },
+          {
+            "id": "cfd0f0e6-1bbf-4450-97d2-c54907abb7e4",
+            "name": "Llanowar Tribe"
+          },
+          {
+            "id": "ce7582a2-e014-41fb-8753-00d29cffc81a",
+            "name": "Lys Alana Dignitary"
+          },
+          {
+            "id": "d3daca53-d40e-4537-a16a-f1e97333bc87",
+            "name": "Mul Daya Channelers"
+          },
+          {
+            "id": "5146b291-1170-481f-a4b9-709dd5c4b09c",
+            "name": "Overgrown Zealot"
+          },
+          {
+            "id": "d82618e7-494a-46d0-a19e-9cc647f96cfe",
+            "name": "Sage of the Maze"
+          },
+          {
+            "id": "1d725121-e50c-42f0-9128-56802f07c89e",
+            "name": "Selvala, Heart of the Wilds"
+          }
+        ],
+        "excluded": []
+      }
+    },
+    {
+      "number": 64,
+      "answer_form": "cards",
+      "pool_size": 45,
+      "marked": 45,
+      "made_under": {
+        "text_sha256": "496b1628987cc627be4e85dfa920c4be2806d44db8a5286c2c469e62f128c572",
+        "answer_form": "cards",
+        "rule_sha256": "dcf44db2ea5e55e21be0df8ed52b7fcb4a1aa7e1fa0c7f8ec24dc3ede81515b4",
+        "query_sha256": "2c45bde4f5a9bbc2100433486e347846dd3702301d90678f3f2faa12edb096d6",
+        "pool_sha256": "a69f13751bad0464454078dfdeaa57873c47fec8d18cf284f9a249461f11d20b"
+      },
+      "right": [
+        {
+          "id": "7fff5224-c002-4a32-86fe-9a4b18d78b50",
+          "name": "Hissing Quagmire"
+        },
+        {
+          "id": "7e16595f-bdeb-422e-b99a-bfc0ed52e9f8",
+          "name": "Restless Cottage"
+        },
+        {
+          "id": "a34a70b8-02e5-4e8c-a9e7-b21c5a11dddf",
+          "name": "Svogthos, the Restless Tomb"
+        }
+      ],
+      "wrong": [
+        {
+          "id": "b76d1ae6-ad1d-4bac-b4c3-2e03e0e84d9b",
+          "name": "Bayou"
+        },
+        {
+          "id": "66fa2326-1b5d-41fb-b919-83bf9f383577",
+          "name": "Blooming Marsh"
+        },
+        {
+          "id": "868e6e68-4367-4073-a864-235d5961ae56",
+          "name": "Darkbore Pathway // Slitherbore Pathway"
+        },
+        {
+          "id": "2065cada-4078-41c4-9e06-2460d2a2e8ee",
+          "name": "Darkmoss Bridge"
+        },
+        {
+          "id": "f6d24565-5b32-4eff-b2e0-6e2c25516ff0",
+          "name": "Deathcap Glade"
+        },
+        {
+          "id": "2e0753ad-7f76-4d26-8e87-6f201378f333",
+          "name": "Ferenginar"
+        },
+        {
+          "id": "9d3b60af-3e38-4d36-95fc-11b31c38f955",
+          "name": "Festering Gulch"
+        },
+        {
+          "id": "bdb9b2ce-342c-4935-8943-d0c3971b1e38",
+          "name": "Festering Thicket"
+        },
+        {
+          "id": "b56bb8cb-457e-4b85-9bf9-5e891e79f1dd",
+          "name": "Foggy Bottom Swamp"
+        },
+        {
+          "id": "3e51c060-1e86-4a0e-8fee-8b7273161468",
+          "name": "Formidable Commons"
+        },
+        {
+          "id": "ad6a2776-801f-4743-8268-6d654122171e",
+          "name": "Foul Orchard"
+        },
+        {
+          "id": "85573a3d-2993-491a-8f8d-bbdb844fa84e",
+          "name": "Gilt-Leaf Palace"
+        },
+        {
+          "id": "13fbd525-c9ee-4bd6-b269-94fb264024b6",
+          "name": "Gohn, Town of Ruin"
+        },
+        {
+          "id": "fa2da325-6859-45bb-b185-35526b01bcc1",
+          "name": "Golgari Guildgate"
+        },
+        {
+          "id": "1b301478-b14f-4ef8-94e6-9647d582eabe",
+          "name": "Golgari Rot Farm"
+        },
+        {
+          "id": "5effaa94-7f87-4485-8959-473d584c5034",
+          "name": "Grim Backwoods"
+        },
+        {
+          "id": "b0b58a03-462c-4964-97c7-42bc777ec23e",
+          "name": "Haunted Mire"
+        },
+        {
+          "id": "01ee70d4-6527-45ae-9600-bd3d16b3037d",
+          "name": "Illegitimate Business"
+        },
+        {
+          "id": "6de714e1-446d-4fb9-9e3d-bcd3ec6af9ca",
+          "name": "Jungle Hollow"
+        },
+        {
+          "id": "32116127-cf96-4a1b-8896-a1ebc087b597",
+          "name": "Llanowar Wastes"
+        },
+        {
+          "id": "98a22879-d0b2-441f-bcf6-a67b4552b73c",
+          "name": "Lounge"
+        },
+        {
+          "id": "cd49aa99-bf84-4edd-aecc-6dae78b73412",
+          "name": "Mirkwood"
+        },
+        {
+          "id": "761ee6f9-b0fa-43c9-8d1f-9591ea18e52d",
+          "name": "Necroblossom Snarl"
+        },
+        {
+          "id": "8ed932ff-986c-4592-ad70-53b3fac80d69",
+          "name": "Nurturing Peatland"
+        },
+        {
+          "id": "975ec9a3-6f20-4177-8211-82526e092538",
+          "name": "Overgrown Tomb"
+        },
+        {
+          "id": "603dc263-270c-4a16-9b75-41f36fd7dfde",
+          "name": "Pine Barrens"
+        },
+        {
+          "id": "70965b80-c8ad-4718-ae20-12a4d8228898",
+          "name": "Skemfar Elderhall"
+        },
+        {
+          "id": "3a5b3405-a1e3-4aad-ab4e-1b8db2d1f3a8",
+          "name": "Strangled Cemetery"
+        },
+        {
+          "id": "d49a7525-eca5-48e1-b94b-d618a706fd02",
+          "name": "Subterranean Cavern"
+        },
+        {
+          "id": "fa6d05a1-3df4-4751-b1a0-8d9693faec73",
+          "name": "Tainted Wood"
+        },
+        {
+          "id": "dc55421f-dee8-4263-9df0-2365df5f14bb",
+          "name": "Temple of Malady"
+        },
+        {
+          "id": "595f0eb5-f521-4174-9c48-b89e85ea907c",
+          "name": "Titan's Grave"
+        },
+        {
+          "id": "114dd40d-5ad8-4913-a08f-572b9521eb5b",
+          "name": "Turbulent Fen"
+        },
+        {
+          "id": "db623754-e078-4030-ba07-818803c348a8",
+          "name": "Twilight Mire"
+        },
+        {
+          "id": "840119bf-e60f-4ff7-9c9b-d420d09df545",
+          "name": "Underground Mortuary"
+        },
+        {
+          "id": "7c69f718-acc8-4851-8e5d-0cbaaa86192c",
+          "name": "Undergrowth Stadium"
+        },
+        {
+          "id": "40544d12-0391-4a61-af95-9b8ec01ed8fc",
+          "name": "Vernal Fen"
+        },
+        {
+          "id": "6bd6d259-1af7-4dff-a79c-48a616d2a36e",
+          "name": "Viridescent Bog"
+        },
+        {
+          "id": "c6e0574c-3e2b-4c40-b17a-05bce3d49309",
+          "name": "Wastewood Verge"
+        },
+        {
+          "id": "6cd58a88-6434-4c55-bf93-a739b5ed9bc1",
+          "name": "Witherbloom Campus"
+        },
+        {
+          "id": "c9fe1383-1331-4a58-a45a-3320250221a9",
+          "name": "Woodland Cemetery"
+        },
+        {
+          "id": "bf5482b6-dd3e-4fb7-bc62-29e23b417a5f",
+          "name": "Woodland Chasm"
+        }
+      ],
+      "cant_tell": [],
+      "key": {
+        "kind": "cards",
+        "cards": [
+          {
+            "id": "7fff5224-c002-4a32-86fe-9a4b18d78b50",
+            "name": "Hissing Quagmire"
+          },
+          {
+            "id": "7e16595f-bdeb-422e-b99a-bfc0ed52e9f8",
+            "name": "Restless Cottage"
+          },
+          {
+            "id": "a34a70b8-02e5-4e8c-a9e7-b21c5a11dddf",
+            "name": "Svogthos, the Restless Tomb"
+          }
+        ],
+        "excluded": []
+      }
+    },
+    {
+      "number": 70,
+      "answer_form": "values",
+      "pool_size": 45,
+      "marked": 45,
+      "made_under": {
+        "text_sha256": "ca4837c1b38bc0aa1bdcdb88bd926f0470fe206e5afb37cfa47d18966070c58c",
+        "answer_form": "values",
+        "rule_sha256": "68ac94b91aa5c5d4006fe6b5da9275262b055835074f763d18abc51f564af8a2",
+        "query_sha256": "0142dbb1d456f97735b75a9d5979626035f4d1e34bf6ce07e96d46c6c2514e5b",
+        "pool_sha256": "5757e34adcfe91b32dbff9f4ed60c971ba7bd6cfb598ce224a8e4a68978c4efb"
+      },
+      "right": [
+        "Blood",
+        "Clue",
+        "Equipment",
+        "Food",
+        "Gold",
+        "Heartwood",
+        "Incubator",
+        "Jace",
+        "Junk",
+        "Lander",
+        "Map",
+        "Mutagen",
+        "Mutavault",
+        "Powerstone",
+        "Role",
+        "Shard",
+        "Treasure",
+        "Vibranium"
+      ],
+      "wrong": [
+        "Attacking",
+        "Caribou",
+        "Creature",
+        "Devil",
+        "Fish",
+        "Gingerbrute",
+        "Nightmare",
+        "Officer",
+        "Prism",
+        "Rat",
+        "Reflection",
+        "Saga",
+        "Serf",
+        "Shark",
+        "Skeleton",
+        "Synth",
+        "Tarmogoyf",
+        "That",
+        "The",
+        "Then",
+        "This",
+        "Those",
+        "Walker",
+        "Warrior",
+        "Weird",
+        "Wizard",
+        "Zombie"
+      ],
+      "cant_tell": [],
+      "key": {
+        "kind": "values",
+        "values": [
+          "Blood",
+          "Clue",
+          "Equipment",
+          "Food",
+          "Gold",
+          "Heartwood",
+          "Incubator",
+          "Jace",
+          "Junk",
+          "Lander",
+          "Map",
+          "Mutagen",
+          "Mutavault",
+          "Powerstone",
+          "Role",
+          "Shard",
+          "Treasure",
+          "Vibranium"
+        ],
+        "excluded": []
+      }
+    },
+    {
+      "number": 71,
+      "answer_form": "cards",
+      "pool_size": 3,
+      "marked": 3,
+      "made_under": {
+        "text_sha256": "c7110dbc4fc5e801b9dd29f241cd12ff78bc1bdf0b3c4c7a75f34969b1fdd2dd",
+        "answer_form": "cards",
+        "rule_sha256": "4f7797534b6b0bc5f0fde7564ad383429b592a1e9519dba99e142435b34e38ef",
+        "query_sha256": "fde3fc0e2d5fa82004c95210aabb2ff5d31e8f33909b1e5c177ae9f91f239265",
+        "pool_sha256": "68cf22086b0414c1ce23cbd52ed5cc849a09a9ca601f8a54b9376eeb27046905"
+      },
+      "right": [
+        {
+          "id": "69bc2afd-9f53-47f2-b9c8-f12732784e10",
+          "name": "Hexdrinker"
+        }
+      ],
+      "wrong": [
+        {
+          "id": "2d7e00b6-12f0-4b03-82a6-50e3d1b5395e",
+          "name": "Progenitus"
+        },
+        {
+          "id": "e3a65df1-ba3a-4635-a321-8cab9a1f0740",
+          "name": "Vexilus Praetor"
+        }
+      ],
+      "cant_tell": [],
+      "key": {
+        "kind": "cards",
+        "cards": [
+          {
+            "id": "69bc2afd-9f53-47f2-b9c8-f12732784e10",
+            "name": "Hexdrinker"
+          }
+        ],
+        "excluded": []
+      }
+    },
+    {
+      "number": 80,
+      "answer_form": "cards",
+      "pool_size": 1,
+      "marked": 1,
+      "made_under": {
+        "text_sha256": "7acdf33c0b2ad6dab8a60afd5109bc533aa10c3c8a6169948bc26e267bf832bb",
+        "answer_form": "cards",
+        "rule_sha256": "e95e47a28efa986a0f3ab0a28601a6a31bf4d403e953e1d62cb67b7f77fae06d",
+        "query_sha256": "3c40b68f695cd120093076c354591e3770cbb27a97602632844ecfd491d76387",
+        "pool_sha256": "405b3c602411bda12bd0bb78d4700928638cb98ef5b8fc973bb567451dc25752"
+      },
+      "right": [],
+      "wrong": [
+        {
+          "id": "087c8c0e-a91c-4e3c-8387-9312db01f343",
+          "name": "Hall of Storm Giants"
+        }
+      ],
+      "cant_tell": [],
+      "key": {
+        "kind": "none",
+        "excluded": []
+      }
+    },
+    {
+      "number": 83,
+      "answer_form": "cards",
+      "pool_size": 53,
+      "marked": 53,
+      "made_under": {
+        "text_sha256": "d631b76339bb68ed4da9b742629ca818ce9f6ec11107d9825ba25718b0e619b1",
+        "answer_form": "cards",
+        "rule_sha256": "a00e577e5456b0df107d410dd6c6b61b986bea4efc4f2291cc435b5f108c61a6",
+        "query_sha256": "1d58197505014d847e3d16843c640eb5c2809f616c4e0abf95c69917ce68e4e8",
+        "pool_sha256": "a54783ed5728c5c54a04334c1f319876b21b4b51ae0b01e04503fb1588516dbf"
+      },
+      "right": [
+        {
+          "id": "38477748-bc57-449c-afe1-c5f34caf8eff",
+          "name": "Acolyte of Bahamut"
+        },
+        {
+          "id": "325032d5-c452-4454-8976-82f86fee5ab8",
+          "name": "Agent of the Iron Throne"
+        },
+        {
+          "id": "b2142d8b-ea53-443e-bd60-9e70d9da9bd7",
+          "name": "Agent of the Shadow Thieves"
+        },
+        {
+          "id": "3a30089d-cd2d-49be-9b06-7a2454117692",
+          "name": "Aminatou, the Fateshifter"
+        },
+        {
+          "id": "f9516b60-36dd-4f8a-bebb-ac1bc0961f07",
+          "name": "Candlekeep Sage"
+        },
+        {
+          "id": "6ebd4b3f-246e-475f-8cec-838eaaf597e2",
+          "name": "Clan Crafter"
+        },
+        {
+          "id": "f898bf43-6a9c-46eb-b805-63cb12bab273",
+          "name": "Cloakwood Hermit"
+        },
+        {
+          "id": "7e5a7a1d-dcfb-4ab8-b773-f521cb4d3fa6",
+          "name": "Commodore Guff"
+        },
+        {
+          "id": "54ad73d1-a17d-468c-a0ba-05c532a02cb2",
+          "name": "Criminal Past"
+        },
+        {
+          "id": "bdc2a72a-f1c0-4e67-8e86-1121a4000537",
+          "name": "Cultist of the Absolute"
+        },
+        {
+          "id": "ea9f4de3-fc35-435a-8dff-a5657d14a9bd",
+          "name": "Daretti, Scrap Savant"
+        },
+        {
+          "id": "d326de4d-6157-4586-91b8-5668e1381ac3",
+          "name": "Dihada, Binder of Wills"
+        },
+        {
+          "id": "d1d7c5fa-a92a-4815-a558-6d3daf37f4c4",
+          "name": "Dragon Cultist"
+        },
+        {
+          "id": "0073d731-e60d-433a-ac35-a22af855da20",
+          "name": "Dungeon Delver"
+        },
+        {
+          "id": "56773795-bd8b-4ac4-8f2c-a9d6275989bb",
+          "name": "Elminster"
+        },
+        {
+          "id": "7cf1fa2e-1572-4d9d-8e93-e49016b34458",
+          "name": "Estrid, the Masked"
+        },
+        {
+          "id": "b9432430-df01-497d-b025-7576dce830e4",
+          "name": "Far Traveler"
+        },
+        {
+          "id": "cbc93912-2c36-4554-9b42-1dcca059fbb5",
+          "name": "Feywild Visitor"
+        },
+        {
+          "id": "cdaefc96-4560-43bb-9514-bf87657bd481",
+          "name": "Flaming Fist"
+        },
+        {
+          "id": "c5126d6e-969c-4034-98e3-f8653163346f",
+          "name": "Folk Hero"
+        },
+        {
+          "id": "659dfdbf-5e9d-4828-a967-348cb3bcf05a",
+          "name": "Freyalise, Llanowar's Fury"
+        },
+        {
+          "id": "0efb0d7e-dea0-4817-a243-15066e9ef333",
+          "name": "Grist, the Hunger Tide"
+        },
+        {
+          "id": "aceac269-5100-428a-a4a3-bac57031e30b",
+          "name": "Guild Artisan"
+        },
+        {
+          "id": "d0a33e9b-dc1e-4643-b179-851f3c71a99d",
+          "name": "Hardy Outlander"
+        },
+        {
+          "id": "689cd6a8-8be0-49a6-9758-a81cc9f55cc8",
+          "name": "Haunted One"
+        },
+        {
+          "id": "d46dcc75-55ff-4226-a392-a49755d269d2",
+          "name": "Inspiring Leader"
+        },
+        {
+          "id": "3321c134-bf5b-4f63-8035-fca0bbdfa86b",
+          "name": "Jace, Multiverse Architect"
+        },
+        {
+          "id": "f9485c76-122d-4faf-9194-b84ed9c41378",
+          "name": "Jared Carthalion"
+        },
+        {
+          "id": "b1fbfcf3-6921-4417-a58e-0f5e5d34a105",
+          "name": "Jeska, Thrice Reborn"
+        },
+        {
+          "id": "38a55562-1e2d-4240-9454-219a4a25d38d",
+          "name": "Lord Windgrace"
+        },
+        {
+          "id": "9eab87ff-82a0-4655-b6ea-00b27e882449",
+          "name": "Master Chef"
+        },
+        {
+          "id": "3a310554-3f69-4158-bb94-9d6965c7125a",
+          "name": "Minsc & Boo, Timeless Heroes"
+        },
+        {
+          "id": "a554aa2c-d947-4fc6-929d-d5891f467615",
+          "name": "Nahiri, the Lithomancer"
+        },
+        {
+          "id": "2e342aa3-2590-4b59-852a-9adb31bafe5c",
+          "name": "Noble Heritage"
+        },
+        {
+          "id": "cfc9a2f9-92fa-4608-b98d-f9763c89fc40",
+          "name": "Ob Nixilis of the Black Oath"
+        },
+        {
+          "id": "6299d18e-a6a7-414c-85c0-d57a8e7d2627",
+          "name": "Passionate Archaeologist"
+        },
+        {
+          "id": "702d7b7b-7935-4cb2-9cd7-06f638f5405f",
+          "name": "Popular Entertainer"
+        },
+        {
+          "id": "5c40a8d4-6969-4d71-aba5-5c7e4109b7d5",
+          "name": "Quintorius, History Chaser"
+        },
+        {
+          "id": "1682cf24-17a3-49ad-8b6f-9b7f13ebf53c",
+          "name": "Raised by Giants"
+        },
+        {
+          "id": "e191976c-6ab1-4a23-aeb8-8a88bd4bd203",
+          "name": "Rowan Kenrith"
+        },
+        {
+          "id": "0e084342-31ff-47a5-9fd8-5b385add7a1a",
+          "name": "Saheeli, the Gifted"
+        },
+        {
+          "id": "227ddf6c-d21a-48da-84fb-395c7e096914",
+          "name": "Scion of Halaster"
+        },
+        {
+          "id": "a9b08567-398a-46ba-b0e8-ade65fec83c6",
+          "name": "Shameless Charlatan"
+        },
+        {
+          "id": "5cf86603-cc47-4644-890a-0997c694817f",
+          "name": "Sivitri, Dragon Master"
+        },
+        {
+          "id": "f52759f9-7aa5-4493-8fe3-7be9ec340dde",
+          "name": "Street Urchin"
+        },
+        {
+          "id": "71248bf6-a6a2-440e-9313-a7abce05a84b",
+          "name": "Sword Coast Sailor"
+        },
+        {
+          "id": "863a148c-596a-492b-b68e-3e1cbfcb140f",
+          "name": "Tasha, the Witch Queen"
+        },
+        {
+          "id": "7c5cd912-eddb-47c8-a31b-8ad2af46abd3",
+          "name": "Tavern Brawler"
+        },
+        {
+          "id": "07d0b06b-80cb-4518-92c9-84ea87a7e08a",
+          "name": "Teferi, Temporal Archmage"
+        },
+        {
+          "id": "79a1783f-ea7e-4cdf-95f5-53b383d38c66",
+          "name": "Tevesh Szat, Doom of Fools"
+        },
+        {
+          "id": "6bbf1410-800d-4d05-93d2-ba3c1656728e",
+          "name": "Veteran Soldier"
+        },
+        {
+          "id": "20dbfc9a-172e-4065-bfde-d40de3131787",
+          "name": "Will Kenrith"
+        }
+      ],
+      "wrong": [
+        {
+          "id": "ef220170-c01a-4ca5-b887-f248c50227ee",
+          "name": "Faceless One"
+        }
+      ],
+      "cant_tell": [],
+      "key": {
+        "kind": "cards",
+        "cards": [
+          {
+            "id": "38477748-bc57-449c-afe1-c5f34caf8eff",
+            "name": "Acolyte of Bahamut"
+          },
+          {
+            "id": "325032d5-c452-4454-8976-82f86fee5ab8",
+            "name": "Agent of the Iron Throne"
+          },
+          {
+            "id": "b2142d8b-ea53-443e-bd60-9e70d9da9bd7",
+            "name": "Agent of the Shadow Thieves"
+          },
+          {
+            "id": "3a30089d-cd2d-49be-9b06-7a2454117692",
+            "name": "Aminatou, the Fateshifter"
+          },
+          {
+            "id": "f9516b60-36dd-4f8a-bebb-ac1bc0961f07",
+            "name": "Candlekeep Sage"
+          },
+          {
+            "id": "6ebd4b3f-246e-475f-8cec-838eaaf597e2",
+            "name": "Clan Crafter"
+          },
+          {
+            "id": "f898bf43-6a9c-46eb-b805-63cb12bab273",
+            "name": "Cloakwood Hermit"
+          },
+          {
+            "id": "7e5a7a1d-dcfb-4ab8-b773-f521cb4d3fa6",
+            "name": "Commodore Guff"
+          },
+          {
+            "id": "54ad73d1-a17d-468c-a0ba-05c532a02cb2",
+            "name": "Criminal Past"
+          },
+          {
+            "id": "bdc2a72a-f1c0-4e67-8e86-1121a4000537",
+            "name": "Cultist of the Absolute"
+          },
+          {
+            "id": "ea9f4de3-fc35-435a-8dff-a5657d14a9bd",
+            "name": "Daretti, Scrap Savant"
+          },
+          {
+            "id": "d326de4d-6157-4586-91b8-5668e1381ac3",
+            "name": "Dihada, Binder of Wills"
+          },
+          {
+            "id": "d1d7c5fa-a92a-4815-a558-6d3daf37f4c4",
+            "name": "Dragon Cultist"
+          },
+          {
+            "id": "0073d731-e60d-433a-ac35-a22af855da20",
+            "name": "Dungeon Delver"
+          },
+          {
+            "id": "56773795-bd8b-4ac4-8f2c-a9d6275989bb",
+            "name": "Elminster"
+          },
+          {
+            "id": "7cf1fa2e-1572-4d9d-8e93-e49016b34458",
+            "name": "Estrid, the Masked"
+          },
+          {
+            "id": "b9432430-df01-497d-b025-7576dce830e4",
+            "name": "Far Traveler"
+          },
+          {
+            "id": "cbc93912-2c36-4554-9b42-1dcca059fbb5",
+            "name": "Feywild Visitor"
+          },
+          {
+            "id": "cdaefc96-4560-43bb-9514-bf87657bd481",
+            "name": "Flaming Fist"
+          },
+          {
+            "id": "c5126d6e-969c-4034-98e3-f8653163346f",
+            "name": "Folk Hero"
+          },
+          {
+            "id": "659dfdbf-5e9d-4828-a967-348cb3bcf05a",
+            "name": "Freyalise, Llanowar's Fury"
+          },
+          {
+            "id": "0efb0d7e-dea0-4817-a243-15066e9ef333",
+            "name": "Grist, the Hunger Tide"
+          },
+          {
+            "id": "aceac269-5100-428a-a4a3-bac57031e30b",
+            "name": "Guild Artisan"
+          },
+          {
+            "id": "d0a33e9b-dc1e-4643-b179-851f3c71a99d",
+            "name": "Hardy Outlander"
+          },
+          {
+            "id": "689cd6a8-8be0-49a6-9758-a81cc9f55cc8",
+            "name": "Haunted One"
+          },
+          {
+            "id": "d46dcc75-55ff-4226-a392-a49755d269d2",
+            "name": "Inspiring Leader"
+          },
+          {
+            "id": "3321c134-bf5b-4f63-8035-fca0bbdfa86b",
+            "name": "Jace, Multiverse Architect"
+          },
+          {
+            "id": "f9485c76-122d-4faf-9194-b84ed9c41378",
+            "name": "Jared Carthalion"
+          },
+          {
+            "id": "b1fbfcf3-6921-4417-a58e-0f5e5d34a105",
+            "name": "Jeska, Thrice Reborn"
+          },
+          {
+            "id": "38a55562-1e2d-4240-9454-219a4a25d38d",
+            "name": "Lord Windgrace"
+          },
+          {
+            "id": "9eab87ff-82a0-4655-b6ea-00b27e882449",
+            "name": "Master Chef"
+          },
+          {
+            "id": "3a310554-3f69-4158-bb94-9d6965c7125a",
+            "name": "Minsc & Boo, Timeless Heroes"
+          },
+          {
+            "id": "a554aa2c-d947-4fc6-929d-d5891f467615",
+            "name": "Nahiri, the Lithomancer"
+          },
+          {
+            "id": "2e342aa3-2590-4b59-852a-9adb31bafe5c",
+            "name": "Noble Heritage"
+          },
+          {
+            "id": "cfc9a2f9-92fa-4608-b98d-f9763c89fc40",
+            "name": "Ob Nixilis of the Black Oath"
+          },
+          {
+            "id": "6299d18e-a6a7-414c-85c0-d57a8e7d2627",
+            "name": "Passionate Archaeologist"
+          },
+          {
+            "id": "702d7b7b-7935-4cb2-9cd7-06f638f5405f",
+            "name": "Popular Entertainer"
+          },
+          {
+            "id": "5c40a8d4-6969-4d71-aba5-5c7e4109b7d5",
+            "name": "Quintorius, History Chaser"
+          },
+          {
+            "id": "1682cf24-17a3-49ad-8b6f-9b7f13ebf53c",
+            "name": "Raised by Giants"
+          },
+          {
+            "id": "e191976c-6ab1-4a23-aeb8-8a88bd4bd203",
+            "name": "Rowan Kenrith"
+          },
+          {
+            "id": "0e084342-31ff-47a5-9fd8-5b385add7a1a",
+            "name": "Saheeli, the Gifted"
+          },
+          {
+            "id": "227ddf6c-d21a-48da-84fb-395c7e096914",
+            "name": "Scion of Halaster"
+          },
+          {
+            "id": "a9b08567-398a-46ba-b0e8-ade65fec83c6",
+            "name": "Shameless Charlatan"
+          },
+          {
+            "id": "5cf86603-cc47-4644-890a-0997c694817f",
+            "name": "Sivitri, Dragon Master"
+          },
+          {
+            "id": "f52759f9-7aa5-4493-8fe3-7be9ec340dde",
+            "name": "Street Urchin"
+          },
+          {
+            "id": "71248bf6-a6a2-440e-9313-a7abce05a84b",
+            "name": "Sword Coast Sailor"
+          },
+          {
+            "id": "863a148c-596a-492b-b68e-3e1cbfcb140f",
+            "name": "Tasha, the Witch Queen"
+          },
+          {
+            "id": "7c5cd912-eddb-47c8-a31b-8ad2af46abd3",
+            "name": "Tavern Brawler"
+          },
+          {
+            "id": "07d0b06b-80cb-4518-92c9-84ea87a7e08a",
+            "name": "Teferi, Temporal Archmage"
+          },
+          {
+            "id": "79a1783f-ea7e-4cdf-95f5-53b383d38c66",
+            "name": "Tevesh Szat, Doom of Fools"
+          },
+          {
+            "id": "6bbf1410-800d-4d05-93d2-ba3c1656728e",
+            "name": "Veteran Soldier"
+          },
+          {
+            "id": "20dbfc9a-172e-4065-bfde-d40de3131787",
+            "name": "Will Kenrith"
+          }
+        ],
+        "excluded": []
+      }
+    },
+    {
+      "number": 96,
+      "answer_form": "values",
+      "pool_size": 516,
+      "marked": 59,
+      "made_under": {
+        "text_sha256": "bf2450ecb6053e7beb82c79623b71e0495053efb7eb904ce4ad602bd851a92ad",
+        "answer_form": "values",
+        "rule_sha256": "beb2329e097f9b783ba73172ec31a62e031b4de33b07fda6779756d124c98ce9",
+        "query_sha256": "c09b12fead2df23368fe8428804c76c50cdaeb615c845aa0c2a768730ef7f6ac",
+        "pool_sha256": "7cc8ba5f7236411d0e5d576a51b86e35e5aaf2a3c8b9bbc78f9221e78908cc52",
+        "rules_sha256": "524f5195a1e5f54bb13c735edf399ac717a4458e2713f398d1a3e6877186b829",
+        "tiers_sha256": "8db2c259f5ec356246cf53f1ce5d5f5dcc1bd75674a668f4df4411d58367fed3"
+      },
+      "by_the_rules": {
+        "right": [
+          "Assemble",
+          "Aura Swap",
+          "Decayed",
+          "Transfigure"
+        ],
+        "wrong": [
+          "... Catch",
+          "10,000 Needles",
+          "A Test of Your Reflexes!",
+          "A Thousand Souls Die Every Day",
+          "AV Bead",
+          "Aberrant Tinkering",
+          "Abraxas",
+          "Advanced Species",
+          "Aegis of the Emperor",
+          "Affirmative",
+          "Allies",
+          "Allons-y!",
+          "Allure of Slaanesh",
+          "Alluring Eyes",
+          "Alter the Past",
+          "Angelo Cannon",
+          "Animal May-Ham",
+          "Animate Chains",
+          "Architect of Deception",
+          "Armour of Shrieking Souls",
+          "Arrest",
+          "Atomic Transmutation",
+          "Avalanche!",
+          "Avian Telepathy",
+          "Avoidance",
+          "Bad Breath",
+          "Bad Wolf",
+          "Battle Cannon",
+          "Bear Witness",
+          "Begin Negotiations",
+          "Benediction of the Omnissiah",
+          "Berzerker",
+          "Betrayal",
+          "Bigby's Hand",
+          "Bio-Plasmic Scream",
+          "Bio-plasmic Barrage",
+          "Blade Beam",
+          "Blade of Magnus",
+          "Blind Betrayal",
+          "Blizzaga",
+          "Blizzara",
+          "Blizzard",
+          "Blood Chalice",
+          "Blood Drain",
+          "Bloody Mary",
+          "Blow Up",
+          "Blue Magic",
+          "Body-print",
+          "Boomerang",
+          "Brand-new Sky",
+          "Brave Heart",
+          "Bribe the Guards",
+          "Bring Down",
+          "Bring it Down!",
+          "Brontosaurus",
+          "Brood Telepathy",
+          "Bull Rush",
+          "Buy Information",
+          "Caan",
+          "Call for Aid",
+          "Ceaseless Tempest",
+          "Chainsword",
+          "Chaos Control",
+          "Chaosbringer",
+          "Chapter Master",
+          "Check Map",
+          "Cheer",
+          "Chef's Knife",
+          "Children of the Cult",
+          "Combine Powers!",
+          "Come Fly With Me",
+          "Come in Peace",
+          "Command Protocols",
+          "Command Section",
+          "Communication Bead",
+          "Conceal",
+          "Concealed Position",
+          "Confounding Clouds",
+          "Conjure Elemental",
+          "Consume Anomaly",
+          "Continue the Pilgrimage",
+          "Coruscating Flames",
+          "Cosmic Awareness",
+          "Cosmo Memory",
+          "Crash Landing",
+          "Cross-Slash",
+          "Crushing Teeth",
+          "Cura",
+          "Curaga",
+          "Cure",
+          "Cure Cancer",
+          "Curse of the Walking Pox",
+          "Cybernetic Senses",
+          "Daemon Sword",
+          "Dance",
+          "Darkforce Inversion",
+          "Date Night",
+          "Deal with the Black Guardian",
+          "Death Gigas",
+          "Death Ray",
+          "Death Sickle",
+          "Decimate",
+          "Defense!",
+          "Density Control",
+          "Designed Only for Killing",
+          "Detonate",
+          "Devastating Charge",
+          "Diana",
+          "Dinosaur Formula",
+          "Disarm",
+          "Disintegration Ray",
+          "Distract the Horde",
+          "Do Homework",
+          "Drain Life",
+          "Draw Arcanum",
+          "Dynastic Advisor",
+          "Dynastic Codes",
+          "Dynastic Command Node",
+          "ED-E My Love",
+          "Elite Troops",
+          "Embiggen Fist",
+          "Endless Swarm",
+          "Endurant",
+          "Enmitic Exterminator",
+          "Enthralling Performance",
+          "Eternity Gate",
+          "Eukrasia",
+          "Executioner Round",
+          "Explosive",
+          "Exterminate!",
+          "Fabricator Claw Array",
+          "Fallen Warrior",
+          "Fancy Lads Snack Cakes",
+          "Fateful Bite",
+          "Feed",
+          "Feeder Mandibles",
+          "Field Reprogramming",
+          "Final Heaven",
+          "Find Another Way",
+          "Find New Host",
+          "Fira",
+          "Firaga",
+          "Fire",
+          "Fire Cross",
+          "Fire of Tzeentch",
+          "First Contact",
+          "Flesh Flayer",
+          "Flesh Hooks",
+          "Follow the 3rd Rule",
+          "Follow the 98th Rule",
+          "Foot Toss",
+          "For Auld Lang Syne",
+          "Frenzied Metabolism",
+          "From the Future",
+          "GOOOOAAAALLL!",
+          "Gae Bolg",
+          "Galian Beast",
+          "Gather Your Courage",
+          "Gathered Swarm",
+          "Gatling Blaster",
+          "Genestealer's Kiss",
+          "Genius Industrialist",
+          "Genomic Enhancement",
+          "Ghost",
+          "Glory of Battle",
+          "Go for the Goal!",
+          "Golden Rule",
+          "Gotta Go Fast",
+          "Grand Strategist",
+          "Grand Summon",
+          "Grav-cannon",
+          "Grenades!",
+          "Guardian Protocols",
+          "Gust of Wind",
+          "Hagneia",
+          "Hail",
+          "Hailing Frequencies",
+          "Harbinger of Despair",
+          "Heavy Power Hammer",
+          "Heavy Rock Cutter",
+          "Heckle",
+          "Hellmasker",
+          "Hero Worship",
+          "Hire a Mercenary",
+          "History Teacher",
+          "Hive Mind",
+          "Homunculus Servant",
+          "Horrific Symbiosis",
+          "How Civil of You",
+          "Hunt for Heresy",
+          "Hunters for Hire",
+          "Hyperfrag Round",
+          "Hyperphase Threshers",
+          "I Am Klingon",
+          "I Am Starfleet",
+          "I LOVE Squirrels!",
+          "I. AM. TALKING!",
+          "Immune",
+          "Impossible Girl",
+          "Impound",
+          "In You, All Things Are Possible",
+          "Infesting Spores",
+          "Inquisition Agents",
+          "Insatiable Hunger",
+          "Intangibility",
+          "Interfere",
+          "Into the TARDIS",
+          "Invasion Beams",
+          "Investigative Journalism",
+          "Item",
+          "Jast",
+          "Jenova Cells",
+          "Jolly Gutpipes",
+          "Jump Kick",
+          "Kal-if-fee",
+          "Keen Sight",
+          "Kill",
+          "Krishna",
+          "Leading from the Front",
+          "Leap Strike",
+          "Leap of Faith",
+          "Legal Justice",
+          "Let the World Burn",
+          "Lethal Voice",
+          "Light Party",
+          "Lizard Formula",
+          "Locus of Slaanesh",
+          "Look Around",
+          "Look to the Stars",
+          "Lord of Chaos",
+          "Lord of Torment",
+          "Lord of the Pyrrhian Legions",
+          "Loud Ruckus",
+          "Lucky Slots",
+          "Lure the Unwary",
+          "Machina",
+          "Make Them Pay",
+          "Mama's Coming",
+          "Mantle of Inspiration",
+          "Martyrdom",
+          "Mary",
+          "Master Tactician",
+          "Master of Machines",
+          "Matter Absorption",
+          "Medicus Ministorum",
+          "Meet in Reverse",
+          "Mental Organism",
+          "Meteor Strikes",
+          "Midnight Entity",
+          "Mind Swap",
+          "Mine Vibranium",
+          "Mold Earth",
+          "Mold Harvest",
+          "Mug",
+          "Multi-threat Eliminator",
+          "Murasame",
+          "Mutsunokami",
+          "My Will Be Done",
+          "Natural Shelter",
+          "Net",
+          "Neurotraumal Rod",
+          "Nitro-9",
+          "No Mercy",
+          "No One Dies!",
+          "Nosh",
+          "Observe",
+          "Of the Obsidian Order",
+          "Omnislash",
+          "One for My Baby",
+          "Origami-Fu",
+          "Parallel Universe",
+          "Particle Beam",
+          "Patrol Night",
+          "Pavitr's Sevā",
+          "Peaceful Coexistence",
+          "Phaeron",
+          "Phalanx Commander",
+          "Pheromone Trail",
+          "Photographic Reflexes",
+          "Picard Maneuver",
+          "Pick a Perk",
+          "Plain, Simple Garak",
+          "Plasma Incinerator",
+          "Polymorphine",
+          "Power to Engines",
+          "Praesidium Protectiva",
+          "Pray",
+          "Primarch of the Death Guard",
+          "Prime Bead",
+          "Prince of Chaos",
+          "Prismatic Gallery",
+          "Probing Telepathy",
+          "Proclamator Hailer",
+          "Project Image",
+          "Psychic Abomination",
+          "Psychic Blades",
+          "Psychic Defense",
+          "Psychic Stimulus",
+          "Puff Piece",
+          "RadAway",
+          "Radar Sense",
+          "Rage",
+          "Raise",
+          "Rapacious Hunger",
+          "Rapid Regeneration",
+          "Rapid-fire Battle Cannon",
+          "Rat Tail",
+          "Reckless Behavior",
+          "Release Juno",
+          "Relentless March",
+          "Repair",
+          "Repair Barge",
+          "Repair the Timeline",
+          "Revelation",
+          "Reverberating Summons",
+          "Rewrite the Past",
+          "Rites of Banishment",
+          "Rogue Trader",
+          "Ronso Rage",
+          "Rope Dart",
+          "Rosarius",
+          "Rot Fly",
+          "Rough Divide",
+          "Royal Guard",
+          "Ruinous Ascension",
+          "Run and Hide",
+          "Sage Project",
+          "Sanctified Rules of Combat",
+          "Sarcophagus",
+          "Science Teacher",
+          "Scions' Secretary",
+          "Scorching Ray",
+          "Sec",
+          "Secrets of the Soul",
+          "Seismic Takedown",
+          "Selfie Shot",
+          "Sell Contraband",
+          "Sensational Save",
+          "Sense the Good",
+          "Sensors",
+          "Shaka, When the Walls Fell",
+          "Share Intelligence",
+          "Shieldwall",
+          "Shiva's Aid",
+          "Shoot to Kill",
+          "Shooting Star",
+          "Shrieking Gargoyles",
+          "Sigil of Corruption",
+          "Sketch and Lore",
+          "Skilled Outrider",
+          "Skyswarm",
+          "Sleight of Hand",
+          "Smear Campaign",
+          "Sokratic Dialogue",
+          "Solar Beam",
+          "Somersault",
+          "Sonic Attack",
+          "Sonic Blast",
+          "Sonic Blaster",
+          "Sonic Booster",
+          "Sorcerous Elixir",
+          "Sorcerous Inspiration",
+          "Sort Inventory",
+          "Spawn Termagants",
+          "Spiked Retribution",
+          "Spirit of the Whalaqee",
+          "Spiritual Leader",
+          "Spoilers",
+          "Spore Chimney",
+          "Stagger",
+          "Stall for Time",
+          "Standoff",
+          "Starscourge",
+          "Steal",
+          "Stimpak",
+          "Stowage",
+          "Strategic Coordinator",
+          "Street Justice",
+          "Strike a Deal",
+          "Subterranean Assault",
+          "Summary Execution",
+          "Suppressing Fire",
+          "Surgical Separation",
+          "Survey the Realm",
+          "Symphony of Pain",
+          "Synapse Creature",
+          "Synaptic Disintegrator",
+          "Take 59 Flights of Stairs",
+          "Take the Elevator",
+          "Targeting Relay",
+          "Team TARDIS",
+          "Technopathy",
+          "Temba, His Arms Wide",
+          "Temporal Foresight",
+          "Terror from the Deep",
+          "That Is Irrelevant",
+          "Thay",
+          "The Allagan Eye",
+          "The Betrayer",
+          "The Last Centurion",
+          "The Most Important Punch in History",
+          "The Nuka-Cola Challenge",
+          "The Reunion",
+          "The Seven-fold Chant",
+          "The Will of the Hive Mind",
+          "Those Who Came Before",
+          "Threaten the Merchant",
+          "Three Autostubs",
+          "Throw ...",
+          "Throw Wide the Gates",
+          "Thundaga",
+          "Thundara",
+          "Thunder",
+          "Time Lord's Prerogative",
+          "Timey-Wimey",
+          "Titanic",
+          "Tools",
+          "Top of the Food Chain",
+          "Trace Aether",
+          "Trance",
+          "Transdimensional Scout",
+          "Transfer Symbiont",
+          "Translocation Protocols",
+          "Transport",
+          "Treasure Hunter",
+          "Trick Arrows",
+          "Tunnel Snakes Rule!",
+          "Turn People into Dinosaurs",
+          "Two-Headed Coin",
+          "Typhoid Mary",
+          "Tyrannosaurus Rex",
+          "Ultima Founding",
+          "Unbreakable Skin",
+          "Unlock Ability",
+          "Unquestionable Wisdom",
+          "Unreliable Visions",
+          "Unrivaled Lethality",
+          "Use the Relic",
+          "Vanguard Species",
+          "Veil of Time",
+          "Venom Blast",
+          "Vibro-Shock Gauntlets",
+          "Vicious Mockery",
+          "Wasp's Sting",
+          "Water Always Wins",
+          "Wave Cannon",
+          "Weird Insight",
+          "Wild Card",
+          "Wind Walk",
+          "Woman Who Walked the Earth",
+          "Wraith Form",
+          "Xenos Cunning",
+          "Yes"
+        ]
+      },
+      "right": [
+        "Commander ninjutsu",
+        "Double agenda",
+        "Halflingcycling",
+        "Nonbasic landwalk",
+        "Slivercycling"
+      ],
+      "wrong": [
+        "Abandon Ship",
+        "Ability",
+        "Arcane Life-support",
+        "Attack",
+        "Battle Stations",
+        "Blitzball Captain",
+        "Chaos",
+        "Cloaking Device",
+        "Crown of Madness",
+        "Dash Attack",
+        "Death Frenzy",
+        "Destroy the Relic",
+        "Devour Intellect",
+        "Devourer of Souls",
+        "Devouring Monster",
+        "Dualcast",
+        "Echo of the First Murder",
+        "Exile Cannon",
+        "Fast Healing",
+        "Fear Gas",
+        "Fight Crime",
+        "Frenzied Rampage",
+        "Friends",
+        "Full Party",
+        "Gift of Chaos",
+        "Healing Tears",
+        "Hypertoxic Miasma",
+        "Magic",
+        "Mark of Chaos Ascendant",
+        "Natural Recovery",
+        "Negative",
+        "No",
+        "Obliterate the Transwarp Network",
+        "Open a Channel",
+        "Play Arcanum",
+        "Power to Life Support",
+        "Pray for Protection",
+        "Protection Fighting Style",
+        "Protector",
+        "Remain Fused",
+        "Scavenge the Dead",
+        "Share",
+        "Spear of the Void Dragon",
+        "Stun",
+        "Tax",
+        "Toxic Spores",
+        "Ultimate Sacrifice",
+        "Undying Vengeance",
+        "Unearthly Power",
+        "Void Shields",
+        "Warp Blast",
+        "Warp Vortex",
+        "Warp-Strike",
+        "Web Support"
+      ],
+      "cant_tell": [],
+      "key": {
+        "kind": "values",
+        "values": [
+          "Assemble",
+          "Aura Swap",
+          "Commander ninjutsu",
+          "Decayed",
+          "Double agenda",
+          "Halflingcycling",
+          "Nonbasic landwalk",
+          "Slivercycling",
+          "Transfigure"
+        ],
+        "excluded": []
+      }
+    }
+  ]
+}

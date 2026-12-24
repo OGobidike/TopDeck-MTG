@@ -11,7 +11,9 @@ No tag, checked or not, is ever the answer key for any score.
 
 Building is safe to repeat. The graph is loaded into a fresh schema beside the live one
 and swapped in only when the whole load has succeeded, all inside one transaction: if
-any step fails, the old graph stands and the fresh schema is gone.
+any step fails, the old graph stands and the fresh schema is gone. Only when the connection
+goes at the very last step, the commit, can the build not know which of the two is there, and
+then it says so (AnswerLost).
 """
 
 from __future__ import annotations
@@ -100,31 +102,137 @@ _RESERVED = frozenset({"public", "information_schema"})
 
 
 class DatabaseUnreachable(Exception):
-    """The database did not answer. The message says where it was looked for."""
+    """The database can't be used. The message says why, and where it was looked for when that
+    can be told."""
+
+
+class AnswerLost(Exception):
+    """The database was told to put what was just built, whole, in the old one's place, and the
+    connection went before it answered. It may have done so."""
+
+
+def answer_lost(error: psycopg.Error) -> AnswerLost | None:
+    """What a commit that failed means when nobody can say whether it was done. A server that
+    refuses one says so, with a code. A code that starts with 08 is about the connection, and
+    comes from something between this machine and the server. A server that panics, as when
+    there is no room left for its log, gives a code too, though the commit may be written."""
+    panicked = error.diag.severity_nonlocalized == "PANIC"
+    if panicked or (error.sqlstate or "08").startswith("08"):
+        return AnswerLost((str(error).splitlines() or ["the connection went"])[0])
+    return None
 
 
 def database_url() -> str:
-    return os.environ.get(DATABASE_ENV, DEFAULT_DATABASE_URL)
+    return os.environ.get(DATABASE_ENV) or DEFAULT_DATABASE_URL  # set to nothing isn't set
+
+
+def _read_address(url: str) -> dict | None:
+    """What a database address says, or None when it can't be read. The password ends at its
+    first @ or /, so one that holds either, typed as it is, spills over into the host, the port
+    or what follows them, where a message would repeat it. So an address with a second @ isn't
+    read, though PostgreSQL takes one after the ?: %40 says the same there."""
+    if url.startswith(("postgresql://", "postgres://")):
+        server, _, rest = url.partition("://")[2].partition("/")
+        if server.count("@") > 1 or "@" in rest:
+            return None
+    try:
+        info = psycopg.conninfo.conninfo_to_dict(url)
+    except (psycopg.Error, UnicodeError):  # the second is a % that isn't written %25, or no UTF-8
+        return None
+    # More than one host may be named, each with its port.
+    return info if re.fullmatch(r"[0-9,]*", info.get("port", "")) else None
+
+
+def _place(host: str | None, port: str | None, hostaddr: str | None) -> str:
+    """A place where a database is looked for, or nothing when none is named. A host's name is
+    followed by the IP address that was dialled for it."""
+    name = host or hostaddr or ""
+    if name.startswith("/"):
+        return f"the socket {name}/.s.PGSQL.{port}" if port else f"a socket in {name}"
+    place = f"[{name}]" if ":" in name else name
+    if name and port:
+        place += f":{port}"
+    return f"{place} ({hostaddr})" if hostaddr and hostaddr != name else place
 
 
 def where(url: str) -> str:
-    """The host and port of a database address, with no password in it."""
-    try:
-        info = psycopg.conninfo.conninfo_to_dict(url)
-    except psycopg.Error:
-        return "the address given"
-    return f"{info.get('host', 'localhost')}:{info.get('port', 5432)}"
+    """Every place a database address names, with no password in it. What it leaves out is what
+    PostgreSQL's own library says it takes instead, from PGHOST and the like. A service keeps its
+    places in a file, so with one, only what the address itself gives is told."""
+    given = _read_address(url)
+    if given is None:
+        return ""
+    left_out = {
+        setting.keyword.decode(): (setting.val or setting.compiled or b"").decode(errors="replace")
+        for setting in psycopg.pq.Conninfo.get_defaults()
+    }
+    if not (given.get("service") or left_out["service"]):
+        given = {**left_out, **given}
+    hosts, ports, addresses = (
+        (given.get(part) or "").split(",") for part in ("host", "port", "hostaddr")
+    )
+    many = max(len(hosts), len(addresses))
+    # One port is every place's. So is a part that is left out.
+    ports = ports * many if len(ports) == 1 else ports
+    hosts, addresses = (one * many if one == [""] else one for one in (hosts, addresses))
+    if not len(hosts) == len(ports) == len(addresses):
+        return ""  # three ports for two hosts, say: that is refused before anything is dialled
+    places = map(_place, hosts, ports, addresses)
+    return ", ".join(dict.fromkeys(filter(None, places)))
+
+
+# One of the places an address leads to, in the driver's list of what each of them said.
+_TRY = re.compile(r"- host: (.*), port: (.*), hostaddr: (None|'[^']*'): (.*)")
+
+
+def _said(error: Exception, url: str) -> str:
+    """Where the database was looked for, and why it wasn't reached, in the words of whichever
+    refused it: this machine, the driver, PostgreSQL's own library or the server. Their lines are
+    passed on whole, as nearly all say themselves what they are about. A host's name may be
+    missing, and is put in front where it is known."""
+    text, led_to = str(error).strip(), where(url)
+    several, place, reasons = ", " in led_to, "", []
+    # The driver passes over a name that isn't found, and says nothing of it. When that leaves one
+    # place, the connection that failed knows which, though a try that timed out leaves none. When
+    # more are left, the driver lists them.
+    if failed := getattr(error, "pgconn", None):
+        last = (failed.host, failed.port, failed.hostaddr)
+        place = _place(*(part.decode(errors="replace") for part in last))
+    for line in (text.partition("All failures were:\n")[2] or text).splitlines():
+        if line.startswith("\t"):
+            continue  # the library's advice, such as "Is the server running on that host?"
+        if one := _TRY.fullmatch(line):
+            *named, line = one.groups()
+            place = _place(*(None if part == "None" else part.strip("'\"") for part in named))
+        line = re.sub(r"^connection (?:failed|is bad): ", "", line)
+        # The driver looks for the name PGHOST gives, and then calls it None.
+        line = line.replace("failed to resolve host None:", "failed to resolve host:")
+        # The library gives a host's IP address alone. With several hosts, the name is needed too.
+        if place and (several if line.startswith("connection to server ") else one):
+            line = f"{place}: {line}"
+        reasons.append(" ".join(line.split()).rstrip("."))
+    said = "; ".join(dict.fromkeys(filter(None, reasons))) or type(error).__name__
+    return (f" at {led_to}: " if led_to else ": ") + said
 
 
 def connect(url: str | None = None) -> psycopg.Connection:
     """Open a connection, or raise DatabaseUnreachable with a plain message."""
     url = url or database_url()
+    if _read_address(url) is None:
+        # The address itself isn't repeated, as it may hold a password.
+        raise DatabaseUnreachable(
+            f"The database's address can't be read. {DATABASE_ENV} should look like "
+            "postgresql://user:password@host:5432/name, with any other %, /, @ or space in it "
+            "written %25, %2F, %40 or %20, and the rest in UTF-8"
+        )
     try:
         return psycopg.connect(url, connect_timeout=5)
-    except psycopg.OperationalError as error:
+    except (psycopg.OperationalError, UnicodeError) as error:
+        # The second is a host with an empty or an overlong part, such as db..example. The reason
+        # is always said: a server that is up, and refuses a password, raises the first as well.
         raise DatabaseUnreachable(
-            f"Could not reach the database at {where(url)}. "
-            "Start it with: docker compose up -d --wait"
+            f"Could not reach the database{_said(error, url)}. "
+            "If it isn't running, start it with: docker compose up -d --wait"
         ) from error
 
 
@@ -456,32 +564,41 @@ def build(
     schema: str = SCHEMA,
     sources: Sources | None = None,
 ) -> dict[str, int]:
-    """Load the graph into a fresh schema and swap it in. Returns the row counts."""
+    """Load the graph into a fresh schema and swap it in. Returns the row counts, or raises
+    AnswerLost when the connection goes at the commit, before the database has answered it."""
     live = sql.Identifier(_checked(schema))
     fresh = sql.Identifier(_checked(schema) + "_build")
     rows = _rows(cards, printings, sources)
     layout = resources.files("topdeck").joinpath("sql/schema.sql").read_text(encoding="utf-8")
 
-    with connection.transaction(), connection.cursor() as cursor:
-        # The fresh schema is this build's own scratch space: anything left in it by a
-        # build that was cut off is thrown away.
-        cursor.execute(sql.SQL("DROP SCHEMA IF EXISTS {} CASCADE").format(fresh))
-        cursor.execute(sql.SQL("CREATE SCHEMA {}").format(fresh))
-        cursor.execute(sql.SQL("SET LOCAL search_path TO {}").format(fresh))
-        cursor.execute(layout)
-        for table in (*TABLES, *REPORT_TABLES):
-            copy = sql.SQL("COPY {} FROM STDIN").format(sql.Identifier(table))
-            with cursor.copy(copy) as stream:
-                for row in rows[table]:
-                    stream.write_row(row)
-        cursor.execute(
-            "UPDATE cards SET first_printed = firsts.first_printed "
-            "FROM (SELECT card_id, min(released_at) AS first_printed "
-            "      FROM printings GROUP BY card_id) AS firsts "
-            "WHERE cards.card_id = firsts.card_id"
-        )
-        _drop_live(cursor, live)
-        _rename(cursor, fresh, live)
+    asked = False
+    try:
+        with connection.transaction(), connection.cursor() as cursor:
+            # The fresh schema is this build's own scratch space: anything left in it by a
+            # build that was cut off is thrown away.
+            cursor.execute(sql.SQL("DROP SCHEMA IF EXISTS {} CASCADE").format(fresh))
+            cursor.execute(sql.SQL("CREATE SCHEMA {}").format(fresh))
+            cursor.execute(sql.SQL("SET LOCAL search_path TO {}").format(fresh))
+            cursor.execute(layout)
+            for table in (*TABLES, *REPORT_TABLES):
+                copy = sql.SQL("COPY {} FROM STDIN").format(sql.Identifier(table))
+                with cursor.copy(copy) as stream:
+                    for row in rows[table]:
+                        stream.write_row(row)
+            cursor.execute(
+                "UPDATE cards SET first_printed = firsts.first_printed "
+                "FROM (SELECT card_id, min(released_at) AS first_printed "
+                "      FROM printings GROUP BY card_id) AS firsts "
+                "WHERE cards.card_id = firsts.card_id"
+            )
+            _drop_live(cursor, live)
+            _rename(cursor, fresh, live)
+            asked = True  # only the commit is left
+    except psycopg.Error as error:
+        lost = answer_lost(error) if asked else None
+        if not lost:
+            raise
+        raise lost from error
     return {table: len(rows[table]) for table in TABLES}
 
 

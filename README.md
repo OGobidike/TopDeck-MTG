@@ -20,14 +20,14 @@ I'm building it for two kinds of people:
 
 ## 🗺️ Where it stands
 
-TopDeck can't take a free question yet. Phase 1 is done. The cards are counted, the graph is built with the official rulings and the community tags beside it, and the three questions my 2024 notebook asked are [answered](docs/2024-QUESTIONS.md). My check of 50 art tags is scored too: of those I could judge, Tagger's labels are right 76.2% of the time, short of the 90% bar I set before marking. Phase 2, the questions, is done. The 288 template questions are written, each with a true answer a query proves and a second check works out again from the card files, and so are 80 paraphrases of them and 20 questions no system should try to answer. Each of the 108 questions I chose has its way of being scored, and 68 of them have their key: the 50 proved and ruling questions, and the 18 pooled. Phase 3, search, has begun with [the pools, made ready to mark](#-the-pools-ready-to-mark). Wizards of the Coast's Comprehensive Rules, pinned as a fifth source, settle most of the largest pool: of its 516 names, 4 are right by the rules and 453 wrong, so 59 are left to mark. With the other pools, 765 items are to be marked in all, on 17 sheets. Claude [marked them](#-the-pools-marked), at my request, and I haven't checked its marks; each of the 18 pooled questions has its key from them. What is left: my labels for 6 questions, and the 40 questions on meaning. They come with the systems whose answers I label.
+TopDeck can't take a free question yet. Phase 1 is done. The cards are counted, the graph is built with the official rulings and the community tags beside it, and the three questions my 2024 notebook asked are [answered](docs/2024-QUESTIONS.md). My check of 50 art tags is scored too: of those I could judge, Tagger's labels are right 76.2% of the time, short of the 90% bar I set before marking. Phase 2, the questions, is done. The 288 template questions are written, each with a true answer a query proves and a second check works out again from the card files, and so are 80 paraphrases of them and 20 questions no system should try to answer. Each of the 108 questions I chose has its way of being scored, and 68 of them have their key: the 50 proved and ruling questions, and the 18 pooled. Phase 3, search, has begun with [the pools, made ready to mark](#-the-pools-ready-to-mark). Wizards of the Coast's Comprehensive Rules, pinned as a fifth source, settle most of the largest pool: of its 516 names, 4 are right by the rules and 453 wrong, so 59 are left to mark. With the other pools, 765 items are to be marked in all, on 17 sheets. Claude [marked them](#-the-pools-marked), at my request, and I haven't checked its marks; each of the 18 pooled questions has its key from them. [Search and filters](#-search-and-filters) are built too, and measured before any model answers: search's five cards hold the whole answer to 11 of the 96 tuning questions with a card to look for, and filters set by hand reach 56 of all 144. What is left: my labels for 6 questions, and the 40 questions on meaning. They come with the systems whose answers I label.
 
 | Phase | What it ships | Status |
 | --- | --- | --- |
 | 0. Ground | The [blueprint](docs/BLUEPRINT.md), tooling, CI, the 2024 code set aside untouched, and [108 questions I chose](questions/chosen.md) before the graph had a layout | 🔨 Under way: the 108 are chosen |
 | 1. The cards | The pinned card files, the rule for what counts as a card, the cards in PostgreSQL with every given link, the rulings and the community tags beside them, my three 2024 questions answered, and my check of 50 art tags | ✅ Done: the art tags scored 76.2% right, short of my 90% bar |
 | 2. The questions | About 540 questions, most with an answer a query can prove | ✅ Done: the 288 template questions and their true answers, 80 paraphrases, 20 out-of-scope questions and how each of my 108 is scored, the held-back halves sealed; the marks on the pools came in phase 3, and my labels and the 40 meaning questions come later |
-| 3. Search | The marks on the pools, then the model alone, search, and search with filters | 🔨 Under way: the pools are marked, 765 items on 17 sheets, by Claude at my request, and each of the 18 pooled questions has its key |
+| 3. Search | The marks on the pools, then the model alone, search, and search with filters | 🔨 Under way: the pools are marked, 765 items on 17 sheets, by Claude at my request, and each of the 18 pooled questions has its key; search and filters are built, and no model has answered yet |
 | 4. The graph route | A model that writes read-only queries, inside a fence | Planned |
 | 5. Extraction | What cards do, pulled from rules text and scored against my labels | Planned |
 | 6. The router | A system that picks a route for each question; the final scores | Planned |
@@ -102,7 +102,7 @@ That is **1,454,908 links** in all: 740,674 official and 714,234 from the commun
 
 - **Every link says where it came from:** the Scryfall field it was read from, such as `default_cards.artist`, and how. The official links are *given*, read straight from a field. Rulings are official too, and each links to its card through a column of its own, outside the link count; they are *given*, except the 34 Scryfall's own staff wrote, which say `scryfall`. Tags say `community`. Links pulled out of rules text come in a later phase, marked as such. Two columns are *derived*, worked out after loading rather than read from a field: each card's first printing date, and each set's earliest printing in the graph.
 - **Only real printings of cards that count are loaded:** on paper, in an ordinary set. That is why the graph holds 97,976 printings and not all 120,211.
-- **Building is safe to repeat.** The graph is loaded beside the live one and swapped in only when the whole load has succeeded. If any step fails, the old graph stands. If anything else has been built on the old graph, the build stops rather than destroy it.
+- **Building is safe to repeat.** The graph is loaded beside the live one and swapped in only when the whole load has succeeded. If any step fails, the old graph stands. Only if the database goes at the very last step can the build not know which of the two is there, and it says so. If anything else has been built on the old graph, the build stops rather than destroy it.
 
 The layout is one file, [`schema.sql`](src/topdeck/sql/schema.sql). `uv run topdeck graph count` counts every table and checks it against [`results/graph.json`](results/graph.json).
 
@@ -190,7 +190,7 @@ Five systems answer the same questions, each one step up from the last, so every
 | --- | --- |
 | A. Closed book | The model alone, from memory |
 | B. Search | Finds the closest cards by meaning and by keywords, then answers from those |
-| C. Search with filters | The model also sets filters on colour, type and cost, and every match comes back |
+| C. Search with filters | The model also sets filters on the given fields on a card, such as its colour, type, mana value, power, keywords and where it is banned, and every match comes back |
 | D. Graph | The model writes a read-only query over the graph and words the rows that come back |
 | E. Router | Plans the steps and picks a route for each |
 
@@ -291,6 +291,35 @@ Claude marked all 765 rows, at my request, and I haven't checked its marks. The 
   - **Question 96.** A variant the rules define counts: Commander ninjutsu (702.49d), Double agenda (702.106f), Nonbasic landwalk (702.14c), Slivercycling, a Glossary term, and Halflingcycling, by the "[Type]cycling" of 702.29e.
 - **The keys may lean Claude's way.** Claude writes the queries and the answers this project scores, so the model that wrote these keys is the model they score, and a key it wrote may favour how it reads a rule. I'll say whose marks they rest on beside every score the pooled questions give.
 
+## 🔎 Search and filters
+
+Contenders B and C both find cards first, and the model reads them after. The finding is built, and no model has answered yet. So before any answer costs money, I measured what the finding hands over on the 144 tuning questions. These free numbers aren't scores: a model still has to read the cards and answer.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/search-and-filters-dark.png">
+  <img alt="Search's five cards hold the answer to 11 questions, every one a Lookup; filters set by hand reach 56, none of them a Lookup. Neither reaches a Multi-step question." src="docs/images/search-and-filters-light.png">
+</picture>
+
+- **What is searched: 109,625 passages.** One for each of the 32,495 cards, with its name, cost, type line, rules text, power and toughness, face by face. One for each of the 77,130 official rulings. A card's text doesn't say when it was printed, who drew it or where it is banned. The graph keeps all three; the filters can ask only about the last.
+- **Two searches at once.** By meaning, [bge-small-en-v1.5](https://huggingface.co/BAAI/bge-small-en-v1.5), a small model that runs on a laptop, turns each passage and each question into 384 numbers, and the closest passages come first. By keywords, PostgreSQL finds the passages that share any of the question's words. The first 50 of each list are joined by their ranks, and the best five cards are handed on.
+- **I tuned no setting here.** The five is from [the blueprint](docs/BLUEPRINT.md). The model, the 50 and the way the lists are joined are [The Disease Division](https://github.com/OGobidike/disease-division)'s, copied with its code. A test holds them all. One bug came with the copy and is fixed: the keyword search cut each word to its stem twice, so "sacrifice" was looked for as "sacrif", the stem of "sacrificed", and a card that says only "sacrifice" was missed.
+- **Search's five cards hold the whole answer to 11 of the 96 questions with a card to look for.** Where the answer lists cards, every one must be among the five. Where it is a fact about a named card, that card must be there and its text must hold the fact: of the 44 questions that name a card, 12 have such a fact. All 11 are Lookups. Counts and Nones name no card to look for, so the other 48 questions aren't measured for search.
+
+| Way of searching | The card a question names | The cards an answer lists | The whole answer |
+| --- | --- | --- | --- |
+| By meaning | 37 of 44 | 4 of 215 | 11 of 96 |
+| By keywords | 18 of 44 | 0 of 215 | 7 of 96 |
+| Both, as B searches | 36 of 44 | 3 of 215 | 11 of 96 |
+
+- **Five cards are too few for a long list, but that isn't the main trouble.** At most 143 of the 215 cards the answers list could fit, and 3 were found. A question about a kind of card, such as red creatures with haste, doesn't read like any one card.
+- **The keywords add no whole answer here.** Meaning alone holds as many whole answers as both together, and finds one more card in each of the other two columns. Joining the keywords in brings one named card that meaning misses, and loses two that it finds. I keep both, because the way B searches was fixed before I measured it.
+- **Filters set by hand reach 56 of all 144.** I wrote filters for 14 of the 36 tuning templates, in [`questions/filters.toml`](questions/filters.toml), and a reason for each of the other 22. Every question with filters is reached, so this is the filters' ceiling: what they give when they are set exactly right. A model has to set them from the question's words, and that comes next. Contender C has B's search too, so the ceiling is the filters' and not C's.
+- **Reached means different things.** A Filter, a Count and a None must match the true answer exactly, and a None's twin must be reached too. For Best of, the right card only has to be among the 2 to 687 cards that come back, since filters don't sort. That is fair only where what ranks the cards is on them, such as power. The three Best of templates that rank by a count of printings or rulings have a reason instead, as nobody could pick the winner from the cards alone.
+- **What is left for the graph.** Neither reaches a Multi-step question: neither can walk from a card on to its printings, its sets or its artists. Nor does either reach the 12 Lookups that ask for a ban, a first-printed date or an artist: the named card's text doesn't say, and the filters take no card's name. On Filter, Count, Best of and None, plain filters already reach 56 of the 96, and the graph has to do at least as well there. The other 40 ask about a printing, a set, an artist or a ruling, and the filters take only facts about the card itself, such as its colours, its types and where it is banned.
+- **The graph's own ceiling is all 144, by construction.** I made each of these questions with a query that proves its answer over the graph. So that number says nothing for the graph. What is open is how often a model writes the right query, and that is still to be measured.
+
+`topdeck search check` works every number out again and checks it against [`results/search.json`](results/search.json).
+
 ## 🕰️ 2024 and 2026
 
 I started TopDeck in 2024 as a notebook with three questions. Are Elves green and Goblins red? Do some artists appear far more than others? Which subtypes hide inside which colours? It printed four counts and stopped before answering any of them.
@@ -333,7 +362,7 @@ uv run topdeck cards fetch --yes
 uv run topdeck cards count
 ```
 
-Scryfall replaces its files daily, so the pinned ones may one day no longer be there. If so, the fetch says so and stops. The graph and the 2024 answers need all five files, so they could not be rebuilt either; the recorded results stay in `results/cards.json`, `results/graph.json` and `results/answers_2024.json`, and the charts are drawn from those alone.
+Scryfall replaces its files daily, so the pinned ones may one day no longer be there. If so, the fetch says so and stops. The graph and the 2024 answers need all five files, and the search is built from the graph, so none of them could be rebuilt either; the recorded results stay in `results/`, and the charts are drawn from those alone.
 
 To build the graph and answer the 2024 questions, start the database first. You need [Docker](https://docs.docker.com/get-docker/).
 
@@ -378,17 +407,30 @@ uv run topdeck pools score --check
 
 None of these needs the database. `topdeck pools rules` reads the record of my 108 and the rules, and checks what the rules decide against `results/pool_rules.json`; `--write` records it, and only when the second writing of my rules for the tiers agrees. `topdeck pools sheet` also reads the card files, for the text on each sheet, and writes the sheets to `marking/`. `topdeck pools score --left` reads the sheets back and says how many rows are left to mark on each, and never records. Once every row is marked, `topdeck pools score` records the marks, after deciding question 96's pool by the rules again where they are here; while any row is blank, it records nothing and says so. `topdeck pools score --check` checks the recorded marks against the records as they are now, and each key against its marks, with the mana values from the card files. Where the local copy of the rules differs from the pin, every command that reads it names its path and says to delete it and fetch it again. Wizards replaces the rules when they change, so the pinned file may one day no longer be there; if so, the fetch says so and stops, and what the rules decided stays in `results/pool_rules.json`.
 
-The charts are drawn from the records in `results/` alone, so they need no database, only the optional `figures` extra that the first `uv sync` above installs. A plain `uv sync` takes it away again.
+The search needs one more optional extra, `search`, and an embedding model, the small neural network that turns text into numbers. `--all-extras` installs both extras: on top of `figures`, `search` is about 40 MB to download and 113 MB installed, and the model is another 67 MB. The first `search model` only says whether the model is here; the second downloads it, and no other command ever does. Every file of the model is pinned, and one that isn't the pinned file is refused.
+
+```bash
+uv sync --locked --all-extras
+uv run topdeck search model
+uv run topdeck search model --yes
+uv run topdeck search build --sample
+uv run topdeck search build
+uv run topdeck search check
+```
+
+`topdeck search build --sample` embeds 1,000 passages, works out from them how long the whole build would take and the most room the new search would take, and keeps none of them. `topdeck search build` does the whole of it: 20 to 27 minutes in three runs on a machine with 4 processor cores, and about 265 MB in the database. It says how far it is as it goes. The passages live in a schema of their own beside the graph. An older search stays in place until the new one is whole, so building again needs the room for both, and a build that stops, or that you stop with Ctrl+C, leaves the old one as it was. If the database goes at the very last step, the build can't know which of the two is there, and says so. The first of these commands to reach the database switches on pgvector in it, and that stays on. `topdeck search check` runs the 144 tuning questions through the search three ways and through the filters written by hand, and checks every number against `results/search.json`; `--write` records them. If the cards' text or the official rulings have changed in the graph since the search was built, or the model has, the search is refused until it is built again.
+
+The charts are drawn from the records in `results/` alone, so they need no database, only the optional `figures` extra that either `uv sync` above installs. A plain `uv sync` takes both extras away again.
 
 ```bash
 uv run topdeck figures
 ```
 
-Each command ends on one plain line that says whether it worked. The database is a local one for development: it listens on this machine only, on port 5544, and holds nothing but public card data. To use another PostgreSQL, set `TOPDECK_DATABASE_URL`. The tests use the same database, and skip their database part when it isn't running; set `TOPDECK_REQUIRE_DB=1` to make that a failure instead, as CI does. Without the `figures` extra the chart tests skip in the same way, and fail where a database is required.
+Each command ends on one plain line that says whether it worked. The database is a local one for development: it listens on this machine only, on port 5544, and holds nothing but public card data. To use another PostgreSQL, set `TOPDECK_DATABASE_URL`. The tests use the same database, and skip their database part when it isn't running; set `TOPDECK_REQUIRE_DB=1` to make that a failure instead, as CI does. Without the `figures` extra the chart tests skip in the same way, and fail where a database is required. The search tests use a stand-in for the model, so they download nothing; they need numpy, which either extra brings, and the one test that loads FastEmbed itself skips without the `search` extra.
 
 ## ✅ Tested
 
-- ✅ **376 tests**, run by CI on every push and pull request
+- ✅ **575 tests**, run by CI on every push and pull request, all but four: one loads FastEmbed itself and needs the `search` extra, and three read the pinned rules, and CI fetches neither
 - ✅ **The 2024 files are pinned by their SHA-256 fingerprints.** No formatter may touch them, and Git may not rewrite their line endings; a test covers each
 - ✅ **Every rule for a chosen question is tested against the fault it exists to catch**: a missing question mark, a repeat, a gap in the numbering, a fragment
 - ✅ **The rule for what counts as a card is tested reason by reason,** on cards I invented, so no real card text sits in the tests
@@ -409,6 +451,9 @@ Each command ends on one plain line that says whether it worked. The database is
 - ✅ **The sheets and the score are tested on invented cards:** a sheet for each pool that holds anything, its heading and rows exact, every face's text, every line break Python splits lines at kept inside its row, the token kinds with the cards that create them first, question 96's names with their reasons, the same bytes each time, and a sheet with marks never written over. Each sheet holds its fingerprint line. The score refuses a sheet whose fingerprint line shows another question text, answer form or rule, even under a heading edited by hand to the new words, one written from another snapshot of the card files, question 96's written under another rules file or with a name's tier by them changed, and one that holds another question's fingerprint line; with its own, a heading re-wrapped, mistyped, cut or with lines gone gives the same record, byte for byte. Without a fingerprint line, or with one not as it was written, it refuses a sheet whose question or rule has changed in its words or whose rule line is gone, and one an editor wrapped and lined up, wrote with `*`, `+` or `1.` list marks, none at all or `__` bold, or with a heading line's opening words mistyped or its colon lost, gives the same record, byte for byte. A lone `__` in a rule is kept as a word, and a note in an HTML comment is not. Every refusal of a sheet with no fingerprint line, whether a line is gone, holds other words or runs on into another, says one thing to do, to write the sheet again and mark it again, so no message leaves it to me to judge whether a rule changed. A rule changed or cut short since the marks is refused: with its fingerprint line, however its line was mistyped, cut, split or taken out, and without it, with its line as written, mistyped, split into a list item of its own or taken out. Doing what the score says records only marks made again under the rule as it is now. The score also refuses a row moved, edited or missing, a mark other than y, n or ?, a blank row and a sheet that is not UTF-8, and reads one with Windows line ends and a byte-order mark the same. `--left` never records, even with every row marked. Once all are marked it records each key: a ? left out both ways, the cheapest right cards alone where the rule says so, ties kept, a ? that costs more than them counted as outside the key, a key held back as unsettled while a ? could change it, and question 96's with the names the rules make right. A changed question text, answer form, rule, query, pool or rules file is caught by the fingerprints. A record edited by hand is caught by the check: a key, a list that leaves a row out or holds one twice, a mana value, question 96's names by the rules, or a card's mana value changed in the card files. Rules that decide question 96 otherwise stop the score
 - ✅ **The fetch of the rules is tested as the card fetch is:** it says the size first and waits for `--yes`, a download that isn't the pinned file is refused and nothing of it kept, a missing file is named in one plain line, and a local copy that differs from the pin is named by its path, with how to fetch it again
 - ✅ **No ruling and no rules text is in the repo.** The records name each by a SHA-256 of its words, and no line of any file in the repo, nor anything quoted on it, hashes to one of them. Where the graph is built, as on my machine, every one is read from it and found in no file
+- ✅ **The search is tested on invented cards, against a real PostgreSQL with pgvector,** with a stand-in for the model in which texts that share words sit close together: what each passage holds, face by face; vectors that come back from the database as they went in; the order of each way of searching, ties included; words whose endings a second cut would spoil, such as "sacrifice"; and passages rolled up to cards. A test holds every setting. A build that fails leaves the old search as it was, and one that would destroy something built on the old search stops. A search is refused once the cards' text or the rulings have changed in the graph, or the model has, and so is any file of the model that isn't the pinned one
+- ✅ **The filters are tested field by field on invented cards,** each against matches worked out by hand, and a name the graph doesn't hold, a number that isn't one and an empty form are refused. Every value reaches the database as a parameter: one test reads the query made for a hostile name and finds the name only among its parameters, and another sees such a name refused as one the graph doesn't hold
+- ✅ **The free numbers never read a held-back question:** one handed in stops everything before any search runs. What counts as reached is tested for each kind of answer, a None that finds nothing without its twin included. Every tuning template must have filters or a reason, and no held-back template may be named
 - ✅ **The charts are drawn in the tests from the records alone,** twice, and must come out byte for byte the same, with no text under 12 points, out of the frame or on top of other text. The images in `docs/images` must match them pixel for pixel, so a chart can't fall behind its record. CI installs the `figures` extra so these run there too
 - ✅ **No test can reach the internet.** A fixture fails any test that tries, so later phases can't spend money by accident
 - ✅ **This README is tested too**: its test count, its phase table, the numbers it takes from the records, the size and number of the pinned files, and every chart it shows, in light and dark, must match the repo, the blueprint and the records. The 2024 answers page is written from its record, never by hand
@@ -432,12 +477,17 @@ Each command ends on one plain line that says whether it worked. The database is
 | [`src/topdeck/chosen.py`](src/topdeck/chosen.py) | Builds the keys and pools of my 108 from the graph, under the templates' guards |
 | [`src/topdeck/outofscope.py`](src/topdeck/outofscope.py) | Checks the out-of-scope questions and the bank of rules questions against the graph |
 | [`src/topdeck/paraphrases.py`](src/topdeck/paraphrases.py) | Checks the paraphrases against the golden questions, and seals the held-back half |
+| [`src/topdeck/search.py`](src/topdeck/search.py) | Contender B's search: the passages, the build, and finding cards by meaning, by keywords and by both |
+| [`src/topdeck/embed.py`](src/topdeck/embed.py) | The embedding model, read from this machine's cache and downloaded only when asked |
+| [`src/topdeck/filters.py`](src/topdeck/filters.py) | Contender C's filters: the form, its checks and the one query it becomes |
+| [`src/topdeck/freenumbers.py`](src/topdeck/freenumbers.py) | How far the search and the filters get on the tuning questions before any model answers |
+| [`questions/filters.toml`](questions/filters.toml) | The filters written by hand for each tuning template, or why it can have none |
 | [`docs/2024-QUESTIONS.md`](docs/2024-QUESTIONS.md) | My three 2024 questions, answered |
 | [`docs/POOL-MARKING.md`](docs/POOL-MARKING.md) | How Claude marked the pools: the brief and the notes each run had, word for word, and the rows its final look changed |
 | [`docs/images/`](docs/images) | The charts, light and dark, drawn by `topdeck figures` from the records |
 | [`src/topdeck/sql/schema.sql`](src/topdeck/sql/schema.sql) | The graph's layout |
 | [`docker-compose.yml`](docker-compose.yml) | The local database |
-| [`results/`](results) | The recorded counts, answers, art-tag draw and golden questions, how my 108 are scored, what the rules decide in question 96's pool, the marks on the pools, the out-of-scope set and the paraphrases, each reproduced or checked by one command, and my art-tag verdicts, scored by one. The questions I write by hand sit in `questions/` as TOML, plain to read and checked by code; what the graph says of them sits here |
+| [`results/`](results) | The recorded counts, answers, art-tag draw and golden questions, how my 108 are scored, what the rules decide in question 96's pool, the marks on the pools, how far search and filters get, the out-of-scope set and the paraphrases, each reproduced or checked by one command, and my art-tag verdicts, scored by one. The questions I write by hand sit in `questions/` as TOML, plain to read and checked by code; what the graph says of them sits here |
 | [`tests/`](tests) | The tests, and the invented cards they run on |
 | [`notebooks/2024-original/`](notebooks/2024-original) | Where I began, unchanged |
 
@@ -446,6 +496,7 @@ Each command ends on one plain line that says whether it worked. The database is
 - **TopDeck measures a clean, shallow graph of game cards.** It won't prove the same gains on messy company documents.
 - **Part of the result is known in advance.** Search with filters is in the contest so the graph gets no credit for what filters already do.
 - **Models have read about Magic.** The plan tests for that memory with newer cards and with invented ones; it can't remove it.
+- **The search has limits I know of.** A planeswalker's loyalty and a battle's defense are in no card's passage, as the graph doesn't hold them yet. The search hands on its five cards however poor the match, and never says it found nothing. A passage shows a card's colour as a card does, by its mana symbols, so most red cards' passages never say the word red. The filters were written by hand, with the question's template in view, so they show what filters can reach and not what a model will set. And all 144 questions are tuning questions: nothing here was measured on the held-back half, which I open once, for the final table.
 - **Every hand label is mine.** I measure how often I agree with myself; nobody else checks me. The pools' marks are Claude's, not mine.
 - **The tags are only as good as the volunteers who wrote them.** Tagger has tagged nearly every picture, which is why every card has an art tag: the 100% says how busy Tagger is, not how right. My check of 50 art tags found 76.2% right (95% interval 59% to 88%), short of my 90% bar. As planned before the check, Art Tags may help find cards for an art question and never answer one. The check rests on one pass by my eye alone, and on 41 labels I could judge. Oracle Tags are not checked; they serve only as a second opinion beside my effect labels.
 - **6 of my 108 wait on my labels, and the 18 pooled keys rest on Claude's marks.** I haven't checked those marks, and Claude writes the queries and answers scored here, so the pooled keys may lean its way. A card that does the thing in words a pool's query missed is missed by its key too. The 18th pool, question 17's, is empty, so its key is none, as its scoring says.
@@ -460,9 +511,10 @@ The blueprint lists the rest, and what was still unchecked when the plan was wri
 ## 🙏 Credits
 
 - **The cards and the rulings** come from [Scryfall](https://scryfall.com)'s free bulk files, and **the tags** from [Scryfall Tagger](https://tagger.scryfall.com), its community project. TopDeck uses card text and facts only, and no card images.
+- **The embedding model** is [bge-small-en-v1.5](https://huggingface.co/BAAI/bge-small-en-v1.5) by the Beijing Academy of Artificial Intelligence, under the MIT licence, in [Qdrant's build for FastEmbed](https://huggingface.co/Qdrant/bge-small-en-v1.5-onnx-Q).
 - **The Comprehensive Rules** come from Wizards of the Coast's [own file](https://media.wizards.com/2026/downloads/MagicCompRules%2020261106.txt). TopDeck keeps rule numbers and names from them, and never their text.
 - **The idea** is inspired by Knowledge Augmented Generation ([arXiv 2409.13731](https://arxiv.org/abs/2409.13731)). TopDeck is not a copy of that paper's method.
-- **My other projects** it builds on: [The Disease Division](https://github.com/OGobidike/disease-division) for the scoring, and [Morning Manna](https://github.com/OGobidike/Morning-Manna) for the stack.
+- **My other projects** it builds on: [The Disease Division](https://github.com/OGobidike/disease-division) for the scoring and the search, and [Morning Manna](https://github.com/OGobidike/Morning-Manna) for the stack.
 - I build with an AI pair-programmer, and I review, test and run every change myself.
 
 TopDeck is unofficial Fan Content permitted under the Fan Content Policy. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC.

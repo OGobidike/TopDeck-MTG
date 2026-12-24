@@ -5,6 +5,7 @@ description = "Questions about Magic: The Gathering cards, answered five ways, w
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
+    "pgvector>=0.4",
     "psycopg[binary]>=3.2",
 ]
 
@@ -12,6 +13,9 @@ dependencies = [
 # Only for drawing the charts in docs/images; nothing else needs it.
 figures = [
     "matplotlib>=3.9",
+]
+search = [
+    "fastembed>=0.9",
 ]
 
 [project.scripts]

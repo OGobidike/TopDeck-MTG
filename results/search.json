@@ -1,0 +1,3103 @@
+{
+  "snapshot": "2026-11-21",
+  "sources_snapshot": "2026-11-22",
+  "model": "BAAI/bge-small-en-v1.5",
+  "model_file_sha256": "51f1bd0addd6e859e42c2c8021a5e5461385bb676a649f4b269aa445449f2431",
+  "other_files_sha256": {
+    "config.json": "13582bcf2effc85b7bf3d3f5532e686bc1c9ce86bb009d10f0ec33cbe92299dd",
+    "special_tokens_map.json": "5d5b662e421ea9fac075174bb0688ee0d9431699900b90662acd44b2a350503a",
+    "tokenizer.json": "d241a60d5e8f04cc1b2b3e9ef7a4921b27bf526d9f6050ab90f9267a1f9e5c66",
+    "tokenizer_config.json": "0b29c7bfc889e53b36d9dd3e686dd4300f6525110eaa98c76a5dafceb2029f53"
+  },
+  "dimensions": 384,
+  "question_prefix": "Represent this sentence for searching relevant passages: ",
+  "methods": [
+    "meaning",
+    "keyword",
+    "hybrid"
+  ],
+  "pool": 50,
+  "rrf_k": 60,
+  "top": 5,
+  "passages": {
+    "cards": 32495,
+    "rulings": 77130,
+    "texts_sha256": "d30a87d4aa34100b4f8309c25aa847fe783d67f640f19abda3bfb3dc2836150a"
+  },
+  "tuning_questions": 144,
+  "search": {
+    "by_method": {
+      "meaning": {
+        "best_of": {
+          "questions": 24,
+          "looked_for": 24,
+          "whole_answer": 0,
+          "named": 0,
+          "named_found": 0,
+          "answer_in_text": 0,
+          "answer_in_text_found": 0,
+          "with_key_cards": 24,
+          "key_cards": 38,
+          "key_found": 2,
+          "key_ceiling": 38,
+          "every_key_found": 0
+        },
+        "count": {
+          "questions": 24,
+          "looked_for": 0,
+          "whole_answer": 0,
+          "named": 0,
+          "named_found": 0,
+          "answer_in_text": 0,
+          "answer_in_text_found": 0,
+          "with_key_cards": 0,
+          "key_cards": 0,
+          "key_found": 0,
+          "key_ceiling": 0,
+          "every_key_found": 0
+        },
+        "filter": {
+          "questions": 24,
+          "looked_for": 24,
+          "whole_answer": 0,
+          "named": 0,
+          "named_found": 0,
+          "answer_in_text": 0,
+          "answer_in_text_found": 0,
+          "with_key_cards": 24,
+          "key_cards": 112,
+          "key_found": 2,
+          "key_ceiling": 80,
+          "every_key_found": 0
+        },
+        "lookup": {
+          "questions": 24,
+          "looked_for": 24,
+          "whole_answer": 11,
+          "named": 24,
+          "named_found": 20,
+          "answer_in_text": 12,
+          "answer_in_text_found": 11,
+          "with_key_cards": 0,
+          "key_cards": 0,
+          "key_found": 0,
+          "key_ceiling": 0,
+          "every_key_found": 0
+        },
+        "multi_step": {
+          "questions": 24,
+          "looked_for": 24,
+          "whole_answer": 0,
+          "named": 20,
+          "named_found": 17,
+          "answer_in_text": 0,
+          "answer_in_text_found": 0,
+          "with_key_cards": 8,
+          "key_cards": 65,
+          "key_found": 0,
+          "key_ceiling": 25,
+          "every_key_found": 0
+        },
+        "none": {
+          "questions": 24,
+          "looked_for": 0,
+          "whole_answer": 0,
+          "named": 0,
+          "named_found": 0,
+          "answer_in_text": 0,
+          "answer_in_text_found": 0,
+          "with_key_cards": 0,
+          "key_cards": 0,
+          "key_found": 0,
+          "key_ceiling": 0,
+          "every_key_found": 0
+        }
+      },
+      "keyword": {
+        "best_of": {
+          "questions": 24,
+          "looked_for": 24,
+          "whole_answer": 0,
+          "named": 0,
+          "named_found": 0,
+          "answer_in_text": 0,
+          "answer_in_text_found": 0,
+          "with_key_cards": 24,
+          "key_cards": 38,
+          "key_found": 0,
+          "key_ceiling": 38,
+          "every_key_found": 0
+        },
+        "count": {
+          "questions": 24,
+          "looked_for": 0,
+          "whole_answer": 0,
+          "named": 0,
+          "named_found": 0,
+          "answer_in_text": 0,
+          "answer_in_text_found": 0,
+          "with_key_cards": 0,
+          "key_cards": 0,
+          "key_found": 0,
+          "key_ceiling": 0,
+          "every_key_found": 0
+        },
+        "filter": {
+          "questions": 24,
+          "looked_for": 24,
+          "whole_answer": 0,
+          "named": 0,
+          "named_found": 0,
+          "answer_in_text": 0,
+          "answer_in_text_found": 0,
+          "with_key_cards": 24,
+          "key_cards": 112,
+          "key_found": 0,
+          "key_ceiling": 80,
+          "every_key_found": 0
+        },
+        "lookup": {
+          "questions": 24,
+          "looked_for": 24,
+          "whole_answer": 7,
+          "named": 24,
+          "named_found": 11,
+          "answer_in_text": 12,
+          "answer_in_text_found": 7,
+          "with_key_cards": 0,
+          "key_cards": 0,
+          "key_found": 0,
+          "key_ceiling": 0,
+          "every_key_found": 0
+        },
+        "multi_step": {
+          "questions": 24,
+          "looked_for": 24,
+          "whole_answer": 0,
+          "named": 20,
+          "named_found": 7,
+          "answer_in_text": 0,
+          "answer_in_text_found": 0,
+          "with_key_cards": 8,
+          "key_cards": 65,
+          "key_found": 0,
+          "key_ceiling": 25,
+          "every_key_found": 0
+        },
+        "none": {
+          "questions": 24,
+          "looked_for": 0,
+          "whole_answer": 0,
+          "named": 0,
+          "named_found": 0,
+          "answer_in_text": 0,
+          "answer_in_text_found": 0,
+          "with_key_cards": 0,
+          "key_cards": 0,
+          "key_found": 0,
+          "key_ceiling": 0,
+          "every_key_found": 0
+        }
+      },
+      "hybrid": {
+        "best_of": {
+          "questions": 24,
+          "looked_for": 24,
+          "whole_answer": 0,
+          "named": 0,
+          "named_found": 0,
+          "answer_in_text": 0,
+          "answer_in_text_found": 0,
+          "with_key_cards": 24,
+          "key_cards": 38,
+          "key_found": 2,
+          "key_ceiling": 38,
+          "every_key_found": 0
+        },
+        "count": {
+          "questions": 24,
+          "looked_for": 0,
+          "whole_answer": 0,
+          "named": 0,
+          "named_found": 0,
+          "answer_in_text": 0,
+          "answer_in_text_found": 0,
+          "with_key_cards": 0,
+          "key_cards": 0,
+          "key_found": 0,
+          "key_ceiling": 0,
+          "every_key_found": 0
+        },
+        "filter": {
+          "questions": 24,
+          "looked_for": 24,
+          "whole_answer": 0,
+          "named": 0,
+          "named_found": 0,
+          "answer_in_text": 0,
+          "answer_in_text_found": 0,
+          "with_key_cards": 24,
+          "key_cards": 112,
+          "key_found": 1,
+          "key_ceiling": 80,
+          "every_key_found": 0
+        },
+        "lookup": {
+          "questions": 24,
+          "looked_for": 24,
+          "whole_answer": 11,
+          "named": 24,
+          "named_found": 20,
+          "answer_in_text": 12,
+          "answer_in_text_found": 11,
+          "with_key_cards": 0,
+          "key_cards": 0,
+          "key_found": 0,
+          "key_ceiling": 0,
+          "every_key_found": 0
+        },
+        "multi_step": {
+          "questions": 24,
+          "looked_for": 24,
+          "whole_answer": 0,
+          "named": 20,
+          "named_found": 16,
+          "answer_in_text": 0,
+          "answer_in_text_found": 0,
+          "with_key_cards": 8,
+          "key_cards": 65,
+          "key_found": 0,
+          "key_ceiling": 25,
+          "every_key_found": 0
+        },
+        "none": {
+          "questions": 24,
+          "looked_for": 0,
+          "whole_answer": 0,
+          "named": 0,
+          "named_found": 0,
+          "answer_in_text": 0,
+          "answer_in_text_found": 0,
+          "with_key_cards": 0,
+          "key_cards": 0,
+          "key_found": 0,
+          "key_ceiling": 0,
+          "every_key_found": 0
+        }
+      }
+    },
+    "questions": [
+      {
+        "id": "lookup-01-1",
+        "type": "lookup",
+        "key_cards": 0,
+        "meaning": {
+          "named_at": 2,
+          "key_found": 0
+        },
+        "keyword": {
+          "named_at": 2,
+          "key_found": 0
+        },
+        "hybrid": {
+          "named_at": 1,
+          "key_found": 0
+        },
+        "answer_in_text": true
+      },
+      {
+        "id": "lookup-01-2",
+        "type": "lookup",
+        "key_cards": 0,
+        "meaning": {
+          "named_at": 1,
+          "key_found": 0
+        },
+        "keyword": {
+          "named_at": null,
+          "key_found": 0
+        },
+        "hybrid": {
+          "named_at": 2,
+          "key_found": 0
+        },
+        "answer_in_text": true
+      },
+      {
+        "id": "lookup-01-3",
+        "type": "lookup",
+        "key_cards": 0,
+        "meaning": {
+          "named_at": 1,
+          "key_found": 0
+        },
+        "keyword": {
+          "named_at": 1,
+          "key_found": 0
+        },
+        "hybrid": {
+          "named_at": 1,
+          "key_found": 0
+        },
+        "answer_in_text": true
+      },
+      {
+        "id": "lookup-01-4",
+        "type": "lookup",
+        "key_cards": 0,
+        "meaning": {
+          "named_at": 1,
+          "key_found": 0
+        },
+        "keyword": {
+          "named_at": 1,
+          "key_found": 0
+        },
+        "hybrid": {
+          "named_at": 1,
+          "key_found": 0
+        },
+        "answer_in_text": true
+      },
+      {
+        "id": "lookup-02-1",
+        "type": "lookup",
+        "key_cards": 0,
+        "meaning": {
+          "named_at": 1,
+          "key_found": 0
+        },
+        "keyword": {
+          "named_at": null,
+          "key_found": 0
+        },
+        "hybrid": {
+          "named_at": 1,
+          "key_found": 0
+        },
+        "answer_in_text": true
+      },
+      {
+        "id": "lookup-02-2",
+        "type": "lookup",
+        "key_cards": 0,
+        "meaning": {
+          "named_at": 1,
+          "key_found": 0
+        },
+        "keyword": {
+          "named_at": null,
+          "key_found": 0
+        },
+        "hybrid": {
+          "named_at": 2,
+          "key_found": 0
+        },
+        "answer_in_text": true
+      },
+      {
+        "id": "lookup-02-3",
+        "type": "lookup",
+        "key_cards": 0,
+        "meaning": {
+          "named_at": 1,
+          "key_found": 0
+        },
+        "keyword": {
+          "named_at": null,
+          "key_found": 0
+        },
+        "hybrid": {
+          "named_at": 3,
+          "key_found": 0
+        },
+        "answer_in_text": true
+      },
+      {
+        "id": "lookup-02-4",
+        "type": "lookup",
+        "key_cards": 0,
+        "meaning": {
+          "named_at": null,
+          "key_found": 0
+        },
+        "keyword": {
+          "named_at": null,
+          "key_found": 0
+        },
+        "hybrid": {
+          "named_at": null,
+          "key_found": 0
+        },
+        "answer_in_text": true
+      },
+      {
+        "id": "lookup-09-1",
+        "type": "lookup",
+        "key_cards": 0,
+        "meaning": {
+          "named_at": 1,
+          "key_found": 0
+        },
+        "keyword": {
+          "named_at": 3,
+          "key_found": 0
+        },
+        "hybrid": {
+          "named_at": 1,
+          "key_found": 0
+        },
+        "answer_in_text": true
+      },
+      {
+        "id": "lookup-09-2",
+        "type": "lookup",
+        "key_cards": 0,
+        "meaning": {
+          "named_at": 1,
+          "key_found": 0
+        },
+        "keyword": {
+          "named_at": 2,
+          "key_found": 0
+        },
+        "hybrid": {
+          "named_at": 1,
+          "key_found": 0
+        },
+        "answer_in_text": true
+      },
+      {
+        "id": "lookup-09-3",
+        "type": "lookup",
+        "key_cards": 0,
+        "meaning": {
+          "named_at": 1,
+          "key_found": 0
+        },
+        "keyword": {
+          "named_at": 1,
+          "key_found": 0
+        },
+        "hybrid": {
+          "named_at": 1,
+          "key_found": 0
+        },
+        "answer_in_text": true
+      },
+      {
+        "id": "lookup-09-4",
+        "type": "lookup",
+        "key_cards": 0,
+        "meaning": {
+          "named_at": 1,
+          "key_found": 0
+        },
+        "keyword": {
+          "named_at": 4,
+          "key_found": 0
+        },
+        "hybrid": {
+          "named_at": 1,
+          "key_found": 0
+        },
+        "answer_in_text": true
+      },
+      {
+        "id": "lookup-10-1",
+        "type": "lookup",
+        "key_cards": 0,
+        "meaning": {
+          "named_at": null,
+          "key_found": 0
+        },
+        "keyword": {
+          "named_at": null,
+          "key_found": 0
+        },
+        "hybrid": {
+          "named_at": null,
+          "key_found": 0
+        },
+        "answer_in_text": false
+      },
+      {
+        "id": "lookup-10-2",
+        "type": "lookup",
+        "key_cards": 0,
+        "meaning": {
+          "named_at": null,
+          "key_found": 0
+        },
+        "keyword": {
+          "named_at": null,
+          "key_found": 0
+        },
+        "hybrid": {
+          "named_at": 5,
+          "key_found": 0
+        },
+        "answer_in_text": false
+      },
+      {
+        "id": "lookup-10-3",
+        "type": "lookup",
+        "key_cards": 0,
+        "meaning": {
+          "named_at": 1,
+          "key_found": 0
+        },
+        "keyword": {
+          "named_at": null,
+          "key_found": 0
+        },
+        "hybrid": {
+          "named_at": null,
+          "key_found": 0
+        },
+        "answer_in_text": false
+      },
+      {
+        "id": "lookup-10-4",
+        "type": "lookup",
+        "key_cards": 0,
+        "meaning": {
+          "named_at": 1,
+          "key_found": 0
+        },
+        "keyword": {
+          "named_at": 1,
+          "key_found": 0
+        },
+        "hybrid": {
+          "named_at": 1,
+          "key_found": 0
+        },
+        "answer_in_text": false
+      },
+      {
+        "id": "lookup-11-1",
+        "type": "lookup",
+        "key_cards": 0,
+        "meaning": {
+          "named_at": 1,
+          "key_found": 0
+        },
+        "keyword": {
+          "named_at": 1,
+          "key_found": 0
+        },
+        "hybrid": {
+          "named_at": 1,
+          "key_found": 0
+        },
+        "answer_in_text": false
+      },
+      {
+        "id": "lookup-11-2",
+        "type": "lookup",
+        "key_cards": 0,
+        "meaning": {
+          "named_at": null,
+          "key_found": 0
+        },
+        "keyword": {
+          "named_at": null,
+          "key_found": 0
+        },
+        "hybrid": {
+          "named_at": null,
+          "key_found": 0
+        },
+        "answer_in_text": false
+      },
+      {
+        "id": "lookup-11-3",
+        "type": "lookup",
+        "key_cards": 0,
+        "meaning": {
+          "named_at": 1,
+          "key_found": 0
+        },
+        "keyword": {
+          "named_at": 2,
+          "key_found": 0
+        },
+        "hybrid": {
+          "named_at": 1,
+          "key_found": 0
+        },
+        "answer_in_text": false
+      },
+      {
+        "id": "lookup-11-4",
+        "type": "lookup",
+        "key_cards": 0,
+        "meaning": {
+          "named_at": 1,
+          "key_found": 0
+        },
+        "keyword": {
+          "named_at": null,
+          "key_found": 0
+        },
+        "hybrid": {
+          "named_at": 1,
+          "key_found": 0
+        },
+        "answer_in_text": false
+      },
+      {
+        "id": "lookup-12-1",
+        "type": "lookup",
+        "key_cards": 0,
+        "meaning": {
+          "named_at": 1,
+          "key_found": 0
+        },
+        "keyword": {
+          "named_at": null,
+          "key_found": 0
+        },
+        "hybrid": {
+          "named_at": 1,
+          "key_found": 0
+        },
+        "answer_in_text": false
+      },
+      {
+        "id": "lookup-12-2",
+        "type": "lookup",
+        "key_cards": 0,
+        "meaning": {
+          "named_at": 1,
+          "key_found": 0
+        },
+        "keyword": {
+          "named_at": 2,
+          "key_found": 0
+        },
+        "hybrid": {
+          "named_at": 1,
+          "key_found": 0
+        },
+        "answer_in_text": false
+      },
+      {
+        "id": "lookup-12-3",
+        "type": "lookup",
+        "key_cards": 0,
+        "meaning": {
+          "named_at": 1,
+          "key_found": 0
+        },
+        "keyword": {
+          "named_at": null,
+          "key_found": 0
+        },
+        "hybrid": {
+          "named_at": 2,
+          "key_found": 0
+        },
+        "answer_in_text": false
+      },
+      {
+        "id": "lookup-12-4",
+        "type": "lookup",
+        "key_cards": 0,
+        "meaning": {
+          "named_at": 2,
+          "key_found": 0
+        },
+        "keyword": {
+          "named_at": null,
+          "key_found": 0
+        },
+        "hybrid": {
+          "named_at": 3,
+          "key_found": 0
+        },
+        "answer_in_text": false
+      },
+      {
+        "id": "filter-01-1",
+        "type": "filter",
+        "key_cards": 9,
+        "meaning": {
+          "key_found": 0
+        },
+        "keyword": {
+          "key_found": 0
+        },
+        "hybrid": {
+          "key_found": 0
+        }
+      },
+      {
+        "id": "filter-01-2",
+        "type": "filter",
+        "key_cards": 3,
+        "meaning": {
+          "key_found": 0
+        },
+        "keyword": {
+          "key_found": 0
+        },
+        "hybrid": {
+          "key_found": 0
+        }
+      },
+      {
+        "id": "filter-01-3",
+        "type": "filter",
+        "key_cards": 12,
+        "meaning": {
+          "key_found": 0
+        },
+        "keyword": {
+          "key_found": 0
+        },
+        "hybrid": {
+          "key_found": 0
+        }
+      },
+      {
+        "id": "filter-01-4",
+        "type": "filter",
+        "key_cards": 10,
+        "meaning": {
+          "key_found": 0
+        },
+        "keyword": {
+          "key_found": 0
+        },
+        "hybrid": {
+          "key_found": 0
+        }
+      },
+      {
+        "id": "filter-03-1",
+        "type": "filter",
+        "key_cards": 3,
+        "meaning": {
+          "key_found": 0
+        },
+        "keyword": {
+          "key_found": 0
+        },
+        "hybrid": {
+          "key_found": 0
+        }
+      },
+      {
+        "id": "filter-03-2",
+        "type": "filter",
+        "key_cards": 4,
+        "meaning": {
+          "key_found": 0
+        },
+        "keyword": {
+          "key_found": 0
+        },
+        "hybrid": {
+          "key_found": 0
+        }
+      },
+      {
+        "id": "filter-03-3",
+        "type": "filter",
+        "key_cards": 3,
+        "meaning": {
+          "key_found": 0
+        },
+        "keyword": {
+          "key_found": 0
+        },
+        "hybrid": {
+          "key_found": 0
+        }
+      },
+      {
+        "id": "filter-03-4",
+        "type": "filter",
+        "key_cards": 2,
+        "meaning": {
+          "key_found": 1
+        },
+        "keyword": {
+          "key_found": 0
+        },
+        "hybrid": {
+          "key_found": 0
+        }
+      },
+      {
+        "id": "filter-04-1",
+        "type": "filter",
+        "key_cards": 5,
+        "meaning": {
+          "key_found": 0
+        },
+        "keyword": {
+          "key_found": 0
+        },
+        "hybrid": {
+          "key_found": 0
+        }
+      },
+      {
+        "id": "filter-04-2",
+        "type": "filter",
+        "key_cards": 2,
+        "meaning": {
+          "key_found": 0
+        },
+        "keyword": {
+          "key_found": 0
+        },
+        "hybrid": {
+          "key_found": 0
+        }
+      },
+      {
+        "id": "filter-04-3",
+        "type": "filter",
+        "key_cards": 1,
+        "meaning": {
+          "key_found": 0
+        },
+        "keyword": {
+          "key_found": 0
+        },
+        "hybrid": {
+          "key_found": 0
+        }
+      },
+      {
+        "id": "filter-04-4",
+        "type": "filter",
+        "key_cards": 1,
+        "meaning": {
+          "key_found": 0
+        },
+        "keyword": {
+          "key_found": 0
+        },
+        "hybrid": {
+          "key_found": 0
+        }
+      },
+      {
+        "id": "filter-07-1",
+        "type": "filter",
+        "key_cards": 8,
+        "meaning": {
+          "key_found": 0
+        },
+        "keyword": {
+          "key_found": 0
+        },
+        "hybrid": {
+          "key_found": 0
+        }
+      },
+      {
+        "id": "filter-07-2",
+        "type": "filter",
+        "key_cards": 1,
+        "meaning": {
+          "key_found": 0
+        },
+        "keyword": {
+          "key_found": 0
+        },
+        "hybrid": {
+          "key_found": 0
+        }
+      },
+      {
+        "id": "filter-07-3",
+        "type": "filter",
+        "key_cards": 1,
+        "meaning": {
+          "key_found": 0
+        },
+        "keyword": {
+          "key_found": 0
+        },
+        "hybrid": {
+          "key_found": 0
+        }
+      },
+      {
+        "id": "filter-07-4",
+        "type": "filter",
+        "key_cards": 4,
+        "meaning": {
+          "key_found": 0
+        },
+        "keyword": {
+          "key_found": 0
+        },
+        "hybrid": {
+          "key_found": 0
+        }
+      },
+      {
+        "id": "filter-09-1",
+        "type": "filter",
+        "key_cards": 7,
+        "meaning": {
+          "key_found": 0
+        },
+        "keyword": {
+          "key_found": 0
+        },
+        "hybrid": {
+          "key_found": 0
+        }
+      },
+      {
+        "id": "filter-09-2",
+        "type": "filter",
+        "key_cards": 16,
+        "meaning": {
+          "key_found": 0
+        },
+        "keyword": {
+          "key_found": 0
+        },
+        "hybrid": {
+          "key_found": 0
+        }
+      },
+      {
+        "id": "filter-09-3",
+        "type": "filter",
+        "key_cards": 4,
+        "meaning": {
+          "key_found": 1
+        },
+        "keyword": {
+          "key_found": 0
+        },
+        "hybrid": {
+          "key_found": 1
+        }
+      },
+      {
+        "id": "filter-09-4",
+        "type": "filter",
+        "key_cards": 2,
+        "meaning": {
+          "key_found": 0
+        },
+        "keyword": {
+          "key_found": 0
+        },
+        "hybrid": {
+          "key_found": 0
+        }
+      },
+      {
+        "id": "filter-11-1",
+        "type": "filter",
+        "key_cards": 4,
+        "meaning": {
+          "key_found": 0
+        },
+        "keyword": {
+          "key_found": 0
+        },
+        "hybrid": {
+          "key_found": 0
+        }
+      },
+      {
+        "id": "filter-11-2",
+        "type": "filter",
+        "key_cards": 4,
+        "meaning": {
+          "key_found": 0
+        },
+        "keyword": {
+          "key_found": 0
+        },
+        "hybrid": {
+          "key_found": 0
+        }
+      },
+      {
+        "id": "filter-11-3",
+        "type": "filter",
+        "key_cards": 1,
+        "meaning": {
+          "key_found": 0
+        },
+        "keyword": {
+          "key_found": 0
+        },
+        "hybrid": {
+          "key_found": 0
+        }
+      },
+      {
+        "id": "filter-11-4",
+        "type": "filter",
+        "key_cards": 5,
+        "meaning": {
+          "key_found": 0
+        },
+        "keyword": {
+          "key_found": 0
+        },
+        "hybrid": {
+          "key_found": 0
+        }
+      },
+      {
+        "id": "count-05-1",
+        "type": "count",
+        "key_cards": 0,
+        "meaning": {
+          "key_found": 0
+        },
+        "keyword": {
+          "key_found": 0
+        },
+        "hybrid": {
+          "key_found": 0
+        }
+      },
+      {
+        "id": "count-05-2",
+        "type": "count",
+        "key_cards": 0,
+        "meaning": {
+          "key_found": 0
+        },
+        "keyword": {
+          "key_found": 0
+        },
+        "hybrid": {
+          "key_found": 0
+        }
+      },
+      {
+        "id": "count-05-3",
+        "type": "count",
+        "key_cards": 0,
+        "meaning": {
+          "key_found": 0
+        },
+        "keyword": {
+          "key_found": 0
+        },
+        "hybrid": {
+          "key_found": 0
+        }
+      },
+      {
+        "id": "count-05-4",
+        "type": "count",
+        "key_cards": 0,
+        "meaning": {
+          "key_found": 0
+        },
+        "keyword": {
+          "key_found": 0
+        },
+        "hybrid": {
+          "key_found": 0
+        }
+      },
+      {
+        "id": "count-08-1",
+        "type": "count",
+        "key_cards": 0,
+        "meaning": {
+          "key_found": 0
+        },
+        "keyword": {
+          "key_found": 0
+        },
+        "hybrid": {
+          "key_found": 0
+        }
+      },
+      {
+        "id": "count-08-2",
+        "type": "count",
+        "key_cards": 0,
+        "meaning": {
+          "key_found": 0
+        },
+        "keyword": {
+          "key_found": 0
+        },
+        "hybrid": {
+          "key_found": 0
+        }
+      },
+      {
+        "id": "count-08-3",
+        "type": "count",
+        "key_cards": 0,
+        "meaning": {
+          "key_found": 0
+        },
+        "keyword": {
+          "key_found": 0
+        },
+        "hybrid": {
+          "key_found": 0
+        }
+      },
+      {
+        "id": "count-08-4",
+        "type": "count",
+        "key_cards": 0,
+        "meaning": {
+          "key_found": 0
+        },
+        "keyword": {
+          "key_found": 0
+        },
+        "hybrid": {
+          "key_found": 0
+        }
+      },
+      {
+        "id": "count-09-1",
+        "type": "count",
+        "key_cards": 0,
+        "meaning": {
+          "key_found": 0
+        },
+        "keyword": {
+          "key_found": 0
+        },
+        "hybrid": {
+          "key_found": 0
+        }
+      },
+      {
+        "id": "count-09-2",
+        "type": "count",
+        "key_cards": 0,
+        "meaning": {
+          "key_found": 0
+        },
+        "keyword": {
+          "key_found": 0
+        },
+        "hybrid": {
+          "key_found": 0
+        }
+      },
+      {
+        "id": "count-09-3",
+        "type": "count",
+        "key_cards": 0,
+        "meaning": {
+          "key_found": 0
+        },
+        "keyword": {
+          "key_found": 0
+        },
+        "hybrid": {
+          "key_found": 0
+        }
+      },
+      {
+        "id": "count-09-4",
+        "type": "count",
+        "key_cards": 0,
+        "meaning": {
+          "key_found": 0
+        },
+        "keyword": {
+          "key_found": 0
+        },
+        "hybrid": {
+          "key_found": 0
+        }
+      },
+      {
+        "id": "count-10-1",
+        "type": "count",
+        "key_cards": 0,
+        "meaning": {
+          "key_found": 0
+        },
+        "keyword": {
+          "key_found": 0
+        },
+        "hybrid": {
+          "key_found": 0
+        }
+      },
+      {
+        "id": "count-10-2",
+        "type": "count",
+        "key_cards": 0,
+        "meaning": {
+          "key_found": 0
+        },
+        "keyword": {
+          "key_found": 0
+        },
+        "hybrid": {
+          "key_found": 0
+        }
+      },
+      {
+        "id": "count-10-3",
+        "type": "count",
+        "key_cards": 0,
+        "meaning": {
+          "key_found": 0
+        },
+        "keyword": {
+          "key_found": 0
+        },
+        "hybrid": {
+          "key_found": 0
+        }
+      },
+      {
+        "id": "count-10-4",
+        "type": "count",
+        "key_cards": 0,
+        "meaning": {
+          "key_found": 0
+        },
+        "keyword": {
+          "key_found": 0
+        },
+        "hybrid": {
+          "key_found": 0
+        }
+      },
+      {
+        "id": "count-11-1",
+        "type": "count",
+        "key_cards": 0,
+        "meaning": {
+          "key_found": 0
+        },
+        "keyword": {
+          "key_found": 0
+        },
+        "hybrid": {
+          "key_found": 0
+        }
+      },
+      {
+        "id": "count-11-2",
+        "type": "count",
+        "key_cards": 0,
+        "meaning": {
+          "key_found": 0
+        },
+        "keyword": {
+          "key_found": 0
+        },
+        "hybrid": {
+          "key_found": 0
+        }
+      },
+      {
+        "id": "count-11-3",
+        "type": "count",
+        "key_cards": 0,
+        "meaning": {
+          "key_found": 0
+        },
+        "keyword": {
+          "key_found": 0
+        },
+        "hybrid": {
+          "key_found": 0
+        }
+      },
+      {
+        "id": "count-11-4",
+        "type": "count",
+        "key_cards": 0,
+        "meaning": {
+          "key_found": 0
+        },
+        "keyword": {
+          "key_found": 0
+        },
+        "hybrid": {
+          "key_found": 0
+        }
+      },
+      {
+        "id": "count-12-1",
+        "type": "count",
+        "key_cards": 0,
+        "meaning": {
+          "key_found": 0
+        },
+        "keyword": {
+          "key_found": 0
+        },
+        "hybrid": {
+          "key_found": 0
+        }
+      },
+      {
+        "id": "count-12-2",
+        "type": "count",
+        "key_cards": 0,
+        "meaning": {
+          "key_found": 0
+        },
+        "keyword": {
+          "key_found": 0
+        },
+        "hybrid": {
+          "key_found": 0
+        }
+      },
+      {
+        "id": "count-12-3",
+        "type": "count",
+        "key_cards": 0,
+        "meaning": {
+          "key_found": 0
+        },
+        "keyword": {
+          "key_found": 0
+        },
+        "hybrid": {
+          "key_found": 0
+        }
+      },
+      {
+        "id": "count-12-4",
+        "type": "count",
+        "key_cards": 0,
+        "meaning": {
+          "key_found": 0
+        },
+        "keyword": {
+          "key_found": 0
+        },
+        "hybrid": {
+          "key_found": 0
+        }
+      },
+      {
+        "id": "best_of-01-1",
+        "type": "best_of",
+        "key_cards": 1,
+        "meaning": {
+          "key_found": 0
+        },
+        "keyword": {
+          "key_found": 0
+        },
+        "hybrid": {
+          "key_found": 0
+        }
+      },
+      {
+        "id": "best_of-01-2",
+        "type": "best_of",
+        "key_cards": 2,
+        "meaning": {
+          "key_found": 0
+        },
+        "keyword": {
+          "key_found": 0
+        },
+        "hybrid": {
+          "key_found": 0
+        }
+      },
+      {
+        "id": "best_of-01-3",
+        "type": "best_of",
+        "key_cards": 2,
+        "meaning": {
+          "key_found": 1
+        },
+        "keyword": {
+          "key_found": 0
+        },
+        "hybrid": {
+          "key_found": 1
+        }
+      },
+      {
+        "id": "best_of-01-4",
+        "type": "best_of",
+        "key_cards": 1,
+        "meaning": {
+          "key_found": 0
+        },
+        "keyword": {
+          "key_found": 0
+        },
+        "hybrid": {
+          "key_found": 0
+        }
+      },
+      {
+        "id": "best_of-04-1",
+        "type": "best_of",
+        "key_cards": 1,
+        "meaning": {
+          "key_found": 0
+        },
+        "keyword": {
+          "key_found": 0
+        },
+        "hybrid": {
+          "key_found": 0
+        }
+      },
+      {
+        "id": "best_of-04-2",
+        "type": "best_of",
+        "key_cards": 1,
+        "meaning": {
+          "key_found": 0
+        },
+        "keyword": {
+          "key_found": 0
+        },
+        "hybrid": {
+          "key_found": 0
+        }
+      },
+      {
+        "id": "best_of-04-3",
+        "type": "best_of",
+        "key_cards": 1,
+        "meaning": {
+          "key_found": 0
+        },
+        "keyword": {
+          "key_found": 0
+        },
+        "hybrid": {
+          "key_found": 0
+        }
+      },
+      {
+        "id": "best_of-04-4",
+        "type": "best_of",
+        "key_cards": 1,
+        "meaning": {
+          "key_found": 0
+        },
+        "keyword": {
+          "key_found": 0
+        },
+        "hybrid": {
+          "key_found": 0
+        }
+      },
+      {
+        "id": "best_of-05-1",
+        "type": "best_of",
+        "key_cards": 1,
+        "meaning": {
+          "key_found": 0
+        },
+        "keyword": {
+          "key_found": 0
+        },
+        "hybrid": {
+          "key_found": 0
+        }
+      },
+      {
+        "id": "best_of-05-2",
+        "type": "best_of",
+        "key_cards": 1,
+        "meaning": {
+          "key_found": 0
+        },
+        "keyword": {
+          "key_found": 0
+        },
+        "hybrid": {
+          "key_found": 0
+        }
+      },
+      {
+        "id": "best_of-05-3",
+        "type": "best_of",
+        "key_cards": 1,
+        "meaning": {
+          "key_found": 0
+        },
+        "keyword": {
+          "key_found": 0
+        },
+        "hybrid": {
+          "key_found": 0
+        }
+      },
+      {
+        "id": "best_of-05-4",
+        "type": "best_of",
+        "key_cards": 1,
+        "meaning": {
+          "key_found": 0
+        },
+        "keyword": {
+          "key_found": 0
+        },
+        "hybrid": {
+          "key_found": 0
+        }
+      },
+      {
+        "id": "best_of-09-1",
+        "type": "best_of",
+        "key_cards": 5,
+        "meaning": {
+          "key_found": 0
+        },
+        "keyword": {
+          "key_found": 0
+        },
+        "hybrid": {
+          "key_found": 0
+        }
+      },
+      {
+        "id": "best_of-09-2",
+        "type": "best_of",
+        "key_cards": 5,
+        "meaning": {
+          "key_found": 0
+        },
+        "keyword": {
+          "key_found": 0
+        },
+        "hybrid": {
+          "key_found": 0
+        }
+      },
+      {
+        "id": "best_of-09-3",
+        "type": "best_of",
+        "key_cards": 1,
+        "meaning": {
+          "key_found": 0
+        },
+        "keyword": {
+          "key_found": 0
+        },
+        "hybrid": {
+          "key_found": 0
+        }
+      },
+      {
+        "id": "best_of-09-4",
+        "type": "best_of",
+        "key_cards": 4,
+        "meaning": {
+          "key_found": 1
+        },
+        "keyword": {
+          "key_found": 0
+        },
+        "hybrid": {
+          "key_found": 1
+        }
+      },
+      {
+        "id": "best_of-10-1",
+        "type": "best_of",
+        "key_cards": 1,
+        "meaning": {
+          "key_found": 0
+        },
+        "keyword": {
+          "key_found": 0
+        },
+        "hybrid": {
+          "key_found": 0
+        }
+      },
+      {
+        "id": "best_of-10-2",
+        "type": "best_of",
+        "key_cards": 1,
+        "meaning": {
+          "key_found": 0
+        },
+        "keyword": {
+          "key_found": 0
+        },
+        "hybrid": {
+          "key_found": 0
+        }
+      },
+      {
+        "id": "best_of-10-3",
+        "type": "best_of",
+        "key_cards": 2,
+        "meaning": {
+          "key_found": 0
+        },
+        "keyword": {
+          "key_found": 0
+        },
+        "hybrid": {
+          "key_found": 0
+        }
+      },
+      {
+        "id": "best_of-10-4",
+        "type": "best_of",
+        "key_cards": 1,
+        "meaning": {
+          "key_found": 0
+        },
+        "keyword": {
+          "key_found": 0
+        },
+        "hybrid": {
+          "key_found": 0
+        }
+      },
+      {
+        "id": "best_of-11-1",
+        "type": "best_of",
+        "key_cards": 1,
+        "meaning": {
+          "key_found": 0
+        },
+        "keyword": {
+          "key_found": 0
+        },
+        "hybrid": {
+          "key_found": 0
+        }
+      },
+      {
+        "id": "best_of-11-2",
+        "type": "best_of",
+        "key_cards": 1,
+        "meaning": {
+          "key_found": 0
+        },
+        "keyword": {
+          "key_found": 0
+        },
+        "hybrid": {
+          "key_found": 0
+        }
+      },
+      {
+        "id": "best_of-11-3",
+        "type": "best_of",
+        "key_cards": 1,
+        "meaning": {
+          "key_found": 0
+        },
+        "keyword": {
+          "key_found": 0
+        },
+        "hybrid": {
+          "key_found": 0
+        }
+      },
+      {
+        "id": "best_of-11-4",
+        "type": "best_of",
+        "key_cards": 1,
+        "meaning": {
+          "key_found": 0
+        },
+        "keyword": {
+          "key_found": 0
+        },
+        "hybrid": {
+          "key_found": 0
+        }
+      },
+      {
+        "id": "multi_step-02-1",
+        "type": "multi_step",
+        "key_cards": 0,
+        "meaning": {
+          "named_at": null,
+          "key_found": 0
+        },
+        "keyword": {
+          "named_at": null,
+          "key_found": 0
+        },
+        "hybrid": {
+          "named_at": null,
+          "key_found": 0
+        },
+        "answer_in_text": false
+      },
+      {
+        "id": "multi_step-02-2",
+        "type": "multi_step",
+        "key_cards": 0,
+        "meaning": {
+          "named_at": 1,
+          "key_found": 0
+        },
+        "keyword": {
+          "named_at": 1,
+          "key_found": 0
+        },
+        "hybrid": {
+          "named_at": 1,
+          "key_found": 0
+        },
+        "answer_in_text": false
+      },
+      {
+        "id": "multi_step-02-3",
+        "type": "multi_step",
+        "key_cards": 0,
+        "meaning": {
+          "named_at": 1,
+          "key_found": 0
+        },
+        "keyword": {
+          "named_at": null,
+          "key_found": 0
+        },
+        "hybrid": {
+          "named_at": 1,
+          "key_found": 0
+        },
+        "answer_in_text": false
+      },
+      {
+        "id": "multi_step-02-4",
+        "type": "multi_step",
+        "key_cards": 0,
+        "meaning": {
+          "named_at": null,
+          "key_found": 0
+        },
+        "keyword": {
+          "named_at": null,
+          "key_found": 0
+        },
+        "hybrid": {
+          "named_at": null,
+          "key_found": 0
+        },
+        "answer_in_text": false
+      },
+      {
+        "id": "multi_step-03-1",
+        "type": "multi_step",
+        "key_cards": 0,
+        "meaning": {
+          "named_at": 1,
+          "key_found": 0
+        },
+        "keyword": {
+          "named_at": 1,
+          "key_found": 0
+        },
+        "hybrid": {
+          "named_at": 1,
+          "key_found": 0
+        },
+        "answer_in_text": false
+      },
+      {
+        "id": "multi_step-03-2",
+        "type": "multi_step",
+        "key_cards": 0,
+        "meaning": {
+          "named_at": 2,
+          "key_found": 0
+        },
+        "keyword": {
+          "named_at": 2,
+          "key_found": 0
+        },
+        "hybrid": {
+          "named_at": 2,
+          "key_found": 0
+        },
+        "answer_in_text": false
+      },
+      {
+        "id": "multi_step-03-3",
+        "type": "multi_step",
+        "key_cards": 0,
+        "meaning": {
+          "named_at": 1,
+          "key_found": 0
+        },
+        "keyword": {
+          "named_at": 1,
+          "key_found": 0
+        },
+        "hybrid": {
+          "named_at": 1,
+          "key_found": 0
+        },
+        "answer_in_text": false
+      },
+      {
+        "id": "multi_step-03-4",
+        "type": "multi_step",
+        "key_cards": 0,
+        "meaning": {
+          "named_at": 1,
+          "key_found": 0
+        },
+        "keyword": {
+          "named_at": null,
+          "key_found": 0
+        },
+        "hybrid": {
+          "named_at": 2,
+          "key_found": 0
+        },
+        "answer_in_text": false
+      },
+      {
+        "id": "multi_step-04-1",
+        "type": "multi_step",
+        "key_cards": 22,
+        "meaning": {
+          "named_at": 1,
+          "key_found": 0
+        },
+        "keyword": {
+          "named_at": null,
+          "key_found": 0
+        },
+        "hybrid": {
+          "named_at": 2,
+          "key_found": 0
+        },
+        "answer_in_text": false
+      },
+      {
+        "id": "multi_step-04-2",
+        "type": "multi_step",
+        "key_cards": 15,
+        "meaning": {
+          "named_at": null,
+          "key_found": 0
+        },
+        "keyword": {
+          "named_at": null,
+          "key_found": 0
+        },
+        "hybrid": {
+          "named_at": null,
+          "key_found": 0
+        },
+        "answer_in_text": false
+      },
+      {
+        "id": "multi_step-04-3",
+        "type": "multi_step",
+        "key_cards": 15,
+        "meaning": {
+          "named_at": 1,
+          "key_found": 0
+        },
+        "keyword": {
+          "named_at": null,
+          "key_found": 0
+        },
+        "hybrid": {
+          "named_at": 2,
+          "key_found": 0
+        },
+        "answer_in_text": false
+      },
+      {
+        "id": "multi_step-04-4",
+        "type": "multi_step",
+        "key_cards": 8,
+        "meaning": {
+          "named_at": 1,
+          "key_found": 0
+        },
+        "keyword": {
+          "named_at": null,
+          "key_found": 0
+        },
+        "hybrid": {
+          "named_at": 2,
+          "key_found": 0
+        },
+        "answer_in_text": false
+      },
+      {
+        "id": "multi_step-05-1",
+        "type": "multi_step",
+        "key_cards": 1,
+        "meaning": {
+          "key_found": 0
+        },
+        "keyword": {
+          "key_found": 0
+        },
+        "hybrid": {
+          "key_found": 0
+        }
+      },
+      {
+        "id": "multi_step-05-2",
+        "type": "multi_step",
+        "key_cards": 1,
+        "meaning": {
+          "key_found": 0
+        },
+        "keyword": {
+          "key_found": 0
+        },
+        "hybrid": {
+          "key_found": 0
+        }
+      },
+      {
+        "id": "multi_step-05-3",
+        "type": "multi_step",
+        "key_cards": 1,
+        "meaning": {
+          "key_found": 0
+        },
+        "keyword": {
+          "key_found": 0
+        },
+        "hybrid": {
+          "key_found": 0
+        }
+      },
+      {
+        "id": "multi_step-05-4",
+        "type": "multi_step",
+        "key_cards": 2,
+        "meaning": {
+          "key_found": 0
+        },
+        "keyword": {
+          "key_found": 0
+        },
+        "hybrid": {
+          "key_found": 0
+        }
+      },
+      {
+        "id": "multi_step-09-1",
+        "type": "multi_step",
+        "key_cards": 0,
+        "meaning": {
+          "named_at": 1,
+          "key_found": 0
+        },
+        "keyword": {
+          "named_at": 1,
+          "key_found": 0
+        },
+        "hybrid": {
+          "named_at": 1,
+          "key_found": 0
+        },
+        "answer_in_text": false
+      },
+      {
+        "id": "multi_step-09-2",
+        "type": "multi_step",
+        "key_cards": 0,
+        "meaning": {
+          "named_at": 1,
+          "key_found": 0
+        },
+        "keyword": {
+          "named_at": null,
+          "key_found": 0
+        },
+        "hybrid": {
+          "named_at": 1,
+          "key_found": 0
+        },
+        "answer_in_text": false
+      },
+      {
+        "id": "multi_step-09-3",
+        "type": "multi_step",
+        "key_cards": 0,
+        "meaning": {
+          "named_at": 1,
+          "key_found": 0
+        },
+        "keyword": {
+          "named_at": 3,
+          "key_found": 0
+        },
+        "hybrid": {
+          "named_at": 1,
+          "key_found": 0
+        },
+        "answer_in_text": false
+      },
+      {
+        "id": "multi_step-09-4",
+        "type": "multi_step",
+        "key_cards": 0,
+        "meaning": {
+          "named_at": 1,
+          "key_found": 0
+        },
+        "keyword": {
+          "named_at": 4,
+          "key_found": 0
+        },
+        "hybrid": {
+          "named_at": 1,
+          "key_found": 0
+        },
+        "answer_in_text": false
+      },
+      {
+        "id": "multi_step-11-1",
+        "type": "multi_step",
+        "key_cards": 0,
+        "meaning": {
+          "named_at": 3,
+          "key_found": 0
+        },
+        "keyword": {
+          "named_at": null,
+          "key_found": 0
+        },
+        "hybrid": {
+          "named_at": 5,
+          "key_found": 0
+        },
+        "answer_in_text": false
+      },
+      {
+        "id": "multi_step-11-2",
+        "type": "multi_step",
+        "key_cards": 0,
+        "meaning": {
+          "named_at": 2,
+          "key_found": 0
+        },
+        "keyword": {
+          "named_at": null,
+          "key_found": 0
+        },
+        "hybrid": {
+          "named_at": 4,
+          "key_found": 0
+        },
+        "answer_in_text": false
+      },
+      {
+        "id": "multi_step-11-3",
+        "type": "multi_step",
+        "key_cards": 0,
+        "meaning": {
+          "named_at": 4,
+          "key_found": 0
+        },
+        "keyword": {
+          "named_at": null,
+          "key_found": 0
+        },
+        "hybrid": {
+          "named_at": null,
+          "key_found": 0
+        },
+        "answer_in_text": false
+      },
+      {
+        "id": "multi_step-11-4",
+        "type": "multi_step",
+        "key_cards": 0,
+        "meaning": {
+          "named_at": 1,
+          "key_found": 0
+        },
+        "keyword": {
+          "named_at": null,
+          "key_found": 0
+        },
+        "hybrid": {
+          "named_at": 3,
+          "key_found": 0
+        },
+        "answer_in_text": false
+      },
+      {
+        "id": "none-01-1",
+        "type": "none",
+        "key_cards": 0,
+        "meaning": {
+          "key_found": 0
+        },
+        "keyword": {
+          "key_found": 0
+        },
+        "hybrid": {
+          "key_found": 0
+        }
+      },
+      {
+        "id": "none-01-2",
+        "type": "none",
+        "key_cards": 0,
+        "meaning": {
+          "key_found": 0
+        },
+        "keyword": {
+          "key_found": 0
+        },
+        "hybrid": {
+          "key_found": 0
+        }
+      },
+      {
+        "id": "none-01-3",
+        "type": "none",
+        "key_cards": 0,
+        "meaning": {
+          "key_found": 0
+        },
+        "keyword": {
+          "key_found": 0
+        },
+        "hybrid": {
+          "key_found": 0
+        }
+      },
+      {
+        "id": "none-01-4",
+        "type": "none",
+        "key_cards": 0,
+        "meaning": {
+          "key_found": 0
+        },
+        "keyword": {
+          "key_found": 0
+        },
+        "hybrid": {
+          "key_found": 0
+        }
+      },
+      {
+        "id": "none-03-1",
+        "type": "none",
+        "key_cards": 0,
+        "meaning": {
+          "key_found": 0
+        },
+        "keyword": {
+          "key_found": 0
+        },
+        "hybrid": {
+          "key_found": 0
+        }
+      },
+      {
+        "id": "none-03-2",
+        "type": "none",
+        "key_cards": 0,
+        "meaning": {
+          "key_found": 0
+        },
+        "keyword": {
+          "key_found": 0
+        },
+        "hybrid": {
+          "key_found": 0
+        }
+      },
+      {
+        "id": "none-03-3",
+        "type": "none",
+        "key_cards": 0,
+        "meaning": {
+          "key_found": 0
+        },
+        "keyword": {
+          "key_found": 0
+        },
+        "hybrid": {
+          "key_found": 0
+        }
+      },
+      {
+        "id": "none-03-4",
+        "type": "none",
+        "key_cards": 0,
+        "meaning": {
+          "key_found": 0
+        },
+        "keyword": {
+          "key_found": 0
+        },
+        "hybrid": {
+          "key_found": 0
+        }
+      },
+      {
+        "id": "none-04-1",
+        "type": "none",
+        "key_cards": 0,
+        "meaning": {
+          "key_found": 0
+        },
+        "keyword": {
+          "key_found": 0
+        },
+        "hybrid": {
+          "key_found": 0
+        }
+      },
+      {
+        "id": "none-04-2",
+        "type": "none",
+        "key_cards": 0,
+        "meaning": {
+          "key_found": 0
+        },
+        "keyword": {
+          "key_found": 0
+        },
+        "hybrid": {
+          "key_found": 0
+        }
+      },
+      {
+        "id": "none-04-3",
+        "type": "none",
+        "key_cards": 0,
+        "meaning": {
+          "key_found": 0
+        },
+        "keyword": {
+          "key_found": 0
+        },
+        "hybrid": {
+          "key_found": 0
+        }
+      },
+      {
+        "id": "none-04-4",
+        "type": "none",
+        "key_cards": 0,
+        "meaning": {
+          "key_found": 0
+        },
+        "keyword": {
+          "key_found": 0
+        },
+        "hybrid": {
+          "key_found": 0
+        }
+      },
+      {
+        "id": "none-07-1",
+        "type": "none",
+        "key_cards": 0,
+        "meaning": {
+          "key_found": 0
+        },
+        "keyword": {
+          "key_found": 0
+        },
+        "hybrid": {
+          "key_found": 0
+        }
+      },
+      {
+        "id": "none-07-2",
+        "type": "none",
+        "key_cards": 0,
+        "meaning": {
+          "key_found": 0
+        },
+        "keyword": {
+          "key_found": 0
+        },
+        "hybrid": {
+          "key_found": 0
+        }
+      },
+      {
+        "id": "none-07-3",
+        "type": "none",
+        "key_cards": 0,
+        "meaning": {
+          "key_found": 0
+        },
+        "keyword": {
+          "key_found": 0
+        },
+        "hybrid": {
+          "key_found": 0
+        }
+      },
+      {
+        "id": "none-07-4",
+        "type": "none",
+        "key_cards": 0,
+        "meaning": {
+          "key_found": 0
+        },
+        "keyword": {
+          "key_found": 0
+        },
+        "hybrid": {
+          "key_found": 0
+        }
+      },
+      {
+        "id": "none-09-1",
+        "type": "none",
+        "key_cards": 0,
+        "meaning": {
+          "key_found": 0
+        },
+        "keyword": {
+          "key_found": 0
+        },
+        "hybrid": {
+          "key_found": 0
+        }
+      },
+      {
+        "id": "none-09-2",
+        "type": "none",
+        "key_cards": 0,
+        "meaning": {
+          "key_found": 0
+        },
+        "keyword": {
+          "key_found": 0
+        },
+        "hybrid": {
+          "key_found": 0
+        }
+      },
+      {
+        "id": "none-09-3",
+        "type": "none",
+        "key_cards": 0,
+        "meaning": {
+          "key_found": 0
+        },
+        "keyword": {
+          "key_found": 0
+        },
+        "hybrid": {
+          "key_found": 0
+        }
+      },
+      {
+        "id": "none-09-4",
+        "type": "none",
+        "key_cards": 0,
+        "meaning": {
+          "key_found": 0
+        },
+        "keyword": {
+          "key_found": 0
+        },
+        "hybrid": {
+          "key_found": 0
+        }
+      },
+      {
+        "id": "none-11-1",
+        "type": "none",
+        "key_cards": 0,
+        "meaning": {
+          "key_found": 0
+        },
+        "keyword": {
+          "key_found": 0
+        },
+        "hybrid": {
+          "key_found": 0
+        }
+      },
+      {
+        "id": "none-11-2",
+        "type": "none",
+        "key_cards": 0,
+        "meaning": {
+          "key_found": 0
+        },
+        "keyword": {
+          "key_found": 0
+        },
+        "hybrid": {
+          "key_found": 0
+        }
+      },
+      {
+        "id": "none-11-3",
+        "type": "none",
+        "key_cards": 0,
+        "meaning": {
+          "key_found": 0
+        },
+        "keyword": {
+          "key_found": 0
+        },
+        "hybrid": {
+          "key_found": 0
+        }
+      },
+      {
+        "id": "none-11-4",
+        "type": "none",
+        "key_cards": 0,
+        "meaning": {
+          "key_found": 0
+        },
+        "keyword": {
+          "key_found": 0
+        },
+        "hybrid": {
+          "key_found": 0
+        }
+      }
+    ]
+  },
+  "filters": {
+    "by_type": {
+      "best_of": {
+        "questions": 24,
+        "written": 12,
+        "reached": 12,
+        "fewest_matches": 2,
+        "most_matches": 687
+      },
+      "count": {
+        "questions": 24,
+        "written": 12,
+        "reached": 12,
+        "fewest_matches": 1,
+        "most_matches": 1748
+      },
+      "filter": {
+        "questions": 24,
+        "written": 16,
+        "reached": 16,
+        "fewest_matches": 1,
+        "most_matches": 16
+      },
+      "lookup": {
+        "questions": 24,
+        "written": 0,
+        "reached": 0
+      },
+      "multi_step": {
+        "questions": 24,
+        "written": 0,
+        "reached": 0
+      },
+      "none": {
+        "questions": 24,
+        "written": 16,
+        "reached": 16,
+        "fewest_matches": 0,
+        "most_matches": 0
+      }
+    },
+    "templates": {
+      "written": {
+        "best_of-01": {
+          "colours": [
+            "{colour}"
+          ],
+          "types": [
+            "Creature"
+          ],
+          "keywords": [
+            "{keyword}"
+          ],
+          "mana_value": [
+            "<=",
+            "{mana_value}"
+          ],
+          "one_face": true
+        },
+        "best_of-09": {
+          "types": [
+            "Creature"
+          ],
+          "keywords": [
+            "{keyword}"
+          ],
+          "mana_value": [
+            "=",
+            "{mana_value}"
+          ],
+          "one_face": true
+        },
+        "best_of-11": {
+          "colours": [
+            "{colour}"
+          ],
+          "types": [
+            "{card_type}"
+          ],
+          "formats": [
+            [
+              "{format}",
+              "banned"
+            ]
+          ]
+        },
+        "count-05": {
+          "colours": [
+            "{colour}"
+          ],
+          "formats": [
+            [
+              "{format}",
+              "banned"
+            ]
+          ]
+        },
+        "count-08": {
+          "colours": [
+            "{colour}"
+          ],
+          "types": [
+            "{card_type}"
+          ],
+          "supertypes": [
+            "Legendary"
+          ]
+        },
+        "count-11": {
+          "colours": [
+            "{colour}"
+          ],
+          "types": [
+            "Creature"
+          ],
+          "power": [
+            ">=",
+            "{power}"
+          ],
+          "mana_value": [
+            "<=",
+            "{mana_value}"
+          ]
+        },
+        "filter-01": {
+          "colours": [
+            "{colour}"
+          ],
+          "types": [
+            "Creature"
+          ],
+          "keywords": [
+            "{keyword}"
+          ],
+          "mana_value": [
+            "=",
+            "{mana_value}"
+          ],
+          "one_face": true
+        },
+        "filter-03": {
+          "colours": [
+            "{colour}"
+          ],
+          "types": [
+            "Creature"
+          ],
+          "supertypes": [
+            "Legendary"
+          ],
+          "keywords": [
+            "{keyword}"
+          ],
+          "mana_value": [
+            "=",
+            "{mana_value}"
+          ],
+          "one_face": true
+        },
+        "filter-04": {
+          "colours": [
+            "{colour}"
+          ],
+          "types": [
+            "{card_type}"
+          ],
+          "formats": [
+            [
+              "{format}",
+              "banned"
+            ]
+          ]
+        },
+        "filter-09": {
+          "colours": [
+            "{colour}"
+          ],
+          "types": [
+            "Creature"
+          ],
+          "keywords": [
+            "{keyword}"
+          ],
+          "power": [
+            ">=",
+            "{power}"
+          ],
+          "one_face": true
+        },
+        "none-01": {
+          "colours": [
+            "{colour}"
+          ],
+          "types": [
+            "Creature"
+          ],
+          "keywords": [
+            "{keyword}"
+          ],
+          "mana_value": [
+            "=",
+            "{mana_value}"
+          ],
+          "one_face": true
+        },
+        "none-03": {
+          "colours": [
+            "{colour}"
+          ],
+          "types": [
+            "Creature"
+          ],
+          "supertypes": [
+            "Legendary"
+          ],
+          "keywords": [
+            "{keyword}"
+          ],
+          "mana_value": [
+            "=",
+            "{mana_value}"
+          ],
+          "one_face": true
+        },
+        "none-04": {
+          "colours": [
+            "{colour}"
+          ],
+          "types": [
+            "{card_type}"
+          ],
+          "formats": [
+            [
+              "{format}",
+              "banned"
+            ]
+          ]
+        },
+        "none-09": {
+          "colours": [
+            "{colour}"
+          ],
+          "types": [
+            "Creature"
+          ],
+          "keywords": [
+            "{keyword}"
+          ],
+          "power": [
+            ">=",
+            "{power}"
+          ],
+          "one_face": true
+        }
+      },
+      "not_written": {
+        "best_of-04": "It ranks by a count of printings, and a set and a printing are not on the card.",
+        "best_of-05": "It ranks by a count of official rulings, which is not on the card, so nobody could pick the best from the matches.",
+        "best_of-10": "It ranks by a count of printings, which is not on the card, so nobody could pick the best from the matches.",
+        "count-09": "Having an official ruling walks from the card to its rulings.",
+        "count-10": "First printed in a set walks from the card to its printings.",
+        "count-12": "A printing in a set walks from the card to its printings.",
+        "filter-07": "First printed in a set walks from the card to its printings.",
+        "filter-11": "An artist and a set walk from the card to its printings.",
+        "lookup-01": "It asks about one named card, and the form takes no name. Search can find the card, and its text holds the answer.",
+        "lookup-02": "It asks about one named card, and the form takes no name. Search can find the card, and its text holds the answer.",
+        "lookup-09": "It asks about one named card, and the form takes no name. Search can find the card, and its text holds the answer.",
+        "lookup-10": "It asks about one named card, and the form takes no name. Search can find the card, but no card's text says where it is banned.",
+        "lookup-11": "It asks about one named card, and the form takes no name. Search can find the card, but no card's text says when it was first printed.",
+        "lookup-12": "It asks about one named card, and the form takes no name. Search can find the card, but no card's text names its artist.",
+        "multi_step-02": "It walks from a named card to its printings.",
+        "multi_step-03": "It walks from a named card to its printings' artists.",
+        "multi_step-04": "It walks from a named card to its first set, then to that set's cards.",
+        "multi_step-05": "It walks from an artist to the printings they illustrated.",
+        "multi_step-09": "It walks from a named card to its printings' years.",
+        "multi_step-11": "It walks from a named card to its artists, then to their other cards.",
+        "none-07": "First printed in a set walks from the card to its printings.",
+        "none-11": "An artist and a set walk from the card to its printings."
+      }
+    },
+    "questions": [
+      {
+        "id": "filter-01-1",
+        "type": "filter",
+        "matches": 9,
+        "reached": true
+      },
+      {
+        "id": "filter-01-2",
+        "type": "filter",
+        "matches": 3,
+        "reached": true
+      },
+      {
+        "id": "filter-01-3",
+        "type": "filter",
+        "matches": 12,
+        "reached": true
+      },
+      {
+        "id": "filter-01-4",
+        "type": "filter",
+        "matches": 10,
+        "reached": true
+      },
+      {
+        "id": "filter-03-1",
+        "type": "filter",
+        "matches": 3,
+        "reached": true
+      },
+      {
+        "id": "filter-03-2",
+        "type": "filter",
+        "matches": 4,
+        "reached": true
+      },
+      {
+        "id": "filter-03-3",
+        "type": "filter",
+        "matches": 3,
+        "reached": true
+      },
+      {
+        "id": "filter-03-4",
+        "type": "filter",
+        "matches": 2,
+        "reached": true
+      },
+      {
+        "id": "filter-04-1",
+        "type": "filter",
+        "matches": 5,
+        "reached": true
+      },
+      {
+        "id": "filter-04-2",
+        "type": "filter",
+        "matches": 2,
+        "reached": true
+      },
+      {
+        "id": "filter-04-3",
+        "type": "filter",
+        "matches": 1,
+        "reached": true
+      },
+      {
+        "id": "filter-04-4",
+        "type": "filter",
+        "matches": 1,
+        "reached": true
+      },
+      {
+        "id": "filter-09-1",
+        "type": "filter",
+        "matches": 7,
+        "reached": true
+      },
+      {
+        "id": "filter-09-2",
+        "type": "filter",
+        "matches": 16,
+        "reached": true
+      },
+      {
+        "id": "filter-09-3",
+        "type": "filter",
+        "matches": 4,
+        "reached": true
+      },
+      {
+        "id": "filter-09-4",
+        "type": "filter",
+        "matches": 2,
+        "reached": true
+      },
+      {
+        "id": "count-05-1",
+        "type": "count",
+        "matches": 2,
+        "reached": true
+      },
+      {
+        "id": "count-05-2",
+        "type": "count",
+        "matches": 9,
+        "reached": true
+      },
+      {
+        "id": "count-05-3",
+        "type": "count",
+        "matches": 8,
+        "reached": true
+      },
+      {
+        "id": "count-05-4",
+        "type": "count",
+        "matches": 3,
+        "reached": true
+      },
+      {
+        "id": "count-08-1",
+        "type": "count",
+        "matches": 72,
+        "reached": true
+      },
+      {
+        "id": "count-08-2",
+        "type": "count",
+        "matches": 69,
+        "reached": true
+      },
+      {
+        "id": "count-08-3",
+        "type": "count",
+        "matches": 1,
+        "reached": true
+      },
+      {
+        "id": "count-08-4",
+        "type": "count",
+        "matches": 31,
+        "reached": true
+      },
+      {
+        "id": "count-11-1",
+        "type": "count",
+        "matches": 83,
+        "reached": true
+      },
+      {
+        "id": "count-11-2",
+        "type": "count",
+        "matches": 1748,
+        "reached": true
+      },
+      {
+        "id": "count-11-3",
+        "type": "count",
+        "matches": 43,
+        "reached": true
+      },
+      {
+        "id": "count-11-4",
+        "type": "count",
+        "matches": 1,
+        "reached": true
+      },
+      {
+        "id": "best_of-01-1",
+        "type": "best_of",
+        "matches": 62,
+        "reached": true
+      },
+      {
+        "id": "best_of-01-2",
+        "type": "best_of",
+        "matches": 8,
+        "reached": true
+      },
+      {
+        "id": "best_of-01-3",
+        "type": "best_of",
+        "matches": 62,
+        "reached": true
+      },
+      {
+        "id": "best_of-01-4",
+        "type": "best_of",
+        "matches": 687,
+        "reached": true
+      },
+      {
+        "id": "best_of-09-1",
+        "type": "best_of",
+        "matches": 164,
+        "reached": true
+      },
+      {
+        "id": "best_of-09-2",
+        "type": "best_of",
+        "matches": 124,
+        "reached": true
+      },
+      {
+        "id": "best_of-09-3",
+        "type": "best_of",
+        "matches": 19,
+        "reached": true
+      },
+      {
+        "id": "best_of-09-4",
+        "type": "best_of",
+        "matches": 12,
+        "reached": true
+      },
+      {
+        "id": "best_of-11-1",
+        "type": "best_of",
+        "matches": 3,
+        "reached": true
+      },
+      {
+        "id": "best_of-11-2",
+        "type": "best_of",
+        "matches": 5,
+        "reached": true
+      },
+      {
+        "id": "best_of-11-3",
+        "type": "best_of",
+        "matches": 4,
+        "reached": true
+      },
+      {
+        "id": "best_of-11-4",
+        "type": "best_of",
+        "matches": 2,
+        "reached": true
+      },
+      {
+        "id": "none-01-1",
+        "type": "none",
+        "matches": 0,
+        "reached": true
+      },
+      {
+        "id": "none-01-2",
+        "type": "none",
+        "matches": 0,
+        "reached": true
+      },
+      {
+        "id": "none-01-3",
+        "type": "none",
+        "matches": 0,
+        "reached": true
+      },
+      {
+        "id": "none-01-4",
+        "type": "none",
+        "matches": 0,
+        "reached": true
+      },
+      {
+        "id": "none-03-1",
+        "type": "none",
+        "matches": 0,
+        "reached": true
+      },
+      {
+        "id": "none-03-2",
+        "type": "none",
+        "matches": 0,
+        "reached": true
+      },
+      {
+        "id": "none-03-3",
+        "type": "none",
+        "matches": 0,
+        "reached": true
+      },
+      {
+        "id": "none-03-4",
+        "type": "none",
+        "matches": 0,
+        "reached": true
+      },
+      {
+        "id": "none-04-1",
+        "type": "none",
+        "matches": 0,
+        "reached": true
+      },
+      {
+        "id": "none-04-2",
+        "type": "none",
+        "matches": 0,
+        "reached": true
+      },
+      {
+        "id": "none-04-3",
+        "type": "none",
+        "matches": 0,
+        "reached": true
+      },
+      {
+        "id": "none-04-4",
+        "type": "none",
+        "matches": 0,
+        "reached": true
+      },
+      {
+        "id": "none-09-1",
+        "type": "none",
+        "matches": 0,
+        "reached": true
+      },
+      {
+        "id": "none-09-2",
+        "type": "none",
+        "matches": 0,
+        "reached": true
+      },
+      {
+        "id": "none-09-3",
+        "type": "none",
+        "matches": 0,
+        "reached": true
+      },
+      {
+        "id": "none-09-4",
+        "type": "none",
+        "matches": 0,
+        "reached": true
+      }
+    ]
+  }
+}

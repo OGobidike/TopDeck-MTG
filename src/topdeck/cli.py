@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import argparse
 import json
+import logging
 import sys
+import time
 import urllib.request
 from collections.abc import Callable
 from pathlib import Path
@@ -13,7 +15,8 @@ import psycopg
 
 from topdeck import answers as answers_module
 from topdeck import chosen as chosen_module
-from topdeck import comprules, crosscheck, graph, outofscope, pools
+from topdeck import comprules, crosscheck, embed, freenumbers, graph, outofscope, pools, search
+from topdeck import filters as filters_module
 from topdeck import golden as golden_module
 from topdeck import paraphrases as paraphrases_module
 from topdeck import tags as tags_module
@@ -288,6 +291,13 @@ def build_graph(
         extra = graph.read_sources(folder, cards, printings, sources)
         with connection:
             counts = graph.build(connection, cards, printings, schema, extra)
+    except graph.AnswerLost as lost:
+        print(
+            "Every card and link is loaded, but the database went before it said whether the new "
+            f"graph took the old one's place, so it may have: {lost}. To check the graph that is "
+            "there, run: topdeck graph count"
+        )
+        return 1
     except (psycopg.Error, ValueError, KeyError) as error:
         print(
             f"The graph was not built, and any graph already there is unchanged: "
@@ -1484,7 +1494,369 @@ def score_tags(draw_record: Path, verdicts: Path, table: Path | None = None) -> 
     return 0
 
 
+SEARCH_RESULTS = Path("results/search.json")
+SAMPLE_SIZE = 1000
+SAY_EVERY = 20  # seconds between two lines of a build's progress
+INTERRUPTED = 130  # what a shell calls a command stopped by Ctrl+C
+
+
+def sample_size(text: str) -> int:
+    """--sample's N: a whole number above nought. Nought must never mean the whole build."""
+    try:
+        size = int(text)
+    except ValueError:
+        size = 0
+    if size < 1:
+        raise argparse.ArgumentTypeError(f"N is a whole number above nought, not {text!r}")
+    return size
+
+
+def search_model(agreed: bool, make: Callable = embed.FastEmbedder) -> int:
+    """Say whether the embedding model is cached, and download it only with --yes."""
+    try:
+        path = make().file()
+        verdict = "is already here, so nothing was downloaded"
+    except KeyboardInterrupt:
+        print("\nStopped. Nothing was downloaded.")
+        return INTERRUPTED
+    except embed.ModelNotCached:
+        print(f"The embedding model, {embed.MODEL}, is not in {embed.cache_dir()}.")
+        print(
+            f"It is about {embed.DOWNLOAD_MB} MB, from Hugging Face, and stays in that folder "
+            "for every project that uses it."
+        )
+        if not agreed:
+            print("\nNothing was downloaded. Run it again with --yes to fetch it.")
+            return 0
+        try:
+            path = make(download=True).file()
+        except KeyboardInterrupt:
+            print("\nStopped. The model was not downloaded.")
+            return INTERRUPTED
+        except embed.ModelNotReady as error:
+            print(f"\n{error}")
+            return 1
+        except Exception as error:
+            # The download runs through three libraries, and each raises errors of its own.
+            print(f"\nThe model was not downloaded: {first_line(error)}")
+            return 1
+        verdict = "is downloaded"
+        print()
+    except embed.ModelNotReady as error:
+        print(error)
+        return 1
+    # Nothing is left to stop, so a Ctrl+C now comes too late, and the verdict is still said.
+    with embed.ctrl_c_held_back():
+        print(f"  {megabytes(path.stat().st_size)}  {path}")
+        print(f"  SHA-256 {embed.fingerprint(path)}, as pinned")
+        print(f"The embedding model, {embed.MODEL}, {verdict}.")
+    return 0
+
+
+def _ready_embedder(make: Callable) -> tuple[object, str] | tuple[None, None]:
+    """The model, loaded from the cache, and its file's fingerprint; or None, said why."""
+    try:
+        embedder = make()
+        return embedder, embed.fingerprint(embedder.file())
+    except embed.ModelNotReady as error:
+        print(error)
+        return None, None
+
+
+def _build_progress() -> Callable[[int, int, float], None]:
+    """Says how far a build is, every SAY_EVERY seconds and at its end."""
+    started = said = time.perf_counter()
+
+    def say(done: int, total: int, share: float) -> None:
+        nonlocal said
+        now = time.perf_counter()
+        if done == total or now - said >= SAY_EVERY:
+            said = now
+            print(
+                f"  {share:4.0%} of the text, {done:,} of the {total:,} passages, "
+                f"{now - started:,.0f} s",
+                flush=True,
+            )
+
+    return say
+
+
+def _say_waiting(users: list[int]) -> None:
+    """Says why a build that has embedded everything hasn't ended."""
+    who = f" (PostgreSQL process {', '.join(map(str, users))})" if users else ""
+    print(
+        f"  Every passage is embedded, and the old search is still in use{who}. The new one "
+        "takes its place as soon as that ends.",
+        flush=True,
+    )
+
+
+def _say_too_late() -> None:
+    """Says why Ctrl+C doesn't stop a build that is down to its last step."""
+    print(
+        "\n  Too late to stop: the new search is taking the old one's place. If nothing more is "
+        "said, the database has stopped answering: close this window, and to see which search is "
+        "there, run: topdeck search check",
+        flush=True,
+    )
+
+
+def build_search(
+    sample: int | None,
+    url: str | None = None,
+    graph_schema: str = graph.SCHEMA,
+    schema: str = search.SCHEMA,
+    make: Callable = embed.FastEmbedder,
+) -> int:
+    """Embed every passage and store it, or, with --sample, time a sample and say what the
+    whole build would take, keeping nothing."""
+    ended: list[dict | graph.AnswerLost] = []
+    try:
+        with graph.connect(url) as connection:
+            waiting = graph.not_ready(connection, graph_schema)
+            if waiting:
+                print(waiting)
+                return 1
+            embedder, model_file = _ready_embedder(make)
+            if embedder is None:
+                return 1
+            search.prepare(connection)
+            if sample is not None:
+                print("Timing a sample, which is thrown away once it is measured.", flush=True)
+                timed = search.time_sample(connection, embedder, sample, graph_schema, schema)
+                minutes = timed["scaled_seconds"] / 60
+                print(
+                    f"Timed on {timed['sample']:,} of the {timed['passages']:,} passages, "
+                    "spread evenly through them:"
+                )
+                print(
+                    f"  embedding and storing them took {timed['seconds']:.1f} s, and they take "
+                    f"{megabytes(timed['bytes'])} in the database."
+                )
+                print(
+                    f"Scaled to all {timed['passages']:,}: about {minutes:.0f} minutes, and no "
+                    f"more than about {timed['scaled_bytes'] / 1e6:,.0f} MB, as the word index "
+                    "packs closer the more it holds."
+                )
+                print("The sample is timed, and none of its passages were kept.")
+                return 0
+            total = len(search.read_passages(connection, graph_schema))
+            print(
+                f"Embedding {total:,} passages with {embed.MODEL}, the longest first; the old "
+                "search, if any, stays until the new one is whole.",
+                flush=True,
+            )
+            search.build(
+                connection,
+                embedder,
+                model_file,
+                graph_schema,
+                schema,
+                progress=_build_progress(),
+                waiting=_say_waiting,
+                too_late=_say_too_late,
+                ended=ended.append,
+            )
+    except KeyboardInterrupt:
+        if not ended:
+            print("\nStopped. The search was not built, and any search already there is unchanged.")
+            return INTERRUPTED
+        # Too late to stop it: how it ended is known, and only the goodbye was cut short.
+    except graph.DatabaseUnreachable as error:
+        print(error)
+        return 1
+    except graph.AnswerLost:
+        pass  # `ended` holds it
+    except (psycopg.Error, ValueError, embed.ModelNotReady) as error:
+        print(
+            f"The search was not built, and any search already there is unchanged: "
+            f"{first_line(error)}"
+        )
+        return 1
+    built = ended[0]
+    if isinstance(built, graph.AnswerLost):
+        print(
+            "Every passage is embedded, but the database went before it said whether the new "
+            f"search took the old one's place, so it may have: {built}. To see which search is "
+            "there, run: topdeck search check"
+        )
+        return 1
+    print(
+        f"The search is built: {built['cards']:,} card passages and {built['rulings']:,} "
+        f"ruling passages, embedded by {embed.MODEL}."
+    )
+    return 0
+
+
+def _say_search(found: dict) -> None:
+    print(
+        f"Contender B's search, its top five cards, on the {found['tuning_questions']} tuning "
+        "questions:"
+    )
+    for method, by_type in found["search"]["by_method"].items():
+        cells = by_type.values()
+        whole = sum(cell["whole_answer"] for cell in cells)
+        looked_for = sum(cell["looked_for"] for cell in cells)
+        named = sum(cell["named"] for cell in cells)
+        named_found = sum(cell["named_found"] for cell in cells)
+        keyed = sum(cell["with_key_cards"] for cell in cells)
+        every = sum(cell["every_key_found"] for cell in cells)
+        keys = sum(cell["key_cards"] for cell in cells)
+        keys_found = sum(cell["key_found"] for cell in cells)
+        ceiling = sum(cell["key_ceiling"] for cell in cells)
+        held = sum(cell["answer_in_text"] for cell in cells)
+        held_found = sum(cell["answer_in_text_found"] for cell in cells)
+        print(
+            f"  {method:8} the five hold the whole answer to {whole} of the {looked_for} "
+            "questions with a card to look for; "
+            f"the named card found in {named_found} of {named}, and in {held_found} "
+            f"of the {held} whose answer is in its text; "
+            f"{keys_found} of the {keys} cards the answers list found (at most {ceiling} fit), "
+            f"every one in {every} of {keyed} questions"
+        )
+    filters_found = found["filters"]
+    written = filters_found["templates"]["written"]
+    print(
+        f"\nThe ceiling of contender C's filters: written for {len(written)} of the "
+        f"{len(written) + len(filters_found['templates']['not_written'])} tuning templates."
+    )
+    for kind, cell in filters_found["by_type"].items():
+        if cell["written"]:
+            how = "exactly right"
+            if kind == "best_of":
+                fewest, most = cell["fewest_matches"], cell["most_matches"]
+                how = f"with the answer among the {fewest:,} to {most:,} cards that come back"
+            print(
+                f"  {kind.replace('_', ' '):10} {cell['reached']} of {cell['written']} {how} "
+                f"(of {cell['questions']} questions)"
+            )
+
+
+def check_search(
+    results: Path,
+    write: bool,
+    url: str | None = None,
+    graph_schema: str = graph.SCHEMA,
+    schema: str = search.SCHEMA,
+    make: Callable = embed.FastEmbedder,
+    golden: Path = GOLDEN_RESULTS,
+    written_path: Path = filters_module.FILTERS,
+) -> int:
+    """Work out the free numbers on the tuning questions, and check them against the record."""
+    if not golden.exists():
+        print(f"The golden questions, {golden}, aren't here. Run this from the repo's own folder.")
+        return 1
+    recorded_golden, problem = read_record(golden)
+    if problem:
+        print(problem)
+        return 1
+    questions = [q for q in recorded_golden.get("questions", []) if q.get("split") == "tuning"]
+    recorded = None
+    if not write:
+        # Said before the searches, which take minutes, and not after them.
+        recorded, problem = read_record(results)
+        if problem:
+            print(f"{problem} Record it with: topdeck search check --write")
+            return 1
+    try:
+        written = filters_module.read_written(written_path)
+    except (OSError, ValueError) as error:
+        print(f"The written filters can't be read: {first_line(error)}")
+        return 1
+    try:
+        embedder, model_file = _ready_embedder(make)
+        if embedder is None:
+            return 1
+        connection = graph.connect(url)
+        with connection:
+            search.prepare(connection)
+            waiting = search.not_ready(connection, embedder, model_file, graph_schema, schema)
+            if waiting:
+                print(waiting)
+                return 1
+            made = search.recorded(connection, schema)
+            # The filters first: they take seconds, and everything read from the graph is then
+            # read before the searches, which take minutes and read only the passages. The commit
+            # lets go of the graph, so a build of it needn't wait for them, and the search is held
+            # as it is instead, for as long as they take.
+            filtered = freenumbers.filter_reach(connection, questions, written, graph_schema)
+            connection.commit()
+            search.hold(connection, schema)
+            if search.recorded(connection, schema) != made:
+                raise ValueError("the search was built again meanwhile; run this once more")
+            started = time.perf_counter()
+            every = max(len(questions) // 4, 1)
+            print(f"Searching for {len(questions)} tuning questions, three ways each.", flush=True)
+            reach = freenumbers.search_reach(
+                connection,
+                embedder,
+                questions,
+                schema,
+                progress=lambda done, all_: (
+                    done % every == 0
+                    and print(
+                        f"  {done} of {all_}, {time.perf_counter() - started:,.0f} s", flush=True
+                    )
+                ),
+            )
+    except KeyboardInterrupt:
+        print("\nStopped. Nothing was recorded, and nothing was checked.")
+        return INTERRUPTED
+    except graph.DatabaseUnreachable as error:
+        print(error)
+        return 1
+    except (psycopg.Error, ValueError, embed.ModelNotReady) as error:
+        print(f"The free numbers could not be worked out: {first_line(error)}")
+        return 1
+    found = {
+        "snapshot": SNAPSHOT_DATE,
+        "sources_snapshot": SOURCES_SNAPSHOT_DATE,
+        "model": embed.MODEL,
+        "model_file_sha256": model_file,
+        "other_files_sha256": embed.OTHER_FILES,
+        "dimensions": embed.DIMENSIONS,
+        "question_prefix": embed.QUESTION_PREFIX,
+        "methods": list(search.METHODS),
+        "pool": search.POOL,
+        "rrf_k": search.RRF_K,
+        "top": search.TOP,
+        "passages": {
+            "cards": int(made["cards"]),
+            "rulings": int(made["rulings"]),
+            "texts_sha256": made["texts"],
+        },
+        "tuning_questions": len(questions),
+        "search": {
+            "by_method": freenumbers.summarise_search(reach),
+            "questions": reach,
+        },
+        "filters": {
+            **freenumbers.summarise_filters(filtered, questions, written),
+            "questions": filtered,
+        },
+    }
+    print()
+    _say_search(found)
+    if write:
+        results.parent.mkdir(parents=True, exist_ok=True)
+        results.write_text(json.dumps(found, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        print(f"\nRecorded in {results}.")
+        return 0
+    differences = [
+        key for key in sorted(set(found) | set(recorded)) if found.get(key) != recorded.get(key)
+    ]
+    if differences:
+        print(f"\nThese differ from {results}: {', '.join(differences)}.")
+        print("The free numbers do not match the record.")
+        return 1
+    print(f"\nEvery number matches {results}.")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
+    # What the database driver logs, as when Ctrl+C cuts it short, is for whoever looks for it.
+    # Python prints it on the screen when nobody does, and the command says what happened itself.
+    logging.getLogger("psycopg").addHandler(logging.NullHandler())
     parser = argparse.ArgumentParser(
         prog="topdeck",
         description="Questions about Magic: The Gathering cards, answered five ways.",
@@ -1625,6 +1997,33 @@ def main(argv: list[str] | None = None) -> int:
     for sub in (sheet_parser, pool_score_parser):
         sub.add_argument("--folder", type=Path, default=pools.SHEETS, help="where the sheets live")
 
+    search_parser = commands.add_parser(
+        "search",
+        help="contender B's search and C's filters: the model, the build, the free numbers",
+    )
+    search_actions = search_parser.add_subparsers(dest="action", required=True)
+    model_parser = search_actions.add_parser(
+        "model", help="say whether the embedding model is here, and download it with --yes"
+    )
+    model_parser.add_argument("--yes", action="store_true", help="agree to the download")
+    search_build_parser = search_actions.add_parser(
+        "build", help="embed the card text and the official rulings, and store them"
+    )
+    search_build_parser.add_argument(
+        "--sample",
+        type=sample_size,
+        nargs="?",
+        const=SAMPLE_SIZE,
+        metavar="N",
+        help=f"time N passages (default {SAMPLE_SIZE}) and scale up, keeping nothing",
+    )
+    search_check_parser = search_actions.add_parser(
+        "check", help="the free numbers on the tuning questions, checked against the record"
+    )
+    search_check_parser.add_argument(
+        "--write", action="store_true", help="record the result instead of checking it"
+    )
+
     for sub in (fetch_parser, count_parser, build_parser, rules_fetch_parser):
         sub.add_argument("--data", type=Path, default=DATA_DIR, help="where the card files live")
     for sub in (pool_rules_parser, sheet_parser, pool_score_parser):
@@ -1673,6 +2072,12 @@ def main(argv: list[str] | None = None) -> int:
         if arguments.check:
             return check_pool_marks(data=arguments.data)
         return score_pools(arguments.folder, show_left=arguments.left, data=arguments.data)
+    if arguments.command == "search":
+        if arguments.action == "model":
+            return search_model(arguments.yes)
+        if arguments.action == "build":
+            return build_search(arguments.sample)
+        return check_search(SEARCH_RESULTS, arguments.write)
     if arguments.command == "graph":
         if arguments.action == "build":
             return build_graph(arguments.data)
@@ -1689,7 +2094,7 @@ def draw_figures(root: Path = Path(".")) -> int:
     except ModuleNotFoundError as error:
         if error.name != "matplotlib" and not (error.name or "").startswith("matplotlib."):
             raise
-        print("Drawing needs matplotlib. Install it with: uv sync --extra figures")
+        print("Drawing needs matplotlib. Install every extra with: uv sync --locked --all-extras")
         return 1
     try:
         written = figures.draw_all(root)

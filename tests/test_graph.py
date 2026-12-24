@@ -2,6 +2,7 @@ import json
 
 import psycopg
 import pytest
+from conftest import Panicked
 
 from topdeck import graph
 from topdeck.census import load_cards
@@ -370,6 +371,53 @@ def test_a_failed_build_ends_on_one_plain_line(
         "The graph was not built, and any graph already there is unchanged: "
         "insert violates a foreign key"
     ]
+
+
+UNCHANGED = "The graph was not built, and any graph already there is unchanged: "
+MAY_HAVE = (
+    "Every card and link is loaded, but the database went before it said whether the new graph "
+    "took the old one's place, so it may have: the server went. To check the graph that is "
+    "there, run: topdeck graph count"
+)
+WITHOUT_A_WORD = MAY_HAVE.replace("the server went", "the connection went")
+
+
+@pytest.mark.parametrize(
+    ("when", "error", "last"),
+    [
+        ("the commit", psycopg.OperationalError("the server went\nand more"), MAY_HAVE),
+        # Something between this machine and the server may be what says that the server went.
+        ("the commit", psycopg.errors.ConnectionFailure("the server went"), MAY_HAVE),
+        ("the commit", psycopg.DatabaseError("the server went"), MAY_HAVE),
+        ("the commit", Panicked("the server went"), MAY_HAVE),
+        ("the commit", psycopg.OperationalError(), WITHOUT_A_WORD),
+        ("the commit", psycopg.errors.DiskFull("no room left"), UNCHANGED + "no room left"),
+        ("the swap", psycopg.OperationalError("the server went"), UNCHANGED + "the server went"),
+    ],
+)
+def test_a_commit_whose_answer_never_came_is_never_said_to_have_failed(
+    card_files, source_files, database_url, schema, monkeypatch, capsys, when, error, last
+):
+    folder, oracle, printings_file = card_files
+    leave = psycopg.Transaction.__exit__
+
+    def fails(*args):
+        raise error
+
+    def lose(whole, *failure):
+        leave(whole, *failure)  # done, whatever is said about it
+        fails()
+
+    if when == "the swap":
+        monkeypatch.setattr(graph, "_rename", fails)
+    else:
+        monkeypatch.setattr(psycopg.Transaction, "__exit__", lose)
+    assert build_graph(folder, database_url, schema, (oracle, printings_file), source_files) == 1
+    monkeypatch.undo()
+    assert capsys.readouterr().out.strip().splitlines() == [last]
+    with graph.connect(database_url) as connection:
+        there = ask(connection, "public", "SELECT to_regnamespace(%s) IS NOT NULL", schema)
+    assert there == [(when == "the commit",)]
 
 
 def test_the_count_command_matches_then_catches_a_changed_record(

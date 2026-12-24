@@ -1,11 +1,15 @@
 """Rules every test runs under: no key, no internet and no money."""
 
 import gzip
+import hashlib
+import ipaddress
 import json
 import os
+import re
 import socket
 import uuid
 from pathlib import Path
+from types import SimpleNamespace
 
 import psycopg
 import pytest
@@ -17,6 +21,14 @@ from topdeck.snapshot import BulkFile, fingerprint
 
 ROOT = Path(__file__).parent.parent
 FIXTURES = Path(__file__).parent / "fixtures"
+
+
+class Panicked(psycopg.errors.DiskFull):
+    """What the driver raises when a server panics, as a real one did with no room left for its
+    log. The code is the same as when a table has no room, and only the severity tells them
+    apart."""
+
+    diag = SimpleNamespace(severity_nonlocalized="PANIC")
 
 
 @pytest.fixture(autouse=True)
@@ -34,6 +46,16 @@ def no_network(monkeypatch):
         raise AssertionError("a test tried to reach the network")
 
     monkeypatch.setattr(socket.socket, "connect", refuse)
+
+
+@pytest.fixture(autouse=True)
+def only_what_the_address_says(request, monkeypatch):
+    """PGHOST, PGSERVICE and the like fill in what an address leaves out. The tests with a real
+    database may need them to find it, and no other test may hear them."""
+    if not request.node.get_closest_marker("db"):
+        for name in [name for name in os.environ if name.startswith("PG")]:
+            monkeypatch.delenv(name)
+        monkeypatch.setenv("PGPASSFILE", "/nowhere")
 
 
 @pytest.fixture
@@ -108,28 +130,45 @@ def without_database(reason: str):
     pytest.skip(f"{reason} The database tests did not run.")
 
 
+# A test that waits for a lock nobody lets go of, or for a transaction nobody ends, fails after
+# this long, and the tests after it still run.
+NEVER_FOR_EVER = "-c statement_timeout=20s -c idle_in_transaction_session_timeout=20s"
+
+
 @pytest.fixture(scope="session")
 def database_url() -> str:
     """The address of a local PostgreSQL to test against: TOPDECK_DATABASE_URL, or the
     same default the commands use, the database docker-compose.yml starts."""
-    url = graph.database_url()
-    host = psycopg.conninfo.conninfo_to_dict(url).get("host", "localhost")
+    return address_on_this_machine(graph.database_url())
+
+
+def address_on_this_machine(url: str) -> str:
+    """The address to test at, with its limits, once a connection there has shown that it leads
+    to a database on this machine."""
+    given = graph._read_address(url) or {}  # connect says what is wrong with any other
+    host = given.get("host") or "localhost"
     if host not in LOCAL_HOSTS and not host.startswith("/"):
         without_database(f"The database tests only run against this machine, not {host}.")
     try:
-        graph.connect(url).close()
+        with graph.connect(url) as connection:
+            there = connection.info.hostaddr  # empty for a socket, which is always this machine's
     except graph.DatabaseUnreachable as error:
         without_database(str(error))
-    return url
+    # What the address leaves out, PGHOST and the like fill in, and may lead anywhere.
+    if there and not ipaddress.ip_address(there).is_loopback:
+        without_database(f"The database tests only run against this machine, not {there}.")
+    given["options"] = f"{given.get('options', '')} {NEVER_FOR_EVER}".strip()
+    return psycopg.conninfo.make_conninfo(**given)
 
 
 @pytest.fixture
 def schema(database_url) -> str:
-    """A schema of this test's own, dropped when the test ends."""
+    """A schema of this test's own, dropped when the test ends, with the search's beside it."""
     name = f"test_{uuid.uuid4().hex[:16]}"
     yield name
+    search = name + "_search"
     with psycopg.connect(database_url, autocommit=True) as connection:
-        for doomed in (name, name + "_build"):
+        for doomed in (name, name + "_build", search, search + "_build", search + "_sample"):
             connection.execute(
                 sql.SQL("DROP SCHEMA IF EXISTS {} CASCADE").format(sql.Identifier(doomed))
             )
@@ -165,3 +204,57 @@ def repo_texts(root: Path):
             yield path, path.read_text(encoding="utf-8")
         except UnicodeDecodeError:
             continue
+
+
+class FakeEmbedder:
+    """A stand-in for the embedding model, copied from The Disease Division's tests: each word
+    lights one of 384 slots, so shared words mean close vectors. Deterministic, instant, and it
+    never downloads anything. `file` is the stand-in for the model's file."""
+
+    model = "fake-words-384"
+
+    def __init__(self, file: Path | None = None) -> None:
+        self._file = file
+
+    def _vector(self, text):
+        import numpy as np
+
+        vector = np.zeros(384, dtype=np.float32)
+        for word in re.findall(r"[a-z0-9]+", text.lower()):
+            vector[int(hashlib.md5(word.encode()).hexdigest(), 16) % 384] += 1.0
+        norm = np.linalg.norm(vector)
+        return vector / norm if norm else vector
+
+    def passages(self, texts):
+        return [self._vector(text) for text in texts]
+
+    def question(self, text):
+        return self._vector(text)
+
+    def file(self) -> Path:
+        return self._file
+
+
+@pytest.fixture
+def fake_model(tmp_path):
+    """A make() for the commands: it hands back the stand-in, whose model file is a few bytes
+    of a throwaway folder, and remembers every call."""
+    model_file = tmp_path / "fake-model.onnx"
+    model_file.write_bytes(b"a stand-in for the model's file")
+    calls = []
+
+    def make(download: bool = False):
+        calls.append(download)
+        return FakeEmbedder(model_file)
+
+    make.calls = calls
+    make.model_file = model_file
+    return make
+
+
+@pytest.fixture
+def search_schema(schema) -> str:
+    """A schema of this test's own for the search. The `schema` fixture drops it, and its
+    scratch schemas, at the end: after the graph's connection has closed, so no open
+    transaction holds a lock the drop must wait for."""
+    return f"{schema}_search"

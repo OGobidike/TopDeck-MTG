@@ -19,7 +19,8 @@ try:
 except ModuleNotFoundError:
     if database_required():
         pytest.fail(
-            "Drawing needs the figures extra, and it is required here: uv sync --extra figures",
+            "Drawing needs the figures extra, and it is required here: "
+            "uv sync --locked --all-extras",
             pytrace=False,
         )
     pytest.skip("drawing needs the figures extra", allow_module_level=True)
@@ -36,6 +37,7 @@ RECORDS = (
     "answers_2024.json",
     "art_tag_sample.json",
     "art_tag_verdicts.json",
+    "search.json",
 )
 
 
@@ -106,6 +108,116 @@ def test_a_changed_verdict_changes_the_art_tag_chart_and_nothing_else(root, reco
     for path in figures.draw_all(records_only):
         moved = pixels(path) != pixels(root / figures.OUT / path.name)
         assert moved == path.name.startswith("art-tag-check-"), path.name
+
+
+def test_a_changed_search_record_changes_its_chart_and_nothing_else(root, records_only):
+    record = records_only / "results" / "search.json"
+    changed = json.loads(record.read_text())
+    changed["search"]["by_method"]["hybrid"]["multi_step"]["whole_answer"] += 5
+    record.write_text(json.dumps(changed))
+    for path in figures.draw_all(records_only):
+        moved = pixels(path) != pixels(root / figures.OUT / path.name)
+        assert moved == path.name.startswith("search-and-filters-"), path.name
+
+
+def rename_a_type(reach):
+    for cells in (reach["search"]["by_method"]["hybrid"], reach["filters"]["by_type"]):
+        cells["riddle"] = cells.pop("count")
+
+
+@pytest.mark.parametrize(
+    "spoil, said",
+    [
+        (rename_a_type, "the types charted: "),
+        (
+            lambda reach: reach["passages"].update(cards=32494),
+            "cards searched: 32494 against 32495",
+        ),
+        (
+            lambda reach: reach["passages"].update(rulings=77164),
+            "rulings searched: 77164 against 77130",
+        ),
+        (
+            lambda reach: reach.update(snapshot="2025-01-01"),
+            "the search's card files: '2025-01-01' against ",
+        ),
+        (
+            lambda reach: reach.update(sources_snapshot="2025-01-01"),
+            "the search's rulings: '2025-01-01' against ",
+        ),
+        (
+            lambda reach: reach.update(tuning_questions=143),
+            "tuning questions by type: 144 against 143",
+        ),
+        (
+            lambda reach: reach["filters"]["by_type"]["none"].update(questions=23),
+            "the types searched: ",
+        ),
+        (
+            lambda reach: reach["search"]["by_method"]["hybrid"]["count"].update(whole_answer=1),
+            "count answers: 1 held of 0 looked for, in 24 questions",
+        ),
+        (
+            lambda reach: reach["search"]["by_method"]["hybrid"]["filter"].update(looked_for=25),
+            "filter answers: ",
+        ),
+    ],
+)
+def test_a_search_record_that_does_not_fit_the_others_is_refused(records_only, capsys, spoil, said):
+    record = records_only / "results" / "search.json"
+    reach = json.loads(record.read_text())
+    spoil(reach)
+    record.write_text(json.dumps(reach))
+    assert draw_figures(records_only) == 1
+    printed = capsys.readouterr().out.strip()
+    assert printed.startswith(f"The charts were not drawn: the records disagree: {said}")
+    assert not (records_only / figures.OUT).exists()
+
+
+@pytest.mark.parametrize(
+    "key",
+    ["snapshot", "sources_snapshot", "top", "passages", "tuning_questions", "search", "filters"],
+)
+def test_a_search_record_without_one_of_its_parts_is_refused_by_name(records_only, key):
+    record = records_only / "results" / "search.json"
+    reach = json.loads(record.read_text())
+    del reach[key]
+    record.write_text(json.dumps(reach))
+    with pytest.raises(ValueError, match=f"results/search.json has no '{key}'"):
+        figures.read_records(records_only)
+
+
+def test_the_search_charts_title_says_only_what_the_record_holds(root):
+    reach = json.loads((root / "results/search.json").read_text())
+    assert figures.search_finding(reach) == (
+        "Search's five cards hold the answer to 11 questions, every one a Lookup; "
+        "filters set by hand reach 56, none of them a Lookup"
+    )
+    reach["filters"]["by_type"]["lookup"]["reached"] = 1
+    assert figures.search_finding(reach) == (
+        "Search's five cards hold the answer to 11 questions, every one a Lookup; "
+        "filters set by hand reach 57"
+    )
+    reach["search"]["by_method"]["hybrid"]["filter"]["whole_answer"] = 2
+    assert figures.search_finding(reach) == (
+        "Search's five cards hold the answer to 13 questions; filters set by hand reach 57"
+    )
+
+
+def test_the_search_chart_says_how_many_templates_have_filters(root):
+    reach = json.loads((root / "results/search.json").read_text())
+    assert figures.search_method(reach) == (
+        "The 144 tuning questions, 24 of each type, before any model reads or answers. Search: "
+        "the whole answer is in the text of the five cards it hands on. Filters: written by hand "
+        "for the 14 of the 36 question templates they fit, and set exactly right, so this is "
+        "their ceiling."
+    )
+    reach["filters"]["templates"]["written"]["lookup-01"] = {"types": ["Elf"]}
+    assert "for the 15 of the 37 question templates" in figures.search_method(reach)
+
+
+def test_a_small_number_is_written_in_words():
+    assert [figures.number_word(value) for value in (0, 5, 9, 10)] == ["no", "five", "nine", "10"]
 
 
 @pytest.mark.parametrize(
@@ -187,7 +299,7 @@ def test_the_art_tag_title_states_where_the_share_stands_against_the_bar():
 def test_the_figures_command_ends_on_a_plain_line(records_only, capsys):
     assert draw_figures(records_only) == 0
     assert capsys.readouterr().out.strip().splitlines()[-1] == (
-        "Drew 12 images into docs/images/ from the records in results/."
+        "Drew 14 images into docs/images/ from the records in results/."
     )
 
 

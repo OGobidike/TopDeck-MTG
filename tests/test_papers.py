@@ -2,8 +2,11 @@
 
 import json
 import re
+from dataclasses import fields
 
-from topdeck import tags
+from psycopg.conninfo import conninfo_to_dict
+
+from topdeck import cli, embed, filters, freenumbers, graph, search, tags
 from topdeck.cli import score_tags
 from topdeck.graph import COMMUNITY_LINK_TABLES, GIVEN_LINK_TABLES, LINK_TABLES
 from topdeck.pages import ANSWERS_PAGE, artist_headline, render_answers
@@ -21,6 +24,17 @@ def test_the_test_count_in_the_readme_is_current(root):
     )
     quoted = re.findall(r"\*\*(\d+) tests\*\*", (root / "README.md").read_text())
     assert quoted == [str(written)], f"README says {quoted}, tests/ holds {written}"
+
+
+def test_the_tests_ci_skips_are_the_ones_the_readme_counts(root):
+    tests = "\n".join(path.read_text() for path in (root / "tests").glob("test_*.py"))
+    fastembed = len(re.findall(r'^ +pytest\.importorskip\("fastembed"', tests, flags=re.MULTILINE))
+    rules = len(re.findall(r"^@real$", tests, flags=re.MULTILINE))
+    assert (
+        f"all but {NUMBER_WORDS[fastembed + rules]}: {NUMBER_WORDS[fastembed]} loads FastEmbed "
+        f"itself and needs the `search` extra, and {NUMBER_WORDS[rules]} read the pinned rules, "
+        "and CI fetches neither" in (root / "README.md").read_text()
+    )
 
 
 def test_the_readme_and_the_blueprint_name_the_same_phases(root):
@@ -251,7 +265,7 @@ def test_the_art_tag_draw_is_whole(root):
     assert len({(row["illustration_id"], row["tag_id"]) for row in rows}) == len(rows)
 
 
-NUMBER_WORDS = {2: "two", 3: "three", 4: "four", 5: "five", 6: "six"}
+NUMBER_WORDS = {1: "one", 2: "two", 3: "three", 4: "four", 5: "five", 6: "six"}
 
 
 def test_the_pinned_files_in_the_readme_are_the_pinned_ones(root):
@@ -414,10 +428,10 @@ def test_the_art_tag_score_in_the_papers_is_the_recorded_one(root):
         f"Done: both reproduce, and the art tags score {share} right, short of the {bar} bar |",
         f"I checked a fixed sample of 50 art tags by eye: {share} are right (95% interval "
         f"{interval}), short of my {bar} bar",
-        "(the first six landed in Phase 1)",
+        "(the first six landed in Phase 1, the seventh in Phase 3)",
     ):
         assert claim in blueprint, f"the blueprint is missing: {claim}"
-    assert len(list((root / "docs/images").glob("*-light.png"))) == 6
+    assert len(list((root / "docs/images").glob("*-light.png"))) == 7
 
 
 # The drawn labels whose tag names a place: a plane, a city, a region or a country, and
@@ -847,6 +861,18 @@ def test_the_papers_give_the_recorded_cross_check(root):
     assert "uv run topdeck golden --cross-check" in readme
 
 
+def test_the_readme_gives_the_searchs_commands_in_the_order_they_are_run(root):
+    commands = (
+        "uv sync --locked --all-extras\n"
+        "uv run topdeck search model\n"
+        "uv run topdeck search model --yes\n"
+        "uv run topdeck search build --sample\n"
+        "uv run topdeck search build\n"
+        "uv run topdeck search check\n"
+    )
+    assert f"```bash\n{commands}```" in (root / "README.md").read_text(encoding="utf-8")
+
+
 def test_the_papers_say_the_split_is_exactly_half_of_each_type(root):
     from topdeck import golden
 
@@ -1164,3 +1190,229 @@ def test_the_keys_in_the_papers_are_the_recorded_marks(root):
     ):
         assert claim in blueprint, f"the blueprint is missing: {claim}"
     assert len(none) == 4, "the papers say four pooled questions answer none"
+
+
+def search_record(root):
+    return json.loads((root / "results/search.json").read_text())
+
+
+def tuning_questions(root):
+    golden = json.loads((root / "results/golden.json").read_text())
+    return [q for q in golden["questions"] if q["split"] == "tuning"]
+
+
+def test_the_recorded_search_adds_up_and_was_made_with_these_settings(root):
+    """The free numbers' record holds the tuning questions and no other, its totals are its own
+    rows counted again, and its settings and written filters are the ones in the repo now."""
+    record, questions = search_record(root), tuning_questions(root)
+    ids = [q["id"] for q in questions]
+    assert len(ids) == record["tuning_questions"] == 144
+    rows = record["search"]["questions"]
+    assert [row["id"] for row in rows] == ids
+    assert record["search"]["by_method"] == freenumbers.summarise_search(rows)
+    written = filters.read_written(root / filters.FILTERS)
+    reached = record["filters"]["questions"]
+    has_filters = [q["id"] for q in questions if written[q["template"]].reason is None]
+    assert [row["id"] for row in reached] == has_filters
+    counted = freenumbers.summarise_filters(reached, questions, written)
+    assert {key: record["filters"][key] for key in counted} == counted
+    for row, question in zip(rows, questions, strict=True):
+        assert row["key_cards"] == len(freenumbers.key_cards(question["answer"])), row["id"]
+        assert ("answer_in_text" in row) == ("card" in question["filling"]), row["id"]
+    assert record["model"] == embed.MODEL and record["dimensions"] == embed.DIMENSIONS
+    assert record["question_prefix"] == embed.QUESTION_PREFIX
+    assert record["methods"] == list(search.METHODS)
+    assert (record["pool"], record["rrf_k"], record["top"]) == (
+        search.POOL,
+        search.RRF_K,
+        search.TOP,
+    )
+
+
+def total(cells, key):
+    return sum(cell[key] for cell in cells.values())
+
+
+def test_the_search_numbers_in_the_papers_are_the_recorded_ones(root):
+    readme = (root / "README.md").read_text()
+    blueprint = (root / "docs/BLUEPRINT.md").read_text()
+    record = search_record(root)
+    passages = record["passages"]
+    cards, rulings = passages["cards"], passages["rulings"]
+    by_method = record["search"]["by_method"]
+    names = {"meaning": "By meaning", "keyword": "By keywords", "hybrid": "Both, as B searches"}
+    model = embed.MODEL.split("/")[1]
+    assert f"By meaning, [{model}](" in readme
+    assert f"| Search by meaning | FastEmbed with {model}, on the processor |" in blueprint
+    head = (
+        "| Way of searching | The card a question names | The cards an answer lists "
+        "| The whole answer |\n| --- | --- | --- | --- |\n"
+    )
+    assert readme.count(head) == 1
+    rows = readme.split(head)[1].split("\n\n")[0].splitlines()
+    assert rows == [
+        f"| {names[method]} | {total(cells, 'named_found')} of {total(cells, 'named')} "
+        f"| {total(cells, 'key_found')} of {total(cells, 'key_cards')} "
+        f"| {total(cells, 'whole_answer')} of {total(cells, 'looked_for')} |"
+        for method, cells in by_method.items()
+    ]
+    both, by_filters = by_method["hybrid"], record["filters"]["by_type"]
+    held, looked_for = total(both, "whole_answer"), total(both, "looked_for")
+    reached, asked = total(by_filters, "reached"), record["tuning_questions"]
+    written = len(record["filters"]["templates"]["written"])
+    templates = written + len(record["filters"]["templates"]["not_written"])
+    for paper in (readme, blueprint):
+        # Every mention, not only one: the same number stands in more than one place.
+        for claim, numbers in (
+            (r"([\d,]+) passages[ .,]", (cards + rulings,)),
+            (r"[Oo]ne for each of the ([\d,]+) cards", (cards,)),
+            (r"[Oo]ne for each of the ([\d,]+) official rulings", (rulings,)),
+            (r"the whole answer to (\d+) of the (\d+)", (held, looked_for)),
+            (r"reach (\d+) of all (\d+)", (reached, asked)),
+            (r"for (\d+) of the (\d+) tuning templates", (written, templates)),
+            (r"[Tt]he first (\d+) of each list", (record["pool"],)),
+            (r"(?<!of the )\b(\d+) tuning questions", (asked,)),
+        ):
+            said = set(re.findall(claim, paper))
+            said -= {f"{cli.SAMPLE_SIZE:,}"}  # the sample's own size, held below
+            wanted = tuple(f"{number:,}" for number in numbers)
+            assert said == {wanted if len(wanted) > 1 else wanted[0]}, claim
+        top = re.findall(
+            r"(?:[Ss]earch's |the best |hands on its |[Tt]he (?=\w+ cards of the search)"
+            r"|\*\*(?=\w+ cards are too few))(\w+) cards\b",
+            paper,
+        )
+        top += re.findall(r"must be among the (\w+)\.", paper)
+        top += re.findall(r"\bThe (\w+) is (?:from \[the blueprint\]|this plan's)", paper)
+        assert {word.lower() for word in top} == {NUMBER_WORDS[record["top"]]}
+        assert set(re.findall(r"\bbge-\w+-en-v[\d.]*\d", paper)) == {model}
+    # Costs measured by hand: the two papers must at least quote the same ones.
+    for cost in (
+        r"(\d+) MB in the database",
+        r"(\d+) MB installed",
+        r"(\d+) MB (?:more )?to download",
+        r"(\d+ to \d+ minutes in \w+ runs) on a",
+        r"(\d+) processor cores",
+    ):
+        assert len(set(re.findall(cost, readme))) == 1, cost
+        assert set(re.findall(cost, readme)) == set(re.findall(cost, blueprint)), cost
+    assert f"constant of {record['rrf_k']}" in blueprint
+    assert f"into {record['dimensions']} numbers" in readme
+    assert f"a reason for each of the other {templates - written}" in readme
+    assert f"embeds {cli.SAMPLE_SIZE:,} passages" in readme
+    assert f"The model, the {record['pool']} and the way the lists are joined" in readme
+    assert f"questions through the search {NUMBER_WORDS[len(record['methods'])]} ways" in readme
+    assert f"all {asked} questions are tuning questions" in readme
+    assert f"the model is another {embed.DOWNLOAD_MB} MB" in readme
+    assert f"a model of {embed.DOWNLOAD_MB} MB" in blueprint
+    # The chart's own words, for a reader who can't see it.
+    said = re.search(r'alt="(Search\'s five cards[^"]*)"', readme)[1]
+    assert said == (
+        f"Search's five cards hold the answer to {held} questions, every one a Lookup; filters "
+        f"set by hand reach {reached}, none of them a Lookup. Neither reaches a Multi-step "
+        "question."
+    )
+    assert f"the other {asked - looked_for} questions" in readme
+    assert (
+        f"At most {total(both, 'key_ceiling')} of the {total(both, 'key_cards')} cards the answers "
+        f"list could fit, and {total(both, 'key_found')} were found" in readme
+    )
+    # "All 11 are Lookups", and "neither reaches a Multi-step question".
+    assert f"All {held} are Lookups" in readme and both["lookup"]["whole_answer"] == held
+    # "as many whole answers as both together, and finds one more card in each of the other two".
+    meaning = by_method["meaning"]
+    assert (
+        "Meaning alone holds as many whole answers as both together, and finds one more card in "
+        "each of the other two columns." in readme
+    )
+    more = {"named_found": 1, "key_found": 1, "whole_answer": 0}
+    assert {part: total(meaning, part) - total(both, part) for part in more} == more
+    # "Brings one named card that meaning misses, and loses two that it finds".
+    assert "The keywords add no whole answer here." in readme
+    assert "brings one named card that meaning misses, and loses two that it finds" in readme
+    named = [row for row in record["search"]["questions"] if "named_at" in row["hybrid"]]
+    assert len(named) == total(both, "named")
+    found = [
+        tuple(row[method]["named_at"] is not None for method in ("meaning", "hybrid"))
+        for row in named
+    ]
+    assert (found.count((False, True)), found.count((True, False))) == (1, 2)
+    held_text = total(both, "answer_in_text")
+    assert f"of the {total(both, 'named')} questions that name a card, {held_text} " in readme
+    best = by_filters["best_of"]
+    assert f"among the {best['fewest_matches']} to {best['most_matches']} cards" in readme
+    # "The three Best of templates that rank by a count of printings or rulings".
+    counted = [
+        reason
+        for template, reason in record["filters"]["templates"]["not_written"].items()
+        if template.startswith("best_of-")
+    ]
+    assert f"The {NUMBER_WORDS[len(counted)]} Best of templates that rank by a count" in readme
+    assert all(
+        re.match(r"It ranks by a count of (printings|official rulings),", reason)
+        for reason in counted
+    )
+    # "Every question whose template has filters is reached", and no Lookup or Multi-step one.
+    assert reached == total(by_filters, "written")
+    assert all(by_filters[kind]["written"] == 0 for kind in ("lookup", "multi_step"))
+    assert "stay in `results/`, and the charts are drawn from those alone" in readme
+    # "Nor does either reach the 12 Lookups that ask for a ban, a first-printed date or an artist".
+    golden = json.loads((root / "results/golden.json").read_text(encoding="utf-8"))["questions"]
+    asked_of = {q["id"]: q["text"] for q in golden if q["split"] == "tuning"}
+    unreached = [
+        asked_of[row["id"]]
+        for row in record["search"]["questions"]
+        if row["type"] == "lookup" and not row["answer_in_text"]
+    ]
+    assert (
+        f"Nor does either reach the {len(unreached)} Lookups that ask for a ban, a first-printed "
+        "date or an artist" in readme
+    )
+    for asks in ("banned?", "first printed?", "Who illustrated the first printing"):
+        assert sum(asks in text for text in unreached) == len(unreached) // 3
+    # "Plain filters already reach 56 of the 96", and what "the other 40" ask about.
+    plain = {kind: by_filters[kind] for kind in ("filter", "count", "best_of", "none")}
+    assert total(plain, "reached") == reached
+    of_these = total(plain, "questions")
+    assert (
+        f"On Filter, Count, Best of and None, plain filters already reach {reached} of the "
+        f"{of_these}, and the graph has to do at least as well there. The other "
+        f"{of_these - reached} ask about a printing, a set, an artist or a ruling, and the "
+        "filters take only facts about the card itself, such as its colours, its types and where "
+        "it is banned."
+    ) in readme
+    why = [
+        reason
+        for template, reason in record["filters"]["templates"]["not_written"].items()
+        if template.rsplit("-", 1)[0] in plain
+    ]
+    assert len(why) == (of_these - reached) // 4  # each template asks four questions
+    assert all(re.search(r"printing|\bset\b|artist|ruling", reason) for reason in why)
+    assert record["model_file_sha256"] in blueprint
+
+
+def test_the_papers_say_where_the_database_listens(root):
+    port = conninfo_to_dict(graph.DEFAULT_DATABASE_URL)["port"]
+    readme = (root / "README.md").read_text(encoding="utf-8")
+    assert f"it listens on this machine only, on port {port}, and" in readme
+    assert f'- "127.0.0.1:{port}:5432"' in (root / "docker-compose.yml").read_text(encoding="utf-8")
+
+
+def test_the_blueprint_lists_every_field_the_filters_take(root):
+    said = {
+        "colours": "colours",
+        "colour_identity": "colour identity",
+        "types": "types",
+        "supertypes": "supertypes",
+        "subtypes": "subtypes",
+        "keywords": "keywords",
+        "mana_value": "mana value",
+        "power": "power",
+        "toughness": "toughness",
+        "formats": "its status in a format",
+        "one_face": "whether it has one face",
+    }
+    assert set(said) == {field.name for field in fields(filters.Filters)}
+    blueprint = (root / "docs/BLUEPRINT.md").read_text(encoding="utf-8")
+    listed = re.search(r"takes these given fields on the card itself: (.*?)\. ", blueprint)
+    assert sorted(re.split(r", and |, | and ", listed[1])) == sorted(said.values())

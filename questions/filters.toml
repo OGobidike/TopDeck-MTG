@@ -1,0 +1,204 @@
+# Contender C's filters for the tuning templates, written by hand from each template's words.
+#
+# They measure the filters' ceiling: what plain filters return when they are set exactly right,
+# before any model sets them. Contender C has B's search as well, so this is not its ceiling. A
+# template whose answer plain filters can't reach gets the reason instead. Only tuning templates
+# are here; a held-back template is never written out, and a test checks both that and that
+# every tuning template is here exactly once.
+#
+# "{slot}" is filled from each question's filling. A comparison is [operator, number].
+# The fields are filters.Filters': colours, colour_identity, types, supertypes, subtypes,
+# keywords, mana_value, power, toughness, formats ([[format, status], ...]) and one_face.
+
+[[filter]]
+template = "filter-01"
+colours = ["{colour}"]
+types = ["Creature"]
+keywords = ["{keyword}"]
+mana_value = ["=", "{mana_value}"]
+one_face = true
+
+[[filter]]
+template = "filter-03"
+colours = ["{colour}"]
+types = ["Creature"]
+supertypes = ["Legendary"]
+keywords = ["{keyword}"]
+mana_value = ["=", "{mana_value}"]
+one_face = true
+
+[[filter]]
+template = "filter-04"
+colours = ["{colour}"]
+types = ["{card_type}"]
+formats = [["{format}", "banned"]]
+
+[[filter]]
+template = "filter-09"
+colours = ["{colour}"]
+types = ["Creature"]
+keywords = ["{keyword}"]
+power = [">=", "{power}"]
+one_face = true
+
+[[filter]]
+template = "none-01"
+colours = ["{colour}"]
+types = ["Creature"]
+keywords = ["{keyword}"]
+mana_value = ["=", "{mana_value}"]
+one_face = true
+
+[[filter]]
+template = "none-03"
+colours = ["{colour}"]
+types = ["Creature"]
+supertypes = ["Legendary"]
+keywords = ["{keyword}"]
+mana_value = ["=", "{mana_value}"]
+one_face = true
+
+[[filter]]
+template = "none-04"
+colours = ["{colour}"]
+types = ["{card_type}"]
+formats = [["{format}", "banned"]]
+
+[[filter]]
+template = "none-09"
+colours = ["{colour}"]
+types = ["Creature"]
+keywords = ["{keyword}"]
+power = [">=", "{power}"]
+one_face = true
+
+[[filter]]
+template = "count-05"
+colours = ["{colour}"]
+formats = [["{format}", "banned"]]
+
+[[filter]]
+template = "count-08"
+colours = ["{colour}"]
+types = ["{card_type}"]
+supertypes = ["Legendary"]
+
+[[filter]]
+template = "count-11"
+colours = ["{colour}"]
+types = ["Creature"]
+power = [">=", "{power}"]
+mana_value = ["<=", "{mana_value}"]
+
+# Best-of: the filters return every match, and the answer is the best of them. Sorting is
+# left to whoever reads the matches, so these measure only whether the answer is among them. That
+# is fair only where what ranks the cards is on the cards, as power and mana value are.
+
+[[filter]]
+template = "best_of-01"
+colours = ["{colour}"]
+types = ["Creature"]
+keywords = ["{keyword}"]
+mana_value = ["<=", "{mana_value}"]
+one_face = true
+
+[[filter]]
+template = "best_of-09"
+types = ["Creature"]
+keywords = ["{keyword}"]
+mana_value = ["=", "{mana_value}"]
+one_face = true
+
+[[filter]]
+template = "best_of-11"
+colours = ["{colour}"]
+types = ["{card_type}"]
+formats = [["{format}", "banned"]]
+
+[[cannot]]
+template = "lookup-01"
+reason = "It asks about one named card, and the form takes no name. Search can find the card, and its text holds the answer."
+
+[[cannot]]
+template = "lookup-02"
+reason = "It asks about one named card, and the form takes no name. Search can find the card, and its text holds the answer."
+
+[[cannot]]
+template = "lookup-09"
+reason = "It asks about one named card, and the form takes no name. Search can find the card, and its text holds the answer."
+
+[[cannot]]
+template = "lookup-10"
+reason = "It asks about one named card, and the form takes no name. Search can find the card, but no card's text says where it is banned."
+
+[[cannot]]
+template = "lookup-11"
+reason = "It asks about one named card, and the form takes no name. Search can find the card, but no card's text says when it was first printed."
+
+[[cannot]]
+template = "lookup-12"
+reason = "It asks about one named card, and the form takes no name. Search can find the card, but no card's text names its artist."
+
+[[cannot]]
+template = "filter-07"
+reason = "First printed in a set walks from the card to its printings."
+
+[[cannot]]
+template = "filter-11"
+reason = "An artist and a set walk from the card to its printings."
+
+[[cannot]]
+template = "none-07"
+reason = "First printed in a set walks from the card to its printings."
+
+[[cannot]]
+template = "none-11"
+reason = "An artist and a set walk from the card to its printings."
+
+[[cannot]]
+template = "count-09"
+reason = "Having an official ruling walks from the card to its rulings."
+
+[[cannot]]
+template = "count-10"
+reason = "First printed in a set walks from the card to its printings."
+
+[[cannot]]
+template = "count-12"
+reason = "A printing in a set walks from the card to its printings."
+
+[[cannot]]
+template = "best_of-04"
+reason = "It ranks by a count of printings, and a set and a printing are not on the card."
+
+[[cannot]]
+template = "best_of-05"
+reason = "It ranks by a count of official rulings, which is not on the card, so nobody could pick the best from the matches."
+
+[[cannot]]
+template = "best_of-10"
+reason = "It ranks by a count of printings, which is not on the card, so nobody could pick the best from the matches."
+
+[[cannot]]
+template = "multi_step-02"
+reason = "It walks from a named card to its printings."
+
+[[cannot]]
+template = "multi_step-03"
+reason = "It walks from a named card to its printings' artists."
+
+[[cannot]]
+template = "multi_step-04"
+reason = "It walks from a named card to its first set, then to that set's cards."
+
+[[cannot]]
+template = "multi_step-05"
+reason = "It walks from an artist to the printings they illustrated."
+
+[[cannot]]
+template = "multi_step-09"
+reason = "It walks from a named card to its printings' years."
+
+[[cannot]]
+template = "multi_step-11"
+reason = "It walks from a named card to its artists, then to their other cards."

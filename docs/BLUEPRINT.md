@@ -84,7 +84,7 @@ Their text stays in `data/` beside the card files and never enters the repo: the
 
 **The pin, and its limit.** The download command records each file's SHA-256 fingerprint and refuses any file that doesn't match. Scryfall rebuilds the bulk files every 12 to 24 hours and each file's address changes daily, so I assume a stranger can't download my exact file. The repo therefore keeps the count drawn from my snapshot and one fingerprint over the ids of every card kept.
 
-**For tests,** the repo holds a small set of cards I invented, written in the shape of Scryfall's entries. The test suite runs in under a second with no download, and no real card text sits in the tests.
+**For tests,** the repo holds a small set of cards I invented, written in the shape of Scryfall's entries. The test suite needs no download, and no real card text sits in the tests.
 
 I first wrote this section from search results and memory, then checked it against Scryfall's and Wizards' own pages on 2026-11-21. The notice in the README matches the policy word for word.
 
@@ -220,6 +220,10 @@ Six choices pin the words, made before any system runs:
 
 **The pools are marked** (2026-12-15, the second part of T5). Claude marked all 765 rows, at my request, in two blind passes and a final look, and I haven't checked its marks. Ten Claude runs marked the sheets, two on each of five groups, each given the sheets, the pinned rules file and a written brief, with notes on how to read some of the rules and, for question 53, which rarities each card was printed at. Neither pass saw the other's marks. The passes agreed on 762 rows. Claude's final look settled the 3 they split on and the 2 both left as ?, and overruled both on 2 rows of question 6, which changes its key: Sphere of Annihilation and Forced March remove creatures of mana value up to X, and with X as 0 that is only mana value 0. Marked right, Sphere of Annihilation alone, at mana value 1, would be the key. Both passes had the same brief and notes, so their agreement shows the marks are consistent, not that two judges checked each other; [`docs/POOL-MARKING.md`](POOL-MARKING.md) keeps the brief and the notes word for word, and the rows the final look changed. `topdeck pools score` recorded the marks in [`results/pool_marks.json`](../results/pool_marks.json): 219 right and 546 wrong, and each of the 18 pooled questions keyed, 17, 46, 53 and 80 as none. Claude writes the queries and answers scored here, so the model that wrote the pooled keys is the model they score, and every score on them will say whose marks it rests on.
 
+**The search is built** (2026-12-22, the third part of T5), and so are contender C's filters; no model has answered yet. The search holds 109,625 passages, one for each of the 32,495 cards and one for each of the 77,130 official rulings, in a schema of its own beside the graph. It searches by meaning, with bge-small-en-v1.5 and exact cosine distance, and by keywords, any of the question's words; it joins the first 50 of each list by reciprocal rank fusion with a constant of 60, and hands on the best five cards. The five is this plan's. The other settings are The Disease Division's, copied before any search ran here. None was tuned here. One bug in the copy is fixed: its keyword search cut each word to its stem twice. The model's weights are pinned by their SHA-256, `51f1bd0addd6e859e42c2c8021a5e5461385bb676a649f4b269aa445449f2431`, and so is each small file read beside them: any other file is refused before it embeds anything. A search is refused too, once the cards' text or the official rulings have changed in the graph since it was built.
+
+**What each hands over is measured first, for free,** on the 144 tuning questions. The five cards of the search hold the whole answer to 11 of the 96 that have a card to look for: every card a list names, or the named card and its fact. Contender C's form takes these given fields on the card itself: colours and colour identity, types, supertypes, subtypes and keywords, mana value, power and toughness, its status in a format, and whether it has one face. Its name, mana cost and rules text are the words, and those are the search's to read. The form sorts nothing and walks nowhere, so a Best of question counts as reached only where what ranks the cards is on the cards. Filters written by hand for 14 of the 36 tuning templates reach 56 of all 144, and that is the filters' ceiling, not a score. [`results/search.json`](../results/search.json) keeps each question's result, and `topdeck search check` works them all out again.
+
 **Every word is pinned.** Each template states what its words mean: "red" means red is among the card's colours, and "legal" means legal, not banned or restricted. Words many templates share, such as what a printing is, how a split card counts and the date every fact is as of, are written once, and the record writes out every template's words in full.
 
 **"None" has a twin.** A broken query also returns nothing, and would be marked right by luck. So every None question is paired with its Filter original, and "none" only scores when the twin is right too. Each None template names the blank it changes. The new value must leave no card, while every other blank could still bring one back with the new value held, so the emptiness comes from the blanks together and not from one value no card could have. The twin's own values for that blank are tried first. Only where none of them works does the new value come from a wider range, such as any mana value up to 16 or any power up to 20. A Filter question is kept only if its None twin can be made from it, so the Filter questions lean to values one step from empty.
@@ -262,7 +266,7 @@ The graph route is the one under test; the other four exist to show what it adds
 | --- | --- | --- |
 | A. Closed book | The model alone, from memory | Newer cards, counts, anything exact |
 | B. Search | Finds the closest cards by meaning and by keywords, then answers from those | Counts, filters and multi-step questions, where the answer needs every match |
-| C. Search with filters | The model also sets filters on the given fields (colour, type, cost), and every match comes back | Sorting, and any question that walks from one kind of thing to another |
+| C. Search with filters | The model also sets filters on the given fields on the card itself, such as its colour, type, mana value, power and keywords, and every match comes back | Sorting, and any question that walks from one kind of thing to another |
 | D. Graph | The model reads the graph's layout, writes a query, and words the rows that come back | Questions about meaning, and any question it turns into the wrong query |
 | E. Router | Reads the question, plans the steps, and picks a route for each | The plan itself: one wrong step spoils the answer |
 
@@ -326,7 +330,7 @@ TopDeck adds no new infrastructure: it runs on the stack Morning Manna and The D
 | --- | --- |
 | Language and tooling | Python 3.12, uv with a lock file, ruff, pytest, GitHub Actions |
 | Store | PostgreSQL with pgvector (its add-on for search by meaning), in Docker |
-| Search by meaning | FastEmbed, on the processor |
+| Search by meaning | FastEmbed with bge-small-en-v1.5, on the processor |
 | Query checking | A SQL parser library, chosen in Phase 4 |
 | Query writing and answers | Claude, through its API |
 | Serving | FastAPI, in Docker |
@@ -335,12 +339,12 @@ TopDeck adds no new infrastructure: it runs on the stack Morning Manna and The D
 
 **Every run leaves a record.** The results file names the model version, its settings and a fingerprint of each prompt. Every model output and every per-question score is committed, so anyone can rebuild the grid offline and for free.
 
-**Four costs are unknown until measured, and each has a guard:**
+**Four costs were unknown when this plan was written, and each has a guard.** Two are measured now:
 
 - **Answering.** Phase 3 measures the cost per answer on 20 questions before any full run. The run script carries a hard spending cap and stops when it is reached.
 - **Extraction.** Reading tens of thousands of rules texts with a model is likely the largest bill. It is priced on 500 cards first, and I decide then how much of the pass to run.
-- **Disk.** The card files, the database and the embedding model each get their installed size quoted before anything downloads.
-- **Time to embed every card.** Measured on 1,000 cards first, then scaled.
+- **Disk.** The card files, the database and the embedding model each get their installed size quoted before anything downloads. For the search, on top of the charts' packages: 40 MB more to download, 113 MB installed, a model of 67 MB, and about 265 MB in the database.
+- **Time to embed every card.** Measured on 1,000 passages first, then scaled. The whole build took 20 to 27 minutes in three runs on a machine with 4 processor cores.
 
 ## Phases and tasks
 
@@ -351,12 +355,12 @@ Nine phases, twelve tasks, and each phase ends on a proof that one command can r
 | 0. Ground | This blueprint in the repo, tooling, CI, the 2024 notebook moved aside unchanged, the data policies read, and my 108 chosen questions | CI green on an empty package | T0 |
 | 1. The cards | The rule for what counts as a card, the pinned download, the parser, the cards in Postgres, every given link, the rulings and the community tags, the 2024 questions answered, and my check of 50 art tags | Card and link counts reproduce from one command, and so does the score of my 50 art-tag verdicts. Done: both reproduce, and the art tags score 76.2% right, short of the 90% bar | T1, T2, T3 |
 | 2. The questions | Templates with their proving queries, paraphrases, the out-of-scope set, the split | Every true answer is rebuilt by its query, and a test checks it. Done: the 288 template questions, 80 paraphrases, 20 out of scope and how each of the 108 is scored, each rebuilt or checked by one command; the marks on the pools came in phase 3, and my labels and the 40 meaning questions come later | T4 |
-| 3. Search | The marks on the pools, then contenders A, B and C, searching the card text and the official rulings | Every pooled question's key, from the marks; the grid's first three rows, with intervals. Begun: the pools are marked, 765 items on 17 sheets, by Claude at my request, and each of the 18 pooled questions has its key | T5 |
+| 3. Search | The marks on the pools, then contenders A, B and C, searching the card text and the official rulings | Every pooled question's key, from the marks; the grid's first three rows, with intervals. Begun: the pools are marked, 765 items on 17 sheets, by Claude at my request, and each of the 18 pooled questions has its key; search and filters are built, and no model has answered yet | T5 |
 | 4. The graph route | Contender D with its fence | The grid's fourth row; the fence's attack tests pass | T6, T7 |
 | 5. Extraction | The twelve effects and their rules, my labels, the patterns, the model pass, the new links | Each effect's score against held-back labels; the grid re-scored | T8 |
 | 6. The router | Contender E with its stored plans, and the memory tests | The held-back questions opened once; the final grid | T9 |
 | 7. Serving | The API, the Docker image, a small page to ask questions | The image builds from clean and answers the README's example | T10 |
-| 8. The telling | The README, charts for light and dark screens (the first six landed in Phase 1), the failure list, the project page | Every number rebuilds from the stored outputs; a fresh run lands inside the intervals | T11 |
+| 8. The telling | The README, charts for light and dark screens (the first six landed in Phase 1, the seventh in Phase 3), the failure list, the project page | Every number rebuilds from the stored outputs; a fresh run lands inside the intervals | T11 |
 
 **Stretch goals, each taken only if the phase before it lands clean:**
 

@@ -116,6 +116,7 @@ NAMES = (
     "what-topdeck-knows",
     "coverage",
     "art-tag-check",
+    "search-and-filters",
     "lift-by-subtype",
     "artists-basic-lands",
     "subtypes-by-colour",
@@ -148,6 +149,14 @@ def pct(share: float, places: int = 1) -> str:
     if share in (0.0, 1.0):
         return f"{share:.0%}"
     return f"{share * 100:.{places}f}%"
+
+
+NUMBER_WORDS = ("no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine")
+
+
+def number_word(value: int) -> str:
+    """5 -> 'five'; ten and over stay in digits."""
+    return NUMBER_WORDS[value] if 0 <= value < len(NUMBER_WORDS) else n(value)
 
 
 def long_date(iso: str) -> str:
@@ -500,6 +509,15 @@ NEEDED = {
     "answers_2024": ("snapshot", "elves_and_goblins", "artists", "subtypes_in_colours"),
     "art_tag_sample": ("snapshot", "seed", "quotas", "labels_in_the_graph", "sample"),
     "art_tag_verdicts": ("seed", "verdicts"),
+    "search": (
+        "snapshot",
+        "sources_snapshot",
+        "top",
+        "passages",
+        "tuning_questions",
+        "search",
+        "filters",
+    ),
 }
 
 
@@ -593,7 +611,37 @@ def cross_check(records: dict) -> list[str]:
             problems.append(f"art-tag verdicts: {found['marked']} of {found['drawn']} marked")
         elif found["overall"] is None:
             problems.append(f"art-tag verdicts: none of the {found['drawn']} could be judged")
+    reach = records["search"]
+    same("the search's card files", reach["snapshot"], cards["snapshot"])
+    same("the search's rulings", reach["sources_snapshot"], graph["sources_snapshot"])
+    same("cards searched", reach["passages"]["cards"], tables["cards"])
+    same("rulings searched", reach["passages"]["rulings"], graph["methods"]["rulings"]["given"])
+    by_search = reach["search"]["by_method"][SEARCHED_BY]
+    by_filters = reach["filters"]["by_type"]
+    kinds = {kind: cell["questions"] for kind, cell in by_filters.items()}
+    same("the types searched", {k: c["questions"] for k, c in by_search.items()}, kinds)
+    same("the types charted", sorted(QUESTION_TYPES), sorted(kinds))
+    same("tuning questions by type", sum(kinds.values()), reach["tuning_questions"])
+    for kind, cell in by_search.items():
+        if cell["whole_answer"] > cell["looked_for"] or cell["looked_for"] > cell["questions"]:
+            problems.append(
+                f"{kind} answers: {cell['whole_answer']} held of {cell['looked_for']} looked for, "
+                f"in {cell['questions']} questions"
+            )
     return problems
+
+
+# The six question types, in the README's order, and what an answer of each needs.
+QUESTION_TYPES = {
+    "lookup": ("Lookup", "one card's own facts"),
+    "filter": ("Filter", "every card that fits"),
+    "count": ("Count", "how many cards fit"),
+    "best_of": ("Best of", "the top of a list"),
+    "multi_step": ("Multi-step", "a walk from fact to fact"),
+    "none": ("None", "when no card fits"),
+}
+# Contender B searches by meaning and by keywords at once; the other two ways are its parts.
+SEARCHED_BY = "hybrid"
 
 
 # --------------------------------------------------------------------------- A. the hero
@@ -1744,12 +1792,140 @@ def art_tag_check(records: dict) -> Callable[[dict], Canvas]:
     return draw
 
 
+# --------------------------------------------------------------------------- G. search and filters
+
+
+def search_finding(reach: dict) -> str:
+    """The chart's title: how many answers each holds, and which types they are."""
+    by_search = reach["search"]["by_method"][SEARCHED_BY]
+    by_filters = reach["filters"]["by_type"]
+    held = {kind: cell["whole_answer"] for kind, cell in by_search.items() if cell["whole_answer"]}
+    reached = sum(cell["reached"] for cell in by_filters.values())
+    said = f"Search's {number_word(reach['top'])} cards hold the answer to {sum(held.values())}"
+    filters_said = f"filters set by hand reach {reached}"
+    if list(held) == ["lookup"]:
+        said += " questions, every one a Lookup"
+        if by_filters["lookup"]["reached"] == 0:
+            filters_said += ", none of them a Lookup"
+    else:
+        said += " questions"
+    return f"{said}; {filters_said}"
+
+
+def search_method(reach: dict) -> str:
+    """The line under the chart's title: what was asked, and how each side was measured."""
+    templates = reach["filters"]["templates"]
+    written = len(templates["written"])
+    return (
+        f"The {reach['tuning_questions']} tuning questions, "
+        f"{reach['filters']['by_type']['lookup']['questions']} of each type, before any model "
+        "reads or answers. Search: the whole answer is in the text of the "
+        f"{number_word(reach['top'])} cards it hands on. Filters: written by hand for the "
+        f"{written} of the {written + len(templates['not_written'])} question templates they "
+        "fit, and set exactly right, so this is their ceiling."
+    )
+
+
+def search_and_filters(records: dict) -> Callable[[dict], Canvas]:
+    """What contender B's five cards hold, and what contender C's filters reach, by question
+    type, before any model reads or answers."""
+    reach = records["search"]
+    by_search = reach["search"]["by_method"][SEARCHED_BY]
+    by_filters = reach["filters"]["by_type"]
+    top = reach["top"]
+    best = by_filters["best_of"]
+    about = search_method(reach)
+
+    def draw(t: dict) -> Canvas:
+        cv = Canvas(t, height=1800)
+        y = cv.header(search_finding(reach), about)
+        left, right = MARGIN, cv.w - MARGIN
+        name_w = max(
+            max(cv.width_of(name, 14, "bold"), cv.width_of(sub, 12))
+            for name, sub in QUESTION_TYPES.values()
+        )
+        gap, label_w = 72, 16 + cv.width_of("24 of 24", 13, "bold")
+        first = left + name_w + 56
+        column = (right - first - gap) / 2
+        starts = (first, first + column + gap)
+        length = column - label_w
+
+        head_y = y + 76
+        for x, head, sub in (
+            (starts[0], "B's search", f"in its {number_word(top)} cards"),
+            (starts[1], "C's filters", "in the cards that come back"),
+        ):
+            cv.text(x, head_y, head, size=14, weight="bold")
+            cv.text(x, head_y + 36, sub, size=12, color=t["ink2"])
+        head_y += 60
+        cv.line([left, right], [head_y, head_y], t["grid"], lw_px=1.5)
+
+        def cell(x, y_mid, found, asked, instead, under=None):
+            if found is None:
+                cv.text(x, y_mid, instead, size=12, color=t["muted"], va="center_baseline")
+                return
+            cv.meter(x, y_mid, length, 24, found / asked, "official")
+            cv.text(
+                x + length + 16,
+                y_mid,
+                f"{found} of {asked}",
+                size=13,
+                weight="bold" if found else "normal",
+                color=t["ink"] if found else t["muted"],
+                va="center_baseline",
+            )
+            if under:
+                cv.text(x, y_mid + 46, under, size=12, color=t["ink2"])
+
+        pitch = 116
+        middle = head_y + 64
+        for i, (kind, (name, sub)) in enumerate(QUESTION_TYPES.items()):
+            y_mid = middle + i * pitch
+            cv.text(left, y_mid - 6, name, size=14, weight="bold")
+            cv.text(left, y_mid + 34, sub, size=12, color=t["ink2"])
+            asked = by_search[kind]["looked_for"]
+            cell(
+                starts[0],
+                y_mid,
+                by_search[kind]["whole_answer"] if asked else None,
+                asked,
+                "not measured",
+            )
+            cell(
+                starts[1],
+                y_mid,
+                by_filters[kind]["reached"],
+                by_filters[kind]["questions"],
+                "",
+                under=(
+                    f"among {n(best['fewest_matches'])} to {n(best['most_matches'])}, unsorted"
+                    if kind == "best_of"
+                    else None
+                ),
+            )
+        cv.finish(
+            middle + (len(QUESTION_TYPES) - 1) * pitch + 46,
+            "Search is by meaning and by keywords together, over the text of "
+            f"{n(reach['passages']['cards'])} cards and {n(reach['passages']['rulings'])} "
+            "official rulings; contender C has it too. Not measured: a Count and a None name no "
+            "card to look for. The filters are given fields on the card itself; they don't take "
+            "a card's name, sort, or walk to a printing, an artist or a ruling. A Best of counts "
+            "only where what ranks the cards is on them, and a None only when its twin question "
+            "is reached too. Card files of "
+            f"{long_date(reach['snapshot'])}; rulings of {long_date(reach['sources_snapshot'])}.",
+        )
+        return cv
+
+    return draw
+
+
 # --------------------------------------------------------------------------- drawing
 
 CHARTS = {
     "what-topdeck-knows": what_topdeck_knows,
     "coverage": coverage,
     "art-tag-check": art_tag_check,
+    "search-and-filters": search_and_filters,
     "lift-by-subtype": lift_by_subtype,
     "artists-basic-lands": artists_basic_lands,
     "subtypes-by-colour": subtypes_by_colour,

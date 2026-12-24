@@ -9,7 +9,7 @@
 # no secret. To use a different database, set TOPDECK_DATABASE_URL.
 services:
   database:
-    # PostgreSQL 17 with pgvector, which the search phase needs later.
+    # PostgreSQL 17 with pgvector, which the search needs.
     image: pgvector/pgvector:pg17
     environment:
       POSTGRES_USER: topdeck

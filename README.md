@@ -461,7 +461,7 @@ Each command ends on one plain line that says whether it worked. The database is
 
 ## ✅ Tested
 
-- ✅ **756 tests**, run by CI on every push and pull request, all but seven: one loads FastEmbed itself and needs the `search` extra, three load Anthropic's own package and need the `model` extra, and three read the pinned rules, and CI fetches none of these
+- ✅ **759 tests**, run by CI on every push and pull request, all but seven: one loads FastEmbed itself and needs the `search` extra, three load Anthropic's own package and need the `model` extra, and three read the pinned rules, and CI fetches none of these
 - ✅ **The 2024 files are pinned by their SHA-256 fingerprints.** No formatter may touch them, and Git may not rewrite their line endings; a test covers each
 - ✅ **Every rule for a chosen question is tested against the fault it exists to catch**: a missing question mark, a repeat, a gap in the numbering, a fragment
 - ✅ **The rule for what counts as a card is tested reason by reason,** on cards I invented, so no real card text sits in the tests

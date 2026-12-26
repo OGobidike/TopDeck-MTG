@@ -66,6 +66,8 @@ def test_a_question_with_no_answer_names_the_twin_that_must_be_right_too(side):
         if question.group == "none":
             assert question.key == {"kind": "none"}
             assert asked[question.twin].group == "filter"
+            # The interval reads the twin's template off its id.
+            assert question.twin.rpartition("-")[0] == asked[question.twin].template
         else:
             assert question.twin is None
 

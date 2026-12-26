@@ -357,8 +357,8 @@
     "B against C": {
       "questions": 144,
       "difference": 0.3542,
-      "low": 0.2292,
-      "high": 0.4792,
+      "low": 0.1944,
+      "high": 0.5,
       "clear": true
     }
   },

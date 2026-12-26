@@ -316,7 +316,7 @@ Meaning questions are the exception: their true set is my blind labels, so their
 **The statistics, decided now.**
 
 - Each cell of the grid carries a Wilson interval, which stays honest at 0% and 100%.
-- Contenders are compared on the same questions by resampling whole templates, because four fillings of one template rise and fall together.
+- Contenders are compared on the same questions by resampling whole templates, because four fillings of one template rise and fall together. A None template is drawn together with its twin, because its score hangs on the twin's. Templates of one family, such as a Filter and the Count over the same conditions, are still drawn apart, so where a family rises and falls together the true range is wider than the interval says. The rule for None templates and this warning were added on 2026-12-26, after the tuning scores were in and before any held-back question was asked.
 - Six comparisons get a verdict, and I name them here: B against C, C against D and D against E overall; C against D on multi-step questions; D before and after extraction on mixed questions; and D on originals against paraphrases. Everything else is description.
 - The model runs at the same settings for every contender, and every output is stored. The model chosen takes no temperature, so it has no steadier setting to ask for. Fifty questions run three times, to measure how much the answers wobble on their own.
 

@@ -296,28 +296,31 @@ def compare(
 ) -> dict:
     """How much more often the second is right than the first, on the same template questions,
     with a 95% interval. Four fillings of one template rise and fall together, so whole templates
-    are drawn again, not questions, and within each type, since the types are balanced by plan."""
-    ahead: dict[str, dict[str, int]] = {group: {} for group in types}
+    are drawn again, not questions, and within each type, since the types are balanced by plan.
+    A None template's score hangs on its twin's, so the two are drawn as one, among such pairs."""
     was = {row["id"]: row["right"] for row in first}
     now = {row["id"]: row["right"] for row in second}
-    counted = 0
-    for question in questions:
-        if question.rewords or question.group not in ahead:
-            continue
-        counted += 1
-        gains = ahead[question.group]
-        gains.setdefault(question.template, 0)
-        gains[question.template] += now[question.id] - was[question.id]
+    asked = [question for question in questions if not question.rewords and question.group in types]
+    ahead: dict[str, int] = {}
+    kinds: dict[str, set[str]] = {}
+    for question in asked:
+        # A question's id is its template's, a hyphen and its number.
+        drawn_as = (question.twin or "").rpartition("-")[0] or question.template
+        ahead[drawn_as] = ahead.get(drawn_as, 0) + now[question.id] - was[question.id]
+        kinds.setdefault(drawn_as, set()).add(question.group)
+    piles: dict[tuple[str, ...], list[int]] = {}
+    for drawn_as, gain in ahead.items():
+        piles.setdefault(tuple(sorted(kinds[drawn_as])), []).append(gain)
+    counted = len(asked)
     draw = random.Random(SEED)
-    piles = [list(gains.values()) for gains in ahead.values() if gains]
     drawn = sorted(
-        sum(pile[int(draw.random() * len(pile))] for pile in piles for _ in pile)
+        sum(pile[int(draw.random() * len(pile))] for pile in piles.values() for _ in pile)
         for _ in range(DRAWS)
     )
     low, high = drawn[int(DRAWS * 0.025)], drawn[int(DRAWS * 0.975) - 1]
     return {
         "questions": counted,
-        "difference": round(sum(map(sum, piles)) / counted, 4),
+        "difference": round(sum(ahead.values()) / counted, 4),
         "low": round(low / counted, 4),
         "high": round(high / counted, 4),
         "clear": low > 0 or high < 0,

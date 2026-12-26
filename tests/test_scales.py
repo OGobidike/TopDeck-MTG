@@ -1,5 +1,7 @@
 """The scales: when an answer is right, how wrong a wrong one is, and when a gap is one."""
 
+from dataclasses import replace
+
 import pytest
 
 from topdeck import runs, scales
@@ -492,6 +494,42 @@ def test_templates_are_drawn_again_within_their_own_type():
     questions = four_each("filter-01", "filter-02", "count-01", "count-02")
     found = gap(questions, {"count-01", "count-02"})
     assert (found["difference"], found["low"], found["high"]) == (0.5, 0.5, 0.5)
+
+
+def paired(*numbers):
+    """Filter templates of four questions each, and the None template that hangs on each."""
+    questions = four_each(*(f"filter-{n}" for n in numbers), *(f"none-{n}" for n in numbers))
+    return [
+        replace(question, twin=question.id.replace("none", "filter"))
+        if question.group == "none"
+        else question
+        for question in questions
+    ]
+
+
+def test_a_none_template_is_drawn_together_with_the_twin_its_score_hangs_on():
+    # Three pairs, of which two gained. Three draws all miss those two once in 27, as with three
+    # templates. Drawn apart, both types would have to miss at once, which is too rare to show.
+    questions = paired("01", "02", "03")
+    found = gap(questions, {"filter-01", "none-01", "filter-02", "none-02"})
+    assert (found["questions"], found["difference"]) == (24, 0.6667)
+    assert (found["low"], found["high"], found["clear"]) == (0.0, 1.0, False)
+
+
+def test_a_pair_is_drawn_apart_from_the_templates_that_are_no_part_of_one():
+    # Every pair gained and no other template did, so a draw can only ever give the same share.
+    questions = paired("01", "02") + four_each("filter-03", "filter-04", "count-01", "count-02")
+    found = gap(questions, {"filter-01", "none-01", "filter-02", "none-02"})
+    assert (found["difference"], found["low"], found["high"]) == (0.5, 0.5, 0.5)
+
+
+def test_a_none_template_whose_twin_is_not_compared_is_drawn_alone():
+    questions = paired("01", "02")
+    first = rows({question.id: False for question in questions})
+    second = rows({question.id: question.template == "none-01" for question in questions})
+    found = scales.compare(questions, first, second, ("none",))
+    assert (found["questions"], found["difference"]) == (8, 0.5)
+    assert (found["low"], found["high"]) == (0.0, 1.0)
 
 
 def test_paraphrases_and_out_of_scope_questions_are_no_part_of_a_comparison():

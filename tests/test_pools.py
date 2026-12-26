@@ -14,7 +14,7 @@ from dataclasses import replace
 from pathlib import Path
 
 import pytest
-from conftest import pack, repo_texts
+from conftest import pack, written_texts
 
 from topdeck import chosen, comprules, crosscheck, pools
 from topdeck.cli import (
@@ -603,9 +603,10 @@ def test_a_shared_run_of_8_words_is_caught():
 def test_no_run_of_8_words_of_the_rules_is_in_the_repo(root):
     """The rules' text never enters the repo. No run of 8 words of any line of the pinned
     rules, a numbered rule, an example or a Glossary line, is in any file of the repo, as
-    written or as JSON escapes it, but for a few phrases any player writes."""
+    written or as JSON escapes it, but for a few phrases any player writes and the contenders'
+    kept replies."""
     held = set()
-    for _, text in repo_texts(root):
+    for _, text in written_texts(root):
         held |= runs_of(text) | runs_of(as_written(text))
     lines = REAL_RULES.read_text(encoding="utf-8-sig").splitlines()
     own = [re.sub(r"^\d{3}(\.\d+[a-z]*)?\.? ", "", line.strip()) for line in lines]

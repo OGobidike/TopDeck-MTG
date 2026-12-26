@@ -15,7 +15,7 @@ import psycopg
 import pytest
 from psycopg import sql
 
-from topdeck import graph
+from topdeck import claude, graph, runs
 from topdeck.census import load_cards
 from topdeck.snapshot import BulkFile, fingerprint
 
@@ -56,6 +56,14 @@ def only_what_the_address_says(request, monkeypatch):
         for name in [name for name in os.environ if name.startswith("PG")]:
             monkeypatch.delenv(name)
         monkeypatch.setenv("PGPASSFILE", "/nowhere")
+
+
+@pytest.fixture(autouse=True)
+def no_real_key(tmp_path, monkeypatch):
+    """Whoever runs the tests may have a real key, in the terminal or in the repo's .env file. No
+    test may find it: a test that needs a key makes one up."""
+    monkeypatch.delenv(claude.KEY, raising=False)
+    monkeypatch.setattr(claude, "ENV_FILE", tmp_path / "no-real-key" / ".env")
 
 
 @pytest.fixture
@@ -189,9 +197,9 @@ def invented_graph(database_url, schema, card_files, source_files):
 
 
 # Folders that hold nothing of the repo's own: tools, caches, downloads and the files Git
-# ignores, such as the sealed halves.
+# ignores, such as the sealed halves and the key's own file: a test that read it could print it.
 NOT_THE_REPO = frozenset(
-    {".git", ".venv", "sealed", "data", "marking", ".pytest_cache", ".ruff_cache", "__pycache__"}
+    ".git .venv .env sealed data marking .pytest_cache .ruff_cache __pycache__".split()
 )
 
 
@@ -204,6 +212,15 @@ def repo_texts(root: Path):
             yield path, path.read_text(encoding="utf-8")
         except UnicodeDecodeError:
             continue
+
+
+def written_texts(root: Path):
+    """The same without the contenders' kept replies. Those are kept as they came, so an answer
+    to "What does this card do?" holds that card's text, and card texts share wording with the
+    rules."""
+    for path, text in repo_texts(root):
+        if root / runs.FOLDER not in path.parents:
+            yield path, text
 
 
 class FakeEmbedder:

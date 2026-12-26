@@ -17,6 +17,10 @@ figures = [
 search = [
     "fastembed>=0.9",
 ]
+# Only for asking the model; the tests and CI never do.
+model = [
+    "anthropic>=2.12",
+]
 
 [project.scripts]
 topdeck = "topdeck.cli:main"

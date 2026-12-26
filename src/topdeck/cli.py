@@ -15,7 +15,21 @@ import psycopg
 
 from topdeck import answers as answers_module
 from topdeck import chosen as chosen_module
-from topdeck import comprules, crosscheck, embed, freenumbers, graph, outofscope, pools, search
+from topdeck import (
+    claude,
+    comprules,
+    contenders,
+    contest,
+    crosscheck,
+    embed,
+    freenumbers,
+    graph,
+    outofscope,
+    pools,
+    runs,
+    scales,
+    search,
+)
 from topdeck import filters as filters_module
 from topdeck import golden as golden_module
 from topdeck import paraphrases as paraphrases_module
@@ -78,6 +92,7 @@ CHOSEN_RESULTS = Path("results/chosen.json")
 OUT_OF_SCOPE_RESULTS = Path("results/out_of_scope.json")
 PARAPHRASE_RESULTS = paraphrases_module.PARAPHRASES
 PARAPHRASE_SEALED = paraphrases_module.SEALED
+CONTEST_RESULTS = Path("results/contest.json")
 POOL_RULES_RESULTS = Path("results/pool_rules.json")
 POOL_MARKS_RESULTS = Path("results/pool_marks.json")
 
@@ -1501,7 +1516,7 @@ INTERRUPTED = 130  # what a shell calls a command stopped by Ctrl+C
 
 
 def sample_size(text: str) -> int:
-    """--sample's N: a whole number above nought. Nought must never mean the whole build."""
+    """The N of --sample and --first: a whole number above nought. Nought must never mean all."""
     try:
         size = int(text)
     except ValueError:
@@ -2024,6 +2039,33 @@ def main(argv: list[str] | None = None) -> int:
         "--write", action="store_true", help="record the result instead of checking it"
     )
 
+    contest_parser = commands.add_parser(
+        "contest", help="ask the contenders the tuning questions, and score what they answer"
+    )
+    contest_actions = contest_parser.add_subparsers(dest="action", required=True)
+    ask_parser = contest_actions.add_parser(
+        "ask", help="say what a run would ask, and ask it with --yes, which spends money"
+    )
+    ask_parser.add_argument(
+        "--first",
+        type=sample_size,
+        metavar="N",
+        help=f"only the first N, a mix of every kind ({contest.SAMPLE} price the whole run)",
+    )
+    ask_parser.add_argument(
+        "--only",
+        choices=contenders.LETTERS,
+        action="append",
+        help="only this contender; may be given more than once (default: all)",
+    )
+    ask_parser.add_argument("--yes", action="store_true", help="agree to the spending")
+    contest_score_parser = contest_actions.add_parser(
+        "score", help="score every kept answer again, with no key and no cost"
+    )
+    contest_score_parser.add_argument(
+        "--write", action="store_true", help="record the scores instead of checking them"
+    )
+
     for sub in (fetch_parser, count_parser, build_parser, rules_fetch_parser):
         sub.add_argument("--data", type=Path, default=DATA_DIR, help="where the card files live")
     for sub in (pool_rules_parser, sheet_parser, pool_score_parser):
@@ -2078,6 +2120,11 @@ def main(argv: list[str] | None = None) -> int:
         if arguments.action == "build":
             return build_search(arguments.sample)
         return check_search(SEARCH_RESULTS, arguments.write)
+    if arguments.command == "contest":
+        if arguments.action == "score":
+            return score_contest(CONTEST_RESULTS, arguments.write)
+        chosen = tuple(sorted(set(arguments.only or contenders.LETTERS)))
+        return ask_contenders(chosen, arguments.first, arguments.yes)
     if arguments.command == "graph":
         if arguments.action == "build":
             return build_graph(arguments.data)
@@ -2085,6 +2132,258 @@ def main(argv: list[str] | None = None) -> int:
     if arguments.action == "fetch":
         return fetch_cards(arguments.data, arguments.yes)
     return count_cards(arguments.data, RESULTS, arguments.write)
+
+
+def _tuning_side() -> tuple[list[contest.Question] | None, str | None]:
+    """The questions that may be asked before the final run, or why they can't be read."""
+    records = []
+    for path in (GOLDEN_RESULTS, PARAPHRASE_RESULTS, OUT_OF_SCOPE_RESULTS):
+        if not path.exists():
+            return (
+                None,
+                f"The questions in {path} aren't here. Run this from the repo's own folder.",
+            )
+        record, problem = read_record(path)
+        if problem:
+            return None, problem
+        records.append(record)
+    return contest.tuning_side(*records), None
+
+
+def ask_contenders(
+    letters: tuple[str, ...],
+    first: int | None,
+    yes: bool,
+    url: str | None = None,
+    graph_schema: str = graph.SCHEMA,
+    schema: str = search.SCHEMA,
+    make: Callable = embed.FastEmbedder,
+    model: claude.Model | None = None,
+    folder: Path = runs.FOLDER,
+    cap: float = runs.CAP,
+    workers: int = runs.WORKERS,
+    **waiting,
+) -> int:
+    """Ask the contenders the tuning questions, keep every reply, and never pass the cap."""
+    questions, problem = _tuning_side()
+    if problem:
+        print(problem)
+        return 1
+    asked = questions[:first]
+    try:
+        prompts = contenders.read_prompts()
+        files = contest.open_files(letters, prompts, folder)
+        spent = runs.spent_so_far(folder)
+        left = {
+            letter: sum((question.id, 1) not in file.answers for question in asked)
+            for letter, file in files.items()
+        }
+        print(
+            f"{len(asked)} questions for {_and(letters)}, answered by {claude.MODEL}: "
+            f"{sum(left.values()):,} answers to get, and "
+            f"{len(asked) * len(files) - sum(left.values()):,} already kept in {folder}/."
+        )
+        print(f"Spent so far: ${spent:.4f}. The cap is ${cap:.2f}, over every run together.")
+        if not any(left.values()):
+            _say_prices(questions, files)
+            print("Every one of these is answered already, so nothing was asked.")
+            return 0
+        if not yes:
+            print("Nothing was asked. This spends money, so say yes to it with: --yes")
+            return 0
+        if model is None:
+            model = claude.Claude().connect()
+        embedder, model_file = _ready_embedder(make)
+        if embedder is None:
+            return 1
+        with runs.only_run(folder), graph.connect(url) as connection:
+            search.prepare(connection)
+            waiting_for = search.not_ready(connection, embedder, model_file, graph_schema, schema)
+            if waiting_for:
+                print(waiting_for)
+                return 1
+            # Each read then ends by itself, so a run of many minutes holds nothing open.
+            connection.commit()
+            connection.autocommit = True
+            # Read again now that no other run can add to them.
+            files = contest.open_files(letters, prompts, folder)
+            purse = runs.Purse(runs.spent_so_far(folder), cap)
+            started = time.perf_counter()
+
+            def told(done: int, all_: int) -> None:
+                if done % max(all_ // 10, 1) == 0 or done == all_:
+                    print(
+                        f"  {done:,} of {all_:,}, {time.perf_counter() - started:,.0f} s, "
+                        f"${purse.spent:.4f} spent in all",
+                        flush=True,
+                    )
+
+            def stopping() -> None:
+                print(
+                    "\nStopping. The calls already sent are waited for, which can take a few "
+                    "minutes.",
+                    flush=True,
+                )
+
+            stopped = None
+            try:
+                cards = contenders.Cards(connection, embedder, graph_schema, schema)
+                failed = contest.ask(
+                    asked, files, prompts, model, cards, purse, told, stopping, workers, **waiting
+                )
+            except runs.CapReached:
+                stopped = f"Stopped: the next question could take the total past ${cap:.2f}."
+            except KeyboardInterrupt:
+                stopped = "Stopped."
+            if stopped:
+                print(
+                    f"\n{stopped} Every reply that came back is kept, and ${purse.spent:.4f} is "
+                    "spent in all. The same command goes on from here."
+                )
+                return 1 if stopped != "Stopped." else INTERRUPTED
+    except KeyboardInterrupt:
+        # Before the first question, or just after the last call came back.
+        print("\nStopped. Whatever came back is kept, and the same command goes on from here.")
+        return INTERRUPTED
+    except (claude.CannotAsk, contenders.NotLogged, runs.CantRun, graph.DatabaseUnreachable) as why:
+        print(why)
+        return 1
+    except (psycopg.Error, OSError, ValueError, embed.ModelNotReady) as error:
+        print(f"The run stopped, and what was written down until then is kept: {first_line(error)}")
+        return 1
+    print()
+    _say_prices(questions, files)
+    if failed:
+        for name, why in sorted(failed.items()):
+            print(f"  no answer from {name}: {why}")
+        print(
+            f"{len(failed)} answers are still to get. The same command asks for those again, and "
+            "for nothing else."
+        )
+        return 1
+    print(f"All {len(asked)} questions are answered by {_and(letters)}, and every reply is kept.")
+    return 0
+
+
+def _and(names) -> str:
+    *most, last = names
+    return f"{', '.join(most)} and {last}" if most else last
+
+
+def _say_prices(questions: list[contest.Question], files: dict[str, runs.RunFile]) -> None:
+    """What each contender's answers have cost, and what the whole tuning side is likely to."""
+    whole = 0.0
+    for letter, file in files.items():
+        answers, spent = len(file.answers), runs.spent_in(file.lines)
+        if not answers:
+            print(f"{letter}: no answers yet.")
+            continue
+        likely = contest.estimate(questions, file)
+        whole = None if likely is None or whole is None else whole + likely
+        print(
+            f"{letter}: {answers} answers for ${spent:.4f}, ${spent / answers:.5f} each"
+            + (f"; about ${likely:.2f} for all {len(questions)}." if likely else ".")
+        )
+    blocked = sum(
+        answer["stop_reason"] == runs.BLOCKED
+        for file in files.values()
+        for answer in file.answers.values()
+    )
+    if blocked:
+        print(
+            f"Answers the API's content filter stopped: {blocked:,}. Each is kept as a wrong one, "
+            "and counted at the most it could have cost."
+        )
+    if whole:
+        print(f"All {len(questions)} questions, for {_and(files)}: about ${whole:.2f}.")
+
+
+def score_contest(results: Path, write: bool, folder: Path = runs.FOLDER) -> int:
+    """Score every kept answer again from the replies, and check the scores against the record."""
+    questions, problem = _tuning_side()
+    if problem:
+        print(problem)
+        return 1
+    try:
+        prompts = contenders.read_prompts()
+        files = contest.open_files(contenders.LETTERS, prompts, folder)
+    except (contenders.NotLogged, runs.CantRun, OSError, ValueError) as error:
+        print(first_line(error))
+        return 1
+    for letter, file in files.items():
+        missing = sum((question.id, 1) not in file.answers for question in questions)
+        if missing:
+            print(
+                f"{letter} has {missing:,} of the {len(questions)} questions still to answer, so "
+                "there is nothing to score yet. Ask them with: topdeck contest ask --yes"
+            )
+            return 1
+    found = {
+        "snapshot": SNAPSHOT_DATE,
+        "side": freenumbers.TUNING,
+        "model": claude.MODEL,
+        "effort": claude.EFFORT,
+        "max_tokens": claude.MAX_TOKENS,
+        "revision": prompts.revisions[-1]["number"],
+        **scales.result(questions, files),
+    }
+    _say_grid(found)
+    if write:
+        results.parent.mkdir(parents=True, exist_ok=True)
+        results.write_text(json.dumps(found, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        print(f"\nRecorded in {results}.")
+        return 0
+    recorded, problem = read_record(results)
+    if problem:
+        print(f"\n{problem} Record it with: topdeck contest score --write")
+        return 1
+    differences = [
+        key for key in sorted(set(found) | set(recorded)) if found.get(key) != recorded.get(key)
+    ]
+    if differences:
+        print(f"\nThese differ from {results}: {', '.join(differences)}.")
+        print("The scores do not match the record.")
+        return 1
+    print(f"\nEvery score matches {results}.")
+    return 0
+
+
+def _say_grid(found: dict) -> None:
+    columns = found["contenders"]
+    print(f"Questions answered whole and right, on the {found['side']} side:\n")
+    print(f"  {'':14}" + "".join(f"{letter:>12}" for letter in columns))
+    for group in contest.GROUPS:
+        cells = [column["types"][group] for column in columns.values()]
+        print(
+            f"  {group.replace('_', ' '):14}"
+            + "".join(f"{f'{cell["right"]} of {cell["questions"]}':>12}" for cell in cells)
+        )
+    for name in ("originals", "paraphrases"):
+        cells = [column["wording"][name] for column in columns.values()]
+        print(
+            f"  {name:14}"
+            + "".join(f"{f'{cell["right"]} of {cell["questions"]}':>12}" for cell in cells)
+        )
+    wrong = [
+        sum(cell["sure_and_wrong"] for cell in column["types"].values())
+        for column in columns.values()
+    ]
+    print(f"  {'sure and wrong':14}" + "".join(f"{count:>12}" for count in wrong))
+    print()
+    for letter, column in columns.items():
+        seconds = column["seconds"]
+        print(
+            f"  {letter}: ${column['cost_per_answer']:.5f} and {seconds['typical']:.1f} s for a "
+            f"typical answer, {seconds['slow']:.1f} s for a slow one; ${column['cost']:.2f} in all"
+        )
+    print()
+    for name, gap in found["comparisons"].items():
+        first, second = name.split(" against ")
+        print(
+            f"  {second} less {first}: {100 * gap['difference']:+.0f} points on the same "
+            f"{gap['questions']} questions (95% interval {100 * gap['low']:+.0f} to "
+            f"{100 * gap['high']:+.0f})"
+        )
 
 
 def draw_figures(root: Path = Path(".")) -> int:

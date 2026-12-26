@@ -4,9 +4,22 @@ import json
 import re
 from dataclasses import fields
 
+import pytest
 from psycopg.conninfo import conninfo_to_dict
 
-from topdeck import cli, embed, filters, freenumbers, graph, search, tags
+from topdeck import (
+    cli,
+    contenders,
+    contest,
+    embed,
+    filters,
+    freenumbers,
+    graph,
+    runs,
+    scales,
+    search,
+    tags,
+)
 from topdeck.cli import score_tags
 from topdeck.graph import COMMUNITY_LINK_TABLES, GIVEN_LINK_TABLES, LINK_TABLES
 from topdeck.pages import ANSWERS_PAGE, artist_headline, render_answers
@@ -29,11 +42,14 @@ def test_the_test_count_in_the_readme_is_current(root):
 def test_the_tests_ci_skips_are_the_ones_the_readme_counts(root):
     tests = "\n".join(path.read_text() for path in (root / "tests").glob("test_*.py"))
     fastembed = len(re.findall(r'^ +pytest\.importorskip\("fastembed"', tests, flags=re.MULTILINE))
+    package = len(re.findall(r"^    model, httpx2 = real_client\(", tests, flags=re.MULTILINE))
     rules = len(re.findall(r"^@real$", tests, flags=re.MULTILINE))
+    skipped = fastembed + package + rules
     assert (
-        f"all but {NUMBER_WORDS[fastembed + rules]}: {NUMBER_WORDS[fastembed]} loads FastEmbed "
-        f"itself and needs the `search` extra, and {NUMBER_WORDS[rules]} read the pinned rules, "
-        "and CI fetches neither" in (root / "README.md").read_text()
+        f"all but {NUMBER_WORDS[skipped]}: {NUMBER_WORDS[fastembed]} loads FastEmbed itself and "
+        f"needs the `search` extra, {NUMBER_WORDS[package]} load Anthropic's own package and need "
+        f"the `model` extra, and {NUMBER_WORDS[rules]} read the pinned rules, and CI fetches none "
+        "of these" in (root / "README.md").read_text()
     )
 
 
@@ -265,7 +281,7 @@ def test_the_art_tag_draw_is_whole(root):
     assert len({(row["illustration_id"], row["tag_id"]) for row in rows}) == len(rows)
 
 
-NUMBER_WORDS = {1: "one", 2: "two", 3: "three", 4: "four", 5: "five", 6: "six"}
+NUMBER_WORDS = dict(enumerate("nought one two three four five six seven".split()))
 
 
 def test_the_pinned_files_in_the_readme_are_the_pinned_ones(root):
@@ -1286,15 +1302,16 @@ def test_the_search_numbers_in_the_papers_are_the_recorded_ones(root):
         top += re.findall(r"\bThe (\w+) is (?:from \[the blueprint\]|this plan's)", paper)
         assert {word.lower() for word in top} == {NUMBER_WORDS[record["top"]]}
         assert set(re.findall(r"\bbge-\w+-en-v[\d.]*\d", paper)) == {model}
-    # Costs measured by hand: the two papers must at least quote the same ones.
-    for cost in (
-        r"(\d+) MB in the database",
-        r"(\d+) MB installed",
-        r"(\d+) MB (?:more )?to download",
-        r"(\d+ to \d+ minutes in \w+ runs) on a",
-        r"(\d+) processor cores",
+    # Costs measured by hand: the two papers must at least quote the same ones. Two of them stand
+    # for the `search` extra and for the `model` extra.
+    for cost, quoted in (
+        (r"(\d+) MB in the database", 1),
+        (r"(\d+) MB installed", 2),
+        (r"(\d+) MB (?:more )?to download", 2),
+        (r"(\d+ to \d+ minutes in \w+ runs) on a", 1),
+        (r"(\d+) processor cores", 1),
     ):
-        assert len(set(re.findall(cost, readme))) == 1, cost
+        assert len(set(re.findall(cost, readme))) == quoted, cost
         assert set(re.findall(cost, readme)) == set(re.findall(cost, blueprint)), cost
     assert f"constant of {record['rrf_k']}" in blueprint
     assert f"into {record['dimensions']} numbers" in readme
@@ -1416,3 +1433,26 @@ def test_the_blueprint_lists_every_field_the_filters_take(root):
     blueprint = (root / "docs/BLUEPRINT.md").read_text(encoding="utf-8")
     listed = re.search(r"takes these given fields on the card itself: (.*?)\. ", blueprint)
     assert sorted(re.split(r", and |, | and ", listed[1])) == sorted(said.values())
+
+
+def test_the_scores_on_record_are_what_the_kept_replies_give(root, monkeypatch):
+    """Every score in the record is worked out again from the replies beside it."""
+    record = root / cli.CONTEST_RESULTS
+    if not record.exists():
+        kept = list((root / runs.FOLDER).glob("*.jsonl"))
+        assert not kept, "replies are kept and no scores: uv run topdeck contest score --write"
+        pytest.skip("no scores are recorded yet")
+    recorded = json.loads(record.read_text())
+    monkeypatch.chdir(root)
+    questions, problem = cli._tuning_side()
+    assert problem is None
+    files = contest.open_files(tuple(recorded["contenders"]), contenders.read_prompts())
+    for letter, file in files.items():
+        missing = [question.id for question in questions if (question.id, 1) not in file.answers]
+        assert not missing, f"{letter} has no kept answer to {missing}"
+    found = json.loads(json.dumps(scales.result(questions, files)))
+    for part in found:
+        assert recorded[part] == found[part], f"the recorded {part} are not what the replies give"
+    for paper in ("README.md", "docs/BLUEPRINT.md"):
+        said = f"have answered all {recorded['questions']} questions on the tuning side"
+        assert said in (root / paper).read_text(), paper

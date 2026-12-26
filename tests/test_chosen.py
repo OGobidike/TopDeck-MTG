@@ -9,7 +9,7 @@ from pathlib import Path
 
 import psycopg
 import pytest
-from conftest import repo_texts
+from conftest import written_texts
 
 from topdeck import chosen, crosscheck, golden
 from topdeck.ground import CHOSEN, read_questions
@@ -777,10 +777,11 @@ def cited(root: Path) -> list[dict]:
 
 def test_no_line_or_quote_in_the_repo_is_a_ruling_or_rules_text_the_records_name(root):
     """The records name each ruling and rules text by a SHA-256 of its words. No line of
-    any file in the repo, and nothing in quotes on it, hashes to one of them."""
+    any file in the repo but the contenders' kept replies, and nothing in quotes on it, hashes
+    to one of them."""
     hashes = {cite["sha256"] for cite in cited(root)}
     assert len(hashes) > 30
-    for path, text in repo_texts(root):
+    for path, text in written_texts(root):
         for line in text.splitlines():
             for piece in (line, line.strip(), *re.findall(r'"([^"]+)"', line)):
                 assert sha(piece) not in hashes, path
@@ -789,8 +790,8 @@ def test_no_line_or_quote_in_the_repo_is_a_ruling_or_rules_text_the_records_name
 @pytest.mark.db
 def test_no_ruling_or_rules_text_the_records_name_is_in_the_repo(root, database_url):
     """Where the real graph is built, as on my machine, every ruling and rules text the
-    records name is read from it, and none is in any file of the repo. On a fresh
-    database, with no graph yet, the hashes above are the check."""
+    records name is read from it, and none is in any file of the repo but the contenders'
+    kept replies. On a fresh database, with no graph yet, the hashes above are the check."""
     with psycopg.connect(database_url) as connection:
         if not connection.execute(
             "SELECT 1 FROM information_schema.tables "
@@ -809,7 +810,7 @@ def test_no_ruling_or_rules_text_the_records_name_is_in_the_repo(root, database_
                 ).fetchone()
             assert row is not None and sha(row[0]) == cite["sha256"], cite
             said.append(row[0])
-    for path, text in repo_texts(root):
+    for path, text in written_texts(root):
         for words in said:
             if len(words) >= 20:
                 assert words not in text and json.dumps(words)[1:-1] not in text, path

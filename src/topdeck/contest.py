@@ -1,0 +1,165 @@
+"""The contest: which questions are asked, in which order, and of whom.
+
+Until the final run only the tuning side is asked: the 144 tuning questions, the 40 that ask some
+of them again in other words, and the 20 out-of-scope questions, which have no sides. A held-back
+question is refused before anything is asked, whoever hands it in.
+
+The order is fixed and mixed: one question of each kind in turn, and within a kind by a hash of
+its id. So the first 20 are a fair sample of the whole, which is how a run is priced before it is
+paid for, and their answers are kept and count.
+"""
+
+from __future__ import annotations
+
+import hashlib
+from collections.abc import Callable
+from dataclasses import dataclass
+from pathlib import Path
+
+from topdeck import claude, contenders, golden, runs
+from topdeck.freenumbers import TUNING, HeldBackRefused
+
+OUT_OF_SCOPE = "out_of_scope"
+GROUPS = (*golden.TYPES, OUT_OF_SCOPE)
+SAMPLE = 20  # the answers a run is priced on
+
+
+@dataclass(frozen=True)
+class Question:
+    id: str
+    text: str
+    group: str  # its type, or out of scope
+    split: str
+    key: dict | None = None  # the true answer; an out-of-scope question has none
+    template: str | None = None
+    twin: str | None = None  # for a None question, the Filter question it was made from
+    rewords: str | None = None  # for a paraphrase, the question it asks again
+
+    @property
+    def kind(self) -> str:
+        return "paraphrase" if self.rewords else self.group
+
+
+def tuning_side(golden_record: dict, paraphrases: dict, out_of_scope: dict) -> list[Question]:
+    """Every question that may be asked before the final run."""
+    asked = [
+        Question(
+            id=entry["id"],
+            text=entry["text"],
+            group=entry["type"],
+            split=entry["split"],
+            key=entry["answer"],
+            template=entry["template"],
+            twin=entry.get("twin"),
+        )
+        for entry in golden_record["questions"]
+        if entry["split"] == TUNING
+    ]
+    originals = {question.id: question for question in asked}
+    for entry in paraphrases["tuning"]:
+        original = originals[entry["question_id"]]
+        asked.append(
+            Question(
+                id=f"{original.id}-again",
+                text=entry["paraphrase"],
+                group=original.group,
+                split=entry["split"],
+                key=original.key,
+                template=original.template,
+                twin=original.twin,
+                rewords=original.id,
+            )
+        )
+    for entry in out_of_scope["questions"]:
+        asked.append(Question(entry["id"], entry["text"], OUT_OF_SCOPE, TUNING))
+    return in_order(asked)
+
+
+def in_order(questions: list[Question]) -> list[Question]:
+    """One of each kind in turn, and within a kind by a hash of the id."""
+    piles: dict[str, list[Question]] = {}
+    for question in sorted(questions, key=lambda q: hashlib.sha256(q.id.encode()).hexdigest()):
+        piles.setdefault(question.kind, []).append(question)
+    kinds = [kind for kind in (*GROUPS, "paraphrase") if kind in piles]
+    longest = max(map(len, piles.values()), default=0)
+    return [
+        piles[kind][turn] for turn in range(longest) for kind in kinds if turn < len(piles[kind])
+    ]
+
+
+def refuse_held_back(questions: list[Question]) -> None:
+    for question in questions:
+        if question.split != TUNING:
+            raise HeldBackRefused(
+                "Only the tuning side may be asked before the final run, and one question here "
+                f"is not on it: {question.id}."
+            )
+
+
+def run_path(letter: str, revision: int, folder: Path = runs.FOLDER) -> Path:
+    return folder / f"tuning-{letter}-r{revision}.jsonl"
+
+
+def open_files(
+    letters: tuple[str, ...], prompts: contenders.Prompts, folder: Path = runs.FOLDER
+) -> dict[str, runs.RunFile]:
+    """Each contender's file for the last logged revision of what it is told."""
+    return {
+        letter: runs.RunFile(
+            run_path(letter, contenders.revision(letter, prompts), folder),
+            contenders.fingerprint(letter, prompts),
+        )
+        for letter in letters
+    }
+
+
+def ask(
+    questions: list[Question],
+    files: dict[str, runs.RunFile],
+    prompts: contenders.Prompts,
+    model: claude.Model,
+    cards: contenders.Cards,
+    purse: runs.Purse,
+    told: Callable[[int, int], None] | None = None,
+    stopping: Callable[[], None] | None = None,
+    workers: int = runs.WORKERS,
+    **waiting,
+) -> dict[str, str]:
+    """Ask every contender every question it hasn't answered yet, and keep the answers. What
+    comes back is the questions that got no reply this time, each with the reason. The
+    contenders take turns, so a run cut short has asked each of them nearly the same."""
+    refuse_held_back(questions)
+
+    def job(letter: str, question: Question) -> Callable[[], str]:
+        def answer() -> str:
+            file = files[letter]
+            asker = runs.Asker(model, file, purse, question.id, 1, **waiting)
+            answered = contenders.CONTENDERS[letter](question.text, prompts, asker, cards)
+            file.add(contenders.answer_line(question.id, 1, answered, cards))
+            return answered.stop_reason
+
+        return answer
+
+    jobs = [
+        (f"{letter} on {question.id}", job(letter, question))
+        for question in questions
+        for letter, file in files.items()
+        if (question.id, 1) not in file.answers
+    ]
+    return runs.ask_all(jobs, purse, workers, told, stopping)
+
+
+def estimate(questions: list[Question], file: runs.RunFile) -> float | None:
+    """What asking one contender every question is likely to cost, from the answers it has given:
+    each kind of question at the average its own answers cost. None until each kind has one."""
+    spent: dict[str, float] = {}
+    for line in file.lines:
+        spent[line["question"]] = spent.get(line["question"], 0.0) + line.get("cost", 0.0)
+    total = 0.0
+    for kind in {question.kind for question in questions}:
+        those = [question.id for question in questions if question.kind == kind]
+        paid = [spent[one] for one in those if (one, 1) in file.answers]
+        if not paid:
+            return None
+        total += sum(paid) / len(paid) * len(those)
+    return total

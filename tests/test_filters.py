@@ -5,7 +5,7 @@ import json
 import pytest
 from psycopg import sql
 
-from topdeck import filters
+from topdeck import filters, golden
 from topdeck.filters import Bound, FilterRefused, Filters
 
 # The form.
@@ -61,6 +61,46 @@ def test_the_written_filters_cover_each_tuning_template_once_and_no_held_back_on
     assert not set(written) & held_back
     for entry in written.values():
         assert (entry.reason is None) == bool(entry.fields)
+
+
+def test_what_the_form_leaves_out_is_read_off_the_query_behind_the_answer():
+    def template(name, query="", twin=None):
+        return golden.Template(name, "none" if twin else "filter", "", "", (), {}, query, twin=twin)
+
+    asks = {
+        "a card": "SELECT name FROM cards JOIN card_colour USING (card_id)",
+        "a card, and its other face": "SELECT name FROM cards JOIN faces USING (card_id)",
+        "a set, only in a comment": "SELECT name FROM cards -- FROM sets",
+        "a card's own blank": "SELECT name FROM cards WHERE name = %(sets)s",
+        "a set, only in a string": "SELECT name FROM cards WHERE name = 'FROM sets first_printed'",
+        "a printing": "SELECT name FROM cards JOIN printings USING (card_id)",
+        "a set": "SELECT name FROM sets",
+        "an artist": "SELECT name FROM artists",
+        "a printing's artist": "SELECT artist_id FROM printing_artist",
+        "a ruling": "SELECT count(*) FROM rulings",
+        "a picture": "SELECT count(*) FROM illustrations",
+        "a printing's picture": "SELECT printing_id FROM printing_illustration",
+        "the first printing's date": "SELECT Cards.First_Printed FROM cards",
+        "a printing, however it is spelled": 'SELECT 1 FROM cards, /* not */ "printings"',
+        "the first printing's date, of a whole row": "SELECT (cards).first_printed FROM cards",
+        "a printing, inside another query": "SELECT 1 WHERE EXISTS (SELECT 1 FROM Printings)",
+        "a printing of one card": "SELECT 1 FROM printings WHERE card_id = %(card)s",
+    }
+    library = golden.Library([template(name, query) for name, query in asks.items()])
+    library.templates += [template("none of a card", twin="a card")]
+    library.templates += [template("none in a set", twin="a set")]
+    assert filters.left_out(library) == {*list(asks)[5:], "none in a set"}
+
+
+def test_the_form_leaves_out_what_no_filter_could_be_written_for(root):
+    """The filters written by hand agree with the rule: a tuning template the rule names has none,
+    and any other has some, but for four lookups. Those start from a card's name, which the form
+    leaves to the search."""
+    found = filters.left_out(golden.load(root / golden.TEMPLATES))
+    written = filters.read_written(root / filters.FILTERS)
+    without = {template for template, entry in written.items() if entry.reason is not None}
+    assert without - found == {"lookup-01", "lookup-02", "lookup-09", "lookup-10"}
+    assert found & set(written) <= without
 
 
 def test_every_written_filter_fills_for_every_one_of_its_questions(root):

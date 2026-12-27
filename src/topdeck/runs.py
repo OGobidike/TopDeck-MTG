@@ -318,7 +318,7 @@ def ask_all(
                         raise CantRun(
                             f"The API's content filter stopped {BLOCKED_IN_A_ROW} answers in a "
                             "row, which is no longer about any one of them. They count as wrong, "
-                            "and are kept, as is every answer that was under way. Wait a while "
+                            "and are kept, as is every reply that was under way. Wait a while "
                             "before you go on with the same command: it asks only what is left."
                         )
                 except Stopped as error:

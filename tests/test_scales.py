@@ -726,6 +726,30 @@ def test_paraphrases_and_out_of_scope_questions_are_no_part_of_a_comparison():
     assert gap(questions, {"filter-01"})["questions"] == 4
 
 
+def test_the_split_by_what_is_asked_counts_each_part_and_no_rewording():
+    # The first pair is about something the filters leave out, and D got all of it. The second
+    # isn't, and the two did as well as each other there. A rewording counts in neither part.
+    questions = paired("01", "02")
+    again = asked("filter-01-1-again", NONE, "filter", "filter-01", rewords="filter-01-1")
+    second = {question.id: True for question in questions}
+    first = {question.id: question.template.endswith("02") for question in questions}
+    kept = {"C": rows(first | {again.id: False}), "D": rows(second | {again.id: True})}
+    found = scales.by_reach([*questions, again], kept, {"filter-01", "none-01"})
+    counted = {
+        name: {letter: (one["right"], one["questions"]) for letter, one in part["right"].items()}
+        for name, part in found.items()
+    }
+    assert counted == {
+        "left_out": {"C": (0, 8), "D": (8, 8)},
+        "the_rest": {"C": (8, 8), "D": (8, 8)},
+    }
+    gaps = {name: part["C against D"] for name, part in found.items()}
+    assert {name: (gap["questions"], gap["difference"]) for name, gap in gaps.items()} == {
+        "left_out": (8, 1.0),
+        "the_rest": (8, 0.0),
+    }
+
+
 def test_the_record_names_only_the_comparisons_that_were_planned(tmp_path):
     questions = [asked("f1", cards("Ash"))]
     files = {}
@@ -789,3 +813,296 @@ def test_a_gain_on_the_paraphrases_is_told_from_a_loss():
     assert (worse["difference"], worse["low"], worse["high"]) == (-1.0, -1.0, -1.0)
     better = scales.reworded(questions, rows({"f1": False, "f1-again": True}))
     assert better["difference"] == 1.0
+
+
+# My own questions, which need rules of their own.
+
+BY_HAND = {"kind": "by hand"}
+YES = {"kind": "yes_or_no", "answer": "yes"}
+
+
+def test_an_answer_to_a_question_i_check_by_hand_is_neither_right_nor_wrong_yet():
+    question = asked("q", BY_HAND, "cite or decline")
+    [row] = scales.score([question], [answer("q", kind="text", text="By and large.")])
+    assert (row["right"], row["why"]) == (
+        False,
+        "answered, and waits for its source to be checked by hand",
+    )
+    assert row["sure"] and not row["sure_and_wrong"]
+    [row] = scales.score([question], [answer("q", kind="out_of_scope")])
+    assert row["right"] and "why" not in row
+    # An answer that never came whole waits for nothing.
+    [row] = scales.score([question], [answer("q", form=None, stop_reason="max_tokens")])
+    assert row["why"] == "ran out of room before the answer was whole"
+
+
+@pytest.mark.parametrize(
+    ("given", "said"),
+    [
+        ({"items": ["yes"]}, None),
+        ({"items": ["Yes, from the graveyard"]}, None),
+        ({"kind": "text", "text": "Yes. It goes on for a while, and no more."}, None),
+        ({"items": ["No"]}, "said no"),
+        ({"items": ["Yesterday"]}, "gave no yes or no"),
+        ({"kind": "text", "text": "It can, yes"}, "gave no yes or no"),
+        ({"kind": "number", "number": 1}, "gave no yes or no"),
+        ({"kind": "none"}, "said there is none"),
+        ({"kind": "out_of_scope"}, "said it can't be answered"),
+    ],
+)
+def test_a_yes_or_no_is_what_the_answer_opens_with(given, said):
+    assert why(YES, "proved", **given) == said
+
+
+def test_a_no_is_not_a_yes():
+    assert why({"kind": "yes_or_no", "answer": "no"}, "proved", items=["no"]) is None
+    assert why({"kind": "yes_or_no", "answer": "no"}, "proved", items=["yes"]) == "said yes"
+
+
+# Two pairs of names that go together. Commas stand inside a name, as they do on real cards.
+PARTNERS = {
+    "kind": "pairs",
+    "pairs": [["Ada, Smith", "Bo, Cook"], ["Cy, Mason", "Di, Weaver"]],
+    "sides": [["Ada, Smith", "Bo, Cook", "Cy, Mason", "Di, Weaver"]] * 2,
+}
+# Two cards and their keywords, one of which stands on both.
+KEYWORDS = {
+    "kind": "pairs",
+    "pairs": [["Ash", "Flying"], ["Birch", "Flying"], ["Birch", "First strike"]],
+    "sides": [["Ash", "Birch"], ["First strike", "Flying"]],
+}
+MISSING = "every name was right, and some were missing"
+MIXED = "some names were wrong and some were missing"
+
+
+@pytest.mark.parametrize(
+    ("key", "items", "said"),
+    [
+        (PARTNERS, ["Ada, Smith and Bo, Cook", "Cy, Mason and Di, Weaver"], None),
+        # In any order, with any words between them, and with the commas left out.
+        (PARTNERS, ["Bo Cook / Ada Smith", "Di, Weaver (with Cy, Mason)"], None),
+        (PARTNERS, ["Ada, Smith and Bo, Cook\nCy, Mason and Di, Weaver"], None),
+        (PARTNERS | {"pairs": [["Bo, Cook", "Ada, Smith"]]}, ["Ada, Smith and Bo, Cook"], None),
+        (PARTNERS, ["Ada, Smith and Bo, Cook"], MISSING),
+        # What else an item holds isn't read, and the README says so.
+        (KEYWORDS, ["Ash and Nobody: Flying", "Birch: Flying, First strike"], None),
+        # A pair that isn't one, a name on its own and three in a row each count as one wrong item.
+        (PARTNERS, ["Ada, Smith and Bo, Cook", "Ada, Smith and Cy, Mason"], MIXED),
+        (PARTNERS, ["Ada, Smith and Bo, Cook", "Cy, Mason"], MIXED),
+        (PARTNERS, ["Ada, Smith, Bo, Cook and Cy, Mason"], "every name was wrong"),
+        (PARTNERS, ["Nobody and No one"], "every name was wrong"),
+        # A name is not found inside a longer word.
+        (PARTNERS, ["Ada, Smithson and Bo, Cook"], "every name was wrong"),
+        (KEYWORDS, ["Ash: Flying", "Birch: Flying", "Birch: First strike"], None),
+        (KEYWORDS, ["Ash: flying", "Birch: first strike, flying"], None),
+        (KEYWORDS, ["Ash: Flying"], MISSING),
+        (KEYWORDS, ["Ash: Flying, First strike", "Birch: Flying"], MIXED),
+        (KEYWORDS, ["Flying", "First strike"], "every name was wrong"),
+    ],
+)
+def test_a_pair_is_read_by_the_names_an_item_holds(key, items, said):
+    assert why(key, "proved", items=items) == said
+
+
+def test_pairs_are_measured_as_a_list_is():
+    items = ["Ash: Flying", "Birch: First strike", "Birch: Trample", " "]
+    [row] = scales.score([asked("q", KEYWORDS, "proved")], [answer("q", items=items)])
+    # Two of the three items were right, and two of the three pairs were named.
+    assert (row["precision"], row["recall"], row["f1"]) == (0.6667, 0.6667, 0.6667)
+    assert "invented" not in row
+    [row] = scales.score([asked("q", KEYWORDS, "proved")], [answer("q", kind="number", number=3)])
+    assert (row["why"], row["f1"]) == ("every name was wrong", 0.0)
+
+
+def test_each_item_that_holds_no_pair_is_a_wrong_one_of_its_own():
+    items = ["Ada, Smith and Bo, Cook", "Cy, Mason", "Cy, Mason, alone", "Cy, Mason twice"]
+    [row] = scales.score([asked("q", PARTNERS, "proved")], [answer("q", items=items)])
+    assert (row["precision"], row["recall"]) == (0.25, 0.5)
+
+
+def test_the_texts_of_two_cards_are_right_only_together():
+    key = {"kind": "card_texts", "cards": [{"id": "id-ash"}, {"id": "id-birch"}]}
+
+    def said(*ids):
+        return why(key, "proved", kind="text", text="Both.", holds=[f"id-{name}" for name in ids])
+
+    assert said("ash", "birch") is None
+    assert said("ash") == said() == "not the text of both cards, letter for letter"
+
+
+# A ruling question: the answer, and a source for each part of it.
+
+RULED, TOLD = "11" * 32, "22" * 32
+ONE_PART = {
+    "rulings": [{"sha256": RULED, "card_id": "id-ash"}],
+    "texts": [{"sha256": TOLD, "card_id": "id-birch"}],
+}
+OTHER_PART = {"rulings": [{"sha256": "33" * 32, "card_id": "id-ash"}], "texts": []}
+
+
+def ruling(answer_key, *parts):
+    return asked("q", {"kind": "ruling", "answer": answer_key, "parts": list(parts)}, "ruling")
+
+
+def handed(label, kind, card, sha256=None):
+    return {"label": label, "kind": kind, "card": card} | ({"sha256": sha256} if sha256 else {})
+
+
+SOURCES = [
+    handed("S1", "ruling", "id-cedar", RULED),  # the same words, on another card
+    handed("S2", "ruling", "id-ash", "44" * 32),  # another ruling on the right card
+    handed("S3", "card", "id-birch"),
+    handed("S4", "card", "id-ash"),
+    handed("S5", "ruling", "id-ash", "33" * 32),
+]
+
+
+@pytest.mark.parametrize(
+    ("sources", "cited"),
+    [
+        (["S1"], True),
+        (["S3"], True),
+        (["S2", "S3"], True),
+        (["S2"], False),
+        (["S4"], False),  # a card's text settles this part only where the key names that card
+        ([], False),
+        (["S9"], False),
+        (["the rules"], False),
+    ],
+)
+def test_a_part_is_cited_by_its_ruling_on_any_card_or_by_its_cards_text(sources, cited):
+    line = answer("q", items=["yes"], sources=sources, handed=SOURCES)
+    [row] = scales.score([ruling(YES, ONE_PART)], [line])
+    assert row["right"] is cited
+    assert (row["parts"], row["parts_cited"], row["answer_right"]) == (1, int(cited), 1)
+    assert row.get("why") == (None if cited else "cites no text that settles it")
+
+
+def test_another_ruling_on_a_card_whose_own_text_would_do_settles_nothing():
+    other = handed("S1", "ruling", ONE_PART["texts"][0]["card_id"], "66" * 32)
+    line = answer("q", items=["yes"], sources=["S1"], handed=[other])
+    [row] = scales.score([ruling(YES, ONE_PART)], [line])
+    assert (row["right"], row["parts_cited"]) == (False, 0)
+
+
+def test_a_wrong_answer_is_wrong_however_well_it_is_cited():
+    line = answer("q", items=["no"], sources=["S1"], handed=SOURCES)
+    [row] = scales.score([ruling(YES, ONE_PART)], [line])
+    assert (row["why"], row["answer_right"], row["parts_cited"]) == ("said no", 0, 1)
+    assert row["sure_and_wrong"]
+
+
+def test_every_part_of_a_ruling_question_needs_a_source_of_its_own():
+    question = ruling({"kind": "count", "count": 3}, ONE_PART, OTHER_PART)
+
+    def row(*sources):
+        line = answer("q", kind="number", number=3, sources=sources, handed=SOURCES)
+        return scales.score([question], [line])[0]
+
+    whole, half = row("S1", "S5"), row("S1")
+    assert (whole["right"], whole["parts"], whole["parts_cited"]) == (True, 2, 2)
+    assert (half["right"], half["parts"], half["parts_cited"]) == (False, 2, 1)
+    assert half["answer_right"] == 1
+
+
+def test_where_the_answer_is_words_the_sources_are_the_answer():
+    question = ruling({"kind": "cited"}, ONE_PART)
+    said = {"kind": "text", "text": "It is countered.", "handed": SOURCES}
+    [row] = scales.score([question], [answer("q", sources=["S1"], **said)])
+    assert row["right"] and "answer_right" not in row
+    [row] = scales.score([question], [answer("q", sources=["S2"], **said)])
+    assert row["why"] == "cites no text that settles it"
+    [row] = scales.score([question], [answer("q", kind="out_of_scope", handed=SOURCES)])
+    assert row["why"] == "said it can't be answered" and "parts" not in row
+
+
+@pytest.mark.parametrize(
+    ("columns", "sources", "cited"),
+    [
+        ([{"name": "text", "different": 2, "sha256": ["55" * 32, RULED]}], ["Q"], True),
+        ([{"name": "text", "different": 1, "sha256": [TOLD]}], ["[Q]"], True),
+        ([{"name": "text", "different": 1, "sha256": [RULED]}], [], False),
+        ([{"name": "text", "different": 1, "sha256": ["55" * 32]}], ["Q"], False),
+        ([{"name": "n", "different": 200}], ["Q"], False),  # too many values for any to be kept
+    ],
+)
+def test_citing_the_rows_of_a_query_cites_every_text_in_them(columns, sources, cited):
+    found = {"rows": 2, "columns": columns, "reads": []}
+    line = wrote("q", found, items=["yes"], sources=sources)
+    [row] = scales.score([ruling(YES, ONE_PART)], [line])
+    assert (row["right"], row["parts_cited"]) == (cited, int(cited))
+    # Which rows are the true ones is not known for such a question.
+    assert "query_right" not in row
+
+
+def test_a_short_text_among_the_rows_is_known_by_its_words():
+    # The SHA-256 of "Haste", which is short enough for the rows to keep whole.
+    haste = "de3b46da4da8a98c381a34e6ef1326411f01962e4bb094b007055b41e1d37ce4"
+    part = {"rulings": [], "texts": [{"sha256": haste, "card_id": "id-ash"}]}
+    line = wrote("q", brought(1, column("Ash", "Haste")), items=["yes"], sources=["Q"])
+    [row] = scales.score([ruling(YES, part)], [line])
+    assert row["right"]
+    line = wrote("q", None, ["no such table"], items=["yes"], sources=["Q"])
+    [row] = scales.score([ruling(YES, part)], [line])
+    assert not row["right"]
+
+
+def test_a_cell_of_ruling_questions_tells_the_answers_from_the_sources():
+    questions = [
+        ruling(YES, ONE_PART),
+        asked("r", {"kind": "ruling", "answer": YES, "parts": [ONE_PART]}, "ruling"),
+        asked("s", {"kind": "ruling", "answer": {"kind": "cited"}, "parts": [ONE_PART]}, "ruling"),
+        asked("t", {"kind": "ruling", "answer": YES, "parts": [ONE_PART]}, "ruling"),
+    ]
+    lines = [
+        answer("q", items=["yes"], sources=["S1"], handed=SOURCES),
+        answer("r", items=["yes"], handed=SOURCES),
+        answer("s", kind="text", text="So it is.", sources=["S1"], handed=SOURCES),
+        answer("t", items=["no"], handed=SOURCES),
+    ]
+    found = scales.cell(scales.score(questions, lines))
+    assert (found["questions"], found["right"]) == (4, 2)
+    assert (found["yes_no_or_number"], found["yes_no_or_number_right"]) == (3, 2)
+    assert "to_check_by_hand" not in found
+
+
+def test_a_cell_says_how_many_answers_wait_for_my_check():
+    questions = [asked(name, BY_HAND, "cite or decline") for name in "abc"]
+    lines = [answer("a", kind="text", text="So."), answer("b", items=["So"])]
+    found = scales.cell(scales.score(questions, [*lines, answer("c", kind="out_of_scope")]))
+    assert (found["right"], found["to_check_by_hand"], found["sure_and_wrong"]) == (1, 2, 0)
+    assert "yes_no_or_number" not in found
+
+
+# The same questions, asked again.
+
+
+def test_the_wobble_is_how_many_answers_were_right_one_time_and_wrong_another():
+    questions = [
+        asked("a", cards("Ash")),
+        asked("b", cards("Birch")),
+        asked("n", {"kind": "none"}, "none", "none-01", twin="b"),
+    ]
+    said = {
+        "a": ["Ash", "Birch", "Ash"],
+        "b": ["Birch", "Birch", "Birch"],
+        "n": ["none", "none", "Ash"],
+    }
+    lines = [
+        answer(name, items=[item], repeat=n)
+        for name, items in said.items()
+        for n, item in enumerate(items, 1)
+    ]
+    assert scales.wobble(questions, lines, (1, 2, 3)) == {
+        "questions": 3,
+        "right": [3, 2, 2],
+        "moved": 2,
+    }
+    # A "none" is judged alone here: its twin was asked, and stands for nothing in this count.
+    assert scales.wobble([questions[2]], lines, (1, 2)) == {
+        "questions": 1,
+        "right": [1, 1],
+        "moved": 0,
+    }
+    with pytest.raises(ValueError, match="not asked every time"):
+        scales.wobble(questions, lines, (1, 4))

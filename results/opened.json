@@ -1,0 +1,3266 @@
+{
+ "revisions": {
+  "A": 1,
+  "B": 1,
+  "C": 1,
+  "D": 2
+ },
+ "fingerprints": {
+  "A": "e18c0b7a4bbb4926",
+  "B": "1291abb2afee68a6",
+  "C": "072669e95eb2d10d",
+  "D": "0ebbabd0c806f405"
+ },
+ "questions": [
+  {
+   "id": "best_of-02-1",
+   "template": "best_of-02",
+   "type": "best_of",
+   "split": "held_back",
+   "text": "Which Treefolk creature has the highest toughness?",
+   "filling": {
+    "creature_subtype": "Treefolk"
+   },
+   "answer": {
+    "kind": "cards",
+    "cards": [
+     {
+      "id": "04166d20-88c9-4c89-be9d-3e422f90959a",
+      "name": "Fangorn, Tree Shepherd"
+     },
+     {
+      "id": "5f2628e3-e29a-4d77-bc27-6e1ce240d192",
+      "name": "Ghoultree"
+     },
+     {
+      "id": "2764741c-1f3e-459a-a487-54cbac2c84a6",
+      "name": "Indomitable Ancients"
+     }
+    ]
+   }
+  },
+  {
+   "id": "best_of-02-2",
+   "template": "best_of-02",
+   "type": "best_of",
+   "split": "held_back",
+   "text": "Which Rogue creature has the highest toughness?",
+   "filling": {
+    "creature_subtype": "Rogue"
+   },
+   "answer": {
+    "kind": "cards",
+    "cards": [
+     {
+      "id": "317ab0b3-1163-4893-a881-4c397feb213d",
+      "name": "Marvo, Deep Operative"
+     }
+    ]
+   }
+  },
+  {
+   "id": "best_of-02-3",
+   "template": "best_of-02",
+   "type": "best_of",
+   "split": "held_back",
+   "text": "Which Citizen creature has the highest toughness?",
+   "filling": {
+    "creature_subtype": "Citizen"
+   },
+   "answer": {
+    "kind": "cards",
+    "cards": [
+     {
+      "id": "12e0321b-1cd7-4519-8929-3261cf11a1a9",
+      "name": "Cleanup Crew"
+     }
+    ]
+   }
+  },
+  {
+   "id": "best_of-02-4",
+   "template": "best_of-02",
+   "type": "best_of",
+   "split": "held_back",
+   "text": "Which Sorcerer creature has the highest toughness?",
+   "filling": {
+    "creature_subtype": "Sorcerer"
+   },
+   "answer": {
+    "kind": "cards",
+    "cards": [
+     {
+      "id": "3f8a8650-0e38-4926-8f48-526351e6a863",
+      "name": "Zaffai and the Tempests"
+     }
+    ]
+   }
+  },
+  {
+   "id": "best_of-03-1",
+   "template": "best_of-03",
+   "type": "best_of",
+   "split": "held_back",
+   "text": "Which green instant card that is legal in Modern has the highest mana value?",
+   "filling": {
+    "colour": "G",
+    "card_type": "Instant",
+    "format": "modern"
+   },
+   "answer": {
+    "kind": "cards",
+    "cards": [
+     {
+      "id": "6dd7e861-7ae2-49e6-a9ab-8fd761939e22",
+      "name": "Spring // Mind"
+     }
+    ]
+   }
+  },
+  {
+   "id": "best_of-03-2",
+   "template": "best_of-03",
+   "type": "best_of",
+   "split": "held_back",
+   "text": "Which green creature card that is legal in Modern has the highest mana value?",
+   "filling": {
+    "colour": "G",
+    "card_type": "Creature",
+    "format": "modern"
+   },
+   "answer": {
+    "kind": "cards",
+    "cards": [
+     {
+      "id": "18379907-ddba-479e-8953-3adc1ed40458",
+      "name": "Autochthon Wurm"
+     }
+    ]
+   }
+  },
+  {
+   "id": "best_of-03-3",
+   "template": "best_of-03",
+   "type": "best_of",
+   "split": "held_back",
+   "text": "Which black creature card that is legal in Standard has the highest mana value?",
+   "filling": {
+    "colour": "B",
+    "card_type": "Creature",
+    "format": "standard"
+   },
+   "answer": {
+    "kind": "cards",
+    "cards": [
+     {
+      "id": "20b90a18-ff62-4995-b0d6-fbef44dca357",
+      "name": "Karn, Gilded Guardian"
+     },
+     {
+      "id": "2d7e00b6-12f0-4b03-82a6-50e3d1b5395e",
+      "name": "Progenitus"
+     }
+    ]
+   }
+  },
+  {
+   "id": "best_of-03-4",
+   "template": "best_of-03",
+   "type": "best_of",
+   "split": "held_back",
+   "text": "Which red planeswalker card that is legal in Standard has the highest mana value?",
+   "filling": {
+    "colour": "R",
+    "card_type": "Planeswalker",
+    "format": "standard"
+   },
+   "answer": {
+    "kind": "cards",
+    "cards": [
+     {
+      "id": "818f908c-9af6-4edc-bb0e-193bc830e2e4",
+      "name": "Chandra, Flameshaper"
+     }
+    ]
+   }
+  },
+  {
+   "id": "best_of-06-1",
+   "template": "best_of-06",
+   "type": "best_of",
+   "split": "held_back",
+   "text": "Which green Officer creature was printed first?",
+   "filling": {
+    "colour": "G",
+    "creature_subtype": "Officer"
+   },
+   "answer": {
+    "kind": "cards",
+    "cards": [
+     {
+      "id": "f1416577-97d0-4d6c-afd2-455798556d4c",
+      "name": "Benjamin Sisko, Besieged"
+     }
+    ]
+   }
+  },
+  {
+   "id": "best_of-06-2",
+   "template": "best_of-06",
+   "type": "best_of",
+   "split": "held_back",
+   "text": "Which black Lizard creature was printed first?",
+   "filling": {
+    "colour": "B",
+    "creature_subtype": "Lizard"
+   },
+   "answer": {
+    "kind": "cards",
+    "cards": [
+     {
+      "id": "0f772f35-6d98-4ac8-88e5-02539737078b",
+      "name": "Deathgazer"
+     },
+     {
+      "id": "302c0400-043d-42fa-abbb-488e520116ba",
+      "name": "Rampart Crawler"
+     }
+    ]
+   }
+  },
+  {
+   "id": "best_of-06-3",
+   "template": "best_of-06",
+   "type": "best_of",
+   "split": "held_back",
+   "text": "Which white Kor creature was printed first?",
+   "filling": {
+    "colour": "W",
+    "creature_subtype": "Kor"
+   },
+   "answer": {
+    "kind": "cards",
+    "cards": [
+     {
+      "id": "ef49dc78-9fd9-4cf8-af10-5a6b8ef7fc57",
+      "name": "Lancers en-Kor"
+     },
+     {
+      "id": "b8d395a3-0bfe-45c3-bb3a-820d4f235b88",
+      "name": "Nomads en-Kor"
+     },
+     {
+      "id": "4d9d5dbb-25ab-41a5-a277-3ee5f9ef579b",
+      "name": "Shaman en-Kor"
+     },
+     {
+      "id": "f066174a-a959-4365-920f-c04506d94a5a",
+      "name": "Spirit en-Kor"
+     },
+     {
+      "id": "1245b165-e26f-4839-8468-2e95148fc6f6",
+      "name": "Warrior en-Kor"
+     }
+    ]
+   }
+  },
+  {
+   "id": "best_of-06-4",
+   "template": "best_of-06",
+   "type": "best_of",
+   "split": "held_back",
+   "text": "Which green Fox creature was printed first?",
+   "filling": {
+    "colour": "G",
+    "creature_subtype": "Fox"
+   },
+   "answer": {
+    "kind": "cards",
+    "cards": [
+     {
+      "id": "e4c96980-31ed-494e-89db-c0a0f1fd23fd",
+      "name": "Vulpine Goliath"
+     }
+    ]
+   }
+  },
+  {
+   "id": "best_of-07-1",
+   "template": "best_of-07",
+   "type": "best_of",
+   "split": "held_back",
+   "text": "Which artist is credited on the most printings of green Wizard creatures?",
+   "filling": {
+    "colour": "G",
+    "creature_subtype": "Wizard"
+   },
+   "answer": {
+    "kind": "artists",
+    "artists": [
+     "Mark Zug",
+     "Willian Murai"
+    ]
+   }
+  },
+  {
+   "id": "best_of-07-2",
+   "template": "best_of-07",
+   "type": "best_of",
+   "split": "held_back",
+   "text": "Which artist is credited on the most printings of green Peasant creatures?",
+   "filling": {
+    "colour": "G",
+    "creature_subtype": "Peasant"
+   },
+   "answer": {
+    "kind": "artists",
+    "artists": [
+     "Tyler Walpole",
+     "Xavier Ribeiro"
+    ]
+   }
+  },
+  {
+   "id": "best_of-07-3",
+   "template": "best_of-07",
+   "type": "best_of",
+   "split": "held_back",
+   "text": "Which artist is credited on the most printings of white Wurm creatures?",
+   "filling": {
+    "colour": "W",
+    "creature_subtype": "Wurm"
+   },
+   "answer": {
+    "kind": "artists",
+    "artists": [
+     "Quinton Hoover"
+    ]
+   }
+  },
+  {
+   "id": "best_of-07-4",
+   "template": "best_of-07",
+   "type": "best_of",
+   "split": "held_back",
+   "text": "Which artist is credited on the most printings of black Avatar creatures?",
+   "filling": {
+    "colour": "B",
+    "creature_subtype": "Avatar"
+   },
+   "answer": {
+    "kind": "artists",
+    "artists": [
+     "rk post"
+    ]
+   }
+  },
+  {
+   "id": "best_of-08-1",
+   "template": "best_of-08",
+   "type": "best_of",
+   "split": "held_back",
+   "text": "Which expansion or core set holds the most different Ogre creature cards?",
+   "filling": {
+    "creature_subtype": "Ogre"
+   },
+   "answer": {
+    "kind": "sets",
+    "sets": [
+     {
+      "code": "bok",
+      "name": "Betrayers of Kamigawa"
+     },
+     {
+      "code": "chk",
+      "name": "Champions of Kamigawa"
+     }
+    ]
+   }
+  },
+  {
+   "id": "best_of-08-2",
+   "template": "best_of-08",
+   "type": "best_of",
+   "split": "held_back",
+   "text": "Which expansion or core set holds the most different Goblin creature cards?",
+   "filling": {
+    "creature_subtype": "Goblin"
+   },
+   "answer": {
+    "kind": "sets",
+    "sets": [
+     {
+      "code": "lrw",
+      "name": "Lorwyn"
+     }
+    ]
+   }
+  },
+  {
+   "id": "best_of-08-3",
+   "template": "best_of-08",
+   "type": "best_of",
+   "split": "held_back",
+   "text": "Which expansion or core set holds the most different Wurm creature cards?",
+   "filling": {
+    "creature_subtype": "Wurm"
+   },
+   "answer": {
+    "kind": "sets",
+    "sets": [
+     {
+      "code": "9ed",
+      "name": "Ninth Edition"
+     },
+     {
+      "code": "tmp",
+      "name": "Tempest"
+     },
+     {
+      "code": "bro",
+      "name": "The Brothers' War"
+     },
+     {
+      "code": "usg",
+      "name": "Urza's Saga"
+     }
+    ]
+   }
+  },
+  {
+   "id": "best_of-08-4",
+   "template": "best_of-08",
+   "type": "best_of",
+   "split": "held_back",
+   "text": "Which expansion or core set holds the most different Skeleton creature cards?",
+   "filling": {
+    "creature_subtype": "Skeleton"
+   },
+   "answer": {
+    "kind": "sets",
+    "sets": [
+     {
+      "code": "fdn",
+      "name": "Foundations"
+     }
+    ]
+   }
+  },
+  {
+   "id": "best_of-12-1",
+   "template": "best_of-12",
+   "type": "best_of",
+   "split": "held_back",
+   "text": "Which Samurai creature was first printed most recently?",
+   "filling": {
+    "creature_subtype": "Samurai"
+   },
+   "answer": {
+    "kind": "cards",
+    "cards": [
+     {
+      "id": "f89b0143-4b19-4ab1-a96b-356b21e435ef",
+      "name": "Yuriko, Blade of the Mighty"
+     }
+    ]
+   }
+  },
+  {
+   "id": "best_of-12-2",
+   "template": "best_of-12",
+   "type": "best_of",
+   "split": "held_back",
+   "text": "Which Horror creature was first printed most recently?",
+   "filling": {
+    "creature_subtype": "Horror"
+   },
+   "answer": {
+    "kind": "cards",
+    "cards": [
+     {
+      "id": "42c77c4d-90bb-45d6-a9e0-36704b5a2b11",
+      "name": "Armus, Skin of Evil"
+     },
+     {
+      "id": "227fb13b-0a07-4937-9048-7cf02efbc8e3",
+      "name": "Badgey, Malicious Glitch"
+     }
+    ]
+   }
+  },
+  {
+   "id": "best_of-12-3",
+   "template": "best_of-12",
+   "type": "best_of",
+   "split": "held_back",
+   "text": "Which Serpent creature was first printed most recently?",
+   "filling": {
+    "creature_subtype": "Serpent"
+   },
+   "answer": {
+    "kind": "cards",
+    "cards": [
+     {
+      "id": "77b684b8-227b-40de-80b4-15d0e70914f4",
+      "name": "Undulating Witness"
+     }
+    ]
+   }
+  },
+  {
+   "id": "best_of-12-4",
+   "template": "best_of-12",
+   "type": "best_of",
+   "split": "held_back",
+   "text": "Which Mercenary creature was first printed most recently?",
+   "filling": {
+    "creature_subtype": "Mercenary"
+   },
+   "answer": {
+    "kind": "cards",
+    "cards": [
+     {
+      "id": "7afa530f-ea51-4bee-af3b-59b83ea5cb25",
+      "name": "Gideon the Oathless"
+     },
+     {
+      "id": "708d4567-a5a3-437f-bae4-ae10f1537aa9",
+      "name": "Tetsuko Umezawa, Pursuer"
+     }
+    ]
+   }
+  },
+  {
+   "id": "count-01-1",
+   "template": "count-01",
+   "type": "count",
+   "split": "held_back",
+   "text": "How many white Insect creatures cost 4 or less?",
+   "filling": {
+    "colour": "W",
+    "creature_subtype": "Insect",
+    "mana_value": 4
+   },
+   "answer": {
+    "kind": "count",
+    "count": 7
+   }
+  },
+  {
+   "id": "count-01-2",
+   "template": "count-01",
+   "type": "count",
+   "split": "held_back",
+   "text": "How many blue Illusion creatures cost 2 or less?",
+   "filling": {
+    "colour": "U",
+    "creature_subtype": "Illusion",
+    "mana_value": 2
+   },
+   "answer": {
+    "kind": "count",
+    "count": 30
+   }
+  },
+  {
+   "id": "count-01-3",
+   "template": "count-01",
+   "type": "count",
+   "split": "held_back",
+   "text": "How many white Bat creatures cost 1 or less?",
+   "filling": {
+    "colour": "W",
+    "creature_subtype": "Bat",
+    "mana_value": 1
+   },
+   "answer": {
+    "kind": "count",
+    "count": 3
+   }
+  },
+  {
+   "id": "count-01-4",
+   "template": "count-01",
+   "type": "count",
+   "split": "held_back",
+   "text": "How many black Dog creatures cost 1 or less?",
+   "filling": {
+    "colour": "B",
+    "creature_subtype": "Dog",
+    "mana_value": 1
+   },
+   "answer": {
+    "kind": "count",
+    "count": 2
+   }
+  },
+  {
+   "id": "count-02-1",
+   "template": "count-02",
+   "type": "count",
+   "split": "held_back",
+   "text": "How many cards with flash are legal in Pioneer?",
+   "filling": {
+    "keyword": "Flash",
+    "format": "pioneer"
+   },
+   "answer": {
+    "kind": "count",
+    "count": 358
+   }
+  },
+  {
+   "id": "count-02-2",
+   "template": "count-02",
+   "type": "count",
+   "split": "held_back",
+   "text": "How many cards with flying are legal in Pioneer?",
+   "filling": {
+    "keyword": "Flying",
+    "format": "pioneer"
+   },
+   "answer": {
+    "kind": "count",
+    "count": 1427
+   }
+  },
+  {
+   "id": "count-02-3",
+   "template": "count-02",
+   "type": "count",
+   "split": "held_back",
+   "text": "How many cards with indestructible are legal in Standard?",
+   "filling": {
+    "keyword": "Indestructible",
+    "format": "standard"
+   },
+   "answer": {
+    "kind": "count",
+    "count": 19
+   }
+  },
+  {
+   "id": "count-02-4",
+   "template": "count-02",
+   "type": "count",
+   "split": "held_back",
+   "text": "How many cards with haste are legal in Premodern?",
+   "filling": {
+    "keyword": "Haste",
+    "format": "premodern"
+   },
+   "answer": {
+    "kind": "count",
+    "count": 59
+   }
+  },
+  {
+   "id": "count-03-1",
+   "template": "count-03",
+   "type": "count",
+   "split": "held_back",
+   "text": "How many land cards were first printed in 1993?",
+   "filling": {
+    "card_type": "Land",
+    "year": 1993
+   },
+   "answer": {
+    "kind": "count",
+    "count": 23
+   }
+  },
+  {
+   "id": "count-03-2",
+   "template": "count-03",
+   "type": "count",
+   "split": "held_back",
+   "text": "How many artifact cards were first printed in 1996?",
+   "filling": {
+    "card_type": "Artifact",
+    "year": 1996
+   },
+   "answer": {
+    "kind": "count",
+    "count": 54
+   }
+  },
+  {
+   "id": "count-03-3",
+   "template": "count-03",
+   "type": "count",
+   "split": "held_back",
+   "text": "How many enchantment cards were first printed in 1997?",
+   "filling": {
+    "card_type": "Enchantment",
+    "year": 1997
+   },
+   "answer": {
+    "kind": "count",
+    "count": 118
+   }
+  },
+  {
+   "id": "count-03-4",
+   "template": "count-03",
+   "type": "count",
+   "split": "held_back",
+   "text": "How many sorcery cards were first printed in 2009?",
+   "filling": {
+    "card_type": "Sorcery",
+    "year": 2009
+   },
+   "answer": {
+    "kind": "count",
+    "count": 60
+   }
+  },
+  {
+   "id": "count-04-1",
+   "template": "count-04",
+   "type": "count",
+   "split": "held_back",
+   "text": "How many printings credit Randy Vargas as the artist?",
+   "filling": {
+    "artist": 1744
+   },
+   "answer": {
+    "kind": "count",
+    "count": 357
+   }
+  },
+  {
+   "id": "count-04-2",
+   "template": "count-04",
+   "type": "count",
+   "split": "held_back",
+   "text": "How many printings credit Justin Sweet as the artist?",
+   "filling": {
+    "artist": 1113
+   },
+   "answer": {
+    "kind": "count",
+    "count": 148
+   }
+  },
+  {
+   "id": "count-04-3",
+   "template": "count-04",
+   "type": "count",
+   "split": "held_back",
+   "text": "How many printings credit Scott Chou as the artist?",
+   "filling": {
+    "artist": 1902
+   },
+   "answer": {
+    "kind": "count",
+    "count": 133
+   }
+  },
+  {
+   "id": "count-04-4",
+   "template": "count-04",
+   "type": "count",
+   "split": "held_back",
+   "text": "How many printings credit Cynthia Sheppard as the artist?",
+   "filling": {
+    "artist": 396
+   },
+   "answer": {
+    "kind": "count",
+    "count": 177
+   }
+  },
+  {
+   "id": "count-06-1",
+   "template": "count-06",
+   "type": "count",
+   "split": "held_back",
+   "text": "How many uncommon printings are in Ixalan?",
+   "filling": {
+    "rarity": "uncommon",
+    "set": "xln"
+   },
+   "answer": {
+    "kind": "count",
+    "count": 82
+   }
+  },
+  {
+   "id": "count-06-2",
+   "template": "count-06",
+   "type": "count",
+   "split": "held_back",
+   "text": "How many common printings are in Ixalan?",
+   "filling": {
+    "rarity": "common",
+    "set": "xln"
+   },
+   "answer": {
+    "kind": "count",
+    "count": 125
+   }
+  },
+  {
+   "id": "count-06-3",
+   "template": "count-06",
+   "type": "count",
+   "split": "held_back",
+   "text": "How many mythic rare printings are in Reality Fracture?",
+   "filling": {
+    "rarity": "mythic",
+    "set": "fra"
+   },
+   "answer": {
+    "kind": "count",
+    "count": 91
+   }
+  },
+  {
+   "id": "count-06-4",
+   "template": "count-06",
+   "type": "count",
+   "split": "held_back",
+   "text": "How many mythic rare printings are in Tarkir: Dragonstorm?",
+   "filling": {
+    "rarity": "mythic",
+    "set": "tdm"
+   },
+   "answer": {
+    "kind": "count",
+    "count": 66
+   }
+  },
+  {
+   "id": "count-07-1",
+   "template": "count-07",
+   "type": "count",
+   "split": "held_back",
+   "text": "How many Djinn creatures have first strike?",
+   "filling": {
+    "creature_subtype": "Djinn",
+    "keyword": "First strike"
+   },
+   "answer": {
+    "kind": "count",
+    "count": 1
+   }
+  },
+  {
+   "id": "count-07-2",
+   "template": "count-07",
+   "type": "count",
+   "split": "held_back",
+   "text": "How many Ooze creatures have trample?",
+   "filling": {
+    "creature_subtype": "Ooze",
+    "keyword": "Trample"
+   },
+   "answer": {
+    "kind": "count",
+    "count": 5
+   }
+  },
+  {
+   "id": "count-07-3",
+   "template": "count-07",
+   "type": "count",
+   "split": "held_back",
+   "text": "How many Samurai creatures have flash?",
+   "filling": {
+    "creature_subtype": "Samurai",
+    "keyword": "Flash"
+   },
+   "answer": {
+    "kind": "count",
+    "count": 2
+   }
+  },
+  {
+   "id": "count-07-4",
+   "template": "count-07",
+   "type": "count",
+   "split": "held_back",
+   "text": "How many Devil creatures have trample?",
+   "filling": {
+    "creature_subtype": "Devil",
+    "keyword": "Trample"
+   },
+   "answer": {
+    "kind": "count",
+    "count": 4
+   }
+  },
+  {
+   "id": "filter-02-1",
+   "template": "filter-02",
+   "type": "filter",
+   "split": "held_back",
+   "text": "Which green Kithkin creatures cost 2 or less?",
+   "filling": {
+    "colour": "G",
+    "creature_subtype": "Kithkin",
+    "mana_value": 2
+   },
+   "answer": {
+    "kind": "cards",
+    "cards": [
+     {
+      "id": "592689f2-f17c-40d6-b880-431f4b6a6b0c",
+      "name": "Bristlebane Battler"
+     },
+     {
+      "id": "28564d10-bfc5-4beb-b0e2-b9aa5c03f740",
+      "name": "Dundoolin Weaver"
+     },
+     {
+      "id": "e6227840-6e3e-48c7-b4a4-42cfd8f14b68",
+      "name": "Eclipsed Kithkin"
+     },
+     {
+      "id": "5d4ea910-3b16-4f98-89be-c1b2cfff4bf0",
+      "name": "Figure of Fable"
+     },
+     {
+      "id": "98dd6d43-cc56-4656-9e0c-240d0679b404",
+      "name": "Gaddock Teeg"
+     },
+     {
+      "id": "b4fd5a3f-3aec-4336-9dcd-6971c117515a",
+      "name": "Kithkin Daggerdare"
+     },
+     {
+      "id": "ef67c170-68aa-4ada-8cee-261a4dbb1b5d",
+      "name": "Surly Farrier"
+     },
+     {
+      "id": "50dd9e17-6dae-4ff6-8a38-50088c71283f",
+      "name": "Thoughtweft Lieutenant"
+     }
+    ]
+   }
+  },
+  {
+   "id": "filter-02-2",
+   "template": "filter-02",
+   "type": "filter",
+   "split": "held_back",
+   "text": "Which black Spellshaper creatures cost 3 or less?",
+   "filling": {
+    "colour": "B",
+    "creature_subtype": "Spellshaper",
+    "mana_value": 3
+   },
+   "answer": {
+    "kind": "cards",
+    "cards": [
+     {
+      "id": "85573cba-07ae-4421-a167-a8569f85c0f7",
+      "name": "Bog Witch"
+     },
+     {
+      "id": "ee608650-410a-4d6b-be6e-63d7955cff39",
+      "name": "Cackling Witch"
+     },
+     {
+      "id": "ebd77c52-97ea-421f-99eb-c6e2263cdecf",
+      "name": "Divining Witch"
+     },
+     {
+      "id": "0fe1a1f7-41c9-415e-a5e3-b5ba0c0271e5",
+      "name": "Instigator"
+     },
+     {
+      "id": "532ab335-4873-405b-84b3-c447207172b5",
+      "name": "Plague Witch"
+     },
+     {
+      "id": "a0c3c26e-e9e8-424d-922e-a692bb479ebd",
+      "name": "Ridged Kusite"
+     },
+     {
+      "id": "4ed9bccf-c655-426e-8192-65beab830fcd",
+      "name": "Skirk Ridge Exhumer"
+     },
+     {
+      "id": "a8ffbf6d-44e9-44e4-846c-4f894078130e",
+      "name": "Undertaker"
+     },
+     {
+      "id": "d6608efe-b014-4b4d-a995-0be5047567c5",
+      "name": "Urborg Syphon-Mage"
+     }
+    ]
+   }
+  },
+  {
+   "id": "filter-02-3",
+   "template": "filter-02",
+   "type": "filter",
+   "split": "held_back",
+   "text": "Which red Ape creatures cost 2 or less?",
+   "filling": {
+    "colour": "R",
+    "creature_subtype": "Ape",
+    "mana_value": 2
+   },
+   "answer": {
+    "kind": "cards",
+    "cards": [
+     {
+      "id": "9f53b691-da24-4264-a2a0-d0b95a385963",
+      "name": "Gorilla Shaman"
+     },
+     {
+      "id": "fbbc3acb-c917-44ff-ac6f-9dd6ebe3f4ad",
+      "name": "Kird Ape"
+     },
+     {
+      "id": "ad181ee7-756f-4002-9009-023ea6172991",
+      "name": "Yavimaya Steelcrusher"
+     }
+    ]
+   }
+  },
+  {
+   "id": "filter-02-4",
+   "template": "filter-02",
+   "type": "filter",
+   "split": "held_back",
+   "text": "Which green Assassin creatures cost 1 or less?",
+   "filling": {
+    "colour": "G",
+    "creature_subtype": "Assassin",
+    "mana_value": 1
+   },
+   "answer": {
+    "kind": "cards",
+    "cards": [
+     {
+      "id": "3d4bec90-7bbc-4385-a2b8-303c7a8d0a0f",
+      "name": "Virulent Emissary"
+     }
+    ]
+   }
+  },
+  {
+   "id": "filter-05-1",
+   "template": "filter-05",
+   "type": "filter",
+   "split": "held_back",
+   "text": "Which green instants with a mana value of 6 are legal in Standard?",
+   "filling": {
+    "colour": "G",
+    "mana_value": 6,
+    "format": "standard"
+   },
+   "answer": {
+    "kind": "cards",
+    "cards": [
+     {
+      "id": "f1dce3f0-30c8-488f-bbeb-b0533886c655",
+      "name": "Betrayal at the Vault"
+     },
+     {
+      "id": "211d1c59-0111-48dd-9ff6-d03e7ff2ad5c",
+      "name": "Kin-Tree Severance"
+     },
+     {
+      "id": "d87be8c6-7a1f-4db8-ada1-b1a030f03877",
+      "name": "Rakshasa's Bargain"
+     }
+    ]
+   }
+  },
+  {
+   "id": "filter-05-2",
+   "template": "filter-05",
+   "type": "filter",
+   "split": "held_back",
+   "text": "Which black instants with a mana value of 4 are legal in Premodern?",
+   "filling": {
+    "colour": "B",
+    "mana_value": 4,
+    "format": "premodern"
+   },
+   "answer": {
+    "kind": "cards",
+    "cards": [
+     {
+      "id": "41681a1f-0777-4b96-8c7e-d6a5d1b1c8fc",
+      "name": "Agonizing Demise"
+     },
+     {
+      "id": "e323d468-def5-4090-af5b-19481289168f",
+      "name": "Death Bomb"
+     },
+     {
+      "id": "2227bab2-36a0-47f1-a797-7b82323eca9d",
+      "name": "Death Pulse"
+     },
+     {
+      "id": "485f710d-5bc2-4c8f-b7e9-eed6caa261a6",
+      "name": "Feast or Famine"
+     },
+     {
+      "id": "4badd4e0-e5d7-4516-b220-cea2b02c79aa",
+      "name": "Insidious Dreams"
+     },
+     {
+      "id": "cb32ab3e-ef76-4afb-959f-f8cc2d18416e",
+      "name": "Night // Day"
+     },
+     {
+      "id": "5b4b08a5-3af8-4c33-ab5e-7bee7f79e77a",
+      "name": "Nocturnal Raid"
+     },
+     {
+      "id": "4b6aa5e2-b539-46cd-804b-cd9e996a9456",
+      "name": "Psychotic Haze"
+     },
+     {
+      "id": "37de575d-15d4-42a2-a3d2-3855fb6ab110",
+      "name": "Slaughter"
+     },
+     {
+      "id": "324824cb-f938-401c-b9b5-d8908b431ef0",
+      "name": "Snuff Out"
+     }
+    ]
+   }
+  },
+  {
+   "id": "filter-05-3",
+   "template": "filter-05",
+   "type": "filter",
+   "split": "held_back",
+   "text": "Which red instants with a mana value of 7 are legal in Premodern?",
+   "filling": {
+    "colour": "R",
+    "mana_value": 7,
+    "format": "premodern"
+   },
+   "answer": {
+    "kind": "cards",
+    "cards": [
+     {
+      "id": "1f300320-ad98-4812-b34b-54885a86aee9",
+      "name": "Ember Shot"
+     },
+     {
+      "id": "69e2df4e-c7f3-4c3a-be5b-1c4afb29cead",
+      "name": "Inferno"
+     },
+     {
+      "id": "bc540259-459d-4561-9268-c4f323ea62d2",
+      "name": "Order // Chaos"
+     }
+    ]
+   }
+  },
+  {
+   "id": "filter-05-4",
+   "template": "filter-05",
+   "type": "filter",
+   "split": "held_back",
+   "text": "Which red instants with a mana value of 6 are legal in Standard?",
+   "filling": {
+    "colour": "R",
+    "mana_value": 6,
+    "format": "standard"
+   },
+   "answer": {
+    "kind": "cards",
+    "cards": [
+     {
+      "id": "f58a5f8b-254c-4206-bdbe-55a23798ed2d",
+      "name": "Raphael's Technique"
+     }
+    ]
+   }
+  },
+  {
+   "id": "filter-06-1",
+   "template": "filter-06",
+   "type": "filter",
+   "split": "held_back",
+   "text": "Which Golem creatures have a power of 8 or more?",
+   "filling": {
+    "creature_subtype": "Golem",
+    "power": 8
+   },
+   "answer": {
+    "kind": "cards",
+    "cards": [
+     {
+      "id": "5f981cca-5cd9-49e4-ab1a-bbbf6fc7e737",
+      "name": "Ancient Stone Idol"
+     },
+     {
+      "id": "e80772e2-8623-4094-81a2-70828b2b151c",
+      "name": "Blightsteel Colossus"
+     },
+     {
+      "id": "96d508a6-ecd2-4a97-8802-df099a372084",
+      "name": "Colossus of Akros"
+     },
+     {
+      "id": "9be9625e-b98b-416b-aac4-9f7b2dfbd39d",
+      "name": "Colossus of Sardia"
+     },
+     {
+      "id": "1b09d0cf-403c-4a15-aeee-602a1bdaf0c1",
+      "name": "Darksteel Colossus"
+     },
+     {
+      "id": "d0dd582a-ac35-4a46-beca-6304fdd2d358",
+      "name": "Etched Monstrosity"
+     },
+     {
+      "id": "caab555c-7852-418a-bdc3-f908af7e0932",
+      "name": "Phyrexian Colossus"
+     },
+     {
+      "id": "f8526a36-eb8f-457d-b532-e12b47622cfa",
+      "name": "Phyrexian Triniform"
+     },
+     {
+      "id": "bcd2f70c-36c2-44b2-9d4b-1000e9bb62b6",
+      "name": "Platinum Emperion"
+     },
+     {
+      "id": "56e05b17-aa1d-483d-857c-4cab4f12aa8a",
+      "name": "Triplicate Titan"
+     }
+    ]
+   }
+  },
+  {
+   "id": "filter-06-2",
+   "template": "filter-06",
+   "type": "filter",
+   "split": "held_back",
+   "text": "Which Druid creatures have a power of 6 or more?",
+   "filling": {
+    "creature_subtype": "Druid",
+    "power": 6
+   },
+   "answer": {
+    "kind": "cards",
+    "cards": [
+     {
+      "id": "cf9d13e2-bdcc-4c66-95ad-654ef795dbd3",
+      "name": "Aurora Awakener"
+     },
+     {
+      "id": "cd6250ae-9079-4a62-8a70-0d94fbac21bc",
+      "name": "Earthshaker Giant"
+     },
+     {
+      "id": "09193c40-538c-4154-a671-076eece35e54",
+      "name": "Tuinvale Treefolk // Oaken Boon"
+     }
+    ]
+   }
+  },
+  {
+   "id": "filter-06-3",
+   "template": "filter-06",
+   "type": "filter",
+   "split": "held_back",
+   "text": "Which Dryad creatures have a power of 4 or more?",
+   "filling": {
+    "creature_subtype": "Dryad",
+    "power": 4
+   },
+   "answer": {
+    "kind": "cards",
+    "cards": [
+     {
+      "id": "5e26a688-67d7-48a5-8862-653851bf3784",
+      "name": "Bramble Sovereign"
+     },
+     {
+      "id": "cb5de977-d420-41cc-85f0-6ffee8bbeff1",
+      "name": "Conclave Naturalists"
+     },
+     {
+      "id": "5c90b951-826e-4595-aacc-958904f3f794",
+      "name": "Trostani, Three Whispers"
+     }
+    ]
+   }
+  },
+  {
+   "id": "filter-06-4",
+   "template": "filter-06",
+   "type": "filter",
+   "split": "held_back",
+   "text": "Which Turtle creatures have a power of 7 or more?",
+   "filling": {
+    "creature_subtype": "Turtle",
+    "power": 7
+   },
+   "answer": {
+    "kind": "cards",
+    "cards": [
+     {
+      "id": "e6873252-653a-47a8-99b7-b2ef70aa1f7f",
+      "name": "Ancient Adamantoise"
+     },
+     {
+      "id": "fe8c2b7e-f80d-4acb-a976-edcf436a78a9",
+      "name": "Kogla and Yidaro"
+     },
+     {
+      "id": "82563a5f-cae4-4ece-876c-0df245d2dc58",
+      "name": "Raph & Mikey, Troublemakers"
+     },
+     {
+      "id": "5d22ab00-b454-4407-93d7-65b47f56cbaa",
+      "name": "Sailors' Bane"
+     },
+     {
+      "id": "8abff7b5-fe27-46bd-b951-b5d9f93f3a14",
+      "name": "Slash, Reptile Rampager"
+     },
+     {
+      "id": "6c0e22f2-f0f3-43e6-87c5-c543032112d8",
+      "name": "Yidaro, Wandering Monster"
+     }
+    ]
+   }
+  },
+  {
+   "id": "filter-08-1",
+   "template": "filter-08",
+   "type": "filter",
+   "split": "held_back",
+   "text": "Which blue artifact cards first printed in 2019 have a mana value of 7?",
+   "filling": {
+    "colour": "U",
+    "card_type": "Artifact",
+    "year": 2019,
+    "mana_value": 7
+   },
+   "answer": {
+    "kind": "cards",
+    "cards": [
+     {
+      "id": "5b410473-1df9-4d16-9b4d-c3ca8e4635b7",
+      "name": "Sphinx of the Guildpact"
+     }
+    ]
+   }
+  },
+  {
+   "id": "filter-08-2",
+   "template": "filter-08",
+   "type": "filter",
+   "split": "held_back",
+   "text": "Which red enchantment cards first printed in 2017 have a mana value of 3?",
+   "filling": {
+    "colour": "R",
+    "card_type": "Enchantment",
+    "year": 2017,
+    "mana_value": 3
+   },
+   "answer": {
+    "kind": "cards",
+    "cards": [
+     {
+      "id": "2071b712-2539-4797-8359-f9adb31889ae",
+      "name": "Hazoret's Favor"
+     },
+     {
+      "id": "6ded956d-30ed-49ca-8653-cbaaae676b0c",
+      "name": "Imminent Doom"
+     },
+     {
+      "id": "edce515d-828e-49ae-8651-6d14f7470a62",
+      "name": "Pia's Revolution"
+     },
+     {
+      "id": "564b1253-2e1f-46c5-b5ae-3932127ca614",
+      "name": "Shifting Shadow"
+     },
+     {
+      "id": "ac6cf9a7-732d-4ff0-9e88-aae97a2ff169",
+      "name": "Siege Modification"
+     },
+     {
+      "id": "0798eb13-83f1-4b7c-b537-83a9da2915a6",
+      "name": "Trial of Zeal"
+     }
+    ]
+   }
+  },
+  {
+   "id": "filter-08-3",
+   "template": "filter-08",
+   "type": "filter",
+   "split": "held_back",
+   "text": "Which blue sorcery cards first printed in 2000 have a mana value of 3?",
+   "filling": {
+    "colour": "U",
+    "card_type": "Sorcery",
+    "year": 2000,
+    "mana_value": 3
+   },
+   "answer": {
+    "kind": "cards",
+    "cards": [
+     {
+      "id": "e5387fc7-c3b3-4933-bffa-580ad793c7ab",
+      "name": "Distorting Wake"
+     },
+     {
+      "id": "f8d227b6-1627-4ea1-b815-887094497abf",
+      "name": "Probe"
+     }
+    ]
+   }
+  },
+  {
+   "id": "filter-08-4",
+   "template": "filter-08",
+   "type": "filter",
+   "split": "held_back",
+   "text": "Which green sorcery cards first printed in 1995 have a mana value of 1?",
+   "filling": {
+    "colour": "G",
+    "card_type": "Sorcery",
+    "year": 1995,
+    "mana_value": 1
+   },
+   "answer": {
+    "kind": "cards",
+    "cards": [
+     {
+      "id": "ca9f538d-4191-448a-870d-f645b7c37c1b",
+      "name": "Forgotten Lore"
+     }
+    ]
+   }
+  },
+  {
+   "id": "filter-10-1",
+   "template": "filter-10",
+   "type": "filter",
+   "split": "held_back",
+   "text": "Which artifacts with defender and a mana value of 3 are legal in Pioneer?",
+   "filling": {
+    "keyword": "Defender",
+    "mana_value": 3,
+    "format": "pioneer"
+   },
+   "answer": {
+    "kind": "cards",
+    "cards": [
+     {
+      "id": "d8dd601f-3615-4cef-b837-52329cb361f8",
+      "name": "Brimstone Trebuchet"
+     },
+     {
+      "id": "0d060d19-9c8b-4831-a9be-aa2c98b6858a",
+      "name": "Custodian of the Trove"
+     },
+     {
+      "id": "1f018a8c-6ceb-4d03-94a7-8713467c9cf5",
+      "name": "Fire Navy Trebuchet"
+     },
+     {
+      "id": "893f319f-6e3d-4230-bb65-4f9179b18fad",
+      "name": "Gargoyle Sentinel"
+     },
+     {
+      "id": "7604aac7-82ae-4f5b-888d-a008754f716a",
+      "name": "Guardians of Meletis"
+     },
+     {
+      "id": "50b931f9-f843-4129-a4c8-2bb7a051c063",
+      "name": "Pillar of War"
+     },
+     {
+      "id": "51a6819d-c8fb-4f52-ab0c-4ae845728ed2",
+      "name": "Redrock Sentinel"
+     },
+     {
+      "id": "e574bfdb-505b-4d61-a376-6d26f03cd9b1",
+      "name": "Reito Sentinel"
+     },
+     {
+      "id": "74d31e99-ab48-483a-a62e-5b424b27d017",
+      "name": "Rune-Sealed Wall"
+     },
+     {
+      "id": "3b7b166b-4329-4194-a9a7-f1fec7a92cec",
+      "name": "Skyclave Sentinel"
+     },
+     {
+      "id": "b2b0a5d0-0084-43a4-b6dc-e893ef42cdb7",
+      "name": "Unruly Catapult"
+     },
+     {
+      "id": "f6a07af3-e54b-4dcb-ae2a-3dfdac386bab",
+      "name": "Wild-Field Scarecrow"
+     }
+    ]
+   }
+  },
+  {
+   "id": "filter-10-2",
+   "template": "filter-10",
+   "type": "filter",
+   "split": "held_back",
+   "text": "Which artifacts with first strike and a mana value of 7 are legal in Standard?",
+   "filling": {
+    "keyword": "First strike",
+    "mana_value": 7,
+    "format": "standard"
+   },
+   "answer": {
+    "kind": "cards",
+    "cards": [
+     {
+      "id": "a3023de2-61e7-4f46-aa4a-09d08ee7d939",
+      "name": "Valor's Flagship"
+     }
+    ]
+   }
+  },
+  {
+   "id": "filter-10-3",
+   "template": "filter-10",
+   "type": "filter",
+   "split": "held_back",
+   "text": "Which artifacts with vigilance and a mana value of 3 are legal in Standard?",
+   "filling": {
+    "keyword": "Vigilance",
+    "mana_value": 3,
+    "format": "standard"
+   },
+   "answer": {
+    "kind": "cards",
+    "cards": [
+     {
+      "id": "062c8e40-dea7-4df7-bcaa-f1d696fe61c3",
+      "name": "Aetherjacket"
+     },
+     {
+      "id": "18a22d9f-81bc-4ed5-bd83-e3f8ec5e38c8",
+      "name": "Air Response Unit"
+     },
+     {
+      "id": "3e715032-0d21-441b-b2d4-c91084728718",
+      "name": "Iron Lad, Diverging Destiny"
+     },
+     {
+      "id": "e123fd7d-ace9-48a4-9510-eedcc837d8e8",
+      "name": "Iron Spider, Stark Upgrade"
+     },
+     {
+      "id": "49d149d6-de94-48cf-974b-6bb4a37ce77c",
+      "name": "Rangers' Aetherhive"
+     },
+     {
+      "id": "0d81ea20-5e7d-4eea-b0ba-fe688f27df94",
+      "name": "Tangle Tumbler"
+     }
+    ]
+   }
+  },
+  {
+   "id": "filter-10-4",
+   "template": "filter-10",
+   "type": "filter",
+   "split": "held_back",
+   "text": "Which artifacts with indestructible and a mana value of 1 are legal in Pioneer?",
+   "filling": {
+    "keyword": "Indestructible",
+    "mana_value": 1,
+    "format": "pioneer"
+   },
+   "answer": {
+    "kind": "cards",
+    "cards": [
+     {
+      "id": "542e7d60-3fc8-46e2-8786-f7c8b3d4c979",
+      "name": "Diamond Pick-Axe"
+     },
+     {
+      "id": "04a0382f-7e4e-4450-ae70-18999379d875",
+      "name": "Nutrient Block"
+     },
+     {
+      "id": "be0b86fc-8450-41d4-9836-6de11cecb857",
+      "name": "Vibranium Energy Daggers"
+     }
+    ]
+   }
+  },
+  {
+   "id": "filter-12-1",
+   "template": "filter-12",
+   "type": "filter",
+   "split": "held_back",
+   "text": "Which blue Advisor creatures have flying?",
+   "filling": {
+    "colour": "U",
+    "creature_subtype": "Advisor",
+    "keyword": "Flying"
+   },
+   "answer": {
+    "kind": "cards",
+    "cards": [
+     {
+      "id": "a01746f3-8e6f-47ce-a95b-e44556d1f73e",
+      "name": "Aven Courier"
+     },
+     {
+      "id": "3ee68758-9431-4446-8539-f42f545f3bd0",
+      "name": "Celestial Regulator"
+     },
+     {
+      "id": "529f259a-df66-4283-bc28-de3933c42e67",
+      "name": "Chancellor of Tales"
+     },
+     {
+      "id": "7b513bd0-27df-45f3-a85f-1f0aba3cae48",
+      "name": "Council of Echoes"
+     },
+     {
+      "id": "ff78f166-cca2-44bc-abe3-3a338bf543be",
+      "name": "Duelist of the Mind"
+     },
+     {
+      "id": "e9117015-1050-44dd-a46b-e7ffe2085fae",
+      "name": "Ledger Shredder"
+     },
+     {
+      "id": "1fdcdb1c-a140-40ee-b711-5ea539eb1084",
+      "name": "Melkotian Adjudicator"
+     },
+     {
+      "id": "6c05b882-51d9-43d8-93b8-c3317590f76a",
+      "name": "Mm'menon, Uthros Exile"
+     },
+     {
+      "id": "de58fa4b-eeeb-4dc8-aab9-6521b15678cc",
+      "name": "Mm'menon, the Right Hand"
+     }
+    ]
+   }
+  },
+  {
+   "id": "filter-12-2",
+   "template": "filter-12",
+   "type": "filter",
+   "split": "held_back",
+   "text": "Which white Noble creatures have menace?",
+   "filling": {
+    "colour": "W",
+    "creature_subtype": "Noble",
+    "keyword": "Menace"
+   },
+   "answer": {
+    "kind": "cards",
+    "cards": [
+     {
+      "id": "ba5895e1-f12b-43c7-b47c-376588d9d2d2",
+      "name": "Neva, Stalked by Nightmares"
+     }
+    ]
+   }
+  },
+  {
+   "id": "filter-12-3",
+   "template": "filter-12",
+   "type": "filter",
+   "split": "held_back",
+   "text": "Which black Mutant creatures have flying?",
+   "filling": {
+    "colour": "B",
+    "creature_subtype": "Mutant",
+    "keyword": "Flying"
+   },
+   "answer": {
+    "kind": "cards",
+    "cards": [
+     {
+      "id": "fc50e254-71bc-46b3-93e6-c6eb820a3473",
+      "name": "Bloatfly Swarm"
+     },
+     {
+      "id": "064f371c-e4f2-423b-9f35-443191dfbb4c",
+      "name": "Infesting Radroach"
+     },
+     {
+      "id": "3d081701-514b-4611-b5a1-239b8f335fb6",
+      "name": "Insectoid Exterminator"
+     },
+     {
+      "id": "ed5889c9-e524-40c1-9011-7559a992bb1b",
+      "name": "Screeching Scorchbeast"
+     },
+     {
+      "id": "7656f93b-336f-49cb-b8fe-c2b5c014258f",
+      "name": "The Wise Mothman"
+     }
+    ]
+   }
+  },
+  {
+   "id": "filter-12-4",
+   "template": "filter-12",
+   "type": "filter",
+   "split": "held_back",
+   "text": "Which green Ooze creatures have ward?",
+   "filling": {
+    "colour": "G",
+    "creature_subtype": "Ooze",
+    "keyword": "Ward"
+   },
+   "answer": {
+    "kind": "cards",
+    "cards": [
+     {
+      "id": "95175d35-c815-47bd-8e69-427972b567b6",
+      "name": "Felix Five-Boots"
+     }
+    ]
+   }
+  },
+  {
+   "id": "lookup-03-1",
+   "template": "lookup-03",
+   "type": "lookup",
+   "split": "held_back",
+   "text": "What is the mana value of Godsend?",
+   "filling": {
+    "card": "dd91f4f2-ea46-48c5-8a80-0dc4ae5b79c4"
+   },
+   "answer": {
+    "kind": "values",
+    "values": [
+     "3"
+    ]
+   }
+  },
+  {
+   "id": "lookup-03-2",
+   "template": "lookup-03",
+   "type": "lookup",
+   "split": "held_back",
+   "text": "What is the mana value of Temur Sabertooth?",
+   "filling": {
+    "card": "8bf8e846-9d10-4dbc-a379-df37bb9fb6d4"
+   },
+   "answer": {
+    "kind": "values",
+    "values": [
+     "4"
+    ]
+   }
+  },
+  {
+   "id": "lookup-03-3",
+   "template": "lookup-03",
+   "type": "lookup",
+   "split": "held_back",
+   "text": "What is the mana value of Annie Flash, the Veteran?",
+   "filling": {
+    "card": "858067f9-eb1f-4569-9831-30441cba5f90"
+   },
+   "answer": {
+    "kind": "values",
+    "values": [
+     "6"
+    ]
+   }
+  },
+  {
+   "id": "lookup-03-4",
+   "template": "lookup-03",
+   "type": "lookup",
+   "split": "held_back",
+   "text": "What is the mana value of Nasty End?",
+   "filling": {
+    "card": "f73da5d8-fd15-4315-ad3c-c86c28087285"
+   },
+   "answer": {
+    "kind": "values",
+    "values": [
+     "2"
+    ]
+   }
+  },
+  {
+   "id": "lookup-04-1",
+   "template": "lookup-04",
+   "type": "lookup",
+   "split": "held_back",
+   "text": "What are the power and toughness of Gold-Forged Thopteryx?",
+   "filling": {
+    "card": "c27e2d6f-498c-42d8-aa1a-ac6402bf3f9a"
+   },
+   "answer": {
+    "kind": "values",
+    "values": [
+     "1/3"
+    ]
+   }
+  },
+  {
+   "id": "lookup-04-2",
+   "template": "lookup-04",
+   "type": "lookup",
+   "split": "held_back",
+   "text": "What are the power and toughness of Drana, Liberator of Malakir?",
+   "filling": {
+    "card": "89b24b5f-d837-4274-8877-8ff7dc2708ba"
+   },
+   "answer": {
+    "kind": "values",
+    "values": [
+     "2/3"
+    ]
+   }
+  },
+  {
+   "id": "lookup-04-3",
+   "template": "lookup-04",
+   "type": "lookup",
+   "split": "held_back",
+   "text": "What are the power and toughness of Living Phone?",
+   "filling": {
+    "card": "da554d71-1f13-49ae-9eb2-c778a23df08b"
+   },
+   "answer": {
+    "kind": "values",
+    "values": [
+     "2/1"
+    ]
+   }
+  },
+  {
+   "id": "lookup-04-4",
+   "template": "lookup-04",
+   "type": "lookup",
+   "split": "held_back",
+   "text": "What are the power and toughness of Raging Regisaur?",
+   "filling": {
+    "card": "3d563149-7d4e-43e5-b701-28e3212051ec"
+   },
+   "answer": {
+    "kind": "values",
+    "values": [
+     "4/4"
+    ]
+   }
+  },
+  {
+   "id": "lookup-05-1",
+   "template": "lookup-05",
+   "type": "lookup",
+   "split": "held_back",
+   "text": "What are the colours of Ajani, Mentor of Heroes?",
+   "filling": {
+    "card": "a612bd38-069f-4bdc-9aa6-c172435e3841"
+   },
+   "answer": {
+    "kind": "values",
+    "values": [
+     "green",
+     "white"
+    ]
+   }
+  },
+  {
+   "id": "lookup-05-2",
+   "template": "lookup-05",
+   "type": "lookup",
+   "split": "held_back",
+   "text": "What are the colours of Gift of Doom?",
+   "filling": {
+    "card": "2dd1450e-902e-480a-9c42-1c47549d2eeb"
+   },
+   "answer": {
+    "kind": "values",
+    "values": [
+     "black"
+    ]
+   }
+  },
+  {
+   "id": "lookup-05-3",
+   "template": "lookup-05",
+   "type": "lookup",
+   "split": "held_back",
+   "text": "What are the colours of Kessig Dire Swine?",
+   "filling": {
+    "card": "61c10a4c-b1d5-4777-a813-d231980be2a7"
+   },
+   "answer": {
+    "kind": "values",
+    "values": [
+     "green"
+    ]
+   }
+  },
+  {
+   "id": "lookup-05-4",
+   "template": "lookup-05",
+   "type": "lookup",
+   "split": "held_back",
+   "text": "What are the colours of Qiqirn Merchant?",
+   "filling": {
+    "card": "560cb970-1c1b-4ba7-8352-bc67b4ea7843"
+   },
+   "answer": {
+    "kind": "values",
+    "values": [
+     "blue"
+    ]
+   }
+  },
+  {
+   "id": "lookup-06-1",
+   "template": "lookup-06",
+   "type": "lookup",
+   "split": "held_back",
+   "text": "What is the colour identity of Teferi's Isle?",
+   "filling": {
+    "card": "ce55657d-d82f-4528-a83e-5cad7de111fd"
+   },
+   "answer": {
+    "kind": "values",
+    "values": [
+     "blue"
+    ]
+   }
+  },
+  {
+   "id": "lookup-06-2",
+   "template": "lookup-06",
+   "type": "lookup",
+   "split": "held_back",
+   "text": "What is the colour identity of Twilight Panther?",
+   "filling": {
+    "card": "5e19aa52-5b76-40d7-ba9c-0e5d64f2b773"
+   },
+   "answer": {
+    "kind": "values",
+    "values": [
+     "black",
+     "white"
+    ]
+   }
+  },
+  {
+   "id": "lookup-06-3",
+   "template": "lookup-06",
+   "type": "lookup",
+   "split": "held_back",
+   "text": "What is the colour identity of Barren Moor?",
+   "filling": {
+    "card": "326ba371-124c-4949-a048-3a0c8962e567"
+   },
+   "answer": {
+    "kind": "values",
+    "values": [
+     "black"
+    ]
+   }
+  },
+  {
+   "id": "lookup-06-4",
+   "template": "lookup-06",
+   "type": "lookup",
+   "split": "held_back",
+   "text": "What is the colour identity of Heavyweight Demolisher?",
+   "filling": {
+    "card": "fe71ada0-ac86-4035-9b6b-4c24ae65034c"
+   },
+   "answer": {
+    "kind": "values",
+    "values": [
+     "red"
+    ]
+   }
+  },
+  {
+   "id": "lookup-07-1",
+   "template": "lookup-07",
+   "type": "lookup",
+   "split": "held_back",
+   "text": "What card types does Kyren Sniper have?",
+   "filling": {
+    "card": "7661dda6-4e7b-42d0-8374-0a1fe65b83e4"
+   },
+   "answer": {
+    "kind": "values",
+    "values": [
+     "Creature"
+    ]
+   }
+  },
+  {
+   "id": "lookup-07-2",
+   "template": "lookup-07",
+   "type": "lookup",
+   "split": "held_back",
+   "text": "What card types does Entreat the Angels have?",
+   "filling": {
+    "card": "b349f018-c20b-48b0-9e65-d5fd56b24b88"
+   },
+   "answer": {
+    "kind": "values",
+    "values": [
+     "Sorcery"
+    ]
+   }
+  },
+  {
+   "id": "lookup-07-3",
+   "template": "lookup-07",
+   "type": "lookup",
+   "split": "held_back",
+   "text": "What card types does Sudden Strike have?",
+   "filling": {
+    "card": "8147a759-e387-48f6-9c1e-bb39622ed553"
+   },
+   "answer": {
+    "kind": "values",
+    "values": [
+     "Instant"
+    ]
+   }
+  },
+  {
+   "id": "lookup-07-4",
+   "template": "lookup-07",
+   "type": "lookup",
+   "split": "held_back",
+   "text": "What card types does Snow-Covered Swamp have?",
+   "filling": {
+    "card": "d8239a86-7184-4005-ba1e-2dddcd756c47"
+   },
+   "answer": {
+    "kind": "values",
+    "values": [
+     "Land"
+    ]
+   }
+  },
+  {
+   "id": "lookup-08-1",
+   "template": "lookup-08",
+   "type": "lookup",
+   "split": "held_back",
+   "text": "What subtypes does Lathnu Sailback have?",
+   "filling": {
+    "card": "9c30147a-1131-402e-bdaf-9006b1022b83"
+   },
+   "answer": {
+    "kind": "values",
+    "values": [
+     "Lizard"
+    ]
+   }
+  },
+  {
+   "id": "lookup-08-2",
+   "template": "lookup-08",
+   "type": "lookup",
+   "split": "held_back",
+   "text": "What subtypes does Kiyomaro, First to Stand have?",
+   "filling": {
+    "card": "340ec369-1761-4134-a96d-5537b4e08703"
+   },
+   "answer": {
+    "kind": "values",
+    "values": [
+     "Spirit"
+    ]
+   }
+  },
+  {
+   "id": "lookup-08-3",
+   "template": "lookup-08",
+   "type": "lookup",
+   "split": "held_back",
+   "text": "What subtypes does Megatherium have?",
+   "filling": {
+    "card": "b98123b2-c913-41b9-bb24-10a287d24bca"
+   },
+   "answer": {
+    "kind": "values",
+    "values": [
+     "Beast"
+    ]
+   }
+  },
+  {
+   "id": "lookup-08-4",
+   "template": "lookup-08",
+   "type": "lookup",
+   "split": "held_back",
+   "text": "What subtypes does Hellspark Elemental have?",
+   "filling": {
+    "card": "a7ba88c6-81e7-4ab7-9c9b-308831e56833"
+   },
+   "answer": {
+    "kind": "values",
+    "values": [
+     "Elemental"
+    ]
+   }
+  },
+  {
+   "id": "multi_step-01-1",
+   "template": "multi_step-01",
+   "type": "multi_step",
+   "split": "held_back",
+   "text": "Which artists have illustrated both a legendary Cat creature and a legendary Doctor creature?",
+   "filling": {
+    "legendary_subtype": "Cat",
+    "other_subtype": "Doctor"
+   },
+   "answer": {
+    "kind": "artists",
+    "artists": [
+     "Matt Stewart",
+     "Ryan Pancoast"
+    ]
+   }
+  },
+  {
+   "id": "multi_step-01-2",
+   "template": "multi_step-01",
+   "type": "multi_step",
+   "split": "held_back",
+   "text": "Which artists have illustrated both a legendary Horror creature and a legendary Treefolk creature?",
+   "filling": {
+    "legendary_subtype": "Horror",
+    "other_subtype": "Treefolk"
+   },
+   "answer": {
+    "kind": "artists",
+    "artists": [
+     "Andrea Piparo",
+     "Campbell White",
+     "Carl Critchlow",
+     "Filip Burburan",
+     "Irvin Rodriguez",
+     "Ivan Shavrin",
+     "Mark Zug",
+     "Miklós Ligeti"
+    ]
+   }
+  },
+  {
+   "id": "multi_step-01-3",
+   "template": "multi_step-01",
+   "type": "multi_step",
+   "split": "held_back",
+   "text": "Which artists have illustrated both a legendary Halfling creature and a legendary Klingon creature?",
+   "filling": {
+    "legendary_subtype": "Halfling",
+    "other_subtype": "Klingon"
+   },
+   "answer": {
+    "kind": "artists",
+    "artists": [
+     "Kieran Yanner"
+    ]
+   }
+  },
+  {
+   "id": "multi_step-01-4",
+   "template": "multi_step-01",
+   "type": "multi_step",
+   "split": "held_back",
+   "text": "Which artists have illustrated both a legendary Mercenary creature and a legendary Rat creature?",
+   "filling": {
+    "legendary_subtype": "Mercenary",
+    "other_subtype": "Rat"
+   },
+   "answer": {
+    "kind": "artists",
+    "artists": [
+     "Christina Kraus",
+     "Kevin Sidharta",
+     "Manuel Castañón"
+    ]
+   }
+  },
+  {
+   "id": "multi_step-06-1",
+   "template": "multi_step-06",
+   "type": "multi_step",
+   "split": "held_back",
+   "text": "How many different artists have illustrated blue Rebel creatures?",
+   "filling": {
+    "colour": "U",
+    "creature_subtype": "Rebel"
+   },
+   "answer": {
+    "kind": "count",
+    "count": 4
+   }
+  },
+  {
+   "id": "multi_step-06-2",
+   "template": "multi_step-06",
+   "type": "multi_step",
+   "split": "held_back",
+   "text": "How many different artists have illustrated white Sorcerer creatures?",
+   "filling": {
+    "colour": "W",
+    "creature_subtype": "Sorcerer"
+   },
+   "answer": {
+    "kind": "count",
+    "count": 2
+   }
+  },
+  {
+   "id": "multi_step-06-3",
+   "template": "multi_step-06",
+   "type": "multi_step",
+   "split": "held_back",
+   "text": "How many different artists have illustrated red Troll creatures?",
+   "filling": {
+    "colour": "R",
+    "creature_subtype": "Troll"
+   },
+   "answer": {
+    "kind": "count",
+    "count": 7
+   }
+  },
+  {
+   "id": "multi_step-06-4",
+   "template": "multi_step-06",
+   "type": "multi_step",
+   "split": "held_back",
+   "text": "How many different artists have illustrated black Spellshaper creatures?",
+   "filling": {
+    "colour": "B",
+    "creature_subtype": "Spellshaper"
+   },
+   "answer": {
+    "kind": "count",
+    "count": 11
+   }
+  },
+  {
+   "id": "multi_step-07-1",
+   "template": "multi_step-07",
+   "type": "multi_step",
+   "split": "held_back",
+   "text": "In which expansions or core sets was a black Avatar creature with hexproof first printed?",
+   "filling": {
+    "colour": "B",
+    "creature_subtype": "Avatar",
+    "keyword": "Hexproof"
+   },
+   "answer": {
+    "kind": "sets",
+    "sets": [
+     {
+      "code": "mat",
+      "name": "March of the Machine: The Aftermath"
+     },
+     {
+      "code": "mkm",
+      "name": "Murders at Karlov Manor"
+     }
+    ]
+   }
+  },
+  {
+   "id": "multi_step-07-2",
+   "template": "multi_step-07",
+   "type": "multi_step",
+   "split": "held_back",
+   "text": "In which expansions or core sets was a black Bard creature with first strike first printed?",
+   "filling": {
+    "colour": "B",
+    "creature_subtype": "Bard",
+    "keyword": "First strike"
+   },
+   "answer": {
+    "kind": "sets",
+    "sets": [
+     {
+      "code": "ecl",
+      "name": "Lorwyn Eclipsed"
+     }
+    ]
+   }
+  },
+  {
+   "id": "multi_step-07-3",
+   "template": "multi_step-07",
+   "type": "multi_step",
+   "split": "held_back",
+   "text": "In which expansions or core sets was a blue Nightmare creature with ward first printed?",
+   "filling": {
+    "colour": "U",
+    "creature_subtype": "Nightmare",
+    "keyword": "Ward"
+   },
+   "answer": {
+    "kind": "sets",
+    "sets": [
+     {
+      "code": "one",
+      "name": "Phyrexia: All Will Be One"
+     }
+    ]
+   }
+  },
+  {
+   "id": "multi_step-07-4",
+   "template": "multi_step-07",
+   "type": "multi_step",
+   "split": "held_back",
+   "text": "In which expansions or core sets was a red Elemental creature with reach first printed?",
+   "filling": {
+    "colour": "R",
+    "creature_subtype": "Elemental",
+    "keyword": "Reach"
+   },
+   "answer": {
+    "kind": "sets",
+    "sets": [
+     {
+      "code": "blb",
+      "name": "Bloomburrow"
+     },
+     {
+      "code": "eoe",
+      "name": "Edge of Eternities"
+     },
+     {
+      "code": "ecl",
+      "name": "Lorwyn Eclipsed"
+     }
+    ]
+   }
+  },
+  {
+   "id": "multi_step-08-1",
+   "template": "multi_step-08",
+   "type": "multi_step",
+   "split": "held_back",
+   "text": "Which artists illustrated a blue Turtle creature in Tempest?",
+   "filling": {
+    "colour": "U",
+    "creature_subtype": "Turtle",
+    "set": "tmp"
+   },
+   "answer": {
+    "kind": "artists",
+    "artists": [
+     "DiTerlizzi"
+    ]
+   }
+  },
+  {
+   "id": "multi_step-08-2",
+   "template": "multi_step-08",
+   "type": "multi_step",
+   "split": "held_back",
+   "text": "Which artists illustrated a green Beast creature in Dominaria United?",
+   "filling": {
+    "colour": "G",
+    "creature_subtype": "Beast",
+    "set": "dmu"
+   },
+   "answer": {
+    "kind": "artists",
+    "artists": [
+     "Brent Hollowell",
+     "Eugene Frost",
+     "Nicholas Gregory"
+    ]
+   }
+  },
+  {
+   "id": "multi_step-08-3",
+   "template": "multi_step-08",
+   "type": "multi_step",
+   "split": "held_back",
+   "text": "Which artists illustrated a blue Artificer creature in New Phyrexia?",
+   "filling": {
+    "colour": "U",
+    "creature_subtype": "Artificer",
+    "set": "nph"
+   },
+   "answer": {
+    "kind": "artists",
+    "artists": [
+     "Kev Walker"
+    ]
+   }
+  },
+  {
+   "id": "multi_step-08-4",
+   "template": "multi_step-08",
+   "type": "multi_step",
+   "split": "held_back",
+   "text": "Which artists illustrated a red Goblin creature in Betrayers of Kamigawa?",
+   "filling": {
+    "colour": "R",
+    "creature_subtype": "Goblin",
+    "set": "bok"
+   },
+   "answer": {
+    "kind": "artists",
+    "artists": [
+     "Christopher Rush",
+     "Darrell Riche",
+     "Martina Pilcerova",
+     "Pete Venters"
+    ]
+   }
+  },
+  {
+   "id": "multi_step-10-1",
+   "template": "multi_step-10",
+   "type": "multi_step",
+   "split": "held_back",
+   "text": "In how many different sets has Tyler Walpole illustrated a printing?",
+   "filling": {
+    "artist": 2149
+   },
+   "answer": {
+    "kind": "count",
+    "count": 53
+   }
+  },
+  {
+   "id": "multi_step-10-2",
+   "template": "multi_step-10",
+   "type": "multi_step",
+   "split": "held_back",
+   "text": "In how many different sets has Howard Lyon illustrated a printing?",
+   "filling": {
+    "artist": 802
+   },
+   "answer": {
+    "kind": "count",
+    "count": 147
+   }
+  },
+  {
+   "id": "multi_step-10-3",
+   "template": "multi_step-10",
+   "type": "multi_step",
+   "split": "held_back",
+   "text": "In how many different sets has Brom illustrated a printing?",
+   "filling": {
+    "artist": 265
+   },
+   "answer": {
+    "kind": "count",
+    "count": 56
+   }
+  },
+  {
+   "id": "multi_step-10-4",
+   "template": "multi_step-10",
+   "type": "multi_step",
+   "split": "held_back",
+   "text": "In how many different sets has Mark Winters illustrated a printing?",
+   "filling": {
+    "artist": 1399
+   },
+   "answer": {
+    "kind": "count",
+    "count": 70
+   }
+  },
+  {
+   "id": "multi_step-12-1",
+   "template": "multi_step-12",
+   "type": "multi_step",
+   "split": "held_back",
+   "text": "In which formats is at least one blue enchantment card first printed in 2024 banned?",
+   "filling": {
+    "colour": "U",
+    "card_type": "Enchantment",
+    "year": 2024
+   },
+   "answer": {
+    "kind": "values",
+    "values": [
+     "Standard"
+    ]
+   }
+  },
+  {
+   "id": "multi_step-12-2",
+   "template": "multi_step-12",
+   "type": "multi_step",
+   "split": "held_back",
+   "text": "In which formats is at least one green enchantment card first printed in 1998 banned?",
+   "filling": {
+    "colour": "G",
+    "card_type": "Enchantment",
+    "year": 1998
+   },
+   "answer": {
+    "kind": "values",
+    "values": [
+     "Legacy"
+    ]
+   }
+  },
+  {
+   "id": "multi_step-12-3",
+   "template": "multi_step-12",
+   "type": "multi_step",
+   "split": "held_back",
+   "text": "In which formats is at least one black sorcery card first printed in 2006 banned?",
+   "filling": {
+    "colour": "B",
+    "card_type": "Sorcery",
+    "year": 2006
+   },
+   "answer": {
+    "kind": "values",
+    "values": [
+     "Modern"
+    ]
+   }
+  },
+  {
+   "id": "multi_step-12-4",
+   "template": "multi_step-12",
+   "type": "multi_step",
+   "split": "held_back",
+   "text": "In which formats is at least one black creature card first printed in 2019 banned?",
+   "filling": {
+    "colour": "B",
+    "card_type": "Creature",
+    "year": 2019
+   },
+   "answer": {
+    "kind": "values",
+    "values": [
+     "Modern",
+     "Pioneer"
+    ]
+   }
+  },
+  {
+   "id": "none-02-1",
+   "template": "none-02",
+   "type": "none",
+   "split": "held_back",
+   "text": "Which green Officer creatures cost 2 or less?",
+   "filling": {
+    "colour": "G",
+    "creature_subtype": "Officer",
+    "mana_value": 2
+   },
+   "answer": {
+    "kind": "none"
+   },
+   "twin": "filter-02-1"
+  },
+  {
+   "id": "none-02-2",
+   "template": "none-02",
+   "type": "none",
+   "split": "held_back",
+   "text": "Which black Griffin creatures cost 3 or less?",
+   "filling": {
+    "colour": "B",
+    "creature_subtype": "Griffin",
+    "mana_value": 3
+   },
+   "answer": {
+    "kind": "none"
+   },
+   "twin": "filter-02-2"
+  },
+  {
+   "id": "none-02-3",
+   "template": "none-02",
+   "type": "none",
+   "split": "held_back",
+   "text": "Which red Fox creatures cost 2 or less?",
+   "filling": {
+    "colour": "R",
+    "creature_subtype": "Fox",
+    "mana_value": 2
+   },
+   "answer": {
+    "kind": "none"
+   },
+   "twin": "filter-02-3"
+  },
+  {
+   "id": "none-02-4",
+   "template": "none-02",
+   "type": "none",
+   "split": "held_back",
+   "text": "Which green Bard creatures cost 1 or less?",
+   "filling": {
+    "colour": "G",
+    "creature_subtype": "Bard",
+    "mana_value": 1
+   },
+   "answer": {
+    "kind": "none"
+   },
+   "twin": "filter-02-4"
+  },
+  {
+   "id": "none-05-1",
+   "template": "none-05",
+   "type": "none",
+   "split": "held_back",
+   "text": "Which green instants with a mana value of 9 are legal in Standard?",
+   "filling": {
+    "colour": "G",
+    "mana_value": 9,
+    "format": "standard"
+   },
+   "answer": {
+    "kind": "none"
+   },
+   "twin": "filter-05-1"
+  },
+  {
+   "id": "none-05-2",
+   "template": "none-05",
+   "type": "none",
+   "split": "held_back",
+   "text": "Which black instants with a mana value of 7 are legal in Premodern?",
+   "filling": {
+    "colour": "B",
+    "mana_value": 7,
+    "format": "premodern"
+   },
+   "answer": {
+    "kind": "none"
+   },
+   "twin": "filter-05-2"
+  },
+  {
+   "id": "none-05-3",
+   "template": "none-05",
+   "type": "none",
+   "split": "held_back",
+   "text": "Which red instants with a mana value of 8 are legal in Premodern?",
+   "filling": {
+    "colour": "R",
+    "mana_value": 8,
+    "format": "premodern"
+   },
+   "answer": {
+    "kind": "none"
+   },
+   "twin": "filter-05-3"
+  },
+  {
+   "id": "none-05-4",
+   "template": "none-05",
+   "type": "none",
+   "split": "held_back",
+   "text": "Which red instants with a mana value of 8 are legal in Standard?",
+   "filling": {
+    "colour": "R",
+    "mana_value": 8,
+    "format": "standard"
+   },
+   "answer": {
+    "kind": "none"
+   },
+   "twin": "filter-05-4"
+  },
+  {
+   "id": "none-06-1",
+   "template": "none-06",
+   "type": "none",
+   "split": "held_back",
+   "text": "Which Advisor creatures have a power of 8 or more?",
+   "filling": {
+    "creature_subtype": "Advisor",
+    "power": 8
+   },
+   "answer": {
+    "kind": "none"
+   },
+   "twin": "filter-06-1"
+  },
+  {
+   "id": "none-06-2",
+   "template": "none-06",
+   "type": "none",
+   "split": "held_back",
+   "text": "Which Archer creatures have a power of 6 or more?",
+   "filling": {
+    "creature_subtype": "Archer",
+    "power": 6
+   },
+   "answer": {
+    "kind": "none"
+   },
+   "twin": "filter-06-2"
+  },
+  {
+   "id": "none-06-3",
+   "template": "none-06",
+   "type": "none",
+   "split": "held_back",
+   "text": "Which Spellshaper creatures have a power of 4 or more?",
+   "filling": {
+    "creature_subtype": "Spellshaper",
+    "power": 4
+   },
+   "answer": {
+    "kind": "none"
+   },
+   "twin": "filter-06-3"
+  },
+  {
+   "id": "none-06-4",
+   "template": "none-06",
+   "type": "none",
+   "split": "held_back",
+   "text": "Which Monk creatures have a power of 7 or more?",
+   "filling": {
+    "creature_subtype": "Monk",
+    "power": 7
+   },
+   "answer": {
+    "kind": "none"
+   },
+   "twin": "filter-06-4"
+  },
+  {
+   "id": "none-08-1",
+   "template": "none-08",
+   "type": "none",
+   "split": "held_back",
+   "text": "Which blue artifact cards first printed in 2019 have a mana value of 6?",
+   "filling": {
+    "colour": "U",
+    "card_type": "Artifact",
+    "year": 2019,
+    "mana_value": 6
+   },
+   "answer": {
+    "kind": "none"
+   },
+   "twin": "filter-08-1"
+  },
+  {
+   "id": "none-08-2",
+   "template": "none-08",
+   "type": "none",
+   "split": "held_back",
+   "text": "Which red enchantment cards first printed in 2017 have a mana value of 7?",
+   "filling": {
+    "colour": "R",
+    "card_type": "Enchantment",
+    "year": 2017,
+    "mana_value": 7
+   },
+   "answer": {
+    "kind": "none"
+   },
+   "twin": "filter-08-2"
+  },
+  {
+   "id": "none-08-3",
+   "template": "none-08",
+   "type": "none",
+   "split": "held_back",
+   "text": "Which blue sorcery cards first printed in 2000 have a mana value of 1?",
+   "filling": {
+    "colour": "U",
+    "card_type": "Sorcery",
+    "year": 2000,
+    "mana_value": 1
+   },
+   "answer": {
+    "kind": "none"
+   },
+   "twin": "filter-08-3"
+  },
+  {
+   "id": "none-08-4",
+   "template": "none-08",
+   "type": "none",
+   "split": "held_back",
+   "text": "Which green sorcery cards first printed in 1995 have a mana value of 4?",
+   "filling": {
+    "colour": "G",
+    "card_type": "Sorcery",
+    "year": 1995,
+    "mana_value": 4
+   },
+   "answer": {
+    "kind": "none"
+   },
+   "twin": "filter-08-4"
+  },
+  {
+   "id": "none-10-1",
+   "template": "none-10",
+   "type": "none",
+   "split": "held_back",
+   "text": "Which artifacts with defender and a mana value of 0 are legal in Pioneer?",
+   "filling": {
+    "keyword": "Defender",
+    "mana_value": 0,
+    "format": "pioneer"
+   },
+   "answer": {
+    "kind": "none"
+   },
+   "twin": "filter-10-1"
+  },
+  {
+   "id": "none-10-2",
+   "template": "none-10",
+   "type": "none",
+   "split": "held_back",
+   "text": "Which artifacts with first strike and a mana value of 1 are legal in Standard?",
+   "filling": {
+    "keyword": "First strike",
+    "mana_value": 1,
+    "format": "standard"
+   },
+   "answer": {
+    "kind": "none"
+   },
+   "twin": "filter-10-2"
+  },
+  {
+   "id": "none-10-3",
+   "template": "none-10",
+   "type": "none",
+   "split": "held_back",
+   "text": "Which artifacts with vigilance and a mana value of 1 are legal in Standard?",
+   "filling": {
+    "keyword": "Vigilance",
+    "mana_value": 1,
+    "format": "standard"
+   },
+   "answer": {
+    "kind": "none"
+   },
+   "twin": "filter-10-3"
+  },
+  {
+   "id": "none-10-4",
+   "template": "none-10",
+   "type": "none",
+   "split": "held_back",
+   "text": "Which artifacts with indestructible and a mana value of 7 are legal in Pioneer?",
+   "filling": {
+    "keyword": "Indestructible",
+    "mana_value": 7,
+    "format": "pioneer"
+   },
+   "answer": {
+    "kind": "none"
+   },
+   "twin": "filter-10-4"
+  },
+  {
+   "id": "none-12-1",
+   "template": "none-12",
+   "type": "none",
+   "split": "held_back",
+   "text": "Which blue Klingon creatures have flying?",
+   "filling": {
+    "colour": "U",
+    "creature_subtype": "Klingon",
+    "keyword": "Flying"
+   },
+   "answer": {
+    "kind": "none"
+   },
+   "twin": "filter-12-1"
+  },
+  {
+   "id": "none-12-2",
+   "template": "none-12",
+   "type": "none",
+   "split": "held_back",
+   "text": "Which white Goblin creatures have menace?",
+   "filling": {
+    "colour": "W",
+    "creature_subtype": "Goblin",
+    "keyword": "Menace"
+   },
+   "answer": {
+    "kind": "none"
+   },
+   "twin": "filter-12-2"
+  },
+  {
+   "id": "none-12-3",
+   "template": "none-12",
+   "type": "none",
+   "split": "held_back",
+   "text": "Which black Giant creatures have flying?",
+   "filling": {
+    "colour": "B",
+    "creature_subtype": "Giant",
+    "keyword": "Flying"
+   },
+   "answer": {
+    "kind": "none"
+   },
+   "twin": "filter-12-3"
+  },
+  {
+   "id": "none-12-4",
+   "template": "none-12",
+   "type": "none",
+   "split": "held_back",
+   "text": "Which green Troll creatures have ward?",
+   "filling": {
+    "colour": "G",
+    "creature_subtype": "Troll",
+    "keyword": "Ward"
+   },
+   "answer": {
+    "kind": "none"
+   },
+   "twin": "filter-12-4"
+  }
+ ],
+ "paraphrases": [
+  {
+   "question_id": "best_of-02-1",
+   "type": "best_of",
+   "split": "held_back",
+   "original": "Which Treefolk creature has the highest toughness?",
+   "paraphrase": "What's the highest-toughness Treefolk creature?",
+   "why": "Treefolk among the subtypes, a creature, the highest toughness, folded into one noun phrase. Nothing added or dropped."
+  },
+  {
+   "question_id": "best_of-02-3",
+   "type": "best_of",
+   "split": "held_back",
+   "original": "Which Citizen creature has the highest toughness?",
+   "paraphrase": "Among creatures with the Citizen creature type, which has the most toughness?",
+   "why": "Citizen as a creature type is Citizen among the subtypes, and it is still a creature; 'the most toughness' is the highest toughness, whole numbers only by the pinned words."
+  },
+  {
+   "question_id": "best_of-02-4",
+   "type": "best_of",
+   "split": "held_back",
+   "original": "Which Sorcerer creature has the highest toughness?",
+   "paraphrase": "Find me the Sorcerer creature with the most toughness.",
+   "why": "A request instead of a question, for the same card: Sorcerer among the subtypes, a creature, highest toughness. Ties still all count by the pinned words."
+  },
+  {
+   "question_id": "best_of-07-4",
+   "type": "best_of",
+   "split": "held_back",
+   "original": "Which artist is credited on the most printings of black Avatar creatures?",
+   "paraphrase": "Black Avatar creatures: which artist is credited on the most of their printings?",
+   "why": "The cards are named first, then the same ask: black, Avatar among the subtypes, a creature, and the artist credited on the most of their printings, each printing counted once."
+  },
+  {
+   "question_id": "best_of-08-3",
+   "type": "best_of",
+   "split": "held_back",
+   "original": "Which expansion or core set holds the most different Wurm creature cards?",
+   "paraphrase": "Out of all the expansions and core sets, which has the largest number of different Wurm creature cards in it?",
+   "why": "'Different Wurm creature cards in it' is each card once in that set, however many printings it has there, as the pinned 'holds' says; having a card in it is holding a printing of it. Still only sets Scryfall types as expansions or core sets, and still Wurm creatures. The set kind moves to the front."
+  },
+  {
+   "question_id": "best_of-12-4",
+   "type": "best_of",
+   "split": "held_back",
+   "original": "Which Mercenary creature was first printed most recently?",
+   "paraphrase": "What's the newest Mercenary creature, going by the date it was first printed?",
+   "why": "'Newest by the date it was first printed' is the latest first-printed date, which is what 'first printed most recently' means. Mercenary among the subtypes, a creature."
+  },
+  {
+   "question_id": "count-01-2",
+   "type": "count",
+   "split": "held_back",
+   "original": "How many blue Illusion creatures cost 2 or less?",
+   "paraphrase": "I'm counting blue Illusion creatures that cost two or less. How many are there?",
+   "why": "Blue among the colours, Illusion among the subtypes, a creature, and 'cost two or less', which the pinned words make mana value 2 or less. Split into two sentences; nothing added or dropped."
+  },
+  {
+   "question_id": "count-03-1",
+   "type": "count",
+   "split": "held_back",
+   "original": "How many land cards were first printed in 1993?",
+   "paraphrase": "Count the lands that first saw print in 1993.",
+   "why": "'First saw print' is a player phrase for 'first printed': the earliest printing's date falls in 1993. 'Lands' is land among the types, whatever else the card is. 'Count' asks for the same number."
+  },
+  {
+   "question_id": "count-03-4",
+   "type": "count",
+   "split": "held_back",
+   "original": "How many sorcery cards were first printed in 2009?",
+   "paraphrase": "In 2009, how many sorceries were printed for the first time?",
+   "why": "'Printed for the first time' in 2009 is a first-printed date that falls in 2009; 'sorceries' is sorcery among the types, whatever else the card is. The year moves to the front."
+  },
+  {
+   "question_id": "count-04-1",
+   "type": "count",
+   "split": "held_back",
+   "original": "How many printings credit Randy Vargas as the artist?",
+   "paraphrase": "On how many printings is Randy Vargas the credited artist?",
+   "why": "Still counts printings, not cards, each once; 'the credited artist' is the printing crediting him under exactly that name, so a joint credit still counts for no one person."
+  },
+  {
+   "question_id": "count-07-3",
+   "type": "count",
+   "split": "held_back",
+   "original": "How many Samurai creatures have flash?",
+   "paraphrase": "Of all Samurai creatures, how many have flash?",
+   "why": "Same count: Samurai among the subtypes, a creature, the flash keyword as Scryfall lists it; the group is named first and the count asked of it, nothing added or dropped."
+  },
+  {
+   "question_id": "count-07-4",
+   "type": "count",
+   "split": "held_back",
+   "original": "How many Devil creatures have trample?",
+   "paraphrase": "How many creatures with trample are Devils?",
+   "why": "Same set: a creature with Devil among its subtypes and trample among the keywords Scryfall lists. The keyword moves into the subject and the subtype to the end; the pinned rule leaving out cards with a second face still applies."
+  },
+  {
+   "question_id": "filter-02-3",
+   "type": "filter",
+   "split": "held_back",
+   "original": "Which red Ape creatures cost 2 or less?",
+   "paraphrase": "Give me all the red Ape creatures at mana value two or below.",
+   "why": "The pinned words say 'costs N or less' means mana value <= N, so 'mana value two or below' is the same; red among the colours, Ape among the subtypes, a creature."
+  },
+  {
+   "question_id": "filter-05-4",
+   "type": "filter",
+   "split": "held_back",
+   "original": "Which red instants with a mana value of 6 are legal in Standard?",
+   "paraphrase": "Red instants, mana value 6, legal in Standard: which cards fit?",
+   "why": "The same four conditions as a list: red among the colours, instant among the types, mana value = 6, status legal in Standard. 'Which cards fit' asks for every card that meets them."
+  },
+  {
+   "question_id": "filter-06-2",
+   "type": "filter",
+   "split": "held_back",
+   "original": "Which Druid creatures have a power of 6 or more?",
+   "paraphrase": "Do any Druid creatures have 6 or more power? Which ones?",
+   "why": "Druid among the subtypes, a creature, power >= 6; the second sentence asks for the full list, so the answer is the same set."
+  },
+  {
+   "question_id": "filter-06-3",
+   "type": "filter",
+   "split": "held_back",
+   "original": "Which Dryad creatures have a power of 4 or more?",
+   "paraphrase": "Show me every Dryad creature whose power is at least 4.",
+   "why": "Dryad among the subtypes, a creature, power >= 4; 'at least 4' is '4 or more'."
+  },
+  {
+   "question_id": "filter-08-4",
+   "type": "filter",
+   "split": "held_back",
+   "original": "Which green sorcery cards first printed in 1995 have a mana value of 1?",
+   "paraphrase": "List the green sorceries with mana value 1 whose first printing was in 1995.",
+   "why": "'Whose first printing was in 1995' is 'first printed in 1995' (the earliest printing's date falls in 1995); 'sorceries' is sorcery among the types; green among the colours; mana value = 1."
+  },
+  {
+   "question_id": "filter-10-2",
+   "type": "filter",
+   "split": "held_back",
+   "original": "Which artifacts with first strike and a mana value of 7 are legal in Standard?",
+   "paraphrase": "Name every Standard-legal artifact that has first strike and mana value 7.",
+   "why": "Artifact among the types, the first strike keyword, mana value = 7, legal in Standard; no condition added or dropped."
+  },
+  {
+   "question_id": "filter-10-3",
+   "type": "filter",
+   "split": "held_back",
+   "original": "Which artifacts with vigilance and a mana value of 3 are legal in Standard?",
+   "paraphrase": "Show me the artifacts that are legal in Standard, have vigilance, and have a mana value of three.",
+   "why": "Artifact among the types, the vigilance keyword, mana value = 3, legal in Standard; the conditions are only reordered."
+  },
+  {
+   "question_id": "lookup-03-1",
+   "type": "lookup",
+   "split": "held_back",
+   "original": "What is the mana value of Godsend?",
+   "paraphrase": "Godsend: what's its mana value?",
+   "why": "Asks for the same one number, the card's mana value, with the pinned term kept; the card is named first as the topic and the question follows."
+  },
+  {
+   "question_id": "lookup-03-3",
+   "type": "lookup",
+   "split": "held_back",
+   "original": "What is the mana value of Annie Flash, the Veteran?",
+   "paraphrase": "For Annie Flash, the Veteran, what's the mana value?",
+   "why": "The card is moved to the front and the question asks for its mana value, the same quantity. Same card, full name kept."
+  },
+  {
+   "question_id": "lookup-03-4",
+   "type": "lookup",
+   "split": "held_back",
+   "original": "What is the mana value of Nasty End?",
+   "paraphrase": "Can you tell me Nasty End's mana value?",
+   "why": "A request for the card's mana value, turned into a polite ask with a possessive. Same card, same quantity."
+  },
+  {
+   "question_id": "lookup-04-1",
+   "type": "lookup",
+   "split": "held_back",
+   "original": "What are the power and toughness of Gold-Forged Thopteryx?",
+   "paraphrase": "What power and toughness is printed on Gold-Forged Thopteryx?",
+   "why": "Asks for the card's power and toughness as printed, which is what the pinned words already say, so a * would stay a *. Same card, no counters or effects brought in."
+  },
+  {
+   "question_id": "lookup-05-3",
+   "type": "lookup",
+   "split": "held_back",
+   "original": "What are the colours of Kessig Dire Swine?",
+   "paraphrase": "Quick question: what colours is Kessig Dire Swine?",
+   "why": "Asks which colours the card is, which is its own colours; nothing about decks or Commander, so it does not turn into colour identity. Plural 'colours' is kept, so it does not hint at how many. Same card."
+  },
+  {
+   "question_id": "lookup-07-4",
+   "type": "lookup",
+   "split": "held_back",
+   "original": "What card types does Snow-Covered Swamp have?",
+   "paraphrase": "What card type or types is Snow-Covered Swamp?",
+   "why": "Asks for the same card types, still not supertypes or subtypes by the pinned words. 'Type or types' leaves the number open, as the plural did."
+  },
+  {
+   "question_id": "lookup-08-2",
+   "type": "lookup",
+   "split": "held_back",
+   "original": "What subtypes does Kiyomaro, First to Stand have?",
+   "paraphrase": "Which subtypes appear on the type line of Kiyomaro, First to Stand?",
+   "why": "Pinned subtypes are the words after the dash on the type line, so 'appear on the type line' restates the definition; the card has one face and every printing's type line matches the Oracle one, so the answer is unchanged."
+  },
+  {
+   "question_id": "multi_step-01-4",
+   "type": "multi_step",
+   "split": "held_back",
+   "original": "Which artists have illustrated both a legendary Mercenary creature and a legendary Rat creature?",
+   "paraphrase": "Name the artists who've illustrated at least one legendary Rat creature and at least one legendary Mercenary creature.",
+   "why": "'Both' is pinned as 'at least one card of each kind, not necessarily one card that is both', which 'at least one ... and at least one ...' spells out; a single card that is both still counts for each. Both kinds stay legendary creatures; the two subtypes are only reordered."
+  },
+  {
+   "question_id": "multi_step-07-4",
+   "type": "multi_step",
+   "split": "held_back",
+   "original": "In which expansions or core sets was a red Elemental creature with reach first printed?",
+   "paraphrase": "What core sets or expansions did any red Elemental creature with reach first get printed in?",
+   "why": "Same conditions: red among the colours, Elemental among the subtypes, a creature, the reach keyword. 'First get printed in' is 'first printed in', and 'any' keeps the original's 'a': a set is in the answer when it holds the first printing of at least one such card. 'Core sets or expansions' only reorders 'expansions or core sets'."
+  },
+  {
+   "question_id": "multi_step-08-1",
+   "type": "multi_step",
+   "split": "held_back",
+   "original": "Which artists illustrated a blue Turtle creature in Tempest?",
+   "paraphrase": "In Tempest, which artists drew blue Turtle creatures?",
+   "why": "'Drew' is 'illustrated' (credited on the printing), and putting 'In Tempest' first ties the credit to a printing in Tempest, as the original's 'in Tempest' does. Blue among the colours, Turtle among the subtypes, a creature; the plural asks for the same artists as 'a blue Turtle creature'."
+  },
+  {
+   "question_id": "multi_step-10-4",
+   "type": "multi_step",
+   "split": "held_back",
+   "original": "In how many different sets has Mark Winters illustrated a printing?",
+   "paraphrase": "How many sets include at least one printing with art by Mark Winters?",
+   "why": "Each set holding a printing credited to Mark Winters counts once, however many printings the artist has there, which is what 'how many sets include at least one printing' asks; 'different' is carried by counting sets, not printings. Same artist; any kind of set."
+  },
+  {
+   "question_id": "multi_step-12-1",
+   "type": "multi_step",
+   "split": "held_back",
+   "original": "In which formats is at least one blue enchantment card first printed in 2024 banned?",
+   "paraphrase": "Which formats' banned lists include at least one blue enchantment card that debuted in 2024?",
+   "why": "'Debuted in 2024' is 'first printed in 2024', the date of the earliest printing; being on a format's banned list is status banned there, so restricted does not count. Blue among the colours, Enchantment among the types whatever else the card is; a format is in the answer when its banned list has any one such card."
+  },
+  {
+   "question_id": "multi_step-12-3",
+   "type": "multi_step",
+   "split": "held_back",
+   "original": "In which formats is at least one black sorcery card first printed in 2006 banned?",
+   "paraphrase": "Looking at black sorceries first printed in 2006, which formats is at least one of them banned in?",
+   "why": "Black among the colours, sorcery among the types, first-printed date in 2006; a format is in the answer when at least one of those cards is banned there. The card conditions move to the front; 'formats' and 'banned' keep their pinned meanings (the eight formats, restricted is not banned)."
+  },
+  {
+   "question_id": "multi_step-12-4",
+   "type": "multi_step",
+   "split": "held_back",
+   "original": "In which formats is at least one black creature card first printed in 2019 banned?",
+   "paraphrase": "Which formats ban at least one black creature whose first printing was in 2019?",
+   "why": "'Ban' in the present tense is the card's status there being banned now, so restricted does not count; 'at least one' stays, so the question cannot read as asking which formats ban every such card. 'Whose first printing was in 2019' is the date of the earliest printing. Black among the colours, Creature among the types, whatever else the card is."
+  },
+  {
+   "question_id": "none-05-1",
+   "type": "none",
+   "split": "held_back",
+   "original": "Which green instants with a mana value of 9 are legal in Standard?",
+   "paraphrase": "I'm looking for green instants at mana value nine that are Standard-legal.",
+   "why": "'Standard-legal' is legal in Standard: the status there is legal, so neither banned nor restricted. Green among the colours, instant among the types, mana value = 9; 'at mana value nine' is the exact value. Its twin, filter-05-1, keeps its own wording."
+  },
+  {
+   "question_id": "none-05-3",
+   "type": "none",
+   "split": "held_back",
+   "original": "Which red instants with a mana value of 8 are legal in Premodern?",
+   "paraphrase": "Give me the Premodern-legal red instants that have a mana value of eight.",
+   "why": "'Premodern-legal' is legal in Premodern: the status there is legal, so neither banned nor restricted. Red among the colours, instant among the types, mana value = 8, the exact value. The format moves to the front; nothing added or dropped. Its twin, filter-05-3, keeps its own wording."
+  },
+  {
+   "question_id": "none-05-4",
+   "type": "none",
+   "split": "held_back",
+   "original": "Which red instants with a mana value of 8 are legal in Standard?",
+   "paraphrase": "List the red instants that are legal in Standard and have a mana value of eight.",
+   "why": "Legal in Standard: the status there is legal, so neither banned nor restricted. Red among the colours, instant among the types, mana value = 8, the exact value written as a word. The question becomes a request and legality comes before mana value; nothing added or dropped. Its twin, filter-05-4, keeps its own wording."
+  },
+  {
+   "question_id": "none-06-1",
+   "type": "none",
+   "split": "held_back",
+   "original": "Which Advisor creatures have a power of 8 or more?",
+   "paraphrase": "Show me every Advisor creature with at least 8 power.",
+   "why": "Advisor among the subtypes, a creature; 'at least 8 power' is power 8 or more, whole numbers only as pinned. 'Creature' is kept so no condition is dropped. Its twin, filter-06-1, keeps its own wording."
+  },
+  {
+   "question_id": "none-06-2",
+   "type": "none",
+   "split": "held_back",
+   "original": "Which Archer creatures have a power of 6 or more?",
+   "paraphrase": "Out of all the Archer creatures, which have six or more power?",
+   "why": "Archer among the subtypes, a creature; 'six or more power' is power 6 or more, whole numbers only as pinned. It still asks for every one that matches. Its twin, filter-06-2, keeps its own wording."
+  },
+  {
+   "question_id": "none-08-3",
+   "type": "none",
+   "split": "held_back",
+   "original": "Which blue sorcery cards first printed in 2000 have a mana value of 1?",
+   "paraphrase": "What blue sorceries at mana value one first saw print in 2000?",
+   "why": "'First saw print in 2000' is 'first printed in 2000': the card's earliest printing falls in that year, promo printings counted as pinned. 'Sorceries' is sorcery among the types, whatever else the card is; blue among the colours; mana value = 1, the exact value, moved ahead of the year. Its twin, filter-08-3, keeps its own wording."
+  },
+  {
+   "question_id": "none-12-1",
+   "type": "none",
+   "split": "held_back",
+   "original": "Which blue Klingon creatures have flying?",
+   "paraphrase": "Name the Klingon creatures that are blue and have flying.",
+   "why": "Klingon among the subtypes, a creature, blue among the colours (a card of two colours still counts), the flying keyword. Colour and keyword move into one clause after the noun; nothing added or dropped. Its twin, filter-12-1, keeps its own wording."
+  }
+ ]
+}

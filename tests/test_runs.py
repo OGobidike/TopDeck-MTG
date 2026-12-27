@@ -493,7 +493,7 @@ def test_a_run_whose_answers_are_blocked_one_after_another_stops():
         runs.ask_all(jobs, purse, workers=1, told=lambda done, _: told.append(done))
     assert str(raised.value) == (
         "The API's content filter stopped 8 answers in a row, which is no longer about any one of "
-        "them. They count as wrong, and are kept, as is every answer that was under way. Wait a "
+        "them. They count as wrong, and are kept, as is every reply that was under way. Wait a "
         "while before you go on with the same command: it asks only what is left."
     )
     assert told == [1, 2, 3, 4, 5, 6, 7, 8, 8]

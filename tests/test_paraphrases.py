@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 from conftest import repo_texts
 
-from topdeck import golden, paraphrases
+from topdeck import failures, final, golden, paraphrases, runs
 
 ROOT = Path(__file__).parent.parent
 
@@ -52,7 +52,8 @@ def test_no_answer_is_copied_into_the_record(record):
 
 def test_no_held_back_paraphrase_is_in_the_repo(record):
     """The record keeps the held-back half as ids alone. Where the sealed half is at hand,
-    none of its words is in any file of the repo either."""
+    none of its words is in any file of the repo either, until the final run opens it. Then it
+    is in what that run opened, was answered and got wrong, and nowhere else."""
     assert all(isinstance(question_id, str) for question_id in record["held_back"])
     assert len(record["held_back_sha256"]) == 64
     held = sealed_file(ROOT / paraphrases.SEALED)
@@ -61,7 +62,12 @@ def test_no_held_back_paraphrase_is_in_the_repo(record):
     assert golden.digest(held["paraphrases"]) == record["held_back_sha256"]
     secrets = {entry["paraphrase"] for entry in held["paraphrases"]}
     secrets |= {entry["why"] for entry in held["paraphrases"]}
+    opened = ROOT / final.OPENED
+    may_hold = {opened, ROOT / failures.FAILURES_PAGE} if opened.exists() else set()
     for path, text in repo_texts(ROOT):
+        replies = path.parent == ROOT / runs.FOLDER and path.name.startswith("final-")
+        if path in may_hold or (may_hold and replies):
+            continue
         for secret in secrets:
             assert secret not in text and json.dumps(secret)[1:-1] not in text, path
 

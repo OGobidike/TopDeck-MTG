@@ -8,14 +8,36 @@ import sys
 import threading
 from contextlib import contextmanager
 from dataclasses import replace
+from pathlib import Path
 from types import SimpleNamespace
 
 import psycopg
 import pytest
 from conftest import database_required
 
-from topdeck import claude, cli, contenders, contest, embed, fence, runs, search
-from topdeck.cli import ask_contenders, build_search, main, score_contest
+from topdeck import (
+    claude,
+    cli,
+    contenders,
+    contest,
+    embed,
+    fence,
+    filters,
+    final,
+    golden,
+    paraphrases,
+    report,
+    runs,
+    search,
+)
+from topdeck.cli import (
+    ask_contenders,
+    build_search,
+    main,
+    open_the_seals,
+    score_contest,
+    score_final,
+)
 from topdeck.contest import Question
 
 try:
@@ -206,12 +228,16 @@ def test_a_run_asks_everything_once_says_what_it_cost_and_is_scored(asking, tmp_
         "  paraphrases         1 of 1      1 of 1      1 of 1      1 of 1\n"
         "  sure and wrong           1           1           1           1\n"
         "\n"
-        "  A: $0.00020 and N s for a typical answer, N s for a slow one; $0.00 in all\n"
-        "  B: $0.00020 and N s for a typical answer, N s for a slow one; $0.00 in all\n"
-        "  C: $0.00040 and N s for a typical answer, N s for a slow one; $0.00 in all\n"
-        "  D: $0.00040 and N s for a typical answer, N s for a slow one; $0.00 in all\n"
-        "     its queries: 3 ran first time, 0 ran on the second try, 0 never ran, 1 none written; "
-        "3 of 3 brought the true rows back\n"
+        "  A: $0.00020 an answer, $0.00 in all; the model's own time is N s for a typical "
+        "answer and N s for a slow one\n"
+        "  B: $0.00020 an answer, $0.00 in all; the model's own time is N s for a typical "
+        "answer and N s for a slow one\n"
+        "  C: $0.00040 an answer, $0.00 in all; the model's own time is N s for a typical "
+        "answer and N s for a slow one\n"
+        "  D: $0.00040 an answer, $0.00 in all; the model's own time is N s for a typical "
+        "answer and N s for a slow one\n"
+        "     its queries: 3 worked the first time, 0 on the second try and 0 on neither, and "
+        "none was written for 1; 3 of 3 brought the true rows back\n"
         "\n"
         # No question here takes many steps, so there is no word on those.
         "  C less B: +0 points on the same 2 questions (95% interval +0 to +0)\n"
@@ -404,13 +430,30 @@ def test_a_question_whose_answers_are_all_blocked_is_answered_like_the_others(as
     assert asking(StandIn(), letters=("A", "C"))[1][-1] == (
         "Every one of these is answered already, so nothing was asked."
     )
+    # Asked twice more, they are answered, and those blocked before are none of these.
+    code, lines = asking(StandIn(), letters=("A", "C"), which="again")
+    assert code == 0 and not any("content filter" in line for line in lines)
+
+
+@pytest.mark.db
+def test_a_held_back_question_among_the_others_stops_the_run_before_it_starts(asking, monkeypatch):
+    held = replace(SMALL[0], id="filter-02-1", split="held_back")
+    monkeypatch.setattr(cli, "_tuning_side", lambda: ([*SMALL, held], None))
+    model = StandIn()
+    code, lines = asking(model)
+    assert (code, lines[-1]) == (
+        1,
+        "The run stopped, and what was written down until then is kept: Only the tuning side may "
+        "be asked before the final run, and one question here is not on it: filter-02-1.",
+    )
+    assert model.sent == []
 
 
 @pytest.mark.db
 def test_a_run_whose_every_answer_is_blocked_stops_and_can_go_on(asking):
     stopped = (
         "The API's content filter stopped 8 answers in a row, which is no longer about any one of "
-        "them. They count as wrong, and are kept, as is every answer that was under way. Wait a "
+        "them. They count as wrong, and are kept, as is every reply that was under way. Wait a "
         "while before you go on with the same command: it asks only what is left."
     )
     code, lines = asking(StandIn(fails={"": claude.Blocked("the API answered 400: blocked")}))
@@ -696,14 +739,18 @@ def test_the_real_questions_are_read_and_a_missing_file_is_named(
 @pytest.mark.parametrize(
     ("typed", "passed_on"),
     [
-        (["ask"], (("A", "B", "C", "D"), None, False)),
-        (["ask", "--first", "20", "--yes"], (("A", "B", "C", "D"), 20, True)),
-        (["ask", "--only", "C", "--only", "A", "--only", "C"], (("A", "C"), None, False)),
+        (["ask"], (("A", "B", "C", "D"), None, False, "tuning")),
+        (["ask", "--first", "20", "--yes"], (("A", "B", "C", "D"), 20, True, "tuning")),
+        (["ask", "--only", "C", "--only", "A", "--only", "C"], (("A", "C"), None, False, "tuning")),
+        (["ask", "--again"], (("A", "B", "C", "D"), None, False, "again")),
+        (["ask", "--final", "--yes"], (("A", "B", "C", "D"), None, True, "final")),
     ],
 )
 def test_what_is_typed_reaches_the_run(monkeypatch, typed, passed_on):
     seen = []
-    monkeypatch.setattr(cli, "ask_contenders", lambda *given: seen.append(given) or 7)
+    monkeypatch.setattr(
+        cli, "ask_contenders", lambda *given, which: seen.append((*given, which)) or 7
+    )
     assert main(["contest", *typed]) == 7
     assert seen == [passed_on]
 
@@ -718,7 +765,24 @@ def test_what_is_typed_reaches_the_scoring(monkeypatch):
     ]
 
 
-@pytest.mark.parametrize("typed", [["--first", "0"], ["--first", "-1"], ["--only", "E"]])
+def test_what_is_typed_reaches_the_opening_and_the_final_scoring(monkeypatch):
+    seen = []
+    monkeypatch.setattr(cli, "open_the_seals", lambda yes: seen.append(yes) or 7)
+    monkeypatch.setattr(cli, "score_final", lambda *given: seen.append(given) or 7)
+    for typed in (
+        ["open"],
+        ["open", "--yes"],
+        ["score", "--final"],
+        ["score", "--final", "--write"],
+    ):
+        assert main(["contest", *typed]) == 7
+    results = Path("results/final.json")
+    assert seen == [False, True, (results, False), (results, True)]
+
+
+@pytest.mark.parametrize(
+    "typed", [["--first", "0"], ["--first", "-1"], ["--only", "E"], ["--again", "--final"]]
+)
 def test_a_run_of_nothing_or_of_nobody_is_refused(typed, capsys):
     with pytest.raises(SystemExit) as raised:
         main(["contest", "ask", *typed])
@@ -728,3 +792,401 @@ def test_a_run_of_nothing_or_of_nobody_is_refused(typed, capsys):
 def test_the_default_run_is_every_contender_there_is():
     assert contenders.LETTERS == tuple(contenders.CONTENDERS) == ("A", "B", "C", "D")
     assert contest.SAMPLE == 20
+
+
+# The final run. Its questions are sealed until everything the tuning side can say is written down.
+
+RAIDER_KEY = {"kind": "cards", "cards": [{"id": RAIDER, "name": "Cinderpot Raider"}]}
+
+
+def held_back(name, kind, text, answer):
+    return {
+        "id": name,
+        "template": name[:-2],
+        "type": kind,
+        "split": "held_back",
+        "text": text,
+        "filling": {},
+        "answer": answer,
+    }
+
+
+HELD = [
+    held_back("count-02-1", "count", "How many hastes?", {"kind": "count", "count": 1}),
+    held_back("filter-02-1", "filter", "Which has it?", RAIDER_KEY),
+]
+REWORDED = [{"question_id": "filter-02-1", "split": "held_back", "paraphrase": "Has it, which?"}]
+MINE = [
+    {"number": 2, "text": "Is it any good?", "method": "cite or decline"},
+    {"number": 5, "text": "Which of mine?", "method": "proved", "answer": RAIDER_KEY},
+    {"number": 11, "text": "Tell me of it.", "method": "cite or decline"},
+    {"number": 13, "text": "Which are best?", "method": "labelled"},
+    {"number": 17, "text": "Which has none?", "method": "pooled"},
+    {
+        "number": 58,
+        "text": "May it attack?",
+        "method": "ruling",
+        "answer": {"kind": "values", "values": ["yes"]},
+        "parts": [{"says": "", "rulings": [], "texts": []}],
+    },
+]
+
+
+@pytest.fixture
+def sealing(asking, monkeypatch, tmp_path, capsys):
+    """The records and the sealed files of a small held-back side, and the command that opens it."""
+
+    def write(name, record):
+        path = tmp_path / name
+        path.write_text(json.dumps(record), encoding="utf-8")
+        return path
+
+    records = {
+        "GOLDEN_RESULTS": {"held_back_sha256": golden.digest(HELD)},
+        "PARAPHRASE_RESULTS": {"held_back_sha256": golden.digest(REWORDED)},
+        "CHOSEN_RESULTS": {"questions": MINE},
+        "POOL_MARKS_RESULTS": {"questions": [{"number": 17, "key": {"kind": "none"}}]},
+    }
+    for name, record in records.items():
+        monkeypatch.setattr(cli, name, write(f"{name}.json", record))
+    monkeypatch.setattr(paraphrases, "check", lambda *given: [])
+    for module in (contest, final):  # one question fewer than there are is asked again
+        monkeypatch.setattr(module, "AGAIN", 3)
+
+    def opens(yes=False):
+        code = open_the_seals(
+            yes, opens.opened, opens.results, asking.folder, opens.questions, opens.paraphrases
+        )
+        return code, capsys.readouterr().out.strip()
+
+    opens.opened, opens.results = tmp_path / "opened.json", tmp_path / "contest.json"
+    opens.questions = write("sealed-questions.json", {"questions": HELD})
+    opens.paraphrases = write("sealed-paraphrases.json", {"paraphrases": REWORDED})
+    return opens
+
+
+@pytest.fixture
+def tuned(asking, sealing, capsys):
+    """Everything the tuning side can say is asked, scored and written down."""
+    assert asking(StandIn())[0] == asking(StandIn(), which="again")[0] == 0
+    assert score_contest(sealing.results, True, asking.folder) == 0
+    capsys.readouterr()
+
+
+@pytest.mark.db
+def test_the_seals_stay_shut_until_the_tuning_side_is_asked_and_written_down(
+    asking, sealing, capsys
+):
+    def final_run():
+        return asking(StandIn(), which="final", opened_file=sealing.opened)
+
+    still = "The held-back questions are still sealed. Open them with: topdeck contest open"
+    assert final_run() == (1, [still])
+    assert sealing(yes=True) == (
+        1,
+        "Nothing was opened. A has 4 of the 4 questions still to answer, so there is nothing to "
+        "score yet. Ask them with: topdeck contest ask --yes",
+    )
+    assert asking(StandIn())[0] == 0
+    assert sealing(yes=True) == (
+        1,
+        "Nothing was opened. A has 6 of the 6 questions still to answer, so there is nothing to "
+        "score yet. Ask them with: topdeck contest ask --again --yes",
+    )
+
+    # The same questions twice more are priced by their first answers before a yes.
+    assert asking(which="again", yes=False) == (
+        0,
+        [
+            "3 questions twice more for A, B, C and D, answered by claude-haiku-5-5: 24 answers "
+            f"to get, and 0 already kept in {asking.folder}/.",
+            "Spent so far: $0.0048. The cap is $5.00, over every run together.",
+            *(f"{letter}: no answers yet; about $0.00 for all 3 twice more." for letter in "ABCD"),
+            "All 3 questions twice more, for A, B, C and D: about $0.01.",
+            "Nothing was asked. This spends money, so say yes to it with: --yes",
+        ],
+    )
+    model = StandIn()
+    code, lines = asking(model, which="again")
+    assert code == 0 and len(model.sent) == 36
+    assert lines[-6:] == [
+        "A: 6 answers for $0.0012, $0.00020 each; about $0.00 for all 3 twice more.",
+        "B: 6 answers for $0.0012, $0.00020 each; about $0.00 for all 3 twice more.",
+        "C: 6 answers for $0.0024, $0.00040 each; about $0.00 for all 3 twice more.",
+        "D: 6 answers for $0.0024, $0.00040 each; about $0.00 for all 3 twice more.",
+        "All 3 questions twice more, for A, B, C and D: about $0.01.",
+        "All 3 questions are answered twice more by A, B, C and D, and every reply is kept.",
+    ]
+
+    unwritten = (
+        1,
+        f"Nothing was opened. The tuning side's scores are not the ones in {sealing.results}. "
+        "Record them first with: topdeck contest score --write",
+    )
+    assert sealing(yes=True) == unwritten
+    assert score_contest(sealing.results, True, asking.folder) == 0
+    capsys.readouterr()
+    record = json.loads(sealing.results.read_text(encoding="utf-8"))
+    sealing.results.write_text(json.dumps(record | {"questions": 5}), encoding="utf-8")
+    assert sealing(yes=True) == unwritten
+    sealing.results.write_text(json.dumps(record), encoding="utf-8")
+
+    held = (
+        "The seals hold: 2 questions and 1 paraphrases, each the ones whose SHA-256 is on record."
+    )
+    assert sealing() == (
+        0,
+        f"{held}\nNothing was opened. They can be opened only once, and no prompt may change "
+        "after it. Open them with: topdeck contest open --yes",
+    )
+    assert not sealing.opened.exists() and final_run() == (1, [still])
+    assert sealing(yes=True) == (
+        0,
+        f"{held}\nThey are open now, in {sealing.opened}. Ask them with: "
+        "topdeck contest ask --final",
+    )
+    assert json.loads(sealing.opened.read_text(encoding="utf-8")) == {
+        "revisions": {"A": 1, "B": 1, "C": 1, "D": 2},
+        "fingerprints": {
+            letter: contenders.fingerprint(letter, contenders.read_prompts()) for letter in "ABCD"
+        },
+        "questions": HELD,
+        "paraphrases": REWORDED,
+    }
+    before = sealing.opened.read_bytes()
+    assert sealing(yes=True) == (
+        0,
+        f"The held-back questions are open already, in {sealing.opened}.",
+    )
+    assert sealing.opened.read_bytes() == before
+
+
+@pytest.mark.db
+def test_the_seals_are_opened_no_second_time_where_the_final_run_was_asked(
+    asking, sealing, tuned, tmp_path, capsys
+):
+    kept = asking.folder / "final-D-r1.jsonl"
+    kept.write_text("", encoding="utf-8")
+    gone = (
+        f"{kept} holds answers to the held-back questions, so they were opened before. Bring "
+        f"{sealing.opened} back, from Git if it was committed."
+    )
+    nowhere = tmp_path / "nowhere"
+    for yes in (False, True):
+        assert sealing(yes=yes) == (1, f"Nothing was opened. {gone}")
+        assert score_final(nowhere, yes, asking.folder, sealing.opened, nowhere, nowhere) == 1
+        assert capsys.readouterr().out == f"{gone}\n"
+    assert asking(StandIn(), which="final", opened_file=sealing.opened) == (1, [gone])
+    assert not nowhere.exists()
+    assert not sealing.opened.exists()
+    kept.unlink()
+    assert sealing(yes=True)[0] == 0 and sealing.opened.exists()
+
+
+@pytest.mark.db
+def test_a_sealed_file_that_is_missing_or_not_the_one_sealed_opens_nothing(tuned, sealing):
+    whole = sealing.questions.read_text(encoding="utf-8")
+    sealing.questions.write_text(whole.replace("Which has it?", "Which has it"), encoding="utf-8")
+    assert sealing(yes=True) == (
+        1,
+        "The held-back questions at hand are not the ones that were sealed: their SHA-256 differs "
+        "from the record's. Nothing was opened.",
+    )
+    sealing.questions.unlink()
+    assert sealing(yes=True) == (
+        1,
+        f"Nothing was opened. {sealing.questions} can't be read. It is written again from the "
+        "card files by: topdeck golden --write",
+    )
+    sealing.questions.write_text(whole, encoding="utf-8")
+    sealing.paraphrases.unlink()
+    assert sealing(yes=True) == (
+        1,
+        f"Nothing was opened. {sealing.paraphrases} can't be read. It is kept beside the repo, "
+        "and Git ignores it.",
+    )
+    assert not sealing.opened.exists()
+
+
+@pytest.mark.db
+def test_the_final_run_asks_what_was_opened_and_ends_in_the_table(
+    asking, sealing, tuned, monkeypatch, tmp_path, capsys
+):
+    assert sealing(yes=True)[0] == 0
+    model = StandIn()
+    code, lines = asking(model, which="final", opened_file=sealing.opened)
+    assert code == 0
+    assert lines[0] == (
+        "8 questions for A, B, C and D, answered by claude-haiku-5-5: 32 answers to get, and 0 "
+        f"already kept in {asking.folder}/."
+    )
+    assert lines[1].startswith("Spent so far: $0.0120. ")  # the runs before are in it
+    assert lines[-1] == ("All 8 questions are answered by A, B, C and D, and every reply is kept.")
+    assert sorted(path.name for path in asking.folder.glob("final-*.jsonl")) == [
+        "final-A-r1.jsonl",
+        "final-B-r1.jsonl",
+        "final-C-r1.jsonl",
+        "final-D-r2.jsonl",
+    ]
+    assert not any("Which are best?" in content for content in model.sent)
+
+    results, page = tmp_path / "final.json", tmp_path / "FAILURES.md"
+    readme = tmp_path / "README.md"
+    empty = f"# Mine\n\n{report.START}\n\n{report.SEALED}\n\n{report.END}\n\nThe rest.\n"
+    readme.write_text(empty, encoding="utf-8")
+    where = (asking.folder, sealing.opened, page, readme)
+    # As if the count asked about something the filters leave out, and the filter question didn't.
+    read = []
+    monkeypatch.setattr(filters, "left_out", lambda library: read.append(library) or {"count-02"})
+    assert score_final(results, True, *where) == 0
+    assert read == [golden.load()]
+    printed = capsys.readouterr().out.strip().splitlines()
+    assert printed[-1] == f"Recorded in {results}."
+    said = re.sub(r"[\d.]+ s", "N s", "\n".join(printed[:-2]))
+    assert said == (
+        "Questions answered whole and right, on the held-back side:\n"
+        "\n"
+        "                           A           B           C           D\n"
+        "  lookup              0 of 0      0 of 0      0 of 0      0 of 0\n"
+        "  filter              1 of 1      1 of 1      1 of 1      1 of 1\n"
+        "  count               0 of 1      0 of 1      0 of 1      0 of 1\n"
+        "  best of             0 of 0      0 of 0      0 of 0      0 of 0\n"
+        "  multi step          0 of 0      0 of 0      0 of 0      0 of 0\n"
+        "  none                0 of 0      0 of 0      0 of 0      0 of 0\n"
+        "  out of scope        1 of 1      1 of 1      1 of 1      1 of 1\n"
+        "  originals           1 of 1      1 of 1      1 of 1      1 of 1\n"
+        "  paraphrases         1 of 1      1 of 1      1 of 1      1 of 1\n"
+        "  sure and wrong           1           1           1           1\n"
+        "\n"
+        "  A: $0.00020 an answer, $0.00 in all; the model's own time is N s for a typical "
+        "answer and N s for a slow one\n"
+        "  B: $0.00020 an answer, $0.00 in all; the model's own time is N s for a typical "
+        "answer and N s for a slow one\n"
+        "  C: $0.00040 an answer, $0.00 in all; the model's own time is N s for a typical "
+        "answer and N s for a slow one\n"
+        "  D: $0.00040 an answer, $0.00 in all; the model's own time is N s for a typical "
+        "answer and N s for a slow one\n"
+        "     its queries: 3 worked the first time, 0 on the second try and 0 on neither, and "
+        "none was written for 1; 3 of 3 brought the true rows back\n"
+        "\n"
+        "  C less B: +0 points on the same 2 questions (95% interval +0 to +0)\n"
+        "  D less C: +0 points on the same 2 questions (95% interval +0 to +0)\n"
+        "  paraphrases less originals on D: +0 points on the same 1 questions (95% interval +0 to "
+        "+0)\n"
+        "\n"
+        "My own 5 questions, by the way they are scored:\n"
+        "\n"
+        "                             A           B           C           D\n"
+        "  proved                1 of 1      1 of 1      1 of 1      1 of 1\n"
+        "  pooled                0 of 1      0 of 1      0 of 1      0 of 1\n"
+        "  ruling                0 of 1      0 of 1      0 of 1      0 of 1\n"
+        # The one it declined scores, and the one it answered waits for me.
+        "  cite or decline       1 of 2      1 of 2      1 of 2      1 of 2\n"
+        "  out of scope          0 of 0      0 of 0      0 of 0      0 of 0\n"
+        "  to check                   1           1           1           1\n"
+        "\n"
+        "  A: asked 3 questions three times, it got 2, 2, 2 right, and 0 of them were right one "
+        "time and wrong another\n"
+        "  B: asked 3 questions three times, it got 2, 2, 2 right, and 0 of them were right one "
+        "time and wrong another\n"
+        "  C: asked 3 questions three times, it got 2, 2, 2 right, and 0 of them were right one "
+        "time and wrong another\n"
+        "  D: asked 3 questions three times, it got 2, 2, 2 right, and 0 of them were right one "
+        "time and wrong another"
+    )
+    record = json.loads(results.read_text(encoding="utf-8"))
+    assert (record["side"], record["revisions"]) == (
+        "held_back",
+        {"A": 1, "B": 1, "C": 1, "D": 2},
+    )
+    assert record["questions"] == {
+        "held_back": 3,
+        "chosen": 5,
+        "out_of_scope_from_the_tuning_run": 1,
+    }
+    counted = {name: part["right"]["D"] for name, part in record["by_reach"].items()}
+    assert {name: (one["right"], one["questions"]) for name, one in counted.items()} == {
+        "left_out": (0, 1),
+        "the_rest": (1, 1),
+    }
+    assert score_final(results, False, *where) == 0
+    assert capsys.readouterr().out.strip().splitlines()[-1] == f"Every score matches {results}."
+
+    # The page of wrong answers takes the tuning run's out-of-scope answer in, as the table does.
+    wrong = page.read_text(encoding="utf-8")
+    assert re.findall(r"^## .*", wrong, re.M) == [
+        "## A, the model alone: 3 of 9",
+        "## B, search: 3 of 9",
+        "## C, search with filters: 3 of 9",
+        "## D, the graph: 3 of 9",
+    ]
+    said = f"{page} doesn't say what the replies say. Write it with: topdeck contest score --final"
+    for other in (wrong + "\n", None):
+        page.write_text(other, encoding="utf-8") if other else page.unlink()
+        assert score_final(results, False, *where) == 1
+        assert capsys.readouterr().out.strip().splitlines()[-1] == f"{said} --write"
+    assert score_final(results, True, *where) == 0
+    assert page.read_text(encoding="utf-8") == wrong
+    capsys.readouterr()
+
+    # The README's part is written from the same record, and nothing around it moves.
+    whole = readme.read_text(encoding="utf-8")
+    assert whole == empty.replace(report.SEALED, report.render(record))
+    assert "| Filter | 1 of 1 | 1 of 1 | 1 of 1 | 1 of 1 |" in whole
+    readme.write_text(whole.replace("| Filter | 1 of 1", "| Filter | 0 of 1"), encoding="utf-8")
+    assert score_final(results, False, *where) == 1
+    assert capsys.readouterr().out.strip().splitlines()[-1] == (
+        f"{readme} doesn't say what the replies say. Write it with: topdeck contest score --final "
+        "--write"
+    )
+    readme.write_text("# Mine\n", encoding="utf-8")
+    page.unlink()
+    assert score_final(results, True, *where) == 1
+    assert capsys.readouterr().out.strip().splitlines()[-1] == (
+        "README.md has lost the marks the final table stands between"
+    )
+    assert not page.exists()
+    readme.write_text(whole, encoding="utf-8")
+
+    # A prompt written since then may have been written for the questions it opened.
+    monkeypatch.setattr(cli, "_revisions", lambda prompts: {"A": 1, "B": 1, "C": 1, "D": 3})
+    changed = (
+        "The sealed questions were opened for other prompts than these. A prompt changed since "
+        "then may have been written for them, so it can't be scored on them."
+    )
+    assert asking(StandIn(), which="final", opened_file=sealing.opened) == (1, [changed])
+    assert score_final(results, False, *where) == 1
+    assert capsys.readouterr().out.strip() == changed
+
+
+@pytest.mark.db
+def test_the_final_table_waits_for_every_answer_it_stands_on(asking, sealing, tuned, capsys):
+    assert sealing(yes=True)[0] == 0
+
+    def table():
+        nowhere = sealing.results.with_name("f")
+        assert score_final(nowhere, True, asking.folder, sealing.opened, nowhere) == 1
+        assert not sealing.results.with_name("f").exists()
+        return capsys.readouterr().out.strip()
+
+    assert table() == (
+        "A has 8 of the 8 questions still to answer, so there is nothing to score yet. Ask them "
+        "with: topdeck contest ask --final --yes"
+    )
+    assert asking(StandIn(), which="final", opened_file=sealing.opened)[0] == 0
+    # An answer of the tuning run is lost, first from the times asked again, and then the first.
+    kept = asking.folder / "tuning-B-r1.jsonl"
+    lines = runs.read_lines(kept)
+    for repeat, how in ((3, "--again --yes"), (1, "--yes")):
+        left = [
+            line
+            for line in lines
+            if (line["line"], line["question"], line["repeat"]) != ("answer", "oos-1", repeat)
+        ]
+        assert len(left) == len(lines) - 1
+        kept.write_text("".join(json.dumps(line) + "\n" for line in left), encoding="utf-8")
+        of = 6 if repeat == 3 else 4
+        assert table() == (
+            f"B has 1 of the {of} questions still to answer, so there is nothing to score yet. "
+            f"Ask them with: topdeck contest ask {how}"
+        )

@@ -367,8 +367,13 @@ class Passage:
         kept = {"label": self.label, "kind": self.kind, "card": self.card_id}
         if self.kind == "ruling":
             words = self.text.split("\n", 1)[1]  # a ruling's passage starts with its card's name
-            kept["sha256"] = hashlib.sha256(words.encode()).hexdigest()
+            kept["sha256"] = words_hash(words)
         return kept
+
+
+def words_hash(words: str) -> str:
+    """The SHA-256 of a text, as results/chosen.json names the rulings and the rules texts."""
+    return hashlib.sha256(words.encode()).hexdigest()
 
 
 class Cards:
@@ -487,10 +492,25 @@ class Cards:
             ).fetchall()
         return [card_id for (card_id,) in rows]
 
+    def held_in(self, text: str, card_ids: list[str]) -> list[str]:
+        """Which of these cards have their whole rules text in this one, letter for letter."""
+        with self._lock:
+            rows = self._connection.execute(
+                sql.SQL(
+                    "SELECT card_id::text, rules_text FROM {}.cards WHERE card_id = ANY(%s)"
+                ).format(sql.Identifier(self._graph)),
+                (card_ids,),
+            ).fetchall()
+        said = " ".join(text.split())
+        return sorted(
+            card_id for card_id, words in rows if words and " ".join(words.split()) in said
+        )
+
     def traced(self, result: fence.Result | None) -> dict | None:
         """What is kept of the rows a query brought back, so that the query itself can be scored:
         how many there were, and for each column its values and the cards they lead to, by name
-        or by id. A long value, such as a rules text, is not kept. Only whose text it is."""
+        or by id. A long value, such as a ruling, is not kept. In its place stands the SHA-256 of
+        its words, which is how the keys of the ruling questions name a text."""
         if result is None:
             return None
         with self._lock:
@@ -507,6 +527,8 @@ class Cards:
                 cards = [value if value in ids else known.get(plain(value)) for value in values]
                 if values and all(cards):
                     column["cards"] = sorted(set(cards))
+            elif any(len(value) > SHORT for value in values):
+                column["sha256"] = [words_hash(value) for value in values]
             columns.append(column)
         one = result.rows[0] if len(result.rows) == 1 else []
         return {
@@ -643,7 +665,7 @@ def _set_filters(question: str, prompts: Prompts, ask: Ask, cards: Cards) -> dic
     return {"set": None, "refused": refused, "matched": None, "lines": []}
 
 
-def _say_filters(form: dict | None) -> str:
+def say_filters(form: dict | None) -> str:
     """The filters as contender C reads them back, without the fields left empty."""
     if form is None:
         return "none were set"
@@ -681,7 +703,7 @@ def with_filters(question: str, prompts: Prompts, ask: Ask, cards: Cards) -> Ans
         ask,
         question=question,
         passages=_passages(handed),
-        filters=_say_filters(found["set"]),
+        filters=say_filters(found["set"]),
         matches=_say_matches(found),
     )
     kept = {
@@ -757,10 +779,17 @@ def names_in(form: dict) -> list[str]:
     return [form["text"]] if form["answer"] == "text" else form["items"]
 
 
-def answer_line(question: str, repeat: int, answered: Answered, cards: Cards) -> dict:
+def answer_line(
+    question: str,
+    repeat: int,
+    answered: Answered,
+    cards: Cards,
+    texts_of: tuple[str, ...] = (),
+) -> dict:
     """What is kept of an answer: the form as it came back, the card each of its names leads to,
     the cards whose rules text it quoted, and what the contender was handed. Everything the
-    scoring needs from the graph is looked up here, so the scoring itself needs no database."""
+    scoring needs from the graph is looked up here, so the scoring itself needs no database. One
+    question asks for the texts of two cards, and those are looked for inside the answer."""
     form = answered.form
     line = {
         "line": "answer",
@@ -774,6 +803,8 @@ def answer_line(question: str, repeat: int, answered: Answered, cards: Cards) ->
         said = names_in(form)
         line["cards"] = cards.ids(said)
         line["reads"] = cards.reads(said[0]) if len(said) == 1 else []
+        if texts_of:
+            line["holds"] = cards.held_in("\n".join(said), list(texts_of))
     if answered.filters is not None:
         line["filters"] = answered.filters
     if answered.query is not None:

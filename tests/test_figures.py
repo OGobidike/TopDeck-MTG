@@ -83,6 +83,9 @@ def test_the_committed_charts_are_the_ones_the_records_draw(root, records_only):
     """The images in docs/images match, pixel for pixel, what the records draw now, so a
     chart can't fall behind its record. Pixels, not bytes: a PNG packer elsewhere may
     pack the same picture differently. The rehearsal compares the bytes as well."""
+    final = root / "results" / "final.json"
+    if final.exists():
+        shutil.copyfile(final, records_only / "results" / "final.json")
     for path in figures.draw_all(records_only):
         committed = root / figures.OUT / path.name
         assert committed.is_file(), f"{path.name} is drawn but not in docs/images"

@@ -24,7 +24,7 @@ from statistics import fmean, median
 
 from topdeck import golden, runs
 from topdeck.answers import wilson
-from topdeck.contenders import MATCHES, ROWS, VALUES_KEPT, names_in, plain
+from topdeck.contenders import MATCHES, ROWS, VALUES_KEPT, names_in, plain, words_hash
 from topdeck.contest import GROUPS, Question
 
 SEED = "topdeck-contest-2026-12-25"
@@ -36,9 +36,17 @@ NOTHING = {"", "none", "nothing", "no card", "no cards", "no matching cards", "0
 NOTHING |= {plain("N/A"), "na"}
 # How a source is cited, whatever stands around it but the apostrophe of "I'm".
 LABEL = re.compile(r"(?<![A-Z]['\u2019])\b(?:S[0-9]+|M|Q)\b")
-LISTED = ("cards", "values", "artists", "sets")
+LISTED = ("cards", "values", "artists", "sets", "pairs")
+# The keys a query's rows can be held against. The others are settled by the wording or by hand.
+QUERIED = ("cards", "values", "artists", "sets", "count", "none", "card_text")
 MEASURES = ("precision", "recall", "f1")
 WAYS = ("ran first time", "ran on the second try", "never ran", "none written")
+BY_HAND = "answered, and waits for its source to be checked by hand"
+UNCITED = "cites no text that settles it"
+SAID_CANT = "said it can't be answered"
+SAID_NONE = "said there is none"
+ANSWERED_NONE = "answered where there is none"
+ANSWERED_ANYWAY = "answered what has no answer to check"
 TWIN = "right, but its twin was answered wrong"
 # Why no whole form came back, by the reason the reply stopped.
 NO_FORM = {
@@ -133,6 +141,85 @@ def _list(key: dict, line: dict) -> dict:
     return _against(named, {value_said(value) for value in key[kind]})
 
 
+def _yes_or_no(form: dict) -> str | None:
+    """The yes or the no an answer opens with, whatever it goes on to say."""
+    opens = re.match(r"(yes|no)\b", plain((said_values(form) or [""])[0]))
+    return opens and opens[1]
+
+
+def _pairs(key: dict, form: dict) -> dict:
+    """Two cards that go together, or a card and its keyword. What an item holds of the true
+    names is what it says, in whatever order and with whatever words between them, so one item can
+    name a card once and several of its keywords. An item with no such pair in it is a wrong one.
+    Nothing else in an item is read, so a false name beside a true pair goes unseen."""
+    firsts, seconds = ({plain(name): name for name in side} for side in key["sides"])
+    alike = key["sides"][0] == key["sides"][1]
+    named = set()
+    for item in "\n".join(said_values(form)).split("\n"):
+        if not (words := plain(item)):
+            continue
+        first, second = (
+            {
+                name
+                for said, name in side.items()
+                if re.search(rf"(?<!\w){re.escape(said)}(?!\w)", words)
+            }
+            for side in (firsts, seconds)
+        )
+        if alike:
+            held = {tuple(sorted(first))} if len(first) == 2 else set()
+        else:
+            held = {(one, other) for one in first for other in second}
+        named |= held or {(words,)}
+    true = {tuple(sorted(pair)) if alike else tuple(pair) for pair in key["pairs"]}
+    return _against(named, true)
+
+
+def labels(form: dict) -> list[str]:
+    """Every label an answer cites. What holds no label is a source nobody was handed."""
+    return [
+        label for source in form["sources"] for label in LABEL.findall(source.upper()) or [source]
+    ]
+
+
+def _cites(part: dict, line: dict) -> bool:
+    """Whether an answer cites a text that settles this part of a ruling question: one of its
+    rulings, on whichever card it stands, or the rules text of one of its cards. The rows of a
+    query are one source, so citing them cites every text in them."""
+    cited = set(labels(line["form"]))
+    rulings = {ruling["sha256"] for ruling in part["rulings"]}
+    texts = {text["card_id"]: text["sha256"] for text in part["texts"]}
+    for passage in line["handed"]:
+        if passage["label"] in cited and (
+            passage.get("sha256") in rulings
+            or (passage["kind"] == "card" and passage["card"] in texts)
+        ):
+            return True
+    found = (line.get("query") or {}).get("found")
+    if found is None or ROWS not in cited:
+        return False
+    held = {
+        digest
+        for column in found["columns"]
+        for digest in column.get("sha256") or map(words_hash, column.get("values", []))
+    }
+    return not held.isdisjoint(rulings | set(texts.values()))
+
+
+def _ruling(question: Question, line: dict) -> dict:
+    """The answer must be right, and each part of the key cited. Where the key is no yes, no or
+    number, the citations are the answer."""
+    key = question.key
+    found = {"why": None}
+    if key["answer"]["kind"] != "cited":
+        found = _judged(replace(question, key=key["answer"]), line)
+    parts = [_cites(part, line) for part in key["parts"]]
+    measures = {"parts": len(parts), "parts_cited": sum(parts)}
+    if key["answer"]["kind"] != "cited":
+        measures["answer_right"] = int(found["why"] is None)
+    return {"why": found["why"] or (None if all(parts) else UNCITED)} | measures
+
+
 def _judged(question: Question, line: dict) -> dict:
     """An answer set against its question's true answer: why it is wrong, or None when it is
     right, and what else can be measured of it."""
@@ -142,14 +229,18 @@ def _judged(question: Question, line: dict) -> dict:
         return {"why": NO_FORM.get(stopped, f"{NOT_WHOLE} ({stopped})")}
     said = said_kind(form)
     if key is None:
-        return {"why": None if said == "out_of_scope" else "answered what has no answer to check"}
+        return {"why": None if said == "out_of_scope" else ANSWERED_ANYWAY}
+    if key["kind"] == "by hand":
+        return {"why": None if said == "out_of_scope" else BY_HAND}
     if said == "out_of_scope":
-        return {"why": "said it can't be answered"}
+        return {"why": SAID_CANT}
+    if key["kind"] == "ruling":
+        return _ruling(question, line)
     if key["kind"] == "none":
         nothing = said == "none" or said_number(form) == 0
-        return {"why": None if nothing else "answered where there is none"}
+        return {"why": None if nothing else ANSWERED_NONE}
     if said == "none":
-        return {"why": "said there is none"}
+        return {"why": SAID_NONE}
     if key["kind"] == "count":
         number = said_number(form)
         if number is None:
@@ -159,6 +250,15 @@ def _judged(question: Question, line: dict) -> dict:
     if key["kind"] == "card_text":
         right = key["card"]["id"] in line["reads"]
         return {"why": None if right else "not the card's text, letter for letter"}
+    if key["kind"] == "card_texts":
+        missing = {card["id"] for card in key["cards"]} - set(line["holds"])
+        return {"why": "not the text of both cards, letter for letter" if missing else None}
+    if key["kind"] == "yes_or_no":
+        opens = _yes_or_no(form)
+        wrong = f"said {opens}" if opens else "gave no yes or no"
+        return {"why": None if opens == key["answer"] else wrong}
+    if key["kind"] == "pairs":
+        return _pairs(key, form)
     return _list(key, line)
 
 
@@ -195,7 +295,8 @@ def many(column: dict) -> bool:
 
 
 def _asked(line: dict) -> str:
-    """How far the model got with its query."""
+    """How far the model got with its query. One that ran and was then refused, for its size or its
+    time, brought nothing back, so it counts among those that never ran."""
     query = line["query"]
     if query["found"] is None:
         return "never ran" if query["refused"] else "none written"
@@ -239,7 +340,7 @@ def score(questions: list[Question], lines: Iterable[dict], repeat: int = 1) -> 
             "group": question.group,
             "right": why is None,
             "sure": sure,
-            "sure_and_wrong": sure and why is not None,
+            "sure_and_wrong": sure and why not in (None, BY_HAND),
         }
         if why is None and question.twin is not None:
             # An unanswered twin can't vouch for anything.
@@ -255,22 +356,17 @@ def score(questions: list[Question], lines: Iterable[dict], repeat: int = 1) -> 
             # A nought in a list where there is none is no name.
             row["invented"] = 0 if kind == "none" and found["why"] is None else len(invented)
         if form is not None and form["sources"]:
-            labels = {passage["label"] for passage in line["handed"]}
+            seen = {passage["label"] for passage in line["handed"]}
             if line.get("filters") and line["filters"]["set"]:
-                labels.add(MATCHES)
+                seen.add(MATCHES)
             if line.get("query") and line["query"]["found"]:
-                labels.add(ROWS)
-            # What holds no label is a source nobody was handed.
-            cited = [
-                label
-                for source in form["sources"]
-                for label in LABEL.findall(source.upper()) or [source]
-            ]
+                seen.add(ROWS)
+            cited = labels(form)
             row["cited"] = len(cited)
-            row["cited_unseen"] = sum(label not in labels for label in cited)
+            row["cited_unseen"] = sum(label not in seen for label in cited)
         if "query" in line:
             row["query"] = _asked(line)
-            if question.key is not None:
+            if kind in QUERIED:
                 row["query_right"] = _query_right(question, answers, keys)
         calls = spent.get(question.id, [])
         row["cost"] = round(sum(call["cost"] for call in calls), 6)
@@ -306,6 +402,13 @@ def cell(rows: list[dict]) -> dict:
     if offs:
         found["numbers_given"] = len(offs)
         found["typically_off_by"] = median(offs)
+    answered = [row["answer_right"] for row in rows if "answer_right" in row]
+    if answered:
+        found["yes_no_or_number"] = len(answered)
+        found["yes_no_or_number_right"] = sum(answered)
+    by_hand = sum(row.get("why") == BY_HAND for row in rows)
+    if by_hand:
+        found["to_check_by_hand"] = by_hand
     found["sure_and_wrong"] = sum(row["sure_and_wrong"] for row in rows)
     found["invented"] = sum(row.get("invented", 0) for row in rows)
     return found
@@ -338,7 +441,7 @@ def _queries(rows: list[dict]) -> dict:
     }
 
 
-def grid(questions: list[Question], rows: list[dict]) -> dict:
+def grid(questions: list[Question], rows: list[dict], groups: tuple[str, ...] = GROUPS) -> dict:
     """One contender's column: each type of question, the paraphrases beside their originals, and
     what an answer costs in money and time. The types hold the template questions only."""
     by_id = {row["id"]: row for row in rows}
@@ -349,15 +452,13 @@ def grid(questions: list[Question], rows: list[dict]) -> dict:
     found = {"queries": _queries(wrote)} if wrote else {}
     return found | {
         "types": {
-            group: cell([row for row in originals if row["group"] == group]) for group in GROUPS
+            group: cell([row for row in originals if row["group"] == group]) for group in groups
         },
         "wording": {
             "originals": share([by_id[q.rewords] for q in again]),
             "paraphrases": share([by_id[q.id] for q in again]),
         },
-        "said_it_cant_be_answered": sum(
-            row.get("why") == "said it can't be answered" for row in rows
-        ),
+        "said_it_cant_be_answered": sum(row.get("why") == SAID_CANT for row in rows),
         "citations": {
             "answers_that_cite": len(cited),
             "labels": sum(row["cited"] for row in cited),
@@ -414,6 +515,26 @@ def compare(
     }
 
 
+def by_reach(
+    questions: list[Question], rows: dict[str, list[dict]], left_out: set[str]
+) -> dict[str, dict]:
+    """The template questions in two parts: those about something contender C's filters leave out,
+    and the rest. It describes where a gap comes from, and settles nothing."""
+    asked = [question for question in questions if question.template and not question.rewords]
+    found = {}
+    for name, inside in (("left_out", True), ("the_rest", False)):
+        part = [question for question in asked if (question.template in left_out) is inside]
+        ids = {question.id for question in part}
+        found[name] = {
+            "right": {
+                letter: share([row for row in kept if row["id"] in ids])
+                for letter, kept in rows.items()
+            },
+            "C against D": compare(part, rows["C"], rows["D"]) if {"C", "D"} <= set(rows) else {},
+        }
+    return found
+
+
 def reworded(questions: list[Question], rows: list[dict]) -> dict:
     """How much more often one contender is right on the paraphrases than on their originals."""
     right = {row["id"]: row for row in rows}
@@ -424,6 +545,17 @@ def reworded(questions: list[Question], rows: list[dict]) -> dict:
     return compare(alike, first, second)
 
 
+def wobble(questions: list[Question], lines: list[dict], repeats: tuple[int, ...]) -> dict:
+    """How far one contender's answers move by themselves: the same questions, asked several times
+    with nothing changed. Each answer is judged alone, whatever became of its twin."""
+    alone = [replace(question, twin=None) for question in questions]
+    asked = [[row["right"] for row in score(alone, lines, repeat)] for repeat in repeats]
+    if any(len(right) != len(questions) for right in asked):
+        raise ValueError("a question was not asked every time")
+    moved = sum(len(set(times)) > 1 for times in zip(*asked, strict=True))
+    return {"questions": len(questions), "right": [sum(right) for right in asked], "moved": moved}
+
+
 def _said(group: str) -> str:
     return group.replace("_", " ")
 
@@ -431,6 +563,20 @@ def _said(group: str) -> str:
 def result(questions: list[Question], files: dict[str, runs.RunFile]) -> dict:
     """The whole record of a run: the grid, the comparisons and every question's row."""
     rows = {letter: score(questions, file.lines) for letter, file in files.items()}
+    return {
+        "questions": len(questions),
+        "contenders": {
+            letter: {"replies": files[letter].path.name, "settings": files[letter].settings}
+            | grid(questions, rows[letter])
+            for letter in rows
+        },
+        "comparisons": comparisons(questions, rows),
+        "answers": rows,
+    }
+
+
+def comparisons(questions: list[Question], rows: dict[str, list[dict]]) -> dict:
+    """The named comparisons these rows can settle, on the template questions only."""
     compared = {
         (first, second, f" on {_said(group)} questions" if group else ""): compare(
             questions, rows[first], rows[second], (group,) if group else GROUPS[:-1]
@@ -441,16 +587,7 @@ def result(questions: list[Question], files: dict[str, runs.RunFile]) -> dict:
     if "D" in rows:
         compared["originals", "paraphrases", " on D"] = reworded(questions, rows["D"])
     return {
-        "questions": len(questions),
-        "contenders": {
-            letter: {"replies": files[letter].path.name, "settings": files[letter].settings}
-            | grid(questions, rows[letter])
-            for letter in rows
-        },
-        "comparisons": {
-            f"{first} against {second}{where}": gap
-            for (first, second, where), gap in compared.items()
-            if gap
-        },
-        "answers": rows,
+        f"{first} against {second}{where}": gap
+        for (first, second, where), gap in compared.items()
+        if gap
     }

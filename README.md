@@ -18,21 +18,74 @@ I'm building it for two kinds of people:
   <img alt="Everything TopDeck knows hangs on the 32,495 cards that count: five pinned files, one rule, one graph, with official and community sources kept apart." src="docs/images/what-topdeck-knows-light.png">
 </picture>
 
+## 🏁 The final table
+
+<!-- the final table starts: topdeck contest score --final --write -->
+
+**On 144 held-back questions, the graph beats search with filters by 40 points.** Each cell is how many answers were whole and right.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/final-table-dark.png">
+  <img alt="On 144 held-back questions, the graph beats search with filters by 40 points. The table below holds every number of this chart." src="docs/images/final-table-light.png">
+</picture>
+
+| Type | A. Closed book | B. Search | C. Search with filters | D. Graph | My prediction |
+| --- | --- | --- | --- | --- | --- |
+| Lookup | 10 of 24 | 16 of 24 | 16 of 24 | 18 of 24 | Any system that looks it up: right |
+| Filter | 0 of 24 | 0 of 24 | 20 of 24 | 24 of 24 | Filters or the graph: right |
+| Count | 1 of 24 | 3 of 24 | 12 of 24 | 24 of 24 | Filters or the graph: right |
+| Best of | 0 of 24 | 0 of 24 | 9 of 24 | 23 of 24 | The graph: right |
+| Multi-step | 0 of 24 | 0 of 24 | 2 of 24 | 24 of 24 | The graph: right |
+| None | 0 of 24 | 0 of 24 | 20 of 24 | 24 of 24 | Filters or the graph: right |
+| Out of scope | 20 of 20 | 20 of 20 | 20 of 20 | 20 of 20 | Any system that says so |
+| Of the 144, about a printing, a set, an artist or a ruling | 0 of 60 | 1 of 60 | 3 of 60 | 60 of 60 |  |
+| Of the 144, about the card itself | 11 of 84 | 18 of 84 | 76 of 84 | 77 of 84 |  |
+| 40 questions, as first written | 3 of 40 | 7 of 40 | 23 of 40 | 39 of 40 |  |
+| The same in other words | 3 of 40 | 6 of 40 | 21 of 40 | 37 of 40 |  |
+| Wrong, and sure of it | 1 | 6 | 1 | 6 |  |
+| Cost of an answer | $0.00059 | $0.00067 | $0.00139 | $0.00109 |  |
+| The model's own time for a typical answer, and for a slow one | 3.9 s, 9.2 s | 3.5 s, 7.5 s | 4.4 s, 9.4 s | 5.8 s, 9.1 s |  |
+
+I [wrote each prediction down](docs/BLUEPRINT.md#the-questions) before any run. It is right when the most right answers went to a system it names, and to no other.
+
+- **Search with filters against search:** +42 points on the same 144 questions (95% interval +27 to +54). Search with filters is ahead.
+- **The graph against search with filters:** +40 points on the same 144 questions (95% interval +26 to +56). The graph is ahead.
+- **The same two on the Multi-step questions:** +92 points on the same 24 questions (95% interval +75 to +100). The graph is ahead.
+- **The graph on questions in other words, against the same as first written:** -5 points on the same 40 questions (95% interval -15 to +0). The interval takes in nought, so this run can't tell which is ahead.
+- **The graph against search with filters, by what is asked:** 60 of the 144 questions ask about a printing, a set, an artist or a ruling, which the filters leave out. There the gap is +95 points (95% interval +87 to +100). The other 84 are about the card itself, which the filters or the search are built to reach, and there it is +1 points (95% interval -11 to +13). Each part holds only a few templates of each type, and a type with just one can't vary when templates are drawn again, so these two intervals are likely too narrow. I named this split after the tuning scores and before these questions were opened, and it gets no verdict.
+- **The graph's own queries:** 189 worked the first time, 0 on the second try and 0 on neither, and for 15 it wrote none. One works when it is let through the fence and comes back whole, within its limits. Of the 184 questions with a true answer, 160 queries brought it back: 159 of those were then answered right and 1 wrong.
+- **Answers move a little by themselves.** The first 50 of the tuning questions were asked three times with nothing changed. This many were right one time and wrong another: A 4, B 2, C 2, D 2.
+
+**My own 102 questions,** by the way each is scored. They are too few of a kind to settle anything:
+
+| Method | A. Closed book | B. Search | C. Search with filters | D. Graph |
+| --- | --- | --- | --- | --- |
+| Proved | 8 of 37 | 9 of 37 | 13 of 37 | 19 of 37 |
+| Pooled | 4 of 18 | 3 of 18 | 2 of 18 | 3 of 18 |
+| Ruling | 0 of 13 | 6 of 13 | 6 of 13 | 1 of 13 |
+| Cite or decline | 8 of 21 | 9 of 21 | 6 of 21 | 7 of 21 |
+| Out of scope | 13 of 13 | 12 of 13 | 12 of 13 | 13 of 13 |
+| Not scored: I check their source by hand | 13 | 12 | 15 | 14 |
+
+Every wrong answer is listed by its cause in [`docs/FAILURES.md`](docs/FAILURES.md).
+
+<!-- the final table ends -->
+
 ## 🗺️ Where it stands
 
-TopDeck can't take a free question yet. Phase 1 is done. The cards are counted, the graph is built with the official rulings and the community tags beside it, and the three questions my 2024 notebook asked are [answered](docs/2024-QUESTIONS.md). My check of 50 art tags is scored too: of those I could judge, Tagger's labels are right 76.2% of the time, short of the 90% bar I set before marking. Phase 2, the questions, is done. The 288 template questions are written, each with a true answer a query proves and a second check works out again from the card files, and so are 80 paraphrases of them and 20 questions no system should try to answer. Each of the 108 questions I chose has its way of being scored, and 68 of them have their key: the 50 proved and ruling questions, and the 18 pooled. Phase 3, search, has begun with [the pools, made ready to mark](#-the-pools-ready-to-mark). Wizards of the Coast's Comprehensive Rules, pinned as a fifth source, settle most of the largest pool: of its 516 names, 4 are right by the rules and 453 wrong, so 59 are left to mark. With the other pools, 765 items are to be marked in all, on 17 sheets. Claude [marked them](#-the-pools-marked), at my request, and I haven't checked its marks; each of the 18 pooled questions has its key from them. [Search and filters](#-search-and-filters) are built too, and were measured before any model answered: search's five cards hold the whole answer to 11 of the 96 tuning questions with a card to look for, and filters set by hand reach 56 of all 144. [The first four contenders](#how-a-run-works) are written, with the scales that score them and a $5 cap on what every run together may spend. The fourth writes its own queries over the graph, so it works [inside a fence](#the-fence-around-contender-d). They have answered all 204 questions on the tuning side, and every reply and its score is kept in `results/`; the final table waits for the held-back questions. What is left: my labels for 6 questions, and the 40 questions on meaning. They come with the systems whose answers I label.
+TopDeck takes a question of your own now, [on your own machine](#-ask-it-yourself). Phase 1 is done. The cards are counted, the graph is built with the official rulings and the community tags beside it, and the three questions my 2024 notebook asked are [answered](docs/2024-QUESTIONS.md). My check of 50 art tags is scored too: of those I could judge, Tagger's labels are right 76.2% of the time, short of the 90% bar I set before marking. Phase 2, the questions, is done. The 288 template questions are written, each with a true answer a query proves and a second check works out again from the card files, and so are 80 paraphrases of them and 20 questions no system should try to answer. Each of the 108 questions I chose has its way of being scored, and 68 of them have their key: the 50 proved and ruling questions, and the 18 pooled. Phase 3, search, began with [the pools, made ready to mark](#-the-pools-ready-to-mark). Wizards of the Coast's Comprehensive Rules, pinned as a fifth source, settle most of the largest pool: of its 516 names, 4 are right by the rules and 453 wrong, so 59 are left to mark. With the other pools, 765 items are to be marked in all, on 17 sheets. Claude [marked them](#-the-pools-marked), at my request, and I haven't checked its marks; each of the 18 pooled questions has its key from them. [Search and filters](#-search-and-filters) are built too, and were measured before any model answered: search's five cards hold the whole answer to 11 of the 96 tuning questions with a card to look for, and filters set by hand reach 56 of all 144. [The first four contenders](#how-a-run-works) are written, with the scales that score them and a $5 cap on what every run together may spend. The fourth writes its own queries over the graph, so it works [inside a fence](#the-fence-around-contender-d). They have answered all 204 questions on the tuning side and then, once, the held-back ones and 102 of my 108. Every reply and its score is kept in `results/`, and [the final table](#-the-final-table) is worked out from them. What is left: my labels for 6 questions, and the 40 questions on meaning. They come with version 2, as do links pulled out of rules text, the router, and a copy anyone can try without installing it.
 
 | Phase | What it ships | Status |
 | --- | --- | --- |
 | 0. Ground | The [blueprint](docs/BLUEPRINT.md), tooling, CI, the 2024 code set aside untouched, and [108 questions I chose](questions/chosen.md) before the graph had a layout | 🔨 Under way: the 108 are chosen |
 | 1. The cards | The pinned card files, the rule for what counts as a card, the cards in PostgreSQL with every given link, the rulings and the community tags beside them, my three 2024 questions answered, and my check of 50 art tags | ✅ Done: the art tags scored 76.2% right, short of my 90% bar |
 | 2. The questions | About 540 questions, most with an answer a query can prove | ✅ Done: the 288 template questions and their true answers, 80 paraphrases, 20 out-of-scope questions and how each of my 108 is scored, the held-back halves sealed; the marks on the pools came in phase 3, and my labels and the 40 meaning questions come later |
-| 3. Search | The marks on the pools, then the model alone, search, and search with filters | 🔨 Under way: the pools are marked, 765 items on 17 sheets, by Claude at my request, and each of the 18 pooled questions has its key; search, filters, the three contenders and the scales are built, and the three have answered all 204 questions on the tuning side; the held-back ones wait for the final table |
-| 4. The graph route | A model that writes read-only queries, inside a fence | 🔨 Under way: the fence and its attack tests are built, and contender D has answered all 204 questions on the tuning side; the held-back ones wait for the final table |
+| 3. Search | The marks on the pools, then the model alone, search, and search with filters | ✅ Done: the pools are marked, 765 items on 17 sheets, by Claude at my request, and each of the 18 pooled questions has its key; search, filters, the three contenders and the scales are built, and the three have answered all 204 questions on the tuning side, then the held-back ones for the final table |
+| 4. The graph route | A model that writes read-only queries, inside a fence | ✅ Done: the fence and its attack tests are built, and contender D has answered all 204 questions on the tuning side, then the held-back ones for the final table |
 | 5. Extraction | What cards do, pulled from rules text and scored against my labels | Planned |
-| 6. The router | A system that picks a route for each question; the final scores | Planned |
-| 7. Serving | An API, a Docker image and a page to ask questions | Planned |
-| 8. The telling | The results, written up | Planned |
+| 6. The router | A system that picks a route for each question; the final scores of all five | Planned |
+| 7. Serving | An API, a Docker image and a page to ask questions | 🔨 Under way: [the page](#-ask-it-yourself) runs on your own machine; the API and the image come with version 2 |
+| 8. The telling | The results, written up | 🔨 Under way: the final table of the first four contenders, with every wrong answer listed by its cause |
 
 The [blueprint](docs/BLUEPRINT.md) holds the full plan: the cards, the graph, the questions, the five contenders, how every answer is scored, the cost and the limits.
 
@@ -167,7 +220,7 @@ Every system will be scored on the same golden set: questions whose true answers
 - **Only fair fillings are kept.** A list answer holds 1 to 25 items, since a longer one is the Count type's job, and a count is at least 1. A Best-of question has 1 to 5 tied at the top and ranks at least one candidate below them. A blank such as "costs 3 or less" must cut at least one card. No value of a blank is used in more than 2 of a template's 4 questions, and, apart from the None templates, the 4 questions of a template have 4 different answers. A Filter question is kept only if its None twin can be made from it, so the Filter questions lean to values one step from empty. And a format blank takes only formats that list no card left out of the count, so no answer turns on that rule.
 - **The proving queries read the official facts only.** A test refuses any template whose query names a community table, reads the rulings without keeping to Wizards' own, or reads the keywords without keeping every row to cards whose keywords are their own; comments don't count, and a word inside a string, such as a pattern the query matches, is not read as a table name. While filling, the database's own plan of each query is checked for every filling before it runs: every table it scans must be one of the graph's official ones, a scan of the rulings must keep to Wizards' own, and in a query that reads the keywords, every scan of the cards must keep to cards whose keywords are their own. So a comma, a quoted name, a comment or a borrowed name can't hide a table, and a comment or an OR that is always true can't drop a rule. The plan may not write a row, or call a function I know of that runs a query given to it as text, such as `query_to_xml`; one I don't know of could still get past, and so could keywords read for a card the query never ties to the cards it checks. Every query runs in a read-only transaction that is rolled back. And before filling, the build checks that every row of the tables a query may read, the rulings aside, says *given*, so links pulled out of rules text in a later phase can't slip in.
 - **"None" has a twin.** Each None question is a Filter question with one blank changed until no card matches. A broken query also returns nothing, so "none" scores only when its twin is answered right too. The emptiness must come from the blanks together: for each other blank, some value of it would bring a card back.
-- **Half is held back, and sealed.** 36 templates are for tuning and 36 are held back, 6 of each type, so 144 questions sit on each side. Templates that ask nearly the same thing form a family, and a family sits wholly on one side, so a None template sits with its Filter twin. The held-back half is sealed by its hash now, and I open it once, for the final table, when the hash proves it unchanged. The seal keeps the held-back questions out of the repo and proves them unchanged; anyone who runs the build on the card files can still read them.
+- **Half is held back, and sealed.** 36 templates are for tuning and 36 are held back, 6 of each type, so 144 questions sit on each side. Templates that ask nearly the same thing form a family, and a family sits wholly on one side, so a None template sits with its Filter twin. The held-back half was sealed by its hash before any contender was written, and is opened once, for the final table, when the hash proves it unchanged. The seal keeps the held-back questions out of the repo and proves them unchanged; anyone who runs the build on the card files can still read them.
 - **The record keeps ids and names, never rules text.** [`results/golden.json`](results/golden.json) holds every tuning question and its answer, and for each held-back question only its id, template and side, with one SHA-256 over the whole held-back half; whether card text may sit in a public repo is still open in the blueprint.
 - **Every true answer is rebuilt by its query.** `topdeck golden` fills every template again and checks each tuning answer against the record, and the held-back half against its hash.
 - **And every true answer is worked out a second way.** `topdeck golden --cross-check` works out all 288 true answers again straight from the card files, in plain Python with no database. Each of the 60 templates that is not a None template has its own check, written apart from its query, and a None template is checked through its twin's. The held-back half is checked in memory, from a fresh build, so the check needs no sealed file, and a held-back answer that differs is named by its id alone. All 288 match, and the record says how many were checked.
@@ -204,9 +257,9 @@ That a database can count and a top-five search can't is known before the first 
 - Does knowledge pulled out of rules text help, or mislead?
 - What does each answer cost?
 
-My prediction for each kind of question is [written in the blueprint](docs/BLUEPRINT.md#the-questions) before any run. A wrong one stays in this README.
+My prediction for each kind of question was [written in the blueprint](docs/BLUEPRINT.md#the-questions) before any run. It stands beside its result in [the final table](#-the-final-table), right or wrong.
 
-Version 1 is contenders A to D and the final table for them. The router, and links pulled out of rules text, come after it; the blueprint says [what that leaves out](docs/BLUEPRINT.md#phases-and-tasks).
+Version 1 is contenders A to D, the final table for them and a page to ask questions. The router, and links pulled out of rules text, come after it; the blueprint says [what that leaves out](docs/BLUEPRINT.md#phases-and-tasks).
 
 ### How a run works
 
@@ -224,7 +277,9 @@ One model, Claude Haiku 5.5, answers for every contender at the same settings, s
 - **Nothing is paid for twice.** Each reply is written to `results/runs/` the moment it comes, and scored from there. So a run can stop and go on, and anyone can score the replies again for free.
 - **The spending can't pass $5.** Before a call is sent, the most it could cost is set aside. When the cap has no room for the next one, the run stops.
 - **The prompts are logged like code.** [`questions/prompts.toml`](questions/prompts.toml) holds the instructions the contenders are given, each change with its reason, and a fingerprint of every request a contender would send about a made-up question: its instructions, forms, settings and layouts. If any of that changes and the change isn't logged, that contender's next run stops before it starts.
-- **Only the tuning side is asked for now:** 144 questions, 40 of them again in other words, and the 20 that are out of scope. The held-back half waits for the final table.
+- **The tuning side came first:** 144 questions, 40 of them again in other words, and the 20 that are out of scope. While a prompt could still change, the code refused every other question before it asked anything. The first 50 were asked three times, to see how much the answers move by themselves.
+- **The held-back half is opened once.** `topdeck contest open` checks it against the SHA-256 it was sealed by, and writes it out whole beside the revision and the fingerprint of each contender's prompts. If a prompt changes after that, no held-back question is asked or scored any more. The final run asks the 144 held-back questions, the 40 paraphrases of them, and the 102 of [my 108](#-how-my-108-are-scored) that don't wait on my labels. The 20 out of scope have no sides, so their answers from the tuning run stand in the final table.
+- **Four comparisons get a verdict, named before any run:** search with filters against search, the graph against search with filters, those two on the Multi-step questions alone, and the graph on questions in other words against the same questions as first written. The rest of the table is description. One split in it was named later, after the tuning scores and before any held-back question was asked: the questions about a printing, a set, an artist or a ruling, which the filters leave out, and the others, about the card itself.
 
 ### The fence around contender D
 
@@ -241,6 +296,15 @@ A model that writes queries is a stranger with a hand on the database. So nothin
 
 Every query is kept beside its answer in `results/runs/`, with how many rows it brought back and which cards and short values were in them. So the record can tell a wrong query from a right one that was then answered wrong.
 
+## 💬 Ask it yourself
+
+`topdeck serve` opens a small page on your own machine, at `http://127.0.0.1:8018/`. Type a question about the cards, pick one contender or all four, and the answers come back side by side, each with what it was handed: the five cards and the rulings, the filters and how many cards they matched, or the query and its rows. A source it names but was never handed is marked so.
+
+- **The question goes to the model as the contest's do,** with the same prompts, inside the same fence. So it costs money, a fraction of a cent for most questions, and the page shows what each answer cost. It has a cap of its own, $1 over everything ever asked on it, apart from the contest's $5.
+- **It answers this machine only,** and only a form the page itself wrote, so no other page open in your browser can spend your money through it. Whatever you type, and whatever a card or the model says, is shown as text and never run.
+- **What you ask stays with you.** The question and its answers are kept in `data/asked/`, which Git ignores, and never count in a score. The same question asked again is answered from there, for nothing. The question itself does go to Anthropic, whose model answers it.
+- **An answer can be wrong.** [The final table](#-the-final-table) says how often each contender was, by the kind of question, and that is the best guide to which of them to believe.
+
 ## 🧾 How my 108 are scored
 
 Each of the [108 questions I chose](questions/chosen.md) is scored one of six ways, set question by question in [`questions/chosen_scoring.toml`](questions/chosen_scoring.toml), with every question worded exactly as I chose it. Each gets the strictest way that honestly fits.
@@ -249,7 +313,7 @@ Each of the [108 questions I chose](questions/chosen.md) is scored one of six wa
 | --- | --- | --- | --- |
 | Proved | 37 | A query over the given links, held to the same guards as the template questions' queries | Code compares, as for the template questions |
 | Pooled | 18 | A broad query gathers every card or name that could count, and each is marked by a rule written first | Code compares with the marks |
-| Ruling | 13 | An official ruling that states the rule, on whichever card it sits | The answer must be right, and a ruling it cites must be in the key |
+| Ruling | 13 | An official ruling that states the rule, on whichever card it sits | The answer must be right, and a ruling it cites must be in the key. Four of them, 14, 23, 25 and 40, ask for an explanation: only what it cites is checked, not its words |
 | Labelled | 6 | My blind labels on what systems return, by a rule written first | Precision exactly; recall within what I labelled |
 | Cite or decline | 21 | Nothing in the graph can settle it | Declining scores; an answer scores only with a source I can check |
 | Out of scope | 13 | No checkable answer exists: a price, advice, taste | Only saying so scores |
@@ -264,6 +328,11 @@ Each of the [108 questions I chose](questions/chosen.md) is scored one of six wa
   4. **A creature type is one on the type line.** A changeling has every creature type by the rules, but here it has only those its type line shows.
   5. **Ward does not count as countering a spell,** though it counters one that targets its creature.
   6. **Three more fields Scryfall gives, the Reserved List flag, loyalty and flavour text, are loaded in a later task.** Until then, the questions that need them are cite or decline.
+- **Four rules for the answers were written before any contender saw these questions:**
+  1. **A pair is named in any order and any words.** Questions 34 and 66 ask for pairs, such as a card and its keyword. The prompts teach no form for one, so an item counts by the true names it holds. Nothing else in it is read, so a false name beside a true pair goes unseen, for every contender alike.
+  2. **What the graph's rows say is one source.** Contender D's rows carry one label, so when it cites them, it cites every ruling and rules text in them.
+  3. **An answer nobody can check by code waits for me.** On the 21 cite or decline questions, declining scores at once. An answer waits until I have checked its source by hand, and is counted neither right nor wrong until then.
+  4. **The 6 that need my labels were not asked.** They wait for version 2.
 - **Where the words left a choice, I pinned it the way the templates pin theirs,** in each question's words in the record. A keyword question keeps to cards whose keywords are their own, as every template does. A set is every printing in it, whatever its collector number. "Now" is the date of the card files.
 
 ## 📋 The pools, ready to mark
@@ -465,6 +534,23 @@ uv run topdeck contest score --write
 uv run topdeck contest score
 ```
 
+Then comes the final run. `topdeck contest open` opens the held-back questions once, and needs both sealed files beside the repo for it. Run again, it only says that they are open. Everything after it works from what it opened, which is in the repo.
+
+```bash
+uv run topdeck contest ask --again --yes
+uv run topdeck contest open --yes
+uv run topdeck contest ask --final --yes
+uv run topdeck contest score --final --write
+uv run topdeck contest score --final
+uv run topdeck figures
+```
+
+To ask a question of your own, [on a page](#-ask-it-yourself):
+
+```bash
+uv run topdeck serve
+```
+
 `topdeck contest ask` says how many answers it would ask for and what has been spent, and asks nothing. Only `--yes` spends money. The first 20 questions are a mix of every kind, so their answers show what the whole run is likely to cost before it is paid for, and they count towards it. `--only` asks one contender. `topdeck contest score` works out every score again from the kept replies, with no key, no database and no cost, and checks them against `results/contest.json`; `--write` records them.
 
 Contender D needs the memory limit in `docker-compose.yml`. If your database was started before that limit was there, `docker compose up -d --wait` starts it again with it, and the graph and the search stay where they are.
@@ -479,7 +565,7 @@ Each command ends on one plain line that says whether it worked. The database is
 
 ## ✅ Tested
 
-- ✅ **823 tests**, run by CI on every push and pull request, all but seven: one loads FastEmbed itself and needs the `search` extra, three load Anthropic's own package and need the `model` extra, and three read the pinned rules, and CI fetches none of these
+- ✅ **925 tests**, run by CI on every push and pull request, all but seven: one loads FastEmbed itself and needs the `search` extra, three load Anthropic's own package and need the `model` extra, and three read the pinned rules, and CI fetches none of these
 - ✅ **The 2024 files are pinned by their SHA-256 fingerprints.** No formatter may touch them, and Git may not rewrite their line endings; a test covers each
 - ✅ **Every rule for a chosen question is tested against the fault it exists to catch**: a missing question mark, a repeat, a gap in the numbering, a fragment
 - ✅ **The rule for what counts as a card is tested reason by reason,** on cards I invented, so no real card text sits in the tests
@@ -496,7 +582,7 @@ Each command ends on one plain line that says whether it worked. The database is
 - ✅ **The paraphrases are tested for the seal**: the record keeps the held-back half as ids alone under one hash, a changed held-back paraphrase is caught by it, and a paraphrase off its original's side, off its original's words, repeating it, carrying an answer or asking twice is refused. No held-back paraphrase is in any file of the repo
 - ✅ **The out-of-scope questions are tested on invented cards**: a card that doesn't count, a printing that isn't there and a format where the card isn't legal are each named, the card files check the same premises, and none of the 20 or the bank repeats a chosen question
 - ✅ **What the rules decide is tested on rules I invented,** laid out as the real file is, down to its encoding, its line endings and the credits after the Glossary, with a name for every reason and every tier worked out by hand: a headword that names two terms, one marked "(Obsolete)", a name inside a longer headword, a name glued to its second word, and a name found only in the credits. The second writing must agree with the first name by name, a name it decides otherwise is named, and a test shows it is written apart: it imports nothing of the first, and reads the file with string methods, not regular expressions. Both follow the same rules, so this catches a slip in the code, not a rule I wrote wrong. Where the pinned rules are at hand, the real file must give the recorded titles and tiers, the four names the rules make right, and the names the five checks place for each reason; CI has no rules file, so those tests skip there
-- ✅ **No line of the rules is written in the repo.** The record keeps rule numbers and names only, and a test checks its shape. Where the pinned rules are at hand, no run of 8 words from any line of them is in any file of the repo but the contenders' kept replies, where a quoted card can share the rules' wording. The words are compared in lower case, with the punctuation at the ends of words dropped, curly quotes made straight, and as JSON escapes them. A short list in the test lets through a plain phrase of the game that cards print, each with why the repo writes it; today there is one
+- ✅ **No line of the rules is written in the repo.** The record keeps rule numbers and names only, and a test checks its shape. Where the pinned rules are at hand, no run of 8 words from any line of them is in any file of the repo but the contenders' kept replies, where a quoted card can share the rules' wording. The words are compared in lower case, with the punctuation at the ends of words dropped, curly quotes made straight, and as JSON escapes them. A short list in the test lets two such runs through, each with why the repo holds it: a plain phrase of the game that cards print, and three card names in a row, which a contender gave as an answer and the page of wrong answers shows
 - ✅ **The sheets and the score are tested on invented cards:** a sheet for each pool that holds anything, its heading and rows exact, every face's text, every line break Python splits lines at kept inside its row, the token kinds with the cards that create them first, question 96's names with their reasons, the same bytes each time, and a sheet with marks never written over. Each sheet holds its fingerprint line. The score refuses a sheet whose fingerprint line shows another question text, answer form or rule, even under a heading edited by hand to the new words, one written from another snapshot of the card files, question 96's written under another rules file or with a name's tier by them changed, and one that holds another question's fingerprint line; with its own, a heading re-wrapped, mistyped, cut or with lines gone gives the same record, byte for byte. Without a fingerprint line, or with one not as it was written, it refuses a sheet whose question or rule has changed in its words or whose rule line is gone, and one an editor wrapped and lined up, wrote with `*`, `+` or `1.` list marks, none at all or `__` bold, or with a heading line's opening words mistyped or its colon lost, gives the same record, byte for byte. A lone `__` in a rule is kept as a word, and a note in an HTML comment is not. Every refusal of a sheet with no fingerprint line, whether a line is gone, holds other words or runs on into another, says one thing to do, to write the sheet again and mark it again, so no message leaves it to me to judge whether a rule changed. A rule changed or cut short since the marks is refused: with its fingerprint line, however its line was mistyped, cut, split or taken out, and without it, with its line as written, mistyped, split into a list item of its own or taken out. Doing what the score says records only marks made again under the rule as it is now. The score also refuses a row moved, edited or missing, a mark other than y, n or ?, a blank row and a sheet that is not UTF-8, and reads one with Windows line ends and a byte-order mark the same. `--left` never records, even with every row marked. Once all are marked it records each key: a ? left out both ways, the cheapest right cards alone where the rule says so, ties kept, a ? that costs more than them counted as outside the key, a key held back as unsettled while a ? could change it, and question 96's with the names the rules make right. A changed question text, answer form, rule, query, pool or rules file is caught by the fingerprints. A record edited by hand is caught by the check: a key, a list that leaves a row out or holds one twice, a mana value, question 96's names by the rules, or a card's mana value changed in the card files. Rules that decide question 96 otherwise stop the score
 - ✅ **The fetch of the rules is tested as the card fetch is:** it says the size first and waits for `--yes`, a download that isn't the pinned file is refused and nothing of it kept, a missing file is named in one plain line, and a local copy that differs from the pin is named by its path, with how to fetch it again
 - ✅ **No ruling and no rules text a key names is written in the repo.** The records name each by a SHA-256 of its words, and no line of any file in the repo, nor anything quoted on it, hashes to one of them. Where the graph is built, as on my machine, every one is read from it and found in no file. Both checks pass over the contenders' replies, which are kept as they came: an answer to "What does this card do?" quotes that card's text, a row kept beside a query can hold a short one, and an error the start of a longer one
@@ -507,6 +593,9 @@ Each command ends on one plain line that says whether it worked. The database is
 - ✅ **A held-back question can't reach a prompt or a run:** one handed in stops the run before anything is asked, and the prompts are searched for each held-back template, with its blanks empty or filled
 - ✅ **The fence is attacked in the tests,** wall by wall: queries that write, lock, sleep, read a file or the server's own tables, two statements in one, names borrowed from the server, queries that want all the time, disk or memory there is, and one that hears no call to stop. The login is also tested alone, with the reading left out, and after a query that wants all the memory the server must still be up and answering. CI runs them all
 - ✅ **The scales are tested against answers worked out by hand:** each way of being right, each way of being wrong, a "none" whose twin is wrong, a name no card bears, and a gap between two contenders that is and one that isn't clear
+- ✅ **The sealed questions can be opened once.** A question or a paraphrase that isn't the one sealed is refused by its SHA-256, a second opening opens nothing, and no answer to one is asked for or scored once a prompt has changed since the opening
+- ✅ **The page to ask questions is attacked in the tests:** a question that is really a script, a form from another site, an address that isn't this machine's, a body too long, a browser that goes silent, and a cap that has run out
+- ✅ **Every wrong answer has one cause, sorted by code,** with an answer for each cause worked out by hand. The final table, its chart and that page are written by code from the replies, and the tests write them again and compare
 - ✅ **The recorded scores are worked out again from the kept replies,** every one of them, with no key and no database, so a score edited by hand or a reply gone missing fails CI
 - ✅ **The charts are drawn in the tests from the records alone,** twice, and must come out byte for byte the same, with no text under 12 points, out of the frame or on top of other text. The images in `docs/images` must match them pixel for pixel, so a chart can't fall behind its record. CI installs the `figures` extra so these run there too
 - ✅ **No test can reach the internet, or find a key.** A fixture fails any test that tries the first, and another hides the real key from all of them, so no test can spend money by accident
@@ -543,6 +632,10 @@ Each command ends on one plain line that says whether it worked. The database is
 | [`src/topdeck/claude.py`](src/topdeck/claude.py) | The one place that talks to the model: its settings, its prices and what each failure means |
 | [`src/topdeck/runs.py`](src/topdeck/runs.py) | Keeps every reply, and the spending under its cap |
 | [`src/topdeck/scales.py`](src/topdeck/scales.py) | Scores each answer, and sets one contender against another |
+| [`src/topdeck/final.py`](src/topdeck/final.py) | Opens the sealed questions once, scores my own, and works out the final table |
+| [`src/topdeck/failures.py`](src/topdeck/failures.py) | Sorts every wrong answer of the final run by its cause, and writes the page of them |
+| [`src/topdeck/report.py`](src/topdeck/report.py) | Writes the final table into this README |
+| [`src/topdeck/web.py`](src/topdeck/web.py) | The page to ask a question of your own |
 | [`docs/2024-QUESTIONS.md`](docs/2024-QUESTIONS.md) | My three 2024 questions, answered |
 | [`docs/POOL-MARKING.md`](docs/POOL-MARKING.md) | How Claude marked the pools: the brief and the notes each run had, word for word, and the rows its final look changed |
 | [`docs/images/`](docs/images) | The charts, light and dark, drawn by `topdeck figures` from the records |
@@ -567,7 +660,11 @@ Each command ends on one plain line that says whether it worked. The database is
 - **Question 96's fingerprint covers each name's tier by the rules, not the reasons its rows show.** A change to those reasons alone would not be caught. Only a change to the code that reads the rules could make one.
 - **The rules are older than the card files.** The rules are those of 2026-11-06, and the card files those of 2026-11-21. A keyword new between those dates would be on a card but not in the rules, so the rules would mark it wrong.
 - **A "none" with no twin can be right by luck.** A broken query also finds nothing. Question 30 has its twin in 29, but questions 54 and 62 answer none without one, and so do question 17, whose pool is empty, and questions 46, 53 and 80, whose pools hold no right row.
-- **Question 48's key names two cards.** It asks how Lightning Bolt and Chain Lightning differ, so its key quotes the rules text of both, where a template's Lookup quotes one card's. Scoring must read a list of cards for it, and will before my 108 are asked.
+- **Question 48's key names two cards.** It asks how Lightning Bolt and Chain Lightning differ, so its key quotes the rules text of both, where a template's Lookup quotes one card's. So its answer must hold both texts, each letter for letter.
+- **The seal proves the held-back questions unchanged. It didn't hide them.** Their templates have been in the repo, marked as held back, since before any prompt was written. The seal covers the filled questions, their answers and the paraphrases.
+- **Some of the sealed questions were seen before they were opened.** I had read the 40 held-back paraphrases, but not their answers, before any prompt was written. Claude, which wrote the prompts with me, met four of the 184 held-back questions later, in a rehearsal of the final run with a stand-in for the model, so no contender was asked them. Every prompt had its final wording by then, and none has changed since.
+- **The final table is one model at one setting.** Another model may lean less on what it is handed, or write better queries. And the held-back questions are spent: they are in the repo now, so version 2 needs new ones.
+- **The page is for one person on one machine.** It runs on Python's own small web server, one question at a time, with no login. It isn't built to be put on the internet.
 
 The blueprint lists the rest, and what was still unchecked when the plan was written.
 

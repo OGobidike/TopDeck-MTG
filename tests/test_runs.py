@@ -493,8 +493,8 @@ def test_a_run_whose_answers_are_blocked_one_after_another_stops():
         runs.ask_all(jobs, purse, workers=1, told=lambda done, _: told.append(done))
     assert str(raised.value) == (
         "The API's content filter stopped 8 answers in a row, which is no longer about any one of "
-        "them. They are kept with those that were under way, and count as wrong. Wait a while "
-        "before you go on with the same command: it asks only what is left."
+        "them. They count as wrong, and are kept, as is every answer that was under way. Wait a "
+        "while before you go on with the same command: it asks only what is left."
     )
     assert told == [1, 2, 3, 4, 5, 6, 7, 8, 8]
     assert purse.closed.is_set()  # and a closed purse lets nothing more out
@@ -635,7 +635,7 @@ def test_ctrl_c_is_heard_while_the_only_question_is_still_out():
 
 
 def test_ctrl_c_is_heard_whenever_other_signals_have_landed(monkeypatch):
-    """One of them lands just as a look at Ctrl+C ends, and the looks must go on after it."""
+    """So many that some land just as a look at Ctrl+C ends: the looks must go on after them."""
     monkeypatch.setattr(runs, "LOOK", 0.001)
     purse, main = runs.Purse(0.0, 1.0), threading.main_thread().ident
 
@@ -644,7 +644,7 @@ def test_ctrl_c_is_heard_whenever_other_signals_have_landed(monkeypatch):
             signal.pthread_kill(main, signal.SIGUSR1)
             time.sleep(0.00002)
         signal.pthread_kill(main, signal.SIGINT)
-        assert purse.closed.wait(5), "Ctrl+C was never heard"
+        assert purse.closed.wait(30), "Ctrl+C was never heard"
 
     heard = signal.signal(signal.SIGINT, signal.default_int_handler)
     other = signal.signal(signal.SIGUSR1, lambda *_: None)

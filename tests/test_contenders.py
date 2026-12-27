@@ -8,7 +8,7 @@ from dataclasses import fields, replace
 import pytest
 from conftest import FakeEmbedder, database_required
 
-from topdeck import claude, contenders, embed, golden, search
+from topdeck import claude, contenders, embed, fence, golden, search
 from topdeck.contenders import Passage
 from topdeck.filters import Bound, FilterRefused, Filters
 
@@ -77,8 +77,9 @@ class Asked:
 class Handed:
     """A stand-in for the graph and the search."""
 
-    def __init__(self, matched=(0, []), passages=None):
+    def __init__(self, matched=(0, []), passages=None, found=None):
         self.matched, self.asked_for = matched, []
+        self.found = found or {}  # each query's rows, or the reason it is refused with
         self.passages = (
             passages
             if passages is not None
@@ -97,12 +98,21 @@ class Handed:
             raise self.matched
         return self.matched
 
+    def before_a_question(self):
+        pass
+
+    def rows(self, query):
+        self.asked_for.append(query)
+        if isinstance(self.found[query], Exception):
+            raise self.found[query]
+        return self.found[query]
+
 
 # What they are told.
 
 
 def test_every_contender_answers_under_the_same_rules_and_the_same_meanings(prompts):
-    told = {letter: prompts.answer(letter) for letter in "ABC"}
+    told = {letter: prompts.answer(letter) for letter in "ABCD"}
     for letter, text in told.items():
         assert text.startswith(prompts.role + "\n\n" + prompts.contenders[letter])
         assert text.endswith(prompts.answering.strip() + "\n\n" + prompts.meanings)
@@ -110,6 +120,24 @@ def test_every_contender_answers_under_the_same_rules_and_the_same_meanings(prom
     assert prompts.set_filters() == "\n\n".join(
         [prompts.role, prompts.filters.strip(), prompts.meanings]
     )
+    told = prompts.write_query()
+    assert told.startswith(prompts.role + "\n\nWrite the PostgreSQL query whose rows answer")
+    assert told.endswith(prompts.tables.strip() + "\n\n" + prompts.meanings)
+    assert (
+        "- A result of more than 1,000 rows, or of more than 100,000 characters, is refused" in told
+    )
+    assert "- It may run for 20 seconds." in told
+
+
+def test_the_tables_the_model_is_told_of_are_the_views_it_can_read(prompts):
+    named = re.findall(r"(\w+) \((\w+(?:, \w+)*)\)", prompts.tables)
+    told = {table: columns.split(", ") for table, columns in named}
+    assert len(named) == len(told) == 22
+    assert told == {
+        # A column that is worked out goes by the name it is given.
+        view: [re.split(r"\s+AS\s+", column)[-1] for column in re.split(r",\s+", columns)]
+        for view, columns in fence.VIEWS.items()
+    }
 
 
 def test_a_meaning_that_holds_for_some_questions_only_is_told_with_that_said(tmp_path):
@@ -158,7 +186,8 @@ def test_no_prompt_holds_a_question_or_a_word_of_a_held_back_template(prompts, r
     sides = golden.split(library)
     held = [one for one in library.templates if sides[one.id] == golden.HELD_BACK]
     assert len(held) == 36
-    told = "\n".join([*(prompts.answer(letter) for letter in "ABC"), prompts.set_filters()])
+    told = [prompts.answer(letter) for letter in "ABCD"]
+    told = "\n".join([*told, prompts.set_filters(), prompts.write_query()])
     told = told.casefold()
     texts = {one.id: one.text for one in library.templates}
     for template in held:
@@ -176,12 +205,13 @@ def test_no_prompt_holds_a_question_or_a_word_of_a_held_back_template(prompts, r
 
 
 def test_todays_words_and_settings_are_the_last_revision_in_the_log(prompts):
-    assert {letter: contenders.revision(letter, prompts) for letter in "ABC"} == {
+    assert {letter: contenders.revision(letter, prompts) for letter in "ABCD"} == {
         "A": 1,
         "B": 1,
         "C": 1,
+        "D": 2,  # it joined later, and the others' replies stood
     }
-    assert [entry["number"] for entry in prompts.revisions] == [1]
+    assert [entry["number"] for entry in prompts.revisions] == [1, 2]
 
 
 def test_a_revision_that_changes_the_others_leaves_a_contenders_replies_be(prompts):
@@ -204,32 +234,35 @@ def test_a_change_that_is_not_logged_stops_everything(prompts):
     with pytest.raises(contenders.NotLogged) as raised:
         contenders.revision("B", changed)
     assert str(raised.value) == (
-        "What contender B is told, or how it is asked, has changed since revision 1 was logged. "
+        "What contender B is told, or how it is asked, has changed since revision 2 was logged. "
         f"Add a revision to questions/prompts.toml, with its reason and this fingerprint: {now}"
     )
 
 
 def prints(prompts):
-    return {letter: contenders.fingerprint(letter, prompts) for letter in "ABC"}
+    return {letter: contenders.fingerprint(letter, prompts) for letter in "ABCD"}
 
 
 @pytest.mark.parametrize(
     ("field", "moved"),
     [
-        ("role", "ABC"),
-        ("answering", "ABC"),
-        ("meanings", "ABC"),
-        ("given", "BC"),
+        ("role", "ABCD"),
+        ("answering", "ABCD"),
+        ("meanings", "ABCD"),
+        ("given", "BCD"),
         ("filters", "C"),
         ("filters_again", "C"),
+        ("query", "D"),
+        ("query_again", "D"),
+        ("tables", "D"),
         ("revisions", ""),
     ],
 )
 def test_every_word_a_contender_is_told_moves_its_fingerprint_and_no_others(prompts, field, moved):
     was = getattr(prompts, field)
-    changed = replace(prompts, **{field: (*was, {}) if field == "revisions" else was + " {why}"})
+    changed = replace(prompts, **{field: (*was, {}) if field == "revisions" else was + " More."})
     before, after = prints(prompts), prints(changed)
-    assert "".join(letter for letter in "ABC" if before[letter] != after[letter]) == moved
+    assert "".join(letter for letter in "ABCD" if before[letter] != after[letter]) == moved
     assert {one.name for one in fields(prompts)} == {
         "role",
         "answering",
@@ -237,25 +270,28 @@ def test_every_word_a_contender_is_told_moves_its_fingerprint_and_no_others(prom
         "contenders",
         "filters",
         "filters_again",
+        "query",
+        "query_again",
+        "tables",
         "meanings",
         "revisions",
     }
 
 
-@pytest.mark.parametrize("letter", ["A", "B", "C"])
+@pytest.mark.parametrize("letter", ["A", "B", "C", "D"])
 def test_a_contenders_own_words_move_its_own_fingerprint(prompts, letter):
     own = prompts.contenders | {letter: "Guess."}
     before, after = prints(prompts), prints(replace(prompts, contenders=own))
-    assert [one for one in "ABC" if before[one] != after[one]] == [letter]
+    assert [one for one in "ABCD" if before[one] != after[one]] == [letter]
 
 
 @pytest.mark.parametrize(
     ("module", "name", "value", "moved"),
     [
-        (claude, "MODEL", "another-model", "ABC"),
-        (claude, "EFFORT", "high", "ABC"),
-        (claude, "MAX_TOKENS", 100, "ABC"),
-        (contenders, "ANSWER_FORM", {"type": "object", "properties": {}}, "ABC"),
+        (claude, "MODEL", "another-model", "ABCD"),
+        (claude, "EFFORT", "high", "ABCD"),
+        (claude, "MAX_TOKENS", 100, "ABCD"),
+        (contenders, "ANSWER_FORM", {"type": "object", "properties": {}}, "ABCD"),
         (contenders, "PASSAGE", "{label} {what} {text}", "BC"),
         (contenders, "WHAT", {"card": "a card", "ruling": "a ruling"}, "BC"),
         (contenders, "METHOD", "vector", "BC"),
@@ -268,6 +304,19 @@ def test_a_contenders_own_words_move_its_own_fingerprint(prompts, letter):
         (contenders, "MATCH", "{name}", "C"),
         (contenders, "COLOURLESS", "no colour", "C"),
         (contenders, "MATCHES_NAMED", 10, "C"),
+        (contenders, "ROWS", "R", "D"),
+        (fence, "VIEWS", {"cards": "name"}, "D"),
+        (fence, "PLAIN", {"intoClause": "a new table"}, "D"),
+        (fence, "PARTS", {}, "D"),
+        (fence, "FUNCTIONS", frozenset(["lower"]), "D"),
+        (fence, "OPERATORS", frozenset("="), "D"),
+        (fence, "TYPES", frozenset(["text"]), "D"),
+        (fence, "SETTINGS", {}, "D"),
+        (fence, "SECONDS", 21, "D"),
+        (fence, "GRACE", 6, "D"),
+        (fence, "ROWS", 1_001, "D"),
+        (fence, "LETTERS", 100_001, "D"),
+        (fence, "LONGEST_QUERY", 5_001, "D"),
     ],
 )
 def test_every_setting_that_shapes_a_reply_moves_the_fingerprints_it_shapes(
@@ -276,7 +325,7 @@ def test_every_setting_that_shapes_a_reply_moves_the_fingerprints_it_shapes(
     before = prints(prompts)
     monkeypatch.setattr(module, name, value)
     after = prints(prompts)
-    assert "".join(letter for letter in "ABC" if before[letter] != after[letter]) == moved
+    assert "".join(letter for letter in "ABCD" if before[letter] != after[letter]) == moved
 
 
 def test_the_made_up_question_shows_every_way_what_is_handed_over_is_written(prompts):
@@ -294,12 +343,12 @@ def test_the_made_up_question_shows_every_way_what_is_handed_over_is_written(pro
     ) in asked
 
 
-@pytest.mark.parametrize("letter", ["A", "B", "C"])
+@pytest.mark.parametrize("letter", ["A", "B", "C", "D"])
 def test_a_contenders_layout_moves_its_own_fingerprint(prompts, monkeypatch, letter):
     before = prints(prompts)
     monkeypatch.setitem(contenders.MESSAGES, letter, "{question}?")
     after = prints(prompts)
-    assert [one for one in "ABC" if before[one] != after[one]] == [letter]
+    assert [one for one in "ABCD" if before[one] != after[one]] == [letter]
 
 
 # What they are handed.
@@ -451,9 +500,101 @@ def test_a_filter_form_cut_short_is_asked_for_once_more(prompts):
     assert kept["refused"] == ["the form did not come back whole"] and kept["set"] == HASTE
 
 
-@pytest.mark.parametrize("contender", ["A", "B", "C"])
+GOBLINS = "SELECT name, power FROM cards WHERE name ~ 'Goblin'"
+FOUND = fence.Result(["name", "power"], [["Goblin King", "2"], ["Goblin {Test}", None]])
+
+
+def wrote(query="", use=True):
+    return {"use": use, "query": query}
+
+
+def test_the_query_is_written_run_and_handed_back_with_every_row(prompts):
+    asked, handed = Asked(wrote(GOBLINS), ANSWER), Handed(found={GOBLINS: FOUND})
+    found = contenders.with_query("Which?", prompts, asked, handed)
+    assert handed.asked_for == [GOBLINS]
+    assert asked.requests == [
+        claude.request(prompts.write_query(), "The question: Which?", contenders.QUERY_FORM),
+        claude.request(
+            prompts.answer("D"),
+            f"The query: {GOBLINS}\n\n[Q] Rows that came back: 2.\nname | power\n"
+            "- Goblin King | 2\n- Goblin {Test} | NULL\n\nThe question: Which?",
+            contenders.ANSWER_FORM,
+        ),
+    ]
+    assert found == contenders.Answered(
+        ANSWER, "end_turn", [], None, {"written": [GOBLINS], "refused": []}, FOUND
+    )
+
+
+def rows_handed_on(prompts, *replies, found=None):
+    """What contender D is told of its rows, what is kept of its query, and what it was asked in
+    between."""
+    asked = Asked(*replies, ANSWER)
+    answered = contenders.with_query("Which?", prompts, asked, Handed(found=found))
+    assert asked.replies == []
+    last = asked.contents[-1].removesuffix("\n\nThe question: Which?")
+    return last, answered.query, answered.result, asked.contents[1:-1]
+
+
+NO_ROWS = "so no rows came back. That says nothing about what cards there are."
+
+
+def test_a_contender_that_writes_no_query_is_told_there_are_no_rows(prompts):
+    assert rows_handed_on(prompts, wrote(GOBLINS, use=False)) == (
+        f"The query: none was run\n\nYou wrote no query, {NO_ROWS}",
+        {"written": [], "refused": []},
+        None,
+        [],
+    )
+
+
+def test_a_query_that_finds_nothing_is_not_one_that_never_ran(prompts):
+    nothing = fence.Result([], [])
+    assert rows_handed_on(prompts, wrote(GOBLINS), found={GOBLINS: nothing}) == (
+        f"The query: {GOBLINS}\n\n[Q] Rows that came back: 0.",
+        {"written": [GOBLINS], "refused": []},
+        nothing,
+        [],
+    )
+
+
+def test_a_query_that_is_refused_goes_back_once_with_the_reason(prompts):
+    found = {"SELECT {1}": fence.Refused("no {such} thing"), GOBLINS: FOUND}
+    last, kept, result, again = rows_handed_on(
+        prompts, wrote("SELECT {1}"), wrote(GOBLINS), found=found
+    )
+    assert again == [
+        "The question: Which?\n\nYou wrote: SELECT {1}\n\n"
+        "Your query could not be used: no {such} thing. Write it once more."
+    ]
+    assert last.startswith(f"The query: {GOBLINS}\n\n[Q] Rows that came back: 2.\n")
+    assert kept == {"written": ["SELECT {1}", GOBLINS], "refused": ["no {such} thing"]}
+    assert result is FOUND
+
+    # The second try is the last one.
+    twice = {"SELECT {1}": fence.Refused("no"), "SELECT 2": fence.Refused("nor this")}
+    last, kept, result, again = rows_handed_on(
+        prompts, wrote("SELECT {1}"), wrote("SELECT 2"), found=twice
+    )
+    assert last == f"The query: none was run\n\nNo query could be run, {NO_ROWS}"
+    assert kept == {"written": ["SELECT {1}", "SELECT 2"], "refused": ["no", "nor this"]}
+    assert result is None and len(again) == 1
+
+
+def test_a_query_form_cut_short_is_asked_for_once_more(prompts):
+    cut = claude.Reply('{"use": tr', "max_tokens", 1, 1)
+    last, kept, _, again = rows_handed_on(prompts, cut, wrote(GOBLINS), found={GOBLINS: FOUND})
+    assert again == [
+        "The question: Which?\n\n"
+        "Your query could not be used: the form did not come back whole. Write it once more."
+    ]
+    assert last.startswith(f"The query: {GOBLINS}\n\n[Q] Rows")
+    assert kept == {"written": [GOBLINS], "refused": ["the form did not come back whole"]}
+
+
+@pytest.mark.parametrize("contender", ["A", "B", "C", "D"])
 def test_an_answer_cut_short_is_kept_as_no_form_with_why_it_stopped(prompts, contender):
-    replies = [HASTE] if contender == "C" else []
+    replies = {"C": [HASTE], "D": [wrote(use=False)]}.get(contender, [])
     asked = Asked(*replies, claude.Reply("{", "max_tokens", 1, 1))
     found = contenders.CONTENDERS[contender]("Which?", prompts, asked, Handed())
     assert (found.form, found.stop_reason) == (None, "max_tokens")
@@ -639,6 +780,79 @@ def test_a_text_quoted_in_the_wrong_field_is_still_that_text(cards, ids):
 
 
 @pytest.mark.db
+def test_no_query_runs_where_no_fence_stands(cards):
+    with pytest.raises(RuntimeError, match="no fence stands"):
+        cards.rows("SELECT 1")
+
+
+@pytest.mark.db
+def test_a_query_runs_inside_the_fence_it_is_given(cards, database_url, one_query_is_limited):
+    connection = cards._connection
+    connection.commit()
+    connection.autocommit = True
+    with fence.standing(connection, database_url, cards._graph) as stands:
+        fenced = contenders.Cards(connection, None, cards._graph, stands=stands)
+        assert fenced.rows("SELECT count(*) FROM cards").rows == [["8"]]
+        with pytest.raises(fence.Refused):
+            fenced.rows("DELETE FROM cards")
+
+
+@pytest.mark.db
+def test_the_rows_are_kept_as_their_values_and_the_cards_they_lead_to(cards, ids):
+    raider, elder = ids["Cinderpot Raider"], ids["Mossback Elder"]
+    rows = [
+        ["Cinderpot Raider", raider, "1", "a" * 101, "Goblin"],
+        ["mossback elder", elder, "2", "short", "Mossback Elder"],
+        ["Cinderpot Raider", raider, None, None, None],
+    ]
+    assert cards.traced(fence.Result(["name", "card_id", "n", "text", "type"], rows)) == {
+        "rows": 3,
+        "columns": [
+            {
+                "name": "name",
+                "different": 2,
+                "values": ["Cinderpot Raider", "mossback elder"],
+                "cards": sorted([raider, elder]),
+            },
+            {
+                "name": "card_id",
+                "different": 2,
+                "values": [raider, elder],
+                "cards": sorted([raider, elder]),
+            },
+            {"name": "n", "different": 2, "values": ["1", "2"]},
+            {"name": "text", "different": 2},  # one of them is too long to keep
+            {"name": "type", "different": 2, "values": ["Goblin", "Mossback Elder"]},
+        ],
+        "reads": [],
+    }
+    assert cards.traced(None) is None
+    assert cards.traced(fence.Result([], [])) == {"rows": 0, "columns": [], "reads": []}
+
+
+@pytest.mark.db
+def test_a_column_of_more_values_than_are_kept_is_kept_as_their_number(cards):
+    def column(how_many, longest=1):
+        rows = [[f"{n:0{longest}}"] for n in range(how_many)]
+        return cards.traced(fence.Result(["n"], rows))["columns"][0]
+
+    assert column(100)["different"] == len(column(100)["values"]) == 100
+    assert column(101) == {"name": "n", "different": 101}
+    assert "values" in column(1, longest=100) and "values" not in column(1, longest=101)
+    # Values that are missing say nothing, and no card.
+    empty = cards.traced(fence.Result(["n"], [[None]]))["columns"]
+    assert empty == [{"name": "n", "different": 0, "values": []}]
+
+
+@pytest.mark.db
+def test_a_text_is_traced_to_its_cards_only_when_one_row_came_back(cards, ids):
+    row = ["Mossback Elder", "{T}: Add {G}."]
+    one = cards.traced(fence.Result(["name", "rules_text"], [row]))
+    assert one["reads"] == [ids["Mossback Elder"]]
+    assert cards.traced(fence.Result(["name", "rules_text"], [row, row]))["reads"] == []
+
+
+@pytest.mark.db
 def test_what_is_kept_of_an_answer_needs_no_graph_to_be_scored(cards, ids):
     passages = [Passage("S1", "card", "id-1", "A card\n{R}")]
     form = ANSWER | {"items": ["Cinderpot Raider", "Nobody"], "text": "{T}: Add {G}."}
@@ -658,6 +872,14 @@ def test_what_is_kept_of_an_answer_needs_no_graph_to_be_scored(cards, ids):
     }
     quoted = contenders.Answered(form | {"answer": "text"}, "end_turn", [])
     assert contenders.answer_line("q1", 1, quoted, cards)["reads"] == [ids["Mossback Elder"]]
+    wrote_one = contenders.Answered(
+        form, "end_turn", [], query={"written": ["SELECT 1"], "refused": []}, result=FOUND
+    )
+    assert contenders.answer_line("q1", 1, wrote_one, cards)["query"] == {
+        "written": ["SELECT 1"],
+        "refused": [],
+        "found": cards.traced(FOUND),
+    }
     cut = contenders.answer_line("q1", 1, contenders.Answered(None, "max_tokens", []), cards)
     assert cut == {
         "line": "answer",

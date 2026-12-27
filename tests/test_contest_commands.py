@@ -14,7 +14,7 @@ import psycopg
 import pytest
 from conftest import database_required
 
-from topdeck import claude, cli, contenders, contest, embed, runs, search
+from topdeck import claude, cli, contenders, contest, embed, fence, runs, search
 from topdeck.cli import ask_contenders, build_search, main, score_contest
 from topdeck.contest import Question
 
@@ -72,6 +72,8 @@ class StandIn:
     """In the model's place: it knows one card with haste, and calls whatever it is unsure of
     a list of that one card. Each call is 1,000 tokens in and 200 out: $0.0002."""
 
+    query = "SELECT name FROM cards JOIN card_keyword USING (card_id) WHERE keyword = 'Haste'"
+
     def __init__(self, fails=None):
         self.sent, self.fails = [], fails or {}
 
@@ -89,7 +91,10 @@ class StandIn:
             "sources": [],
             "sure": "sure",
         }
-        if "use" in request["output_config"]["format"]["schema"]["properties"]:
+        asked_for = request["output_config"]["format"]["schema"]["properties"]
+        if "query" in asked_for:
+            form = {"use": "any good" not in content, "query": self.query}
+        elif "use" in asked_for:
             form = NOTHING_SET | {"use": True, "keywords": ["Haste"]}
         elif "How many" in content:
             form |= {"answer": "number", "items": [], "number": 2}
@@ -106,14 +111,23 @@ def small_side(monkeypatch, root):
 
 
 @pytest.fixture
-def asking(invented_graph, database_url, search_schema, fake_model, small_side, tmp_path, capsys):
+def asking(
+    invented_graph,
+    database_url,
+    one_query_is_limited,
+    search_schema,
+    fake_model,
+    small_side,
+    tmp_path,
+    capsys,
+):
     """The ask command on the invented cards, with their search built."""
     _, schema, _ = invented_graph
     assert build_search(None, database_url, schema, search_schema, fake_model) == 0
     capsys.readouterr()
     folder = tmp_path / "runs"
 
-    def asks(model=None, letters=("A", "B", "C"), first=None, yes=True, **others):
+    def asks(model=None, letters=("A", "B", "C", "D"), first=None, yes=True, **others):
         settings = {
             "url": database_url,
             "graph_schema": schema,
@@ -142,20 +156,26 @@ def test_a_run_asks_everything_once_says_what_it_cost_and_is_scored(asking, tmp_
     code, lines = asking(model)
     assert code == 0
     assert without_times(lines) == [
-        "4 questions for A, B and C, answered by claude-haiku-5-5: 12 answers to get, and 0 "
+        "4 questions for A, B, C and D, answered by claude-haiku-5-5: 16 answers to get, and 0 "
         f"already kept in {asking.folder}/.",
         "Spent so far: $0.0000. The cap is $5.00, over every run together.",
-        *(f"  {done} of 12, N s, $N spent in all" for done in range(1, 13)),
+        *(f"  {done} of 16, N s, $N spent in all" for done in range(1, 17)),
         "",
         "A: 4 answers for $0.0008, $0.00020 each; about $0.00 for all 4.",
         "B: 4 answers for $0.0008, $0.00020 each; about $0.00 for all 4.",
         # C asks twice, once for its filters.
         "C: 4 answers for $0.0016, $0.00040 each; about $0.00 for all 4.",
-        "All 4 questions, for A, B and C: about $0.00.",
-        "All 4 questions are answered by A, B and C, and every reply is kept.",
+        # And so does D, once for its query.
+        "D: 4 answers for $0.0016, $0.00040 each; about $0.00 for all 4.",
+        "All 4 questions, for A, B, C and D: about $0.00.",
+        "All 4 questions are answered by A, B, C and D, and every reply is kept.",
     ]
-    assert len(model.sent) == 16
+    assert len(model.sent) == 24
     assert "Cards that match them: 1.\nCinderpot Raider; red; " in model.sent[3]
+    assert model.sent[5] == (
+        f"The query: {model.query}\n\n[Q] Rows that came back: 1.\nname\n- Cinderpot Raider\n\n"
+        "The question: Which card has haste?"
+    )
 
     # A second time there is nothing to ask, so not even a key is looked for.
     code, lines = asking()
@@ -174,33 +194,40 @@ def test_a_run_asks_everything_once_says_what_it_cost_and_is_scored(asking, tmp_
     assert re.sub(r"[\d.]+ s", "N s", "\n".join(printed[:-2])) == (
         "Questions answered whole and right, on the tuning side:\n"
         "\n"
-        "                           A           B           C\n"
-        "  lookup              0 of 0      0 of 0      0 of 0\n"
-        "  filter              1 of 1      1 of 1      1 of 1\n"
-        "  count               0 of 1      0 of 1      0 of 1\n"
-        "  best of             0 of 0      0 of 0      0 of 0\n"
-        "  multi step          0 of 0      0 of 0      0 of 0\n"
-        "  none                0 of 0      0 of 0      0 of 0\n"
-        "  out of scope        1 of 1      1 of 1      1 of 1\n"
-        "  originals           1 of 1      1 of 1      1 of 1\n"
-        "  paraphrases         1 of 1      1 of 1      1 of 1\n"
-        "  sure and wrong           1           1           1\n"
+        "                           A           B           C           D\n"
+        "  lookup              0 of 0      0 of 0      0 of 0      0 of 0\n"
+        "  filter              1 of 1      1 of 1      1 of 1      1 of 1\n"
+        "  count               0 of 1      0 of 1      0 of 1      0 of 1\n"
+        "  best of             0 of 0      0 of 0      0 of 0      0 of 0\n"
+        "  multi step          0 of 0      0 of 0      0 of 0      0 of 0\n"
+        "  none                0 of 0      0 of 0      0 of 0      0 of 0\n"
+        "  out of scope        1 of 1      1 of 1      1 of 1      1 of 1\n"
+        "  originals           1 of 1      1 of 1      1 of 1      1 of 1\n"
+        "  paraphrases         1 of 1      1 of 1      1 of 1      1 of 1\n"
+        "  sure and wrong           1           1           1           1\n"
         "\n"
         "  A: $0.00020 and N s for a typical answer, N s for a slow one; $0.00 in all\n"
         "  B: $0.00020 and N s for a typical answer, N s for a slow one; $0.00 in all\n"
         "  C: $0.00040 and N s for a typical answer, N s for a slow one; $0.00 in all\n"
+        "  D: $0.00040 and N s for a typical answer, N s for a slow one; $0.00 in all\n"
+        "     its queries: 3 ran first time, 0 ran on the second try, 0 never ran, 1 none written; "
+        "3 of 3 brought the true rows back\n"
         "\n"
-        "  C less B: +0 points on the same 2 questions (95% interval +0 to +0)"
+        # No question here takes many steps, so there is no word on those.
+        "  C less B: +0 points on the same 2 questions (95% interval +0 to +0)\n"
+        "  D less C: +0 points on the same 2 questions (95% interval +0 to +0)\n"
+        "  paraphrases less originals on D: +0 points on the same 1 questions (95% interval +0 to "
+        "+0)"
     )
     record = json.loads(results.read_text(encoding="utf-8"))
-    about = ("snapshot", "side", "model", "effort", "max_tokens", "revision", "questions")
+    about = ("snapshot", "side", "model", "effort", "max_tokens", "revisions", "questions")
     assert {name: record[name] for name in about} == {
         "snapshot": "2026-11-21",
         "side": "tuning",
         "model": "claude-haiku-5-5",
         "effort": "medium",
         "max_tokens": 8192,
-        "revision": 1,
+        "revisions": {"A": 1, "B": 1, "C": 1, "D": 2},
         "questions": 4,
     }
     assert score_contest(results, False, asking.folder) == 0
@@ -334,18 +361,19 @@ def test_no_transaction_is_left_open_while_the_model_is_waited_for(asking, datab
 
     model = Looking()
     assert asking(model)[0] == 0
-    assert (len(model.sent), model.open) == (16, 0)
+    assert (len(model.sent), model.open) == (24, 0)
 
 
 @pytest.mark.db
 def test_a_question_the_api_never_answered_is_named(asking):
     code, lines = asking(StandIn(fails={"any good": claude.Lost("no answer came back")}))
     assert code == 1
-    assert lines[-4:] == [
+    assert lines[-5:] == [
         "  no answer from A on oos-1: no answer came back",
         "  no answer from B on oos-1: no answer came back",
         "  no answer from C on oos-1: no answer came back",
-        "3 answers are still to get. The same command asks for those again, and for nothing else.",
+        "  no answer from D on oos-1: no answer came back",
+        "4 answers are still to get. The same command asks for those again, and for nothing else.",
     ]
 
 
@@ -382,14 +410,14 @@ def test_a_question_whose_answers_are_all_blocked_is_answered_like_the_others(as
 def test_a_run_whose_every_answer_is_blocked_stops_and_can_go_on(asking):
     stopped = (
         "The API's content filter stopped 8 answers in a row, which is no longer about any one of "
-        "them. They are kept with those that were under way, and count as wrong. Wait a while "
-        "before you go on with the same command: it asks only what is left."
+        "them. They count as wrong, and are kept, as is every answer that was under way. Wait a "
+        "while before you go on with the same command: it asks only what is left."
     )
     code, lines = asking(StandIn(fails={"": claude.Blocked("the API answered 400: blocked")}))
     assert (code, lines[-1]) == (1, stopped)
-    assert 8 <= len(kept_answers(asking)) < 12  # others can end before the eighth is heard of
+    assert 8 <= len(kept_answers(asking)) < 16  # others can end before the eighth is heard of
     code, lines = asking(StandIn())
-    assert (code, len(kept_answers(asking))) == (0, 12)
+    assert (code, len(kept_answers(asking))) == (0, 16)
 
 
 def kept_answers(asking):
@@ -451,6 +479,121 @@ def test_nothing_is_asked_before_the_search_is_built(
 
 
 @pytest.mark.db
+def test_the_graph_contender_is_not_asked_where_a_query_could_take_all_the_memory(
+    asking, monkeypatch
+):
+    def unlimited(connection):
+        raise fence.NoLimit("One query could take all of it.")
+
+    monkeypatch.setattr(fence, "limited", unlimited)
+    model = StandIn()
+    code, lines = asking(model)
+    assert (code, lines[-1], model.sent) == (1, "One query could take all of it.", [])
+    code, _ = asking(model, letters=("A",))  # no query is written for the others
+    assert (code, len(model.sent)) == (0, 4)
+
+
+def left_with(queries):
+    return (
+        f"Queries of D's that did not end when told to: {queries}. The database may still be at "
+        "work on them. To end such a query: docker compose restart database"
+    )
+
+
+@pytest.fixture
+def none_ends(monkeypatch):
+    """Every query of D's is one the database can't be told to end. Gives back how it was."""
+    was = fence.Fence.run_unread
+
+    def left(self, query):
+        self.left.append(query)
+        raise fence.Refused("the query took longer than 20 seconds")
+
+    monkeypatch.setattr(fence.Fence, "run_unread", left)
+    return was
+
+
+@pytest.mark.db
+@pytest.mark.parametrize(
+    ("error", "code", "last"),
+    [
+        (None, 0, "All 1 questions are answered by D, and every reply is kept."),
+        (claude.CannotAsk("the API answered 401."), 1, "the API answered 401."),
+        (
+            psycopg.OperationalError("the server went away"),
+            1,
+            "The run stopped, and what was written down until then is kept: the server went away",
+        ),
+        (
+            KeyboardInterrupt(),
+            130,
+            "Stopped. Every reply that came back is kept, and $N is spent in all. The same command "
+            "goes on from here.",
+        ),
+    ],
+)
+def test_queries_the_database_was_left_with_are_told_of_however_the_run_ends(
+    asking, none_ends, error, code, last
+):
+    # The first question's query is written twice, and then its answer is asked for.
+    model = StandIn(fails={"none was run": error} if error else None)
+    found, lines = asking(model, letters=("D",), first=1)
+    said = re.sub(r"\$[\d.]+ is", "$N is", lines[-1])  # a call cut short counts as its most
+    assert (found, said, lines.count(left_with(2))) == (code, last, 1)
+
+
+@pytest.mark.db
+def test_a_run_without_such_a_query_tells_of_none(asking):
+    _, lines = asking(StandIn())
+    assert not any("did not end" in line for line in lines)
+
+
+@pytest.mark.db
+def test_a_run_stops_once_the_database_was_left_with_four_queries_and_then_goes_on(
+    asking, none_ends, monkeypatch
+):
+    model = StandIn()
+    code, lines = asking(model, letters=("D",))
+    assert (code, lines.count(left_with(4))) == (1, 1)
+    assert lines[-1] == (
+        "No new question is taken to a database that may still be at work on queries it did not "
+        "end. End those, and the same command goes on from here."
+    )
+    kept = runs.read_lines(asking.folder / "tuning-D-r2.jsonl")
+    assert sum(line["line"] == "answer" for line in kept) == 2
+    # A new run, once the database has ended them, asks what is still to be asked.
+    monkeypatch.setattr(fence.Fence, "run_unread", none_ends)
+    code, lines = asking(model, letters=("D",))
+    assert (code, lines[-1]) == (
+        0,
+        "All 4 questions are answered by D, and every reply is kept.",
+    )
+    assert "2 answers to get, and 2 already kept" in lines[0]
+
+
+@pytest.mark.db
+def test_four_questions_at_once_whose_queries_never_end_are_all_answered(asking, monkeypatch):
+    """Stopped before their second queries, they would keep no answer, and the next run would
+    send the same first queries again."""
+    together = threading.Barrier(4, timeout=30)
+
+    def left(self, query):
+        self.left.append(query)
+        together.wait()  # so all four have sent their first before any sends its second
+        raise fence.Refused("the query took longer than 20 seconds")
+
+    monkeypatch.setattr(fence.Fence, "run_unread", left)
+    four = [replace(HASTE, id=f"filter-01-{number}") for number in range(1, 5)]
+    monkeypatch.setattr(cli, "_tuning_side", lambda: (four, None))
+    code, lines = asking(StandIn(), letters=("D",), workers=4)
+    assert (code, lines.count(left_with(8)), lines[-1]) == (
+        0,
+        1,
+        "All 4 questions are answered by D, and every reply is kept.",
+    )
+
+
+@pytest.mark.db
 def test_a_second_run_beside_the_first_asks_nothing(asking):
     model = StandIn()
     with runs.only_run(asking.folder):
@@ -473,7 +616,7 @@ def test_what_another_run_kept_a_moment_ago_is_not_paid_for_again(asking, monkey
 
     monkeypatch.setattr(runs, "only_run", once_the_other_has_ended)
     code, _ = asking(model)
-    assert (code, len(other.sent), model.sent) == (0, 16, [])
+    assert (code, len(other.sent), model.sent) == (0, 24, [])
 
 
 # What needs no database.
@@ -553,8 +696,8 @@ def test_the_real_questions_are_read_and_a_missing_file_is_named(
 @pytest.mark.parametrize(
     ("typed", "passed_on"),
     [
-        (["ask"], (("A", "B", "C"), None, False)),
-        (["ask", "--first", "20", "--yes"], (("A", "B", "C"), 20, True)),
+        (["ask"], (("A", "B", "C", "D"), None, False)),
+        (["ask", "--first", "20", "--yes"], (("A", "B", "C", "D"), 20, True)),
         (["ask", "--only", "C", "--only", "A", "--only", "C"], (("A", "C"), None, False)),
     ],
 )
@@ -575,7 +718,7 @@ def test_what_is_typed_reaches_the_scoring(monkeypatch):
     ]
 
 
-@pytest.mark.parametrize("typed", [["--first", "0"], ["--first", "-1"], ["--only", "D"]])
+@pytest.mark.parametrize("typed", [["--first", "0"], ["--first", "-1"], ["--only", "E"]])
 def test_a_run_of_nothing_or_of_nobody_is_refused(typed, capsys):
     with pytest.raises(SystemExit) as raised:
         main(["contest", "ask", *typed])
@@ -583,5 +726,5 @@ def test_a_run_of_nothing_or_of_nobody_is_refused(typed, capsys):
 
 
 def test_the_default_run_is_every_contender_there_is():
-    assert contenders.LETTERS == tuple(contenders.CONTENDERS) == ("A", "B", "C")
+    assert contenders.LETTERS == tuple(contenders.CONTENDERS) == ("A", "B", "C", "D")
     assert contest.SAMPLE == 20

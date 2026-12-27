@@ -5,6 +5,7 @@ description = "Questions about Magic: The Gathering cards, answered five ways, w
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
+    "pgparse>=1.0.3",
     "pgvector>=0.4",
     "psycopg[binary]>=3.2",
 ]

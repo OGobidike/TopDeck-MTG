@@ -305,7 +305,7 @@ def ask_all(
     with noted(purse), ThreadPoolExecutor(max_workers=workers) as pool:
         try:
             names = {pool.submit(_run, job, purse): name for name, job in jobs}
-            ended: Queue[Future] = Queue()  # in the order they ended in
+            ended: Queue[Future] = Queue()  # in the order they ended in, once all are queued
             for one in names:
                 one.add_done_callback(ended.put)
             for _ in names:
@@ -317,9 +317,9 @@ def ask_all(
                     if blocked == BLOCKED_IN_A_ROW:
                         raise CantRun(
                             f"The API's content filter stopped {BLOCKED_IN_A_ROW} answers in a "
-                            "row, which is no longer about any one of them. They are kept with "
-                            "those that were under way, and count as wrong. Wait a while before "
-                            "you go on with the same command: it asks only what is left."
+                            "row, which is no longer about any one of them. They count as wrong, "
+                            "and are kept, as is every answer that was under way. Wait a while "
+                            "before you go on with the same command: it asks only what is left."
                         )
                 except Stopped as error:
                     unasked = error

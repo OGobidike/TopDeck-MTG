@@ -44,6 +44,8 @@ B = "You are given the five cards a search found closest to the question, by mea
 
 C = "You are given two things. First, the five cards a search found closest to the question, by meaning and by keywords, each with its text and any of its official rulings that the search found. Second, where filters were set for the question, every card that matches them, under the one label M, each with its colours, type line, mana value, power and toughness. The count of matches is exact. The search is not narrowed by the filters. The filters were set by you, a moment ago, so check that they ask what the question asks before you trust the matches."
 
+D = "You are given the rows a query brought back from a graph of every card, with its printings, sets, artists and rulings, under the one label Q. The number of rows is exact, and none is left out. The query was written by you, a moment ago, so check that it asks what the question asks before you trust the rows."
+
 [filters]
 # What contender C is told when it sets the filters, before it sees any card.
 text = '''
@@ -60,6 +62,39 @@ Set `use` to false when no filter would help, such as when the question is about
 An empty list asks for nothing. The filters can't sort, and they know nothing of a card's printings, sets, artists, dates or rulings.
 '''
 again = "Your filters could not be used: {why}. Set them once more."
+
+[query]
+# What contender D is told when it writes its query, before it sees any row.
+text = '''
+Write the PostgreSQL query whose rows answer the question. The rows come back to you, and you will then answer the question from them.
+
+Set `use` to false, and leave `query` empty, when no query over the tables below would help.
+
+- Write one SELECT. WITH, WITH RECURSIVE, joins, subqueries, UNION, GROUP BY, window functions and most ordinary functions of text, numbers and dates all work. Those that join many rows into one text or list, such as string_agg, don't.
+- It reads only the tables below, each by its name alone.
+- A result of more than {rows} rows, or of more than {letters} characters, is refused and not cut short. So ask for the names or the number the question wants, and not for everything there is.
+- It may run for {seconds} seconds.
+- Texts are compared letter for letter, capitals included, so a name in the wrong capitals finds nothing and gives no error. ILIKE takes no notice of capitals.
+'''
+again = "Your query could not be used: {why}. Write it once more."
+# The tables it may read, which are the views of src/topdeck/fence.py: a test holds the two together.
+tables = '''
+The tables, each with its columns:
+
+- cards (card_id, name, layout, mana_cost, mana_value, rules_text, power, power_number, toughness, toughness_number, first_printed): one row for each card, and only cards that count are here. A card with two names has both in `name`, as First // Second. `layout` is how the card is built, as normal, split or transform. `power` and `toughness` are as printed, and `power_number` and `toughness_number` are the whole numbers, or NULL where they are none. `first_printed` is a date.
+- card_colour (card_id, colour): one row for each colour of a card, as W, U, B, R or G for white, blue, black, red or green. A colourless card has none.
+- card_colour_identity (card_id, colour): the same for its colour identity.
+- card_type (card_id, type), card_supertype (card_id, supertype), card_subtype (card_id, subtype): as Creature, Legendary and Goblin.
+- card_keyword (card_id, keyword): as Flying or First strike. The capitals of the later words vary, so match with ILIKE.
+- card_legality (card_id, format, status): the format in small letters, as modern, and the status, which is legal, banned or restricted. A card with no row for a format is not legal there.
+- faces (card_id, position, name, mana_cost, rules_text, power, toughness): one row for each face of a card that has more than one, with 0 for the front. When you ask for a keyword, keep only the cards whose layout is split and the cards with no row here: those are the cards whose keywords can't come from another face.
+- sets (code, name, set_type, earliest_printing): `set_type` as expansion, core, masters, commander or promo.
+- printings (printing_id, card_id, set_code, collector_number, rarity, released_at): one row for each printing of a card. `set_code` is the code of a set, `rarity` is common, uncommon, rare, mythic or special, and `released_at` is a date.
+- artists (artist_id, name) and printing_artist (printing_id, artist_id): who is credited on each printing. A joint credit is an artist of its own.
+- rulings (ruling_id, card_id, author, published_at, text): `author` is wotc for an official ruling, and scryfall for a note of Scryfall's own.
+- oracle_tags (tag_id, label, description), card_oracle_tag (card_id, tag_id, weight) and oracle_tag_parent (tag_id, parent_id): labels that volunteers gave to cards for what they do. They are not official. A label may stand under broader ones.
+- printing_illustration (printing_id, position, illustration_id), illustrations (illustration_id), art_tags (tag_id, label, description), illustration_art_tag (illustration_id, tag_id, weight) and art_tag_parent (tag_id, parent_id): the picture of each printing, and the labels that volunteers gave to pictures for what they show.
+'''
 
 # The shared meanings were written for the templates that name them, and a contender reads them all
 # beside every question. Three hold for some questions only, so here they say which, or say less.
@@ -84,3 +119,9 @@ number = 1
 date = "2026-12-25"
 why = "The first wording, written before any reply was seen."
 fingerprints = { A = "e18c0b7a4bbb4926", B = "1291abb2afee68a6", C = "072669e95eb2d10d" }
+
+[[revision]]
+number = 2
+date = "2026-12-25"
+why = "Contender D joins, in its first wording. Nothing the others are told has changed."
+fingerprints = { A = "e18c0b7a4bbb4926", B = "1291abb2afee68a6", C = "072669e95eb2d10d", D = "0ebbabd0c806f405" }

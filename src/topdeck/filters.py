@@ -21,14 +21,17 @@ be a whole number, and `one_face` keeps only cards whose keywords can't come fro
 
 from __future__ import annotations
 
+import re
 import tomllib
+from collections.abc import Iterator
 from dataclasses import dataclass, fields, replace
 from pathlib import Path
 
+import pgparse
 import psycopg
 from psycopg import sql
 
-from topdeck import graph
+from topdeck import golden, graph
 
 FILTERS = Path("questions/filters.toml")
 OPERATORS = ("=", "<=", ">=")
@@ -53,6 +56,21 @@ NUMBERS = {
         "(CASE WHEN cards.toughness ~ '^-?[0-9]+$' THEN cards.toughness::integer END)"
     ),
 }
+
+# What the form leaves out, as the graph names it: the tables of the other kinds of thing, and the
+# one column of a card that tells of a printing.
+OTHER_THINGS = frozenset(
+    {
+        "printings",
+        "sets",
+        "artists",
+        "rulings",
+        "illustrations",
+        "printing_artist",
+        "printing_illustration",
+        "first_printed",
+    }
+)
 
 
 class FilterRefused(ValueError):
@@ -205,6 +223,36 @@ def match(
     """Every card that matches, as (card id, name), in name order."""
     statement, values = query(checked(connection, filters, schema), schema)
     return [tuple(row) for row in connection.execute(statement, values).fetchall()]
+
+
+BLANK = re.compile(r"%\(\w+\)s")  # a blank of a template's query, as the driver fills it
+
+
+def left_out(library: golden.Library) -> set[str]:
+    """The templates that ask about a printing, a set, an artist or a ruling, which the form
+    leaves out. PostgreSQL's own parser reads it off the query that finds each true answer, so
+    nobody sorts them by hand. A None template asks what its twin asks."""
+    by_id = library.by_id()
+    found = set()
+    for template in library.templates:
+        asks = by_id[template.twin] if template.twin else template
+        if OTHER_THINGS & set(_named(pgparse.parse(BLANK.sub("$1", asks.query)))):
+            found.add(template.id)
+    return found
+
+
+def _named(part: object) -> Iterator[str]:
+    """Every name in a parsed query, and none of the words in its strings."""
+    if isinstance(part, list):
+        for one in part:
+            yield from _named(one)
+    elif isinstance(part, dict):
+        for kind, inner in part.items():
+            if kind == "RangeVar":
+                yield inner["relname"]
+            elif kind == "String":  # any other name; the text of a constant is no such part
+                yield inner["sval"]
+            yield from _named(inner)
 
 
 # The filters written by hand for the tuning templates, to measure the filters' ceiling.

@@ -23,14 +23,18 @@ from topdeck import (
     contest,
     crosscheck,
     embed,
+    failures,
     fence,
+    final,
     freenumbers,
     graph,
     outofscope,
     pools,
+    report,
     runs,
     scales,
     search,
+    web,
 )
 from topdeck import filters as filters_module
 from topdeck import golden as golden_module
@@ -1590,6 +1594,21 @@ def _ready_embedder(make: Callable) -> tuple[object, str] | tuple[None, None]:
         return None, None
 
 
+def _search_ready(
+    connection: psycopg.Connection, embedder, model_file: str, graph_schema: str, schema: str
+) -> bool:
+    """Whether the contenders can be handed what they need, or False, said why. From then on each
+    read ends by itself, so a run of many minutes holds nothing open."""
+    search.prepare(connection)
+    waiting_for = search.not_ready(connection, embedder, model_file, graph_schema, schema)
+    if waiting_for:
+        print(waiting_for)
+        return False
+    connection.commit()
+    connection.autocommit = True
+    return True
+
+
 def _build_progress() -> Callable[[int, int, float], None]:
     """Says how far a build is, every SAY_EVERY seconds and at its end."""
     started = said = time.perf_counter()
@@ -1880,6 +1899,13 @@ def check_search(
     return 0
 
 
+def _port(text: str) -> int:
+    """A port an ordinary user may open."""
+    if not (text.isascii() and text.isdigit() and 1_024 <= int(text) <= 65_535):
+        raise argparse.ArgumentTypeError("a port is a number from 1024 to 65535")
+    return int(text)
+
+
 def main(argv: list[str] | None = None) -> int:
     # What the database driver logs, as when Ctrl+C cuts it short, is for whoever looks for it.
     # Python prints it on the screen when nobody does, and the command says what happened itself.
@@ -2052,7 +2078,7 @@ def main(argv: list[str] | None = None) -> int:
     )
 
     contest_parser = commands.add_parser(
-        "contest", help="ask the contenders the tuning questions, and score what they answer"
+        "contest", help="ask the contenders the questions, and score what they answer"
     )
     contest_actions = contest_parser.add_subparsers(dest="action", required=True)
     ask_parser = contest_actions.add_parser(
@@ -2071,12 +2097,40 @@ def main(argv: list[str] | None = None) -> int:
         help="only this contender; may be given more than once (default: all)",
     )
     ask_parser.add_argument("--yes", action="store_true", help="agree to the spending")
+    which_parser = ask_parser.add_mutually_exclusive_group()
+    which_parser.add_argument(
+        "--again",
+        action="store_const",
+        const="again",
+        dest="which",
+        help=f"the first {contest.AGAIN} two more times, to see how far answers move by themselves",
+    )
+    which_parser.add_argument(
+        "--final",
+        action="store_const",
+        const="final",
+        dest="which",
+        help="the questions kept back until now, once they are opened",
+    )
+    ask_parser.set_defaults(which="tuning")
+    open_parser = contest_actions.add_parser(
+        "open", help="check the seals of the held-back questions, and open them once with --yes"
+    )
+    open_parser.add_argument("--yes", action="store_true", help="open them, for good")
     contest_score_parser = contest_actions.add_parser(
         "score", help="score every kept answer again, with no key and no cost"
     )
     contest_score_parser.add_argument(
         "--write", action="store_true", help="record the scores instead of checking them"
     )
+    contest_score_parser.add_argument(
+        "--final", action="store_true", help="the final run's scores, not the tuning side's"
+    )
+
+    serve_parser = commands.add_parser(
+        "serve", help="open a page on this machine to ask a question, which spends money"
+    )
+    serve_parser.add_argument("--port", type=_port, default=web.PORT, help="where it opens")
 
     for sub in (fetch_parser, count_parser, build_parser, rules_fetch_parser):
         sub.add_argument("--data", type=Path, default=DATA_DIR, help="where the card files live")
@@ -2132,11 +2186,17 @@ def main(argv: list[str] | None = None) -> int:
         if arguments.action == "build":
             return build_search(arguments.sample)
         return check_search(SEARCH_RESULTS, arguments.write)
+    if arguments.command == "serve":
+        return serve_page(arguments.port)
     if arguments.command == "contest":
+        if arguments.action == "open":
+            return open_the_seals(arguments.yes)
         if arguments.action == "score":
+            if arguments.final:
+                return score_final(final.RESULTS, arguments.write)
             return score_contest(CONTEST_RESULTS, arguments.write)
-        chosen = tuple(sorted(set(arguments.only or contenders.LETTERS)))
-        return ask_contenders(chosen, arguments.first, arguments.yes)
+        letters = tuple(sorted(set(arguments.only or contenders.LETTERS)))
+        return ask_contenders(letters, arguments.first, arguments.yes, which=arguments.which)
     if arguments.command == "graph":
         if arguments.action == "build":
             return build_graph(arguments.data)
@@ -2146,10 +2206,10 @@ def main(argv: list[str] | None = None) -> int:
     return count_cards(arguments.data, RESULTS, arguments.write)
 
 
-def _tuning_side() -> tuple[list[contest.Question] | None, str | None]:
-    """The questions that may be asked before the final run, or why they can't be read."""
+def _questions_in(*paths: Path) -> tuple[list[dict] | None, str | None]:
+    """The records that hold the questions, or why they can't be read."""
     records = []
-    for path in (GOLDEN_RESULTS, PARAPHRASE_RESULTS, OUT_OF_SCOPE_RESULTS):
+    for path in paths:
         if not path.exists():
             return (
                 None,
@@ -2159,7 +2219,148 @@ def _tuning_side() -> tuple[list[contest.Question] | None, str | None]:
         if problem:
             return None, problem
         records.append(record)
-    return contest.tuning_side(*records), None
+    return records, None
+
+
+def _tuning_side() -> tuple[list[contest.Question] | None, str | None]:
+    """The questions that may be asked before the final run, or why they can't be read."""
+    records, problem = _questions_in(GOLDEN_RESULTS, PARAPHRASE_RESULTS, OUT_OF_SCOPE_RESULTS)
+    return (None, problem) if problem else (contest.tuning_side(*records), None)
+
+
+def _opened_before(opened_file: Path, folder: Path) -> str | None:
+    """What to do where the opened questions are gone, and answers to them are not."""
+    if opened_file.exists() or not (asked := sorted(folder.glob("final-*.jsonl"))):
+        return None
+    return (
+        f"{asked[0]} holds answers to the held-back questions, so they were opened before. Bring "
+        f"{opened_file} back, from Git if it was committed."
+    )
+
+
+def _final_side(
+    opened_file: Path, folder: Path
+) -> tuple[list[contest.Question] | None, str | None]:
+    """The questions of the final run, or why they may not be asked."""
+    if gone := _opened_before(opened_file, folder):
+        return None, gone
+    if not opened_file.exists():
+        return (
+            None,
+            "The held-back questions are still sealed. Open them with: topdeck contest open",
+        )
+    records, problem = _questions_in(
+        opened_file, GOLDEN_RESULTS, PARAPHRASE_RESULTS, CHOSEN_RESULTS, POOL_MARKS_RESULTS
+    )
+    if problem:
+        return None, problem
+    opened, golden_record, reworded_record, chosen_record, marks = records
+    try:
+        final.check_opened(
+            opened, golden_record, reworded_record, _asked_as(contenders.read_prompts())
+        )
+    except (final.CantOpen, contenders.NotLogged) as why:
+        return None, str(why)
+    return final.final_side(opened, chosen_record, marks), None
+
+
+def _revisions(prompts: contenders.Prompts) -> dict[str, int]:
+    return {letter: contenders.revision(letter, prompts) for letter in contenders.LETTERS}
+
+
+def _asked_as(prompts: contenders.Prompts) -> dict[str, dict]:
+    """How each contender is asked: its revision, and the fingerprint of everything it is told. A
+    number alone would still fit a prompt rewritten under it."""
+    prints = {letter: contenders.fingerprint(letter, prompts) for letter in contenders.LETTERS}
+    return {"revisions": _revisions(prompts), "fingerprints": prints}
+
+
+def _missing(
+    questions: list[contest.Question],
+    files: dict[str, runs.RunFile],
+    repeats: tuple[int, ...],
+    how: str,
+) -> str | None:
+    """Which contender still has questions to answer, and how to ask them."""
+    for letter, file in files.items():
+        missing = sum((q.id, repeat) not in file.answers for q in questions for repeat in repeats)
+        if missing:
+            return (
+                f"{letter} has {missing:,} of the {len(questions) * len(repeats)} questions still "
+                f"to answer, so there is nothing to score yet. Ask them with: {how}"
+            )
+    return None
+
+
+def open_the_seals(
+    yes: bool,
+    opened_file: Path = final.OPENED,
+    results: Path = CONTEST_RESULTS,
+    folder: Path = runs.FOLDER,
+    golden_sealed: Path = GOLDEN_SEALED,
+    reworded_sealed: Path = PARAPHRASE_SEALED,
+) -> int:
+    """Open the held-back questions, once, when everything the tuning side can say is written
+    down. Without a yes, say whether they could be opened."""
+    if opened_file.exists():
+        print(f"The held-back questions are open already, in {opened_file}.")
+        return 0
+    if gone := _opened_before(opened_file, folder):
+        print(f"Nothing was opened. {gone}")
+        return 1
+    questions, problem = _tuning_side()
+    if problem:
+        print(problem)
+        return 1
+    try:
+        prompts = contenders.read_prompts()
+        files = contest.open_files(contenders.LETTERS, prompts, folder)
+        again = questions[: contest.AGAIN]
+        problem = _missing(questions, files, contest.ONCE, "topdeck contest ask --yes") or _missing(
+            again, files, contest.AGAIN_REPEATS, "topdeck contest ask --again --yes"
+        )
+        if problem:
+            print(f"Nothing was opened. {problem}")
+            return 1
+        recorded, problem = read_record(results)
+        if problem or recorded != _scored(questions, files, prompts):
+            print(
+                f"Nothing was opened. The tuning side's scores are not the ones in {results}. "
+                "Record them first with: topdeck contest score --write"
+            )
+            return 1
+        sealed = []
+        for path, how in (
+            (golden_sealed, "It is written again from the card files by: topdeck golden --write"),
+            (reworded_sealed, "It is kept beside the repo, and Git ignores it."),
+        ):
+            record, problem = read_record(path)
+            if problem:
+                print(f"Nothing was opened. {path} can't be read. {how}")
+                return 1
+            sealed.append(record)
+        (golden_record, reworded_record), problem = _questions_in(
+            GOLDEN_RESULTS, PARAPHRASE_RESULTS
+        )
+        opened = final.open_seals(
+            golden_record, sealed[0], reworded_record, sealed[1], _asked_as(prompts)
+        )
+    except (final.CantOpen, contenders.NotLogged, runs.CantRun, OSError, ValueError) as error:
+        print(first_line(error))
+        return 1
+    print(
+        f"The seals hold: {len(opened['questions'])} questions and {len(opened['paraphrases'])} "
+        "paraphrases, each the ones whose SHA-256 is on record."
+    )
+    if not yes:
+        print(
+            "Nothing was opened. They can be opened only once, and no prompt may change after it. "
+            "Open them with: topdeck contest open --yes"
+        )
+        return 0
+    final.write_opened(opened_file, opened)
+    print(f"They are open now, in {opened_file}. Ask them with: topdeck contest ask --final")
+    return 0
 
 
 def ask_contenders(
@@ -2174,33 +2375,43 @@ def ask_contenders(
     folder: Path = runs.FOLDER,
     cap: float = runs.CAP,
     workers: int = runs.WORKERS,
+    which: str = "tuning",
+    opened_file: Path = final.OPENED,
     **waiting,
 ) -> int:
-    """Ask the contenders the tuning questions, keep every reply, and never pass the cap."""
-    questions, problem = _tuning_side()
+    """Ask the contenders the tuning questions, part of them two more times, or the final run's.
+    Every reply is kept, and the cap is never passed."""
+    questions, problem = _final_side(opened_file, folder) if which == "final" else _tuning_side()
     if problem:
         print(problem)
         return 1
+    repeats, run = contest.ONCE, "final" if which == "final" else "tuning"
+    if which == "again":
+        questions, repeats = questions[: contest.AGAIN], contest.AGAIN_REPEATS
     asked = questions[:first]
+    times = "" if repeats == contest.ONCE else " twice more"
     try:
         prompts = contenders.read_prompts()
-        files = contest.open_files(letters, prompts, folder)
+        files = contest.open_files(letters, prompts, folder, run)
         spent = runs.spent_so_far(folder)
         left = {
-            letter: sum((question.id, 1) not in file.answers for question in asked)
+            letter: sum((q.id, repeat) not in file.answers for q in asked for repeat in repeats)
             for letter, file in files.items()
         }
         print(
-            f"{len(asked)} questions for {_and(letters)}, answered by {claude.MODEL}: "
+            f"{len(asked)} questions{times} for {_and(letters)}, answered by {claude.MODEL}: "
             f"{sum(left.values()):,} answers to get, and "
-            f"{len(asked) * len(files) - sum(left.values()):,} already kept in {folder}/."
+            f"{len(asked) * len(repeats) * len(files) - sum(left.values()):,} already kept in "
+            f"{folder}/."
         )
         print(f"Spent so far: ${spent:.4f}. The cap is ${cap:.2f}, over every run together.")
         if not any(left.values()):
-            _say_prices(questions, files)
+            _say_prices(questions, files, repeats)
             print("Every one of these is answered already, so nothing was asked.")
             return 0
         if not yes:
+            if which == "again":
+                _say_prices(questions, files, repeats)
             print("Nothing was asked. This spends money, so say yes to it with: --yes")
             return 0
         if model is None:
@@ -2209,16 +2420,10 @@ def ask_contenders(
         if embedder is None:
             return 1
         with runs.only_run(folder), graph.connect(url) as connection:
-            search.prepare(connection)
-            waiting_for = search.not_ready(connection, embedder, model_file, graph_schema, schema)
-            if waiting_for:
-                print(waiting_for)
+            if not _search_ready(connection, embedder, model_file, graph_schema, schema):
                 return 1
-            # Each read then ends by itself, so a run of many minutes holds nothing open.
-            connection.commit()
-            connection.autocommit = True
             # Read again now that no other run can add to them.
-            files = contest.open_files(letters, prompts, folder)
+            files = contest.open_files(letters, prompts, folder, run)
             purse = runs.Purse(runs.spent_so_far(folder), cap)
             started = time.perf_counter()
 
@@ -2251,6 +2456,8 @@ def ask_contenders(
                         told,
                         stopping,
                         workers,
+                        repeats,
+                        opened=which == "final",
                         **waiting,
                     )
             except runs.CapReached:
@@ -2258,11 +2465,8 @@ def ask_contenders(
             except KeyboardInterrupt:
                 stopped = "Stopped."
             finally:  # however the run ends
-                if stands is not None and stands.left:
-                    print(
-                        f"\nQueries of D's that did not end when told to: {len(stands.left)}. The "
-                        f"database may still be at work on them. {END_A_QUERY}"
-                    )
+                if stands is not None:
+                    _say_left(stands)
             if stopped:
                 print(
                     f"\n{stopped} Every reply that came back is kept, and ${purse.spent:.4f} is "
@@ -2287,7 +2491,7 @@ def ask_contenders(
         print(f"The run stopped, and what was written down until then is kept: {first_line(error)}")
         return 1
     print()
-    _say_prices(questions, files)
+    _say_prices(questions, files, repeats)
     if failed:
         for name, why in sorted(failed.items()):
             print(f"  no answer from {name}: {why}")
@@ -2296,7 +2500,80 @@ def ask_contenders(
             "for nothing else."
         )
         return 1
-    print(f"All {len(asked)} questions are answered by {_and(letters)}, and every reply is kept.")
+    print(
+        f"All {len(asked)} questions are answered{times} by {_and(letters)}, and every reply is "
+        "kept."
+    )
+    return 0
+
+
+def serve_page(
+    port: int = web.PORT,
+    cap: float = web.CAP,
+    url: str | None = None,
+    graph_schema: str = graph.SCHEMA,
+    schema: str = search.SCHEMA,
+    make: Callable = embed.FastEmbedder,
+    model: claude.Model | None = None,
+    folder: Path = web.FOLDER,
+    ready: Callable[[web.Page], None] | None = None,
+    **waiting,
+) -> int:
+    """Keep the page for questions of one's own open, on this machine only, until Ctrl+C."""
+    try:
+        prompts = contenders.read_prompts()
+        if model is None:
+            model = claude.Claude().connect()
+        embedder, model_file = _ready_embedder(make)
+        if embedder is None:
+            return 1
+        with runs.only_run(folder), graph.connect(url) as connection:
+            if not _search_ready(connection, embedder, model_file, graph_schema, schema):
+                return 1
+            purse = runs.Purse(runs.spent_so_far(folder), cap)
+            with _fence_for(("D",), connection, url, graph_schema) as stands:
+                cards = contenders.Cards(connection, embedder, graph_schema, schema, stands)
+                desk = web.Desk(prompts, model, cards, purse, folder, **waiting)
+                try:
+                    server = web.Page(desk, port)
+                except OSError as error:
+                    print(
+                        f"The page can't open on port {port}: {first_line(error)}. Try another "
+                        "one with: topdeck serve --port"
+                    )
+                    return 1
+
+                def opened() -> None:
+                    print(
+                        f"The page is open at http://{web.HOST}:{server.server_port}/ on this "
+                        "machine, and nowhere else.\n"
+                        "Every question asked on it spends money. Spent on it so far: "
+                        f"${purse.spent:.4f}. Its cap is ${cap:.2f}, and the contest's own is "
+                        "apart from it.\nCtrl+C closes it.",
+                        flush=True,
+                    )
+                    if ready:
+                        ready(server)
+
+                web.serve(server, purse, opened)
+                _say_left(stands)
+    except KeyboardInterrupt:
+        print("\nStopped before the page was open.")
+        return INTERRUPTED
+    except (
+        claude.CannotAsk,
+        contenders.NotLogged,
+        fence.NoLimit,
+        fence.StillAtWork,
+        runs.CantRun,
+        graph.DatabaseUnreachable,
+    ) as why:
+        print(why)
+        return 1
+    except (psycopg.Error, OSError, ValueError, embed.ModelNotReady) as error:
+        print(f"The page stopped, and every reply that came back is kept: {first_line(error)}")
+        return 1
+    print(f"\nThe page is closed. ${purse.spent:.4f} is spent on it in all.")
     return 0
 
 
@@ -2307,29 +2584,43 @@ def _fence_for(letters: tuple[str, ...], connection: psycopg.Connection, url, gr
     return fence.standing(connection, url or graph.database_url(), graph_schema)
 
 
+def _say_left(stands: fence.Fence) -> None:
+    """How many queries the database may still be at work on, if any, and what to do."""
+    if stands.left:
+        print(
+            f"\nQueries of D's that did not end when told to: {len(stands.left)}. The database "
+            f"may still be at work on them. {END_A_QUERY}"
+        )
+
+
 def _and(names) -> str:
     *most, last = names
     return f"{', '.join(most)} and {last}" if most else last
 
 
-def _say_prices(questions: list[contest.Question], files: dict[str, runs.RunFile]) -> None:
-    """What each contender's answers have cost, and what the whole tuning side is likely to."""
+def _say_prices(
+    questions: list[contest.Question],
+    files: dict[str, runs.RunFile],
+    repeats: tuple[int, ...] = contest.ONCE,
+) -> None:
+    """What each contender's answers to these have cost, and what all of them are likely to."""
     whole = 0.0
+    these = {(question.id, repeat) for question in questions for repeat in repeats}
+    times = "" if repeats == contest.ONCE else " twice more"
     for letter, file in files.items():
-        answers, spent = len(file.answers), runs.spent_in(file.lines)
-        if not answers:
-            print(f"{letter}: no answers yet.")
-            continue
-        likely = contest.estimate(questions, file)
+        lines = [line for line in file.lines if (line["question"], line["repeat"]) in these]
+        answers, spent = len(these & file.answers.keys()), runs.spent_in(lines)
+        likely = contest.estimate(questions, file, repeats)
         whole = None if likely is None or whole is None else whole + likely
+        given = f"{answers} answers for ${spent:.4f}, ${spent / max(answers, 1):.5f} each"
         print(
-            f"{letter}: {answers} answers for ${spent:.4f}, ${spent / answers:.5f} each"
-            + (f"; about ${likely:.2f} for all {len(questions)}." if likely else ".")
+            f"{letter}: {given if answers else 'no answers yet'}"
+            + (f"; about ${likely:.2f} for all {len(questions)}{times}." if likely else ".")
         )
     blocked = sum(
-        answer["stop_reason"] == runs.BLOCKED
+        file.answers[one]["stop_reason"] == runs.BLOCKED
         for file in files.values()
-        for answer in file.answers.values()
+        for one in these & file.answers.keys()
     )
     if blocked:
         print(
@@ -2337,7 +2628,7 @@ def _say_prices(questions: list[contest.Question], files: dict[str, runs.RunFile
             "and counted at the most it could have cost."
         )
     if whole:
-        print(f"All {len(questions)} questions, for {_and(files)}: about ${whole:.2f}.")
+        print(f"All {len(questions)} questions{times}, for {_and(files)}: about ${whole:.2f}.")
 
 
 def score_contest(results: Path, write: bool, folder: Path = runs.FOLDER) -> int:
@@ -2352,24 +2643,93 @@ def score_contest(results: Path, write: bool, folder: Path = runs.FOLDER) -> int
     except (contenders.NotLogged, runs.CantRun, OSError, ValueError) as error:
         print(first_line(error))
         return 1
-    for letter, file in files.items():
-        missing = sum((question.id, 1) not in file.answers for question in questions)
-        if missing:
-            print(
-                f"{letter} has {missing:,} of the {len(questions)} questions still to answer, so "
-                "there is nothing to score yet. Ask them with: topdeck contest ask --yes"
-            )
-            return 1
-    found = {
+    if problem := _missing(questions, files, contest.ONCE, "topdeck contest ask --yes"):
+        print(problem)
+        return 1
+    found = _scored(questions, files, prompts)
+    _say_grid(found)
+    return _keep_or_check(found, results, write, "topdeck contest score --write")
+
+
+def _scored(
+    questions: list[contest.Question],
+    files: dict[str, runs.RunFile],
+    prompts: contenders.Prompts,
+) -> dict:
+    """The record of the tuning side: how it was asked, and every score."""
+    return _asked_with(prompts, freenumbers.TUNING) | scales.result(questions, files)
+
+
+def _asked_with(prompts: contenders.Prompts, side: str) -> dict:
+    return {
         "snapshot": SNAPSHOT_DATE,
-        "side": freenumbers.TUNING,
+        "side": side,
         "model": claude.MODEL,
         "effort": claude.EFFORT,
         "max_tokens": claude.MAX_TOKENS,
-        "revisions": {letter: contenders.revision(letter, prompts) for letter in files},
-        **scales.result(questions, files),
+        "revisions": _revisions(prompts),
     }
+
+
+def score_final(
+    results: Path,
+    write: bool,
+    folder: Path = runs.FOLDER,
+    opened_file: Path = final.OPENED,
+    page: Path = failures.FAILURES_PAGE,
+    readme: Path = Path("README.md"),
+) -> int:
+    """The final table, the README's part about it and the page of wrong answers, all from the
+    kept replies, checked against the ones on record."""
+    questions, problem = _final_side(opened_file, folder)
+    tuning, wrong = _tuning_side()
+    if problem or wrong:
+        print(problem or wrong)
+        return 1
+    try:
+        prompts = contenders.read_prompts()
+        files = contest.open_files(contenders.LETTERS, prompts, folder, "final")
+        before = contest.open_files(contenders.LETTERS, prompts, folder)
+        left_out = filters_module.left_out(golden_module.load())
+    except (contenders.NotLogged, runs.CantRun, OSError, ValueError) as error:
+        print(first_line(error))
+        return 1
+    problem = (
+        _missing(questions, files, contest.ONCE, "topdeck contest ask --final --yes")
+        or _missing(tuning, before, contest.ONCE, "topdeck contest ask --yes")
+        or _missing(
+            tuning[: contest.AGAIN],
+            before,
+            contest.AGAIN_REPEATS,
+            "topdeck contest ask --again --yes",
+        )
+    )
+    if problem:
+        print(problem)
+        return 1
+    found = _asked_with(prompts, golden_module.HELD_BACK) | final.table(
+        questions, files, tuning, before, left_out
+    )
     _say_grid(found)
+    _say_chosen(found)
+    how = "topdeck contest score --final --write"
+    wrong = failures.render(final.sides(questions, files, tuning, before, found["answers"]))
+    try:
+        table = report.put_in(readme.read_text(encoding="utf-8"), report.render(found))
+    except (OSError, ValueError) as error:
+        print(f"\n{first_line(error)}")
+        return 1
+    for path, said in ((page, wrong), (readme, table)):
+        if write:
+            path.write_text(said, encoding="utf-8")
+        elif not path.exists() or path.read_text(encoding="utf-8") != said:
+            print(f"\n{path} doesn't say what the replies say. Write it with: {how}")
+            return 1
+    return _keep_or_check(found, results, write, how)
+
+
+def _keep_or_check(found: dict, results: Path, write: bool, how: str) -> int:
+    """Write the scores down, or set them against the ones on record."""
     if write:
         results.parent.mkdir(parents=True, exist_ok=True)
         results.write_text(json.dumps(found, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
@@ -2377,7 +2737,7 @@ def score_contest(results: Path, write: bool, folder: Path = runs.FOLDER) -> int
         return 0
     recorded, problem = read_record(results)
     if problem:
-        print(f"\n{problem} Record it with: topdeck contest score --write")
+        print(f"\n{problem} Record it with: {how}")
         return 1
     differences = [
         key for key in sorted(set(found) | set(recorded)) if found.get(key) != recorded.get(key)
@@ -2390,9 +2750,36 @@ def score_contest(results: Path, write: bool, folder: Path = runs.FOLDER) -> int
     return 0
 
 
+def _say_chosen(found: dict) -> None:
+    """My own questions, by the way each is scored, and how far answers move by themselves."""
+    columns = found["contenders"]
+    print(f"\nMy own {found['questions']['chosen']} questions, by the way they are scored:\n")
+    print(f"  {'':16}" + "".join(f"{letter:>12}" for letter in columns))
+    for method in final.METHODS:
+        cells = [column["chosen"][method] for column in columns.values()]
+        print(
+            f"  {method:16}"
+            + "".join(f"{f'{cell["right"]} of {cell["questions"]}':>12}" for cell in cells)
+        )
+    by_hand = [
+        column["chosen"]["cite or decline"].get("to_check_by_hand", 0)
+        for column in columns.values()
+    ]
+    print(f"  {'to check':16}" + "".join(f"{count:>12}" for count in by_hand))
+    print()
+    for letter, column in columns.items():
+        again = column["asked_three_times"]
+        print(
+            f"  {letter}: asked {again['questions']} questions three times, it got "
+            f"{', '.join(map(str, again['right']))} right, and {again['moved']} of them were "
+            "right one time and wrong another"
+        )
+
+
 def _say_grid(found: dict) -> None:
     columns = found["contenders"]
-    print(f"Questions answered whole and right, on the {found['side']} side:\n")
+    side = found["side"].replace("_", "-")
+    print(f"Questions answered whole and right, on the {side} side:\n")
     print(f"  {'':14}" + "".join(f"{letter:>12}" for letter in columns))
     for group in contest.GROUPS:
         cells = [column["types"][group] for column in columns.values()]
@@ -2415,14 +2802,17 @@ def _say_grid(found: dict) -> None:
     for letter, column in columns.items():
         seconds = column["seconds"]
         print(
-            f"  {letter}: ${column['cost_per_answer']:.5f} and {seconds['typical']:.1f} s for a "
-            f"typical answer, {seconds['slow']:.1f} s for a slow one; ${column['cost']:.2f} in all"
+            f"  {letter}: ${column['cost_per_answer']:.5f} an answer, ${column['cost']:.2f} in "
+            f"all; the model's own time is {seconds['typical']:.1f} s for a typical answer and "
+            f"{seconds['slow']:.1f} s for a slow one"
         )
         if queries := column.get("queries"):
             print(
-                f"     its queries: {', '.join(f'{queries[way]:,} {way}' for way in scales.WAYS)}; "
-                f"{queries['right']:,} of {queries['questions_with_an_answer']:,} brought the true "
-                "rows back"
+                f"     its queries: {queries['ran first time']:,} worked the first time, "
+                f"{queries['ran on the second try']:,} on the second try and "
+                f"{queries['never ran']:,} on neither, and none was written for "
+                f"{queries['none written']:,}; {queries['right']:,} of "
+                f"{queries['questions_with_an_answer']:,} brought the true rows back"
             )
     print()
     for name, gap in found["comparisons"].items():

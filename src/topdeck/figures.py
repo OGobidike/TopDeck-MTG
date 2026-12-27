@@ -47,7 +47,7 @@ from matplotlib.font_manager import FontProperties  # noqa: E402
 from matplotlib.patches import Circle, FancyBboxPatch, PathPatch, Rectangle  # noqa: E402
 from matplotlib.path import Path as MPath  # noqa: E402
 
-from topdeck import tags  # noqa: E402
+from topdeck import report, tags  # noqa: E402
 from topdeck.answers import MIN_CARDS  # noqa: E402
 from topdeck.graph import COMMUNITY_LINK_TABLES, GIVEN_LINK_TABLES, WEIGHTS  # noqa: E402
 
@@ -519,13 +519,15 @@ NEEDED = {
         "filters",
     ),
 }
+FINAL_KEYS = ("questions", "contenders", "comparisons")
 
 
 def read_records(root: Path = Path(".")) -> dict:
     """The records the charts are drawn from, checked against one another."""
     folder = root / RESULTS
     records = {}
-    for name, keys in NEEDED.items():
+    scored = {"final": FINAL_KEYS} if (folder / "final.json").exists() else {}
+    for name, keys in (NEEDED | scored).items():
         path = RESULTS / f"{name}.json"
         try:
             record = json.loads((folder / f"{name}.json").read_text(encoding="utf-8"))
@@ -628,6 +630,11 @@ def cross_check(records: dict) -> list[str]:
                 f"{kind} answers: {cell['whole_answer']} held of {cell['looked_for']} looked for, "
                 f"in {cell['questions']} questions"
             )
+    if "final" in records:
+        for letter, column in records["final"]["contenders"].items():
+            for kind, cell in column["types"].items():
+                if not 0 <= cell["right"] <= cell["questions"] or not cell["questions"]:
+                    problems.append(f"{letter}'s {kind}: {cell['right']} of {cell['questions']}")
     return problems
 
 
@@ -1919,6 +1926,79 @@ def search_and_filters(records: dict) -> Callable[[dict], Canvas]:
     return draw
 
 
+# --------------------------------------------------------------------------- H. the final table
+
+CONTENDERS = {
+    "A": ("A. Alone", "from memory"),
+    "B": ("B. Search", "the closest five"),
+    "C": ("C. Filters", "with search"),
+    "D": ("D. Graph", "its own query"),
+}
+FINAL_TYPES = QUESTION_TYPES | {"out_of_scope": ("Out of scope", "no card data can tell")}
+
+
+def final_table(records: dict) -> Callable[[dict], Canvas]:
+    """Contenders A to D on the held-back questions and the out-of-scope ones, by type."""
+    final = records["final"]
+    columns = final["contenders"]
+    asked = columns["D"]["types"]
+    about = (
+        f"{asked['lookup']['questions']} questions of each type, and "
+        f"{asked['out_of_scope']['questions']} that are out of scope. A bar is the share answered "
+        "whole and right, and the thin line under it the 95% interval of that share."
+    )
+
+    def draw(t: dict) -> Canvas:
+        cv = Canvas(t, height=1800)
+        y = cv.header(report.finding(final), about)
+        left, right = MARGIN, cv.w - MARGIN
+        name_w = max(
+            max(cv.width_of(name, 14, "bold"), cv.width_of(sub, 12))
+            for name, sub in FINAL_TYPES.values()
+        )
+        gap = 40
+        first = left + name_w + 48
+        length = (right - first - gap * (len(CONTENDERS) - 1)) / len(CONTENDERS)
+        starts = {letter: first + i * (length + gap) for i, letter in enumerate(CONTENDERS)}
+
+        head_y = y + 76
+        for letter, (head, sub) in CONTENDERS.items():
+            cv.text(starts[letter], head_y, head, size=14, weight="bold")
+            cv.text(starts[letter], head_y + 36, sub, size=12, color=t["ink2"])
+        head_y += 60
+        cv.line([left, right], [head_y, head_y], t["grid"], lw_px=1.5)
+
+        pitch = 122
+        middle = head_y + 70
+        for i, (kind, (name, sub)) in enumerate(FINAL_TYPES.items()):
+            y_mid = middle + i * pitch
+            cv.text(left, y_mid - 6, name, size=14, weight="bold")
+            cv.text(left, y_mid + 34, sub, size=12, color=t["ink2"])
+            for letter, x in starts.items():
+                cell = columns[letter]["types"][kind]
+                cv.text(
+                    x,
+                    y_mid - 12,
+                    f"{cell['right']} of {cell['questions']}",
+                    size=13,
+                    weight="bold" if cell["right"] else "normal",
+                    color=t["ink"] if cell["right"] else t["muted"],
+                )
+                cv.meter(x, y_mid + 14, length, 22, cell["share"], "official")
+                ends = [x + length * cell["low"], x + length * cell["high"]]
+                cv.line(ends, [y_mid + 38] * 2, t["ink2"], lw_px=3)
+        cv.finish(
+            middle + (len(FINAL_TYPES) - 1) * pitch + 46,
+            "One model, Claude Haiku 5.5, answers for all four at the same settings. The questions "
+            "out of scope were asked with the tuning questions, since none of them is held back. A "
+            "None counts only when its twin question is right too. Intervals are Wilson 95%. Card "
+            f"files of {long_date(records['cards']['snapshot'])}.",
+        )
+        return cv
+
+    return draw
+
+
 # --------------------------------------------------------------------------- drawing
 
 CHARTS = {
@@ -1930,6 +2010,8 @@ CHARTS = {
     "artists-basic-lands": artists_basic_lands,
     "subtypes-by-colour": subtypes_by_colour,
 }
+# Drawn once the final run is scored.
+SCORED = {report.CHART: final_table}
 
 
 def _style(t: dict) -> None:
@@ -1958,7 +2040,7 @@ def draw_all(root: Path = Path("."), out: Path | None = None) -> list[Path]:
     out.mkdir(parents=True, exist_ok=True)
     drawn, problems = [], []
     with tempfile.TemporaryDirectory(dir=out.parent, prefix=".figures-") as scratch:
-        for name, chart in CHARTS.items():
+        for name, chart in (CHARTS | (SCORED if "final" in records else {})).items():
             draw = chart(records)
             for mode, t in THEMES.items():
                 _style(t)

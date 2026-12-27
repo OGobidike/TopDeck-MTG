@@ -554,12 +554,16 @@ def test_the_real_rules_read_a_second_way_decide_all_516_the_same(root):
 
 
 RUN = 8
-# Runs of 8 words the repo may share with the rules: plain phrases of the game that any
-# player writes, each with why the repo writes it.
+# Runs of 8 words the repo may share with the rules, each with why the repo holds it: a plain
+# phrase of the game that any player writes, or card names in a row.
 SHARED_PHRASES = {
     "can't be the target of spells or abilities": (
         "question 31's how says its query looks for these words on cards: hexproof as cards "
         "print it in other words"
+    ),
+    "Ali Baba, Ali from Cairo, Army of Allah": (
+        "three card names from a contender's answer, side by side on the page of wrong answers; "
+        "rule 206.3a lists the names of the Arabian Nights set in the same order"
     ),
 }
 
@@ -603,18 +607,21 @@ def test_a_shared_run_of_8_words_is_caught():
 def test_no_run_of_8_words_of_the_rules_is_in_the_repo(root):
     """The rules' text never enters the repo. No run of 8 words of any line of the pinned
     rules, a numbered rule, an example or a Glossary line, is in any file of the repo, as
-    written or as JSON escapes it, but for a few phrases any player writes and the contenders'
-    kept replies."""
-    held = set()
-    for _, text in written_texts(root):
-        held |= runs_of(text) | runs_of(as_written(text))
+    written or as JSON escapes it, but for the few let through above and the contenders' kept
+    replies."""
+    held, elsewhere = set(), set()
+    for path, text in written_texts(root):
+        runs = runs_of(text) | runs_of(as_written(text))
+        held |= runs
+        if path.name != Path(__file__).name:  # the list itself holds its phrases
+            elsewhere |= runs
     lines = REAL_RULES.read_text(encoding="utf-8-sig").splitlines()
     own = [re.sub(r"^\d{3}(\.\d+[a-z]*)?\.? ", "", line.strip()) for line in lines]
     assert sum(len(words_of(line)) >= RUN for line in own) > 3900
     allowed = {tuple(words_of(phrase)) for phrase in SHARED_PHRASES}
     shared = set().union(*(runs_of(line) & held for line in own))
     assert sorted(" ".join(run) for run in shared - allowed) == []
-    assert allowed <= shared, "a phrase no longer shared comes off the list"
+    assert allowed <= shared & elsewhere, "a phrase no longer shared comes off the list"
 
 
 # ------------------------------------------------------------------ the sheets, on invented pools

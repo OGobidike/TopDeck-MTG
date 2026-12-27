@@ -7,6 +7,7 @@ from dataclasses import fields, replace
 
 import pytest
 from conftest import FakeEmbedder, database_required
+from psycopg import sql
 
 from topdeck import claude, contenders, embed, fence, golden, search
 from topdeck.contenders import Passage
@@ -821,7 +822,15 @@ def test_the_rows_are_kept_as_their_values_and_the_cards_they_lead_to(cards, ids
                 "cards": sorted([raider, elder]),
             },
             {"name": "n", "different": 2, "values": ["1", "2"]},
-            {"name": "text", "different": 2},  # one of them is too long to keep
+            # One of them is too long to keep, so both are kept as the SHA-256 of their words.
+            {
+                "name": "text",
+                "different": 2,
+                "sha256": [
+                    hashlib.sha256(b"a" * 101).hexdigest(),
+                    "f9b0078b5df596d2ea19010c001bbd009e651de2c57e8fb7e355f31eb9d3f739",
+                ],
+            },
             {"name": "type", "different": 2, "values": ["Goblin", "Mossback Elder"]},
         ],
         "reads": [],
@@ -842,6 +851,31 @@ def test_a_column_of_more_values_than_are_kept_is_kept_as_their_number(cards):
     # Values that are missing say nothing, and no card.
     empty = cards.traced(fence.Result(["n"], [[None]]))["columns"]
     assert empty == [{"name": "n", "different": 0, "values": []}]
+
+
+@pytest.mark.db
+def test_the_texts_of_two_cards_are_looked_for_inside_an_answer(cards, ids):
+    raider, elder = ids["Cinderpot Raider"], ids["Mossback Elder"]
+
+    def holds(texts_of=(raider, elder), **said):
+        answered = contenders.Answered(ANSWER | said, "end_turn", [])
+        return contenders.answer_line("q1", 1, answered, cards, texts_of).get("holds")
+
+    both = "Mossback Elder:  {T}: Add\n{G}. Cinderpot Raider: Haste"
+    assert holds(answer="text", items=[], text=both) == sorted([raider, elder])
+    assert holds(answer="list", items=["{T}: Add {G}.", "Goblin"], text="") == [elder]
+    # Letter for letter, and only the cards asked about.
+    assert holds(answer="text", items=[], text="{T}: add {G}.") == []
+    assert holds((raider,), answer="text", items=[], text=both) == [raider]
+    # A card with no text of its own is held by no answer.
+    bare = cards._connection.execute(
+        sql.SQL("SELECT card_id::text FROM {}.cards WHERE coalesce(rules_text, '') = ''").format(
+            sql.Identifier(cards._graph)
+        )
+    ).fetchone()[0]
+    assert holds((bare,), answer="text", items=[], text=both) == []
+    # Every other question asks for no such thing, and nothing is written down.
+    assert holds(()) is None
 
 
 @pytest.mark.db

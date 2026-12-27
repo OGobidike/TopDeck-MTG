@@ -12,13 +12,18 @@ from topdeck import (
     contenders,
     contest,
     embed,
+    failures,
     filters,
+    final,
     freenumbers,
+    golden,
     graph,
+    report,
     runs,
     scales,
     search,
     tags,
+    web,
 )
 from topdeck.cli import score_tags
 from topdeck.graph import COMMUNITY_LINK_TABLES, GIVEN_LINK_TABLES, LINK_TABLES
@@ -96,6 +101,19 @@ def test_every_link_inside_the_repo_leads_somewhere(root):
     for target in re.findall(r"\]\(([^)#]+)(?:#[^)]*)?\)", readme):
         if not target.startswith("http"):
             assert (root / target).exists(), f"README links to {target}, which isn't there"
+
+
+def test_the_readme_says_no_prompt_has_changed_only_while_none_has(root):
+    prompts = contenders.read_prompts()
+    # What each contender was told on the day four sealed questions were seen in a rehearsal.
+    assert {name: contenders.fingerprint(name, prompts) for name in contenders.LETTERS} == {
+        "A": "e18c0b7a4bbb4926",
+        "B": "1291abb2afee68a6",
+        "C": "072669e95eb2d10d",
+        "D": "0ebbabd0c806f405",
+    }, "a prompt has changed, so say so where the README tells of the four questions seen"
+    said = "Every prompt had its final wording by then, and none has changed since."
+    assert said in (root / "README.md").read_text(encoding="utf-8")
 
 
 def test_the_blueprint_heading_the_readme_points_at_exists(root):
@@ -444,10 +462,12 @@ def test_the_art_tag_score_in_the_papers_is_the_recorded_one(root):
         f"Done: both reproduce, and the art tags score {share} right, short of the {bar} bar |",
         f"I checked a fixed sample of 50 art tags by eye: {share} are right (95% interval "
         f"{interval}), short of my {bar} bar",
-        "(the first six landed in Phase 1, the seventh in Phase 3)",
+        "(the first six landed in Phase 1, the seventh in Phase 3, and the eighth is the final "
+        "table's)",
     ):
         assert claim in blueprint, f"the blueprint is missing: {claim}"
-    assert len(list((root / "docs/images").glob("*-light.png"))) == 7
+    drawn = {path.name for path in (root / "docs/images").glob("*-light.png")}
+    assert len(drawn - {f"{report.CHART}-light.png"}) == 7
 
 
 # The drawn labels whose tag names a place: a plane, a city, a region or a country, and
@@ -603,8 +623,9 @@ def test_the_readme_gives_the_golden_records_own_numbers(root):
     ):
         assert claim in blueprint, f"the blueprint is missing: {claim}"
     sealed = (
-        "The held-back half is sealed by its hash now, and I open it once, for the final "
-        "table, when the hash proves it unchanged. The seal keeps the held-back questions "
+        "The held-back half was sealed by its hash before any contender was written, and is "
+        "opened once, for the final table, when the hash proves it unchanged. The seal keeps the "
+        "held-back questions "
         "out of the repo and proves them unchanged; anyone who runs the build on the card "
         "files can still read them."
     )
@@ -1083,20 +1104,20 @@ def test_the_pools_to_mark_in_the_papers_are_the_records(root):
     assert empty == [17]
     for claim in (
         f"With the other pools, {rows:,} items are to be marked in all, on {len(sheets)} sheets.",
-        f"| 🔨 Under way: the pools are marked, {rows:,} items on {len(sheets)} sheets,",
+        f"| ✅ Done: the pools are marked, {rows:,} items on {len(sheets)} sheets,",
         f"**{rows:,} items to mark, on {len(sheets)} sheets.**",
         f"the other {len(others)} pools, with {held:,} cards or names, and question 96's {mine}.",
         f"Question {empty[0]}'s pool is empty, so it has no sheet, and its key is none, as its "
         "scoring says.",
         f"A row of question 70 gives a kind of token, with up to {NUMBER_WORDS[pools.EXAMPLES]} "
         "cards that name it",
-        "Phase 3, search, has begun with [the pools, made ready to mark]",
+        "Phase 3, search, began with [the pools, made ready to mark]",
     ):
         assert claim in readme, f"README is missing: {claim}"
     for claim in (
         f"{len(sheets)} sheets, with the other {len(others)} pools' {held:,} cards or names and "
         f"question 96's {mine}, so {rows:,} items are to be marked in all",
-        f"Begun: the pools are marked, {rows:,} items on {len(sheets)} sheets,",
+        f"Done: the pools are marked, {rows:,} items on {len(sheets)} sheets,",
         "**The pools are ready to mark** (2026-12-07, the first part of T5).",
     ):
         assert claim in blueprint, f"the blueprint is missing: {claim}"
@@ -1433,6 +1454,97 @@ def test_the_blueprint_lists_every_field_the_filters_take(root):
     blueprint = (root / "docs/BLUEPRINT.md").read_text(encoding="utf-8")
     listed = re.search(r"takes these given fields on the card itself: (.*?)\. ", blueprint)
     assert sorted(re.split(r", and |, | and ", listed[1])) == sorted(said.values())
+
+
+def test_the_papers_say_what_the_final_run_and_the_page_do(root):
+    readme = (root / "README.md").read_text(encoding="utf-8")
+    blueprint = (root / "docs/BLUEPRINT.md").read_text(encoding="utf-8")
+    chosen = records(root)["chosen"]["questions"]
+    mine = [entry for entry in chosen if entry["method"] != final.LABELLED]
+    by_hand = [entry for entry in chosen if entry["method"] == "cite or decline"]
+    paraphrased = records(root)["paraphrases"]
+    held = [entry for entry in records(root)["golden"]["questions"] if entry["split"] != "tuning"]
+    for claim in (
+        f"The final run asks the {len(held)} held-back questions, the "
+        f"{len(paraphrased['held_back'])} paraphrases of them, and the {len(mine)} of [my "
+        f"{len(chosen)}](#-how-my-108-are-scored) that don't wait on my labels.",
+        f"The first {contest.AGAIN} were asked three times",
+        f"On the {len(by_hand)} cite or decline questions, declining scores at once.",
+        f"4. **The {len(chosen) - len(mine)} that need my labels were not asked.**",
+        f"at `http://{web.HOST}:{web.PORT}/`",
+        f"${web.CAP:.0f} over everything ever asked on it, apart from the contest's "
+        f"${runs.CAP:.0f}.",
+        f"are kept in `{web.FOLDER}/`, which Git ignores",
+    ):
+        assert claim in readme, f"README is missing: {claim}"
+    assert f"Four comparisons get a verdict, named before any run:** {VERDICTS}." in readme
+    assert len(report.SAID) == 4
+    assert f"the {len(mine)} of my {len(chosen)} that don't wait on my labels" in blueprint
+    assert contest.AGAIN_REPEATS == (2, 3)
+    ignored = (root / ".gitignore").read_text(encoding="utf-8").splitlines()
+    assert f"{web.FOLDER.parts[0]}/" in ignored
+
+
+def test_the_split_the_blueprint_names_is_the_one_the_code_makes(root):
+    """How many templates of each side ask about something the filters leave out, and how much of
+    the tuning side's lead came from them."""
+    left_out = filters.left_out(golden.load(root / golden.TEMPLATES))
+    questions = records(root)["golden"]["questions"]
+    sides = {}
+    for side in ("tuning", "held_back"):
+        templates = {one["template"] for one in questions if one["split"] == side}
+        sides[side] = (len(templates & left_out), len(templates))
+    blueprint = (root / "docs/BLUEPRINT.md").read_text()
+    tuning, held_back = ("{} of the {}".format(*sides[side]) for side in ("tuning", "held_back"))
+    assert f"On the tuning side {tuning} templates are of the first kind" in blueprint
+    assert f"On the held-back side {held_back} are, counted by the same code" in blueprint
+    # Every Multi-step question walks from a card to another kind of thing.
+    assert {one["template"] for one in questions if one["type"] == "multi_step"} <= left_out
+
+    rows = json.loads((root / cli.CONTEST_RESULTS).read_text())["answers"]
+    template = {one["id"]: one["template"] for one in questions}
+    lead = {True: 0, False: 0}
+    for letter, sign in (("C", -1), ("D", 1)):
+        for row in rows[letter]:
+            if row["id"] in template:  # neither a paraphrase nor out of scope
+                lead[template[row["id"]] in left_out] += sign * row["right"]
+    assert lead[True] > 0.9 * sum(lead.values()), "nearly all of the lead"
+
+
+def test_the_meanings_only_held_back_templates_use_are_as_many_as_the_blueprint_says(root):
+    library = golden.load(root / golden.TEMPLATES)
+    by_id, sides = library.by_id(), golden.split(library)
+    used = {}
+    for template in library.templates:
+        for one in (template, by_id.get(template.twin)):
+            for name in one.shared if one else ():
+                used.setdefault(name, set()).add(sides[template.id])
+    alone = sum(found == {golden.HELD_BACK} for found in used.values())
+    said = f"{NUMBER_WORDS[alone]} of them are used by held-back templates alone"
+    assert said in (root / "docs/BLUEPRINT.md").read_text()
+
+
+VERDICTS = (
+    "search with filters against search, the graph against search with filters, those two on the "
+    "Multi-step questions alone, and the graph on questions in other words against the same "
+    "questions as first written"
+)
+
+
+def test_the_final_table_is_what_the_kept_replies_give(root, monkeypatch, capsys):
+    """Every number of the final table, the README's part about it and the list of wrong answers
+    is worked out again from the replies beside them. Before the final run there is none of it."""
+    readme = (root / "README.md").read_text(encoding="utf-8")
+    if not (root / final.RESULTS).exists():
+        assert report.put_in(readme, report.SEALED) == readme
+        begun = [root / final.OPENED, root / failures.FAILURES_PAGE]
+        begun += (root / runs.FOLDER).glob("final-*.jsonl")
+        begun += (root / "docs/images").glob(f"{report.CHART}-*.png")
+        begun = [path.name for path in begun if path.exists()]
+        assert not begun, "begun and not scored: uv run topdeck contest score --final --write"
+        pytest.skip("the sealed questions are still sealed")
+    monkeypatch.chdir(root)
+    assert cli.score_final(final.RESULTS, False) == 0, capsys.readouterr().out[-300:]
 
 
 def test_the_scores_on_record_are_what_the_kept_replies_give(root, monkeypatch):

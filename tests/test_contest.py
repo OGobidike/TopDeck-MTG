@@ -3,6 +3,7 @@
 import json
 from collections import Counter
 from dataclasses import replace
+from itertools import groupby
 from types import SimpleNamespace
 
 import pytest
@@ -158,8 +159,19 @@ def test_each_revision_of_each_contender_has_a_file_of_its_own(prompts, tmp_path
         "C": tmp_path / "tuning-C-r1.jsonl",
     }
     assert files["C"].settings == contenders.fingerprint("C", prompts)
+    final = contest.open_files(("D",), prompts, tmp_path, "final")
+    assert final["D"].path == tmp_path / "final-D-r2.jsonl"
     with pytest.raises(contenders.NotLogged):
         contest.open_files(("A",), replace(prompts, role="You guess."), tmp_path)
+
+
+def test_only_the_question_about_two_cards_has_their_texts_looked_for():
+    two = {"kind": "card_texts", "cards": [{"id": "1", "name": "A"}, {"id": "2", "name": "B"}]}
+    one = {"kind": "card_text", "card": {"id": "1", "name": "A"}}
+    asked = plain_question("two")
+    assert contest.texts_of(replace(asked, key=two)) == ("1", "2")
+    for key in (one, two | {"kind": "cards"}, {"kind": "count", "count": 2}, None):
+        assert contest.texts_of(replace(asked, key=key)) == ()
 
 
 # A run.
@@ -241,6 +253,36 @@ def test_a_question_the_api_never_answered_is_named_and_asked_again_next_time(
     assert model.asked == ["Y: one?"]
 
 
+def test_only_a_run_that_says_the_seal_is_open_may_ask_a_held_back_question(two_contenders, files):
+    held = [plain_question("one"), replace(plain_question("two"), split="held_back")]
+    model = Free()
+    with pytest.raises(HeldBackRefused):
+        ask(held, files, model)
+    assert model.asked == []
+    assert ask(held, files, model, opened=True) == {}
+    assert model.asked == ["X: one?", "Y: one?", "X: two?", "Y: two?"]
+
+
+def test_the_later_times_a_question_is_asked_are_kept_apart_from_the_first(two_contenders, files):
+    asked = [plain_question(name) for name in ("one", "two")]
+    assert ask(asked, files, Free()) == {}
+    model = Free(fails=["Y: two"])
+    assert ask(asked, files, model, repeats=(2, 3)) == {
+        "Y on two, time 2": "the API answered 529",
+        "Y on two, time 3": "the API answered 529",
+    }
+    a_round = ["X: one?", "Y: one?", "X: two?", "Y: two?"]
+    assert [content for content, tries in groupby(model.asked)] == a_round * 2
+    assert list(files["X"].answers) == [
+        *(("one", 1), ("two", 1)),
+        *(("one", 2), ("two", 2)),
+        *(("one", 3), ("two", 3)),
+    ]
+    later = Free()
+    assert ask(asked, files, later, repeats=(2, 3)) == {}
+    assert later.asked == ["Y: two?", "Y: two?"]
+
+
 # What a run is likely to cost.
 
 
@@ -269,3 +311,8 @@ def test_the_estimate_gives_each_kind_what_its_own_answers_cost(tmp_path):
     spend("l1-again", 0.04)
     # 3 lookups at (0.01 + 0.05) / 2, 2 counts at 0.10 and 1 paraphrase at 0.04.
     assert contest.estimate(asked, file) == pytest.approx(0.09 + 0.20 + 0.04)
+    # Two more times is twice that, and an answer given a second time joins its kind's average.
+    assert contest.estimate(asked, file, (2, 3)) == pytest.approx(2 * 0.33)
+    file.add({"line": "call", "question": "c1", "repeat": 2, "request": "r", "cost": 0.30})
+    file.add({"line": "answer", "question": "c1", "repeat": 2})
+    assert contest.estimate(asked, file, (2, 3)) == pytest.approx(2 * (0.09 + 2 * 0.20 + 0.04))

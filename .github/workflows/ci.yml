@@ -32,6 +32,7 @@ jobs:
           --health-interval 2s
           --health-timeout 3s
           --health-retries 30
+          --ulimit data=268435456
     env:
       TOPDECK_DATABASE_URL: postgresql://topdeck:topdeck@localhost:5432/topdeck
       # A database test that can't reach the database fails here instead of skipping,

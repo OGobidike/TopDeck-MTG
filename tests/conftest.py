@@ -15,7 +15,7 @@ import psycopg
 import pytest
 from psycopg import sql
 
-from topdeck import claude, graph, runs
+from topdeck import claude, fence, graph, runs
 from topdeck.census import load_cards
 from topdeck.snapshot import BulkFile, fingerprint
 
@@ -167,6 +167,16 @@ def address_on_this_machine(url: str) -> str:
         without_database(f"The database tests only run against this machine, not {there}.")
     given["options"] = f"{given.get('options', '')} {NEVER_FOR_EVER}".strip()
     return psycopg.conninfo.make_conninfo(**given)
+
+
+@pytest.fixture
+def one_query_is_limited(database_url) -> None:
+    """No fence goes up on a server where one query could take all of the memory."""
+    with psycopg.connect(database_url, autocommit=True) as connection:
+        try:
+            fence.limited(connection)
+        except fence.NoLimit as error:
+            without_database(str(error))
 
 
 @pytest.fixture

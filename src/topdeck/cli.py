@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import contextlib
 import json
 import logging
 import sys
@@ -22,6 +23,7 @@ from topdeck import (
     contest,
     crosscheck,
     embed,
+    fence,
     freenumbers,
     graph,
     outofscope,
@@ -305,6 +307,15 @@ def build_graph(
         printings = graph.read_printings(folder, cards, files[1])
         extra = graph.read_sources(folder, cards, printings, sources)
         with connection:
+            # The views of a run that was cut off hold on to the graph's tables.
+            in_use = fence.take_down(connection)
+            connection.commit()
+            if in_use:
+                print(
+                    "A contest is asking its questions of this graph now, or one that ended left a "
+                    f"query running. Build it once that ends. {END_A_QUERY}"
+                )
+                return 1
             counts = graph.build(connection, cards, printings, schema, extra)
     except graph.AnswerLost as lost:
         print(
@@ -1513,6 +1524,7 @@ SEARCH_RESULTS = Path("results/search.json")
 SAMPLE_SIZE = 1000
 SAY_EVERY = 20  # seconds between two lines of a build's progress
 INTERRUPTED = 130  # what a shell calls a command stopped by Ctrl+C
+END_A_QUERY = "To end such a query: docker compose restart database"
 
 
 def sample_size(text: str) -> int:
@@ -2225,16 +2237,32 @@ def ask_contenders(
                     flush=True,
                 )
 
-            stopped = None
+            stopped = stands = None
             try:
-                cards = contenders.Cards(connection, embedder, graph_schema, schema)
-                failed = contest.ask(
-                    asked, files, prompts, model, cards, purse, told, stopping, workers, **waiting
-                )
+                with _fence_for(letters, connection, url, graph_schema) as stands:
+                    cards = contenders.Cards(connection, embedder, graph_schema, schema, stands)
+                    failed = contest.ask(
+                        asked,
+                        files,
+                        prompts,
+                        model,
+                        cards,
+                        purse,
+                        told,
+                        stopping,
+                        workers,
+                        **waiting,
+                    )
             except runs.CapReached:
                 stopped = f"Stopped: the next question could take the total past ${cap:.2f}."
             except KeyboardInterrupt:
                 stopped = "Stopped."
+            finally:  # however the run ends
+                if stands is not None and stands.left:
+                    print(
+                        f"\nQueries of D's that did not end when told to: {len(stands.left)}. The "
+                        f"database may still be at work on them. {END_A_QUERY}"
+                    )
             if stopped:
                 print(
                     f"\n{stopped} Every reply that came back is kept, and ${purse.spent:.4f} is "
@@ -2245,7 +2273,14 @@ def ask_contenders(
         # Before the first question, or just after the last call came back.
         print("\nStopped. Whatever came back is kept, and the same command goes on from here.")
         return INTERRUPTED
-    except (claude.CannotAsk, contenders.NotLogged, runs.CantRun, graph.DatabaseUnreachable) as why:
+    except (
+        claude.CannotAsk,
+        contenders.NotLogged,
+        fence.NoLimit,
+        fence.StillAtWork,
+        runs.CantRun,
+        graph.DatabaseUnreachable,
+    ) as why:
         print(why)
         return 1
     except (psycopg.Error, OSError, ValueError, embed.ModelNotReady) as error:
@@ -2263,6 +2298,13 @@ def ask_contenders(
         return 1
     print(f"All {len(asked)} questions are answered by {_and(letters)}, and every reply is kept.")
     return 0
+
+
+def _fence_for(letters: tuple[str, ...], connection: psycopg.Connection, url, graph_schema: str):
+    """The fence the graph contender's queries run in, or nothing when it isn't asked."""
+    if "D" not in letters:
+        return contextlib.nullcontext()
+    return fence.standing(connection, url or graph.database_url(), graph_schema)
 
 
 def _and(names) -> str:
@@ -2324,7 +2366,7 @@ def score_contest(results: Path, write: bool, folder: Path = runs.FOLDER) -> int
         "model": claude.MODEL,
         "effort": claude.EFFORT,
         "max_tokens": claude.MAX_TOKENS,
-        "revision": prompts.revisions[-1]["number"],
+        "revisions": {letter: contenders.revision(letter, prompts) for letter in files},
         **scales.result(questions, files),
     }
     _say_grid(found)
@@ -2376,11 +2418,19 @@ def _say_grid(found: dict) -> None:
             f"  {letter}: ${column['cost_per_answer']:.5f} and {seconds['typical']:.1f} s for a "
             f"typical answer, {seconds['slow']:.1f} s for a slow one; ${column['cost']:.2f} in all"
         )
+        if queries := column.get("queries"):
+            print(
+                f"     its queries: {', '.join(f'{queries[way]:,} {way}' for way in scales.WAYS)}; "
+                f"{queries['right']:,} of {queries['questions_with_an_answer']:,} brought the true "
+                "rows back"
+            )
     print()
     for name, gap in found["comparisons"].items():
-        first, second = name.split(" against ")
+        both, on, where = name.partition(" on ")
+        first, second = both.split(" against ")
         print(
-            f"  {second} less {first}: {100 * gap['difference']:+.0f} points on the same "
+            f"  {second} less {first}{on}{where}: "
+            f"{100 * gap['difference']:+.0f} points on the same "
             f"{gap['questions']} questions (95% interval {100 * gap['low']:+.0f} to "
             f"{100 * gap['high']:+.0f})"
         )

@@ -5,6 +5,8 @@
   that were found with them.
 - C, search with filters: B's five cards, and every card that matches filters the model sets for
   the question. It may set them again once, when they can't be used as written.
+- D, graph: the rows of a query the model writes over the graph, run inside the fence of
+  fence.py. It may write it again once, when it was refused or failed.
 
 All of them answer in one form, which code reads. The form asks for names and not for ids, since
 the model alone has never seen an id, and the terms are the same for all; the graph then turns
@@ -31,14 +33,16 @@ from pathlib import Path
 import psycopg
 from psycopg import sql
 
-from topdeck import claude, embed, filters, graph, search
+from topdeck import claude, embed, fence, filters, graph, search
 from topdeck.snapshot import SNAPSHOT_DATE
 
 PROMPTS = Path("questions/prompts.toml")
 WORDS = Path("questions/templates/0-words.toml")
-LETTERS = ("A", "B", "C")
+LETTERS = ("A", "B", "C", "D")
 MATCHES_NAMED = 1_000  # past this many matches the rest are counted and not named
 METHOD = "hybrid"
+VALUES_KEPT = 100  # a column with more values than this is kept as their number
+SHORT = 100  # and so is one with a value longer than this
 
 ANSWER_FORM = {
     "type": "object",
@@ -106,6 +110,12 @@ FILTER_FORM = {
     ],
     "additionalProperties": False,
 }
+QUERY_FORM = {
+    "type": "object",
+    "properties": {"use": {"type": "boolean"}, "query": {"type": "string"}},
+    "required": ["use", "query"],
+    "additionalProperties": False,
+}
 
 
 # What the contenders are told.
@@ -119,6 +129,9 @@ class Prompts:
     contenders: dict[str, str]
     filters: str
     filters_again: str
+    query: str
+    query_again: str
+    tables: str
     meanings: str
     revisions: tuple[dict, ...]
 
@@ -132,6 +145,13 @@ class Prompts:
     def set_filters(self) -> str:
         """The instructions contender C sets its filters under."""
         return "\n\n".join([self.role, self.filters.strip(), self.meanings])
+
+    def write_query(self) -> str:
+        """The instructions contender D writes its query under."""
+        said = self.query.strip().format(
+            rows=f"{fence.ROWS:,}", letters=f"{fence.LETTERS:,}", seconds=fence.SECONDS
+        )
+        return "\n\n".join([self.role, said, self.tables.strip(), self.meanings])
 
 
 def meanings(words: Path = WORDS, instead: dict | None = None, also: dict | None = None) -> str:
@@ -159,6 +179,9 @@ def read_prompts(path: Path = PROMPTS, words: Path = WORDS) -> Prompts:
         contenders=data["contenders"],
         filters=data["filters"]["text"],
         filters_again=data["filters"]["again"],
+        query=data["query"]["text"],
+        query_again=data["query"]["again"],
+        tables=data["query"]["tables"],
         meanings=meanings(words, **data["meanings"]),
         revisions=tuple(data["revision"]),
     )
@@ -167,7 +190,8 @@ def read_prompts(path: Path = PROMPTS, words: Path = WORDS) -> Prompts:
 # A made-up question, and made-up cards to go with it: what a contender would send about these
 # shows its words, forms, settings and layouts, whichever file or constant they come from. It can't
 # show which of the real cards and rulings are handed over, in which order and with which numbers,
-# how the search joins the faces of one card, nor the reasons filters.py refuses with.
+# which of a card's stored values fill a line, how the search joins the faces of one card, nor the
+# reasons filters.py and fence.py refuse with.
 MADE_UP = "Which made-up cards fit?"
 
 
@@ -190,6 +214,14 @@ class _MadeUp:
         ]
         return matched, lines[:matched]
 
+    def before_a_question(self) -> None:
+        pass
+
+    def rows(self, query: str) -> fence.Result:
+        if not query:
+            raise fence.Refused("a made-up reason")
+        return fence.Result(["name", "power"], [["A card", None], ["B", "1"]][: int(query)])
+
 
 def _set(**fields) -> str:
     """A filled filter form, as the model would send it."""
@@ -198,9 +230,14 @@ def _set(**fields) -> str:
     return json.dumps({"use": True, **empty, "one_face": False, **fields})
 
 
+def _query(query: str = "", use: bool = True) -> str:
+    return json.dumps({"use": use, "query": query})
+
+
 # What a stand-in for the model sends back, one reply a call, to walk C down each of its paths:
 # no filters, filters of each shape (names, a number, a format and one_face) with more matches than
 # are named, no match, filters refused twice, and no whole form followed by filters that work.
+# D's paths: no query, some rows, no row, a query refused twice, and no whole form followed by one.
 _ONE = {"mana_value": {"op": "=", "value": 1}}
 _REFUSED = {"keywords": ["No such keyword"]}
 _PATHS = {
@@ -221,6 +258,13 @@ _PATHS = {
         [_set(**_REFUSED), _set(**_REFUSED), "{}"],
         ["cut short", _set(**_ONE), "{}"],
     ],
+    "D": [
+        [_query(use=False), "{}"],
+        [_query("2"), "{}"],
+        [_query("0"), "{}"],
+        [_query(""), _query(""), "{}"],
+        ["cut short", _query("1"), "{}"],
+    ],
 }
 
 
@@ -239,9 +283,9 @@ def written_out(letter: str, prompts: Prompts) -> list[dict]:
 
 
 def shape(letter: str, prompts: Prompts) -> dict:
-    """What the fingerprint covers: a contender's requests, and the settings of its search."""
+    """What the fingerprint covers: a contender's requests, and its search's or fence's settings."""
     made: dict = {"requests": written_out(letter, prompts)}
-    if letter != "A":
+    if letter in ("B", "C"):
         made["search"] = {
             "model": embed.MODEL,
             "question_prefix": embed.QUESTION_PREFIX,
@@ -253,6 +297,8 @@ def shape(letter: str, prompts: Prompts) -> dict:
         made["no_passages"] = _passages([])
     if letter == "C":
         made["matches_named"] = MATCHES_NAMED
+    if letter == "D":
+        made["fence"] = fence.shape()
     return made
 
 
@@ -288,6 +334,7 @@ def revision(letter: str, prompts: Prompts) -> int:
 PASSAGE = "[{label}] {what}\n{text}"
 WHAT = {"card": "a card, as it reads today", "ruling": "an official ruling on a card"}
 MATCHES = "M"  # the label of the list of matches
+ROWS = "Q"  # the label of the rows a query brought back
 MATCH = "{name}; {colours}; {line}; mana value {mana_value}; {stats}"
 COLOURLESS = "colourless"
 NO_PASSAGES = "The search found no card."
@@ -298,6 +345,7 @@ MESSAGES = {
         "The five closest cards:\n\n{passages}\n\nThe filters: {filters}\n\n{matches}\n\n"
         "The question: {question}"
     ),
+    "D": "The query: {query}\n\n{rows}\n\nThe question: {question}",
 }
 
 
@@ -333,8 +381,9 @@ class Cards:
         embedder: embed.Embedder,
         graph_schema: str = graph.SCHEMA,
         schema: str = search.SCHEMA,
+        stands: fence.Fence | None = None,
     ) -> None:
-        self._connection, self._embedder = connection, embedder
+        self._connection, self._embedder, self._fence = connection, embedder, stands
         self._graph, self._search = graph._checked(graph_schema), graph._checked(schema)
         self._lock = threading.Lock()
         self._ids: dict[str, str] | None = None
@@ -377,6 +426,20 @@ class Cards:
                 MATCH_FIELDS.format(schema=sql.Identifier(self._graph)), (ids[:MATCHES_NAMED],)
             ).fetchall()
         return len(ids), [_match_line(*row) for row in rows]
+
+    def before_a_question(self) -> None:
+        """fence.StillAtWork if the database can't take the queries of another question."""
+        self._standing().before_a_question()
+
+    def rows(self, query: str) -> fence.Result:
+        """The rows a query of the model's brings back, or fence.Refused. Each query has a
+        connection of its own, as the fence's login, so none waits for another."""
+        return self._standing().run(query)
+
+    def _standing(self) -> fence.Fence:
+        if self._fence is None:
+            raise RuntimeError("no fence stands, so no query of the model's may run")
+        return self._fence
 
     def _named(self) -> dict[str, str]:
         """Every name a card goes by, as it is compared, with its id: its full name and, for a
@@ -423,6 +486,34 @@ class Cards:
                 (words,),
             ).fetchall()
         return [card_id for (card_id,) in rows]
+
+    def traced(self, result: fence.Result | None) -> dict | None:
+        """What is kept of the rows a query brought back, so that the query itself can be scored:
+        how many there were, and for each column its values and the cards they lead to, by name
+        or by id. A long value, such as a rules text, is not kept. Only whose text it is."""
+        if result is None:
+            return None
+        with self._lock:
+            known = self._named()
+        ids = set(known.values())
+        columns = []
+        for place, name in enumerate(result.columns):
+            values = list(
+                dict.fromkeys(row[place] for row in result.rows if row[place] is not None)
+            )
+            column: dict = {"name": name, "different": len(values)}
+            if len(values) <= VALUES_KEPT and all(len(value) <= SHORT for value in values):
+                column["values"] = values
+                cards = [value if value in ids else known.get(plain(value)) for value in values]
+                if values and all(cards):
+                    column["cards"] = sorted(set(cards))
+            columns.append(column)
+        one = result.rows[0] if len(result.rows) == 1 else []
+        return {
+            "rows": len(result.rows),
+            "columns": columns,
+            "reads": sorted({card for value in one if value for card in self.reads(value)}),
+        }
 
 
 # Letters that Unicode does not take apart into a plain one and an accent, and the marks that are
@@ -484,6 +575,8 @@ class Answered:
     stop_reason: str
     handed: list[Passage]
     filters: dict | None = None  # what C set, how many matched, and why any were refused
+    query: dict | None = None  # what D wrote, and why any of it was refused
+    result: fence.Result | None = None  # the rows D was handed
 
 
 Ask = Callable[[dict], claude.Reply]
@@ -600,7 +693,63 @@ def with_filters(question: str, prompts: Prompts, ask: Ask, cards: Cards) -> Ans
     return Answered(*said, handed, kept)
 
 
-CONTENDERS = {"A": closed_book, "B": with_search, "C": with_filters}
+def _write_query(question: str, prompts: Prompts, ask: Ask, cards: Cards) -> dict:
+    """The query the model writes, and its rows. One that is refused or fails is sent back once
+    with the reason. If the second try fails too, there are no rows to hand over."""
+    cards.before_a_question()
+    system, content = prompts.write_query(), f"The question: {question}"
+    written: list[str] = []
+    refused: list[str] = []
+    for _ in range(2):
+        form = ask(claude.request(system, content, QUERY_FORM)).filled(QUERY_FORM)
+        if form is None:
+            refused.append("the form did not come back whole")
+        elif not form["use"]:
+            break
+        else:
+            written.append(form["query"])
+            try:
+                rows = cards.rows(form["query"])
+                return {"written": written, "refused": refused, "rows": rows}
+            except fence.Refused as error:
+                refused.append(str(error))
+        said = [f"You wrote: {form['query']}"] if form else []
+        again = prompts.query_again.format(why=refused[-1])
+        content = "\n\n".join([f"The question: {question}", *said, again])
+    return {"written": written, "refused": refused, "rows": None}
+
+
+def _say_rows(found: dict) -> str:
+    result = found["rows"]
+    if result is None:
+        why = "You wrote no query" if not found["refused"] else "No query could be run"
+        return f"{why}, so no rows came back. That says nothing about what cards there are."
+    said = f"[{ROWS}] Rows that came back: {len(result.rows):,}."
+    if not result.rows:
+        return said
+    rows = [
+        "- " + " | ".join("NULL" if value is None else value for value in row)
+        for row in result.rows
+    ]
+    return "\n".join([said, " | ".join(result.columns), *rows])
+
+
+def with_query(question: str, prompts: Prompts, ask: Ask, cards: Cards) -> Answered:
+    found = _write_query(question, prompts, ask, cards)
+    result = found["rows"]
+    said = _answer(
+        "D",
+        prompts,
+        ask,
+        question=question,
+        query=found["written"][-1] if result is not None else "none was run",
+        rows=_say_rows(found),
+    )
+    kept = {"written": found["written"], "refused": found["refused"]}
+    return Answered(*said, [], query=kept, result=result)
+
+
+CONTENDERS = {"A": closed_book, "B": with_search, "C": with_filters, "D": with_query}
 
 
 def names_in(form: dict) -> list[str]:
@@ -627,4 +776,6 @@ def answer_line(question: str, repeat: int, answered: Answered, cards: Cards) ->
         line["reads"] = cards.reads(said[0]) if len(said) == 1 else []
     if answered.filters is not None:
         line["filters"] = answered.filters
+    if answered.query is not None:
+        line["query"] = answered.query | {"found": cards.traced(answered.result)}
     return line

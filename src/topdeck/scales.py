@@ -19,30 +19,34 @@ from __future__ import annotations
 import random
 import re
 from collections.abc import Iterable
+from dataclasses import replace
 from statistics import fmean, median
 
 from topdeck import golden, runs
 from topdeck.answers import wilson
-from topdeck.contenders import MATCHES, names_in, plain
+from topdeck.contenders import MATCHES, ROWS, VALUES_KEPT, names_in, plain
 from topdeck.contest import GROUPS, Question
 
 SEED = "topdeck-contest-2026-12-25"
 DRAWS = 10_000
 # The comparisons the blueprint names that these contenders can settle. No other gap is a verdict.
-NAMED = (("B", "C"),)
+NAMED = (("B", "C", None), ("C", "D", None), ("C", "D", "multi_step"))
 # What a list or a text can hold and still name nothing.
 NOTHING = {"", "none", "nothing", "no card", "no cards", "no matching cards", "0 cards"}
 NOTHING |= {plain("N/A"), "na"}
 # How a source is cited, whatever stands around it but the apostrophe of "I'm".
-LABEL = re.compile(r"(?<![A-Z]['\u2019])\b(?:S[0-9]+|M)\b")
+LABEL = re.compile(r"(?<![A-Z]['\u2019])\b(?:S[0-9]+|M|Q)\b")
 LISTED = ("cards", "values", "artists", "sets")
 MEASURES = ("precision", "recall", "f1")
+WAYS = ("ran first time", "ran on the second try", "never ran", "none written")
+TWIN = "right, but its twin was answered wrong"
 # Why no whole form came back, by the reason the reply stopped.
 NO_FORM = {
     "max_tokens": "ran out of room before the answer was whole",
     "refusal": "the model's safety check declined the question",
     runs.BLOCKED: "the API's content filter stopped the answer",
 }
+NOT_WHOLE = "no whole answer came back"
 
 
 def said_kind(form: dict) -> str:
@@ -135,7 +139,7 @@ def _judged(question: Question, line: dict) -> dict:
     form, key = line["form"], question.key
     if form is None:
         stopped = line["stop_reason"]
-        return {"why": NO_FORM.get(stopped, f"no whole answer came back ({stopped})")}
+        return {"why": NO_FORM.get(stopped, f"{NOT_WHOLE} ({stopped})")}
     said = said_kind(form)
     if key is None:
         return {"why": None if said == "out_of_scope" else "answered what has no answer to check"}
@@ -158,6 +162,55 @@ def _judged(question: Question, line: dict) -> dict:
     return _list(key, line)
 
 
+def query_right(key: dict, found: dict | None) -> bool:
+    """Whether the rows a query brought back are the true ones, however they were then worded. A
+    list is right when a column holds just its cards or its values, a count when the only row gives
+    it or the rows are that many cards, each once, and a rules text when the only row holds it."""
+    if found is None:
+        return False
+    kind, columns = key["kind"], found["columns"]
+    if kind == "none":
+        only = [value for column in columns for value in column.get("values", [None])]
+        return found["rows"] == 0 or (found["rows"] == 1 and set(only) <= {"0"})
+    if kind == "count":
+        said = [column.get("values", []) for column in columns] if found["rows"] == 1 else []
+        listed = [column["different"] for column in columns if "cards" in column or many(column)]
+        return [str(key["count"])] in said or key["count"] == found["rows"] in listed
+    if kind == "card_text":
+        return found["rows"] == 1 and key["card"]["id"] in found["reads"]
+    if kind == "cards":
+        true = sorted(card["id"] for card in key["cards"])
+        return any(column.get("cards") == true for column in columns)
+    held = [{plain(value) for value in column.get("values", [])} for column in columns]
+    if kind == "sets":
+        ways = [{plain(one[part]) for one in key["sets"]} for part in ("code", "name")]
+    else:
+        ways = [{plain(value) for value in key[kind]}]
+    return any(way in held for way in ways)
+
+
+def many(column: dict) -> bool:
+    """Whether a column had more values than are kept, so that only their number is known."""
+    return column["different"] > VALUES_KEPT
+
+
+def _asked(line: dict) -> str:
+    """How far the model got with its query."""
+    query = line["query"]
+    if query["found"] is None:
+        return "never ran" if query["refused"] else "none written"
+    return "ran on the second try" if query["refused"] else "ran first time"
+
+
+def _query_right(question: Question, answers: dict[str, dict], keys: dict[str, dict]) -> bool:
+    """A query that finds nothing is right only when its twin's query is right too."""
+    right = query_right(question.key, answers[question.id]["query"]["found"])
+    if question.twin is None or not right:
+        return right
+    twin = answers.get(question.twin)
+    return twin is not None and query_right(keys[question.twin], twin["query"]["found"])
+
+
 def score(questions: list[Question], lines: Iterable[dict], repeat: int = 1) -> list[dict]:
     """One row for each question one contender has answered, in the questions' order."""
     lines = [line for line in lines if line["repeat"] == repeat]
@@ -167,6 +220,7 @@ def score(questions: list[Question], lines: Iterable[dict], repeat: int = 1) -> 
         if line["line"] != "answer":
             spent.setdefault(line["question"], []).append(line)
     judged = {q.id: _judged(q, answers[q.id]) for q in questions if q.id in answers}
+    keys = {question.id: question.key for question in questions}
     rows = []
     for question in questions:
         if question.id not in judged:
@@ -191,7 +245,7 @@ def score(questions: list[Question], lines: Iterable[dict], repeat: int = 1) -> 
             # An unanswered twin can't vouch for anything.
             twin = judged.get(question.twin)
             if twin is None or twin["why"] is not None:
-                row["right"], why = False, "right, but its twin was answered wrong"
+                row["right"], why = False, TWIN
         if why:
             row["why"] = why
         row |= {name: round(value, 4) for name, value in measures.items()}
@@ -204,6 +258,8 @@ def score(questions: list[Question], lines: Iterable[dict], repeat: int = 1) -> 
             labels = {passage["label"] for passage in line["handed"]}
             if line.get("filters") and line["filters"]["set"]:
                 labels.add(MATCHES)
+            if line.get("query") and line["query"]["found"]:
+                labels.add(ROWS)
             # What holds no label is a source nobody was handed.
             cited = [
                 label
@@ -212,6 +268,10 @@ def score(questions: list[Question], lines: Iterable[dict], repeat: int = 1) -> 
             ]
             row["cited"] = len(cited)
             row["cited_unseen"] = sum(label not in labels for label in cited)
+        if "query" in line:
+            row["query"] = _asked(line)
+            if question.key is not None:
+                row["query_right"] = _query_right(question, answers, keys)
         calls = spent.get(question.id, [])
         row["cost"] = round(sum(call["cost"] for call in calls), 6)
         row["seconds"] = round(sum(call.get("seconds", 0.0) for call in calls), 2)
@@ -256,6 +316,28 @@ def slow(values: list[float]) -> float:
     return sorted(values)[max(0, -(-95 * len(values) // 100) - 1)]
 
 
+def _answered_wrong(row: dict) -> bool:
+    """Whether what was said was wrong, and not only that no whole answer came, or that the
+    answer to its twin was wrong."""
+    why = row.get("why", TWIN)
+    return why != TWIN and why not in NO_FORM.values() and not why.startswith(NOT_WHOLE)
+
+
+def _queries(rows: list[dict]) -> dict:
+    """What became of the queries: how many ran, how many brought the true rows back, and how many
+    of those were then answered wrong."""
+    keyed = [row for row in rows if "query_right" in row]
+    return {
+        **{way: sum(row["query"] == way for row in rows) for way in WAYS},
+        "questions_with_an_answer": len(keyed),
+        "right": sum(row["query_right"] for row in keyed),
+        "right_but_answered_wrong": sum(
+            row["query_right"] and _answered_wrong(row) for row in keyed
+        ),
+        "wrong_but_answered_right": sum(row["right"] and not row["query_right"] for row in keyed),
+    }
+
+
 def grid(questions: list[Question], rows: list[dict]) -> dict:
     """One contender's column: each type of question, the paraphrases beside their originals, and
     what an answer costs in money and time. The types hold the template questions only."""
@@ -263,7 +345,9 @@ def grid(questions: list[Question], rows: list[dict]) -> dict:
     originals = [by_id[q.id] for q in questions if not q.rewords]
     again = [q for q in questions if q.rewords]
     cited = [row for row in rows if "cited" in row]
-    return {
+    wrote = [row for row in rows if "query" in row]
+    found = {"queries": _queries(wrote)} if wrote else {}
+    return found | {
         "types": {
             group: cell([row for row in originals if row["group"] == group]) for group in GROUPS
         },
@@ -297,10 +381,14 @@ def compare(
     """How much more often the second is right than the first, on the same template questions,
     with a 95% interval. Four fillings of one template rise and fall together, so whole templates
     are drawn again, not questions, and within each type, since the types are balanced by plan.
-    A None template's score hangs on its twin's, so the two are drawn as one, among such pairs."""
+    A None template's score hangs on its twin's, so the two are drawn as one, among such pairs.
+    Where there is no question to compare them on, there is nothing to say."""
     was = {row["id"]: row["right"] for row in first}
     now = {row["id"]: row["right"] for row in second}
     asked = [question for question in questions if not question.rewords and question.group in types]
+    counted = len(asked)
+    if not counted:
+        return {}
     ahead: dict[str, int] = {}
     kinds: dict[str, set[str]] = {}
     for question in asked:
@@ -311,7 +399,6 @@ def compare(
     piles: dict[tuple[str, ...], list[int]] = {}
     for drawn_as, gain in ahead.items():
         piles.setdefault(tuple(sorted(kinds[drawn_as])), []).append(gain)
-    counted = len(asked)
     draw = random.Random(SEED)
     drawn = sorted(
         sum(pile[int(draw.random() * len(pile))] for pile in piles.values() for _ in pile)
@@ -327,9 +414,32 @@ def compare(
     }
 
 
+def reworded(questions: list[Question], rows: list[dict]) -> dict:
+    """How much more often one contender is right on the paraphrases than on their originals."""
+    right = {row["id"]: row for row in rows}
+    pairs = [question for question in questions if question.rewords]
+    alike = [replace(question, id=question.rewords, rewords=None) for question in pairs]
+    first = [right[question.rewords] for question in pairs]
+    second = [right[question.id] | {"id": question.rewords} for question in pairs]
+    return compare(alike, first, second)
+
+
+def _said(group: str) -> str:
+    return group.replace("_", " ")
+
+
 def result(questions: list[Question], files: dict[str, runs.RunFile]) -> dict:
     """The whole record of a run: the grid, the comparisons and every question's row."""
     rows = {letter: score(questions, file.lines) for letter, file in files.items()}
+    compared = {
+        (first, second, f" on {_said(group)} questions" if group else ""): compare(
+            questions, rows[first], rows[second], (group,) if group else GROUPS[:-1]
+        )
+        for first, second, group in NAMED
+        if first in rows and second in rows
+    }
+    if "D" in rows:
+        compared["originals", "paraphrases", " on D"] = reworded(questions, rows["D"])
     return {
         "questions": len(questions),
         "contenders": {
@@ -338,9 +448,9 @@ def result(questions: list[Question], files: dict[str, runs.RunFile]) -> dict:
             for letter in rows
         },
         "comparisons": {
-            f"{first} against {second}": compare(questions, rows[first], rows[second])
-            for first, second in NAMED
-            if first in rows and second in rows
+            f"{first} against {second}{where}": gap
+            for (first, second, where), gap in compared.items()
+            if gap
         },
         "answers": rows,
     }

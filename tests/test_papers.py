@@ -18,6 +18,7 @@ from topdeck import (
     freenumbers,
     golden,
     graph,
+    mend,
     report,
     runs,
     scales,
@@ -112,7 +113,7 @@ def test_the_readme_says_no_prompt_has_changed_only_while_none_has(root):
         "C": "072669e95eb2d10d",
         "D": "0ebbabd0c806f405",
     }, "a prompt has changed, so say so where the README tells of the four questions seen"
-    said = "Every prompt had its final wording by then, and none has changed since."
+    said = "Every prompt of version 1 had its final wording by then, and none has changed since."
     assert said in (root / "README.md").read_text(encoding="utf-8")
 
 
@@ -1547,6 +1548,122 @@ def test_the_final_table_is_what_the_kept_replies_give(root, monkeypatch, capsys
     assert cli.score_final(final.RESULTS, False) == 0, capsys.readouterr().out[-300:]
 
 
+def test_the_check_on_record_is_what_the_kept_replies_give(root, monkeypatch, capsys):
+    """Whether D is mended is worked out again from its replies in both versions, and the papers
+    say what the record says."""
+    monkeypatch.chdir(root)
+    assert cli.score_mend(mend.RESULTS, False) == 0, capsys.readouterr().out[-300:]
+    record = json.loads((root / mend.RESULTS).read_text(encoding="utf-8"))
+    was, [once] = record["before"], record["tries"]
+    assert once["mended"]
+    mine, others = once["after"]["rulings"], once["after"]["tuning"]
+    assert mine["wrote_a_query"] == mine["questions"] == 13
+    assert others["right"] == others["questions"] == 20
+    assert mine["cite_what_was_not_given"] + others["cite_what_was_not_given"] == 0
+    unseen = sum(part["cite_what_was_not_given"] for part in was.values())
+    asked, _ = cli._mend_side()
+    keyed = sum(q.key is not None for q in asked if q.group != "ruling")
+    final_run = contest.open_files(("D",), contenders.read_prompts(), run="final")["D"]
+    rows = scales.score(asked, final_run.lines)
+    answered = [row["answer_right"] for row in rows if "answer_right" in row]
+    blueprint = (root / "docs/BLUEPRINT.md").read_text(encoding="utf-8")
+    _, _, outcome = blueprint.partition("\n**The outcome: D is mended, on the first try**")
+    outcome = outcome.partition("\n**")[0]
+    for said in (
+        f"for about ${mine['cost'] + others['cost']:.2f})",
+        "It cited nothing it was not given in any of the 33, and it cited a source in "
+        f"{mine['cite_a_source']} of the 13 and in {others['cite_a_source']} of the 20.",
+        f"It wrote a query for all 13, and had rows from it for {mine['had_rows']}, which is the "
+        "least the bar allows.",
+        f"It got all 20 right again. For {others['brought_the_true_rows']} of the {keyed} that "
+        "have an answer, its query brought back the true rows, where version 1 had "
+        f"{was['tuning']['brought_the_true_rows']}.",
+        f"It also got {mine['right']} of the 13 right, where version 1 had "
+        f"{was['rulings']['right']}.",
+        f"D had the answer itself right in {sum(answered)} of the {len(answered)} that ask for",
+    ):
+        assert said in outcome, said
+    assert mine["had_rows"] == mend.LEAST_WITH_ROWS
+    readme = (root / "README.md").read_text(encoding="utf-8")
+    for said in (
+        f"gone on these 33. D cited a source it was never given in none of the 33, where version 1 "
+        f"had {unseen}.",
+        f"its own for {mine['had_rows']} of my 13 ruling questions, where version 1 had "
+        f"{was['rulings']['had_rows']}.",
+    ):
+        assert said in readme, said
+
+
+def test_what_the_rules_of_version_2_say_of_version_1_is_on_record(root, monkeypatch):
+    """The faults the first card mends, its bars, and why D against E overall is not the test."""
+    monkeypatch.chdir(root)
+    prompts = contenders.read_prompts()
+    tuning, _ = cli._tuning_side()
+    final_side, problem = cli._final_side(final.OPENED, runs.FOLDER)
+    assert problem is None
+    asked = {
+        run: contest.open_files(contenders.LETTERS, prompts, run=run) for run in ("tuning", "final")
+    }
+
+    def cites(questions, run):
+        rows = scales.score(questions, asked[run]["D"].lines)
+        unseen = sum(row.get("cited_unseen", 0) > 0 for row in rows)
+        return unseen, sum("cited" in row for row in rows)
+
+    held_back = [question for question in final_side if question.split != final.CHOSEN]
+    originals = [question for question in held_back if not question.rewords]
+    assert (len(held_back), len(originals)) == (184, 144)
+    right = {
+        letter: {row["id"] for row in scales.score(originals, file.lines) if row["right"]}
+        for letter, file in asked["final"].items()
+    }
+    best = len(right["B"] | right["C"] | right["D"])
+    lines = [line for files in asked.values() for line in files["D"].lines]
+    before = mend.measured(cli._mend_side()[0], lines)
+    mine, others = before["rulings"], before["tuning"]
+    assert (mine["questions"], others["questions"], others["right"]) == (13, 20, 20)
+    unseen = mine["cite_what_was_not_given"] + others["cite_what_was_not_given"]
+    sample = tuning[: contest.SAMPLE]
+    kept = [line for line in lines if line["question"] in {question.id for question in sample}]
+    cited = [
+        sum(
+            "cited" in row
+            for row in scales.score(
+                sample, [line | {"repeat": 1} for line in kept if line["repeat"] == repeat]
+            )
+        )
+        for repeat in (1, 2, 3)
+    ]
+    assert cited[0] == others["cite_a_source"]
+    blueprint = (root / "docs/BLUEPRINT.md").read_text(encoding="utf-8")
+    _, _, rules = blueprint.partition("\n### Version 2, and its rules\n")
+    rules = rules.partition("\n### ")[0]
+    for said in (
+        "never given in {} of the {} answers that cite one on the tuning".format(
+            *cites(tuning, "tuning")
+        ),
+        "and in {} of {} on the held-back side".format(*cites(held_back, "final")),
+        f"For {13 - mine['wrote_a_query']} of my 13 ruling questions it wrote no query, and it got "
+        f"{mine['right']} of the 13 right.",
+        f"it cited what it wasn't given in {unseen} of these 33, wrote a query for "
+        f"{mine['wrote_a_query']} of the 13, had rows from it for {mine['had_rows']}, and had all "
+        "20 right.",
+        f"cites a source in at least {mine['cite_a_source']} of the 13, as in version 1, and in at "
+        f"least {others['cite_a_source'] - mend.MOST_SILENT} of the 20, where version 1's three "
+        "repeats did so in {}, {} and {};".format(*cited),
+        f"rows from a query of its own before it answers, for at least {mend.LEAST_WITH_ROWS} of "
+        "the 13;",
+        f"at most {mend.MOST_LOST} fewer of the 20 right than in version 1.",
+        f"would have had {best} of its 144 held-back questions right, and D alone had "
+        f"{len(right['D'])}.",
+    ):
+        assert said in rules, said
+    readme = (root / "README.md").read_text(encoding="utf-8")
+    assert "](docs/BLUEPRINT.md#version-2-and-its-rules)" in readme
+    cost = mine["cost"] + others["cost"]
+    assert f"all of them open already, and cost about ${cost:.2f} in version 1." in readme
+
+
 def test_the_scores_on_record_are_what_the_kept_replies_give(root, monkeypatch):
     """Every score in the record is worked out again from the replies beside it."""
     record = root / cli.CONTEST_RESULTS
@@ -1568,3 +1685,11 @@ def test_the_scores_on_record_are_what_the_kept_replies_give(root, monkeypatch):
     for paper in ("README.md", "docs/BLUEPRINT.md"):
         said = f"have answered all {recorded['questions']} questions on the tuning side"
         assert said in (root / paper).read_text(), paper
+    final = json.loads((root / "results" / "final.json").read_text(encoding="utf-8"))
+    ours, theirs = (made["contenders"]["D"]["queries"] for made in (recorded, final))
+    said = (
+        f"the true rows for {ours['right']} of the {ours['questions_with_an_answer']} that have an "
+        f"answer on the tuning side, and for {theirs['right']} of the "
+        f"{theirs['questions_with_an_answer']} on the held-back side."
+    )
+    assert said in (root / "README.md").read_text(encoding="utf-8")

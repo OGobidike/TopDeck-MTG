@@ -12,9 +12,10 @@ All of them answer in one form, which code reads. The form asks for names and no
 the model alone has never seen an id, and the terms are the same for all; the graph then turns
 each name into the one card that bears it. A name no card bears was invented, and is counted.
 
-What a contender is told is in questions/prompts.toml. One fingerprint covers the settings of the
-search that finds its cards, and every request it would send about a made-up question, whole, with
-the model and its settings, its words, its forms and its layouts.
+What a contender is told is in questions/prompts.toml, and in prompts-v2.toml for version 2. One
+fingerprint covers the settings of the search that finds its cards, and every request it would send
+about a made-up question, whole, with the model and its settings, its words, its forms and its
+layouts.
 """
 
 from __future__ import annotations
@@ -37,6 +38,9 @@ from topdeck import claude, embed, fence, filters, graph, search
 from topdeck.snapshot import SNAPSHOT_DATE
 
 PROMPTS = Path("questions/prompts.toml")
+# Version 1's tables are scored under the words it was asked in, so those stand as they are, and
+# version 2 has a file of its own.
+VERSIONS = {1: PROMPTS, 2: Path("questions/prompts-v2.toml")}
 WORDS = Path("questions/templates/0-words.toml")
 LETTERS = ("A", "B", "C", "D")
 MATCHES_NAMED = 1_000  # past this many matches the rest are counted and not named
@@ -134,6 +138,7 @@ class Prompts:
     tables: str
     meanings: str
     revisions: tuple[dict, ...]
+    path: Path = PROMPTS
 
     def answer(self, letter: str) -> str:
         """The instructions a contender answers under."""
@@ -154,7 +159,12 @@ class Prompts:
         return "\n\n".join([self.role, said, self.tables.strip(), self.meanings])
 
 
-def meanings(words: Path = WORDS, instead: dict | None = None, also: dict | None = None) -> str:
+def meanings(
+    words: Path = WORDS,
+    instead: dict | None = None,
+    also: dict | None = None,
+    path: Path = PROMPTS,
+) -> str:
     """The meanings the questions share, as every contender reads them: the same sentences the
     proving queries are held to, with a blank such as {colour} written as the word itself. Some
     have others `instead`, since a contender reads them beside every question, and `also` adds
@@ -162,7 +172,7 @@ def meanings(words: Path = WORDS, instead: dict | None = None, also: dict | None
     data = tomllib.loads(words.read_text(encoding="utf-8"))["meanings"]
     instead, also = instead or {}, also or {}
     if unknown := instead.keys() - data.keys() or also.keys() & data.keys():
-        raise ValueError(f"{PROMPTS} has a meaning in the wrong place: {sorted(unknown)}")
+        raise ValueError(f"{path} has a meaning in the wrong place: {sorted(unknown)}")
     lines = []
     for text in [*(data | instead).values(), *also.values()]:
         text = text.replace("{snapshot}", SNAPSHOT_DATE)
@@ -182,8 +192,9 @@ def read_prompts(path: Path = PROMPTS, words: Path = WORDS) -> Prompts:
         query=data["query"]["text"],
         query_again=data["query"]["again"],
         tables=data["query"]["tables"],
-        meanings=meanings(words, **data["meanings"]),
+        meanings=meanings(words, **data["meanings"], path=path),
         revisions=tuple(data["revision"]),
+        path=path,
     )
 
 
@@ -318,15 +329,22 @@ def revision(letter: str, prompts: Prompts) -> int:
     if last["fingerprints"].get(letter) != today:
         raise NotLogged(
             f"What contender {letter} is told, or how it is asked, has changed since revision "
-            f"{last['number']} was logged. Add a revision to {PROMPTS}, with its reason and this "
-            f"fingerprint: {today}"
+            f"{last['number']} was logged. Add a revision to {prompts.path}, with its reason and "
+            f"this fingerprint: {today}"
         )
-    number = last["number"]
-    for entry in reversed(prompts.revisions):
-        if entry["fingerprints"].get(letter) != today:
-            break
-        number = entry["number"]
-    return number
+    return max(revisions(letter, prompts))
+
+
+def revisions(letter: str, prompts: Prompts) -> dict[int, str]:
+    """Every revision that changed this contender, with its fingerprint. Its replies under each
+    lie in a file of that number."""
+    found, before = {}, None
+    for entry in prompts.revisions:
+        now = entry["fingerprints"].get(letter)
+        if now is not None and now != before:
+            found[entry["number"]] = now
+        before = now
+    return found
 
 
 # What they are handed.

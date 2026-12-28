@@ -272,7 +272,7 @@ The graph route is the one under test; the other four exist to show what it adds
 
 **Contender C keeps D honest.** If filters reach the same score on a question type, the graph bought nothing there, and the grid will show it.
 
-**The same terms for all five.** One model version, the same settings, and the same number of prompt revisions each, with every revision logged. The instructions each contender is given are in [`questions/prompts.toml`](../questions/prompts.toml), with a log of every change and a fingerprint of every request a contender would send about a made-up question: its instructions, forms, settings and layouts. If any of that changes and the change isn't logged, that contender's next run stops before it asks anything. Everyone reads the same meanings of the same words beside every question, so no meaning says which question it belongs to; six of them are used by held-back templates alone, and are told all the same, as a meaning gives no question away. No wording is taken from a held-back question, and a test looks for each one, with its blanks empty or filled.
+**The same terms for all five.** One model version, the same settings, and the same number of prompt revisions each, with every revision logged. The instructions each contender is given are in [`questions/prompts.toml`](../questions/prompts.toml), with a log of every change and a fingerprint of every request a contender would send about a made-up question: its instructions, forms, settings and layouts. If any of that changes and the change isn't logged, that contender's next run stops before it asks anything. Version 2's instructions are kept the same way, in [`questions/prompts-v2.toml`](../questions/prompts-v2.toml). Everyone reads the same meanings of the same words beside every question, so no meaning says which question it belongs to; six of them are used by held-back templates alone, and are told all the same, as a meaning gives no question away. No wording is taken from a held-back question, and a test looks for each one, with its blanks empty or filled.
 
 **The fence around contender D.** A model that writes queries is a model holding a tool, so I treat what it writes as untrusted, the lesson The Disease Division is built on:
 
@@ -318,7 +318,7 @@ Meaning questions are the exception: their true set is my blind labels, so their
 
 - Each cell of the grid carries a Wilson interval, which stays honest at 0% and 100%.
 - Contenders are compared on the same questions by resampling whole templates, because four fillings of one template rise and fall together. A None template is drawn together with its twin, because its score hangs on the twin's. Templates of one family, such as a Filter and the Count over the same conditions, are still drawn apart, so where a family rises and falls together the true range is wider than the interval says. The rule for None templates and this warning were added on 2026-12-26, after the tuning scores were in and before any held-back question was asked.
-- Six comparisons get a verdict, and I name them here: B against C, C against D and D against E overall; C against D on multi-step questions; D before and after extraction on mixed questions; and D on originals against paraphrases. Everything else is description.
+- Six comparisons get a verdict, and I name them here: B against C, C against D and D against E overall; C against D on multi-step questions; D before and after extraction on mixed questions; and D on originals against paraphrases. Everything else is description. Of the two that version 1 left, D against E was named anew on 2026-12-27, before version 2's first run: [its rules](#version-2-and-its-rules) say why.
 - One part of that description is named here too, on 2026-12-27, after the tuning scores were in and before any held-back question was asked. It splits the template questions in two: those about a printing, a set, an artist or a ruling, which contender C's filters leave out, and the rest, which are about the card itself. Code tells them apart by the query that finds each true answer. On the tuning side 18 of the 36 templates are of the first kind, and nearly all of D's lead over C came from them. On the held-back side 15 of the 36 are, counted by the same code with the questions still sealed. So I expect D to lead on that side too, by somewhat less.
 - The model runs at the same settings for every contender, and every output is stored. The model chosen takes no temperature, so it has no steadier setting to ask for. Fifty questions run three times, to measure how much the answers wobble on their own.
 
@@ -366,9 +366,49 @@ Nine phases, twelve tasks, and each phase ends on a proof that one command can r
 
 **Version 1 comes first, and it opens the held-back questions** (decided 2026-12-25, before any model had answered). Version 1 is contenders A to D, the final table for them, and a small page to ask questions: phases 3 and 4, and part of phases 7 and 8. It asks the questions code can score without me: the template questions, their paraphrases, the out-of-scope set, and the 102 of my 108 that don't wait on my labels. It settles four of the six comparisons named above: B against C, C against D overall, C against D on multi-step questions, and D on originals against paraphrases.
 
-Left for version 2 are the effects pulled from rules text, the router, the 40 meaning questions, the 6 questions that wait on my labels, the memory tests and the live demo, and with them the other two comparisons. The held-back questions can be opened only once, and version 1's final table is that once. So version 2 needs held-back questions of its own, from new templates, sealed before its first run. Until they were opened, no model was asked one: every run that asked the model kept to the tuning side, and the code refused a held-back question before it asked anything. A rehearsal of the final run did use them, with a stand-in for the model, and the README's limits say what was seen there. The opening writes down the revision and the fingerprint of each contender's prompts, and a prompt changed after it can't be scored on what it opened.
+Left for version 2 are the effects pulled from rules text, the router, the 40 meaning questions, the 6 questions that wait on my labels, the memory tests and the live demo, and with them the other two comparisons. The held-back questions can be opened only once, and version 1's final table is that once. So version 2 needs held-back questions of its own, from new templates, sealed before its first scores. All it asks before that is the check of its first card, on questions that are open already. Until version 1's were opened, no model was asked one: every run that asked the model kept to the tuning side, and the code refused a held-back question before it asked anything. A rehearsal of the final run did use them, with a stand-in for the model, and the README's limits say what was seen there. The opening writes down the revision and the fingerprint of each contender's prompts, and a prompt changed after it can't be scored on what it opened.
 
-**Stretch goals, each taken only if the phase before it lands clean:**
+### Version 2, and its rules
+
+I decided these on 2026-12-27, before version 2 had asked a model anything.
+
+**It measures before it builds.** The contenders I have are asked the new kinds of question first, and only what those results call for is built. So phases 5 to 7 come as seven cards, in this order:
+
+1. **Mend.** Two faults that version 1's answers showed in contender D, and these rules.
+2. **Questions.** 60 that a ruling settles, 20 to tune on and 40 held back. The 40 on Meaning and Mixed, 12 to tune on and 28 held back. And 12 new templates of the kinds version 1 asked, whose 48 questions are all held back. The held-back ones are sealed before any prompt changes again.
+3. **Baseline.** Contenders A to D on the tuning side of all of them. This is the place to stop and look: links are pulled out of rules text only if these results call for it.
+4. **Effects.** Six to begin with, not twelve. Each is kept only if 45 of a fresh 50 of its links are right.
+5. **Router.** Contender E, which writes its plan down before it acts.
+6. **Final table.** The new seal is opened once, for A to E.
+7. **Serving.** The API and its Docker image.
+
+**Two comparisons get a verdict:** E against D on the held-back Ruling, Meaning and Mixed questions together, and D before and after the effects on the held-back Mixed ones. If the effects aren't built, the second falls away. The first takes the place of D against E overall, because version 1 left no room to show a gain there: a router that always picked the best of B, C and D would have had 143 of its 144 held-back questions right, and D alone had 137. By version 1's spread, a gap of less than about 14 points on those 68 questions can't be called, and on the Mixed ones alone only a very large one can.
+
+**The seal is a cleaner one than last time.** A helper that writes no prompt writes the new held-back questions, and whoever writes the prompts doesn't read them until they are opened.
+
+**Version 2 has instructions of its own,** in `questions/prompts-v2.toml`, with a log of their own. Version 1's file stays as it was, so its tables still rebuild from the kept replies with the same commands. The page to ask questions keeps version 1's instructions until version 2 has a final table.
+
+**The first card has bars, set before its run.** In version 1 D named a source it was never given in 73 of the 182 answers that cite one on the tuning side, and in 91 of 180 on the held-back side. For 6 of my 13 ruling questions it wrote no query, and it got 1 of the 13 right. Under the new instructions D alone is asked those 13 again and the first 20 of the tuning side. In version 1 it cited what it wasn't given in 12 of these 33, wrote a query for 7 of the 13, had rows from it for 6, and had all 20 right. It counts as mended when:
+
+- it cites nothing it was not given in any of the 33, and still cites a source in at least 6 of the 13, as in version 1, and in at least 16 of the 20, where version 1's three repeats did so in 18, 18 and 17;
+- it has rows from a query of its own before it answers, for at least 12 of the 13;
+- it gets at most 1 fewer of the 20 right than in version 1.
+
+A query that is refused, or that brings nothing back, doesn't count: D would still answer from memory. The rest of version 2 isn't asked until this check is on record. If it misses a bar, the wording gets one more logged revision and one more try, and the record keeps both. After that version 2 goes on with what there is, and this page says what was missed. All 33 were open when the new instructions were written, so a better score on them proves nothing about D. The 40 held-back ruling questions are there for that.
+
+**The outcome: D is mended, on the first try** (asked on 2026-12-28, for about $0.04). All three bars are met:
+
+- It cited nothing it was not given in any of the 33, and it cited a source in 10 of the 13 and in 17 of the 20.
+- It wrote a query for all 13, and had rows from it for 12, which is the least the bar allows.
+- It got all 20 right again. For 16 of the 18 that have an answer, its query brought back the true rows, where version 1 had 17.
+
+It also got 7 of the 13 right, where version 1 had 1. No bar asks for that, for the reason above. And most of that gain is the citing: an answer to these is right only when it also cites the text that settles it, and in version 1 D had the answer itself right in 8 of the 9 that ask for a yes, a no or a number. The record is `results/v2-mend.json`, and every reply is in `results/runs/`.
+
+**Two things are still open,** and each is written here before the card that needs it: who marks the cards that the Meaning and Mixed questions bring back, before the second card, and the spending cap, before the third. Until then the cap stays at $5, over every run of both versions together.
+
+### Stretch goals
+
+Each is taken only if the phase before it lands clean:
 
 - **A cost curve.** Run contender D's query writing on a small and a large model, on the tuning half only, and plot accuracy against cost per answer.
 - **A live demo** on a free host, with a rate limit and the spending cap.

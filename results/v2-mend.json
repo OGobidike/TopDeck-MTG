@@ -1,0 +1,65 @@
+{
+  "version": 2,
+  "snapshot": "2026-11-21",
+  "model": "claude-haiku-5-5",
+  "effort": "medium",
+  "max_tokens": 8192,
+  "before": {
+    "rulings": {
+      "questions": 13,
+      "whole_answers": 13,
+      "wrote_a_query": 7,
+      "had_rows": 6,
+      "cite_a_source": 6,
+      "cite_what_was_not_given": 5,
+      "right": 1,
+      "cost": 0.0163
+    },
+    "tuning": {
+      "questions": 20,
+      "whole_answers": 20,
+      "wrote_a_query": 19,
+      "had_rows": 17,
+      "cite_a_source": 18,
+      "cite_what_was_not_given": 7,
+      "right": 20,
+      "cost": 0.0218,
+      "brought_the_true_rows": 17
+    }
+  },
+  "tries": [
+    {
+      "revision": 1,
+      "after": {
+        "rulings": {
+          "questions": 13,
+          "whole_answers": 13,
+          "wrote_a_query": 13,
+          "had_rows": 12,
+          "cite_a_source": 10,
+          "cite_what_was_not_given": 0,
+          "right": 7,
+          "cost": 0.0204
+        },
+        "tuning": {
+          "questions": 20,
+          "whole_answers": 20,
+          "wrote_a_query": 19,
+          "had_rows": 17,
+          "cite_a_source": 17,
+          "cite_what_was_not_given": 0,
+          "right": 20,
+          "cost": 0.022,
+          "brought_the_true_rows": 16
+        }
+      },
+      "bars": {
+        "D cites nothing it was not given, and cites a source in at least 6 of the 13 ruling questions and 16 of the 20 tuning questions": true,
+        "D has rows from a query of its own for at least 12 of the 13 ruling questions": true,
+        "D gets at most 1 fewer of the 20 tuning questions right than in version 1": true
+      },
+      "mended": true,
+      "fingerprint": "f1a4e1fb8696c243"
+    }
+  ]
+}

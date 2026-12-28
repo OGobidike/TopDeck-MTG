@@ -28,6 +28,7 @@ from topdeck import (
     final,
     freenumbers,
     graph,
+    mend,
     outofscope,
     pools,
     report,
@@ -99,6 +100,7 @@ OUT_OF_SCOPE_RESULTS = Path("results/out_of_scope.json")
 PARAPHRASE_RESULTS = paraphrases_module.PARAPHRASES
 PARAPHRASE_SEALED = paraphrases_module.SEALED
 CONTEST_RESULTS = Path("results/contest.json")
+CONTEST_2_RESULTS = Path("results/v2-contest.json")
 POOL_RULES_RESULTS = Path("results/pool_rules.json")
 POOL_MARKS_RESULTS = Path("results/pool_marks.json")
 
@@ -2112,6 +2114,13 @@ def main(argv: list[str] | None = None) -> int:
         dest="which",
         help="the questions kept back until now, once they are opened",
     )
+    which_parser.add_argument(
+        "--mend",
+        action="store_const",
+        const="mend",
+        dest="which",
+        help="with --version 2: the 33 questions that show whether D's two faults are gone",
+    )
     ask_parser.set_defaults(which="tuning")
     open_parser = contest_actions.add_parser(
         "open", help="check the seals of the held-back questions, and open them once with --yes"
@@ -2123,9 +2132,21 @@ def main(argv: list[str] | None = None) -> int:
     contest_score_parser.add_argument(
         "--write", action="store_true", help="record the scores instead of checking them"
     )
-    contest_score_parser.add_argument(
+    scored_parser = contest_score_parser.add_mutually_exclusive_group()
+    scored_parser.add_argument(
         "--final", action="store_true", help="the final run's scores, not the tuning side's"
     )
+    scored_parser.add_argument(
+        "--mend", action="store_true", help="with --version 2: whether D's two faults are gone"
+    )
+    for sub in (ask_parser, contest_score_parser):
+        sub.add_argument(
+            "--version",
+            type=int,
+            choices=contenders.VERSIONS,
+            default=1,
+            help="under which version's instructions (default 1)",
+        )
 
     serve_parser = commands.add_parser(
         "serve", help="open a page on this machine to ask a question, which spends money"
@@ -2191,12 +2212,26 @@ def main(argv: list[str] | None = None) -> int:
     if arguments.command == "contest":
         if arguments.action == "open":
             return open_the_seals(arguments.yes)
-        if arguments.action == "score":
+        asks, version = arguments.action == "ask", arguments.version
+        mends = arguments.which == "mend" if asks else arguments.mend
+        if version != 1 and (arguments.which == "final" if asks else arguments.final):
+            contest_parser.error(f"--final is version 1's: version {version} has none yet")
+        if version != 2 and mends:
+            contest_parser.error("--mend is version 2's, so it needs --version 2")
+        if not asks:
+            if mends:
+                return score_mend(mend.RESULTS, arguments.write)
             if arguments.final:
                 return score_final(final.RESULTS, arguments.write)
-            return score_contest(CONTEST_RESULTS, arguments.write)
-        letters = tuple(sorted(set(arguments.only or contenders.LETTERS)))
-        return ask_contenders(letters, arguments.first, arguments.yes, which=arguments.which)
+            results = CONTEST_RESULTS if version == 1 else CONTEST_2_RESULTS
+            return score_contest(results, arguments.write, version=version)
+        everyone = mend.LETTERS if mends else contenders.LETTERS
+        letters = tuple(sorted(set(arguments.only or everyone)))
+        if mends and letters != mend.LETTERS:
+            contest_parser.error("--mend asks contender D alone")
+        return ask_contenders(
+            letters, arguments.first, arguments.yes, which=arguments.which, version=version
+        )
     if arguments.command == "graph":
         if arguments.action == "build":
             return build_graph(arguments.data)
@@ -2226,6 +2261,15 @@ def _tuning_side() -> tuple[list[contest.Question] | None, str | None]:
     """The questions that may be asked before the final run, or why they can't be read."""
     records, problem = _questions_in(GOLDEN_RESULTS, PARAPHRASE_RESULTS, OUT_OF_SCOPE_RESULTS)
     return (None, problem) if problem else (contest.tuning_side(*records), None)
+
+
+def _mend_side() -> tuple[list[contest.Question] | None, str | None]:
+    """The questions that show whether version 2's instructions end D's two faults."""
+    tuning, problem = _tuning_side()
+    if problem:
+        return None, problem
+    records, problem = _questions_in(CHOSEN_RESULTS, POOL_MARKS_RESULTS)
+    return (None, problem) if problem else (mend.questions(tuning, final.my_own(*records)), None)
 
 
 def _opened_before(opened_file: Path, folder: Path) -> str | None:
@@ -2377,22 +2421,39 @@ def ask_contenders(
     workers: int = runs.WORKERS,
     which: str = "tuning",
     opened_file: Path = final.OPENED,
+    version: int = 1,
+    checked: Path = mend.RESULTS,
     **waiting,
 ) -> int:
-    """Ask the contenders the tuning questions, part of them two more times, or the final run's.
-    Every reply is kept, and the cap is never passed."""
-    questions, problem = _final_side(opened_file, folder) if which == "final" else _tuning_side()
+    """Ask the contenders the tuning questions, part of them two more times, the final run's or
+    those of the check that D is mended. Every reply is kept, and the cap is never passed."""
+    if which == "final":
+        questions, problem = _final_side(opened_file, folder)
+    else:
+        questions, problem = _mend_side() if which == "mend" else _tuning_side()
     if problem:
         print(problem)
         return 1
-    repeats, run = contest.ONCE, "final" if which == "final" else "tuning"
+    repeats = contest.ONCE
+    run = contest.run_name("final" if which == "final" else "tuning", version)
+    sides = (freenumbers.TUNING, final.CHOSEN) if which == "mend" else (freenumbers.TUNING,)
     if which == "again":
         questions, repeats = questions[: contest.AGAIN], contest.AGAIN_REPEATS
     asked = questions[:first]
     times = "" if repeats == contest.ONCE else " twice more"
     try:
-        prompts = contenders.read_prompts()
+        prompts = contenders.read_prompts(contenders.VERSIONS[version])
         files = contest.open_files(letters, prompts, folder, run)
+        if version != 1 and which != "mend":
+            words = contenders.revision("D", prompts), contenders.fingerprint("D", prompts)
+            if not mend.checked(checked, *words):
+                print(
+                    f"Nothing was asked. Version {version}'s instructions are checked on a few "
+                    f"questions before the rest are paid for, and {checked} holds no check of "
+                    "today's. Ask them with: topdeck contest ask --version 2 --mend --yes. Then "
+                    "record it with: topdeck contest score --version 2 --mend --write"
+                )
+                return 1
         spent = runs.spent_so_far(folder)
         left = {
             letter: sum((q.id, repeat) not in file.answers for q in asked for repeat in repeats)
@@ -2458,6 +2519,7 @@ def ask_contenders(
                         workers,
                         repeats,
                         opened=which == "final",
+                        sides=sides,
                         **waiting,
                     )
             except runs.CapReached:
@@ -2631,24 +2693,115 @@ def _say_prices(
         print(f"All {len(questions)} questions{times}, for {_and(files)}: about ${whole:.2f}.")
 
 
-def score_contest(results: Path, write: bool, folder: Path = runs.FOLDER) -> int:
+def score_contest(results: Path, write: bool, folder: Path = runs.FOLDER, version: int = 1) -> int:
     """Score every kept answer again from the replies, and check the scores against the record."""
     questions, problem = _tuning_side()
     if problem:
         print(problem)
         return 1
     try:
-        prompts = contenders.read_prompts()
-        files = contest.open_files(contenders.LETTERS, prompts, folder)
+        prompts = contenders.read_prompts(contenders.VERSIONS[version])
+        run = contest.run_name("tuning", version)
+        files = contest.open_files(contenders.LETTERS, prompts, folder, run)
     except (contenders.NotLogged, runs.CantRun, OSError, ValueError) as error:
         print(first_line(error))
         return 1
-    if problem := _missing(questions, files, contest.ONCE, "topdeck contest ask --yes"):
+    typed = "" if version == 1 else f" --version {version}"
+    if problem := _missing(questions, files, contest.ONCE, f"topdeck contest ask{typed} --yes"):
         print(problem)
         return 1
     found = _scored(questions, files, prompts)
+    if version != 1:  # the revisions alone would read like version 1's
+        found = {"version": version} | found
     _say_grid(found)
-    return _keep_or_check(found, results, write, "topdeck contest score --write")
+    return _keep_or_check(found, results, write, f"topdeck contest score{typed} --write")
+
+
+def score_mend(results: Path, write: bool, folder: Path = runs.FOLDER) -> int:
+    """Whether version 2's instructions ended D's two faults, from its kept replies to the same
+    questions in both versions."""
+    questions, problem = _mend_side()
+    if problem:
+        print(problem)
+        return 1
+    try:
+        first, second = (contenders.read_prompts(path) for path in contenders.VERSIONS.values())
+        last = contenders.revision("D", second)
+        tries = {
+            number: runs.RunFile(
+                contest.run_path("D", number, folder, contest.run_name("tuning", 2)), words
+            )
+            for number, words in contenders.revisions("D", second).items()
+        }
+        kept = [
+            contest.open_files(mend.LETTERS, first, folder, contest.run_name(run))["D"]
+            for run in ("tuning", "final")
+        ]
+    except (contenders.NotLogged, runs.CantRun, OSError, ValueError) as error:
+        print(first_line(error))
+        return 1
+    gone = sum(all((q.id, 1) not in file.answers for file in kept) for q in questions)
+    if gone:
+        print(
+            f"D's version 1 answers to {gone} of the {len(questions)} questions aren't in "
+            f"{folder}/, so there is nothing to set the new ones beside. Bring its files back from "
+            "Git."
+        )
+        return 1
+    how = "topdeck contest ask --version 2 --mend --yes"
+    if problem := _missing(questions, {"D": tries[last]}, contest.ONCE, how):
+        print(problem)
+        return 1
+    # A wording that was changed again before all of it was asked has no check of its own.
+    whole = {
+        number: file.lines
+        for number, file in tries.items()
+        if not _missing(questions, {"D": file}, contest.ONCE, how)
+    }
+    before = [line for file in kept for line in file.lines]
+    found = {
+        "version": 2,
+        "snapshot": SNAPSHOT_DATE,
+        "model": claude.MODEL,
+        "effort": claude.EFFORT,
+        "max_tokens": claude.MAX_TOKENS,
+    } | mend.result(questions, before, whole)
+    for one in found["tries"]:
+        one["fingerprint"] = tries[one["revision"]].settings
+    _say_mend(found)
+    return _keep_or_check(found, results, write, "topdeck contest score --version 2 --mend --write")
+
+
+def _say_mend(found: dict) -> None:
+    was, tries = found["before"], found["tries"]
+    print("Contender D on the same questions, in version 1 and under version 2's instructions:\n")
+    names = ["version 1", *(f"revision {one['revision']}" for one in tries)]
+    for part, name in (
+        ("rulings", "My {} ruling questions"),
+        ("tuning", "The {} tuning questions"),
+    ):
+        columns = [was[part], *(one["after"][part] for one in tries)]
+        print(f"  {name.format(was[part]['questions']):38}" + "".join(f"{n:>12}" for n in names))
+        for key, words in (
+            ("whole_answers", "gave a whole answer"),
+            ("wrote_a_query", "wrote a query"),
+            ("had_rows", "had rows from it"),
+            ("brought_the_true_rows", "brought the true rows"),
+            ("cite_a_source", "cited a source"),
+            ("cite_what_was_not_given", "cited one it was not given"),
+            ("right", "right"),
+        ):
+            if key in was[part]:
+                print(f"    {words:36}" + "".join(f"{column[key]:>12}" for column in columns))
+    for one in tries:
+        print(f"\nRevision {one['revision']}:")
+        for bar, met in one["bars"].items():
+            print(f"  {'met' if met else 'MISSED':8}{bar}")
+    print(
+        "\nBoth faults are mended: every bar set before the run is met."
+        if tries[-1]["mended"]
+        else "\nNot mended: a bar set before the run is missed."
+    )
 
 
 def _scored(

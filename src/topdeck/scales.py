@@ -176,9 +176,13 @@ def _pairs(key: dict, form: dict) -> dict:
 
 
 def labels(form: dict) -> list[str]:
-    """Every label an answer cites. What holds no label is a source nobody was handed."""
+    """Every label an answer cites. What holds no label is a source nobody was handed, and an
+    empty text names no source at all."""
     return [
-        label for source in form["sources"] for label in LABEL.findall(source.upper()) or [source]
+        label
+        for source in form["sources"]
+        if source.strip()
+        for label in LABEL.findall(source.upper()) or [source]
     ]
 
 
@@ -355,13 +359,12 @@ def score(questions: list[Question], lines: Iterable[dict], repeat: int = 1) -> 
             invented = {plain(name) for name, card in named if not card} - NOTHING
             # A nought in a list where there is none is no name.
             row["invented"] = 0 if kind == "none" and found["why"] is None else len(invented)
-        if form is not None and form["sources"]:
+        if form is not None and (cited := labels(form)):
             seen = {passage["label"] for passage in line["handed"]}
             if line.get("filters") and line["filters"]["set"]:
                 seen.add(MATCHES)
             if line.get("query") and line["query"]["found"]:
                 seen.add(ROWS)
-            cited = labels(form)
             row["cited"] = len(cited)
             row["cited_unseen"] = sum(label not in seen for label in cited)
         if "query" in line:

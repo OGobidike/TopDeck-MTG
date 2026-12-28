@@ -2,6 +2,7 @@
 
 import json
 
+import pgparse
 import pytest
 from psycopg import sql
 
@@ -101,6 +102,19 @@ def test_the_form_leaves_out_what_no_filter_could_be_written_for(root):
     without = {template for template, entry in written.items() if entry.reason is not None}
     assert without - found == {"lookup-01", "lookup-02", "lookup-09", "lookup-10"}
     assert found & set(written) <= without
+
+
+def test_no_held_back_question_asks_about_a_ruling(root):
+    """The form leaves out rulings too, and the README says that none of the 144 asks about one."""
+    library = golden.load(root / golden.TEMPLATES)
+    sides, by_id = golden.split(library), library.by_id()
+    asks_of_one = set()
+    for template in library.templates:
+        asks = by_id[template.twin] if template.twin else template
+        query = pgparse.parse(filters.BLANK.sub("$1", asks.query))
+        if any("ruling" in name for name in filters._named(query)):
+            asks_of_one.add(sides[template.id])
+    assert asks_of_one == {golden.TUNING}
 
 
 def test_every_written_filter_fills_for_every_one_of_its_questions(root):

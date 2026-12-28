@@ -42,7 +42,7 @@ PREDICTED = {
 }
 # The template questions again, in two parts: what contender C's filters leave out, and the rest.
 REACH = {
-    "left_out": "about a printing, a set, an artist or a ruling",
+    "left_out": "about a printing, a set or an artist",
     "the_rest": "about the card itself",
 }
 METHODS = {
@@ -104,10 +104,11 @@ def _reach(parts: dict[str, dict]) -> str:
     return (
         "- **The graph against search with filters, by what is asked:** "
         f"{there['questions']} of the {there['questions'] + rest['questions']} questions ask about "
-        "a printing, a set, an artist or a ruling, which the filters leave out. There the gap is "
-        f"{_gap(there)}. The other {rest['questions']} are about the card itself, which the "
-        f"filters or the search are built to reach, and there it is {_gap(rest)}. Each part holds "
-        "only a few templates of each type, and a type with just one can't vary when templates "
+        "a printing, a set or an artist, which the filters leave out. They leave out rulings too, "
+        f"but none of these questions asks about one. There the gap is {_gap(there)}. The other "
+        f"{rest['questions']} are about the card itself, which the filters or the search are "
+        f"built to reach, and there it is {_gap(rest)}. Each part holds only a few templates of "
+        "each type, and a type with just one can't vary when templates "
         "are drawn again, so these two intervals are likely too narrow. I named this split after "
         "the tuning scores and before these questions were opened, and it gets no verdict."
     )

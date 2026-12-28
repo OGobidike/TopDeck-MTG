@@ -324,6 +324,15 @@ def test_a_source_is_read_however_it_is_written_and_two_may_share_a_line():
     assert (row["cited"], row["cited_unseen"]) == (7, 3)
 
 
+def test_an_empty_source_names_nothing_so_it_is_neither_a_citation_nor_a_wrong_one():
+    handed = [{"label": "S1", "kind": "card", "card": "id-ash"}]
+    line = answer("q", items=["Ash"], sources=["", "S1", " "], handed=handed)
+    row = scales.score([asked("q", cards("Ash"))], [line])[0]
+    assert (row["cited"], row["cited_unseen"]) == (1, 0)
+    row = scales.score([asked("q", cards("Ash"))], [answer("q", sources=[""], handed=handed)])[0]
+    assert "cited" not in row
+
+
 def test_a_row_adds_up_every_call_its_answer_took_and_no_other():
     lines = [
         call("q", 0.001, 2.0),

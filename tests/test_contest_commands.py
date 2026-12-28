@@ -25,6 +25,7 @@ from topdeck import (
     filters,
     final,
     golden,
+    mend,
     paraphrases,
     report,
     runs,
@@ -37,6 +38,7 @@ from topdeck.cli import (
     open_the_seals,
     score_contest,
     score_final,
+    score_mend,
 )
 from topdeck.contest import Question
 
@@ -125,6 +127,20 @@ class StandIn:
         return claude.Reply(json.dumps(form), "end_turn", 1_000, 200)
 
 
+class CitesItsRows(StandIn):
+    """Names the rows of its query as its source, when it has any."""
+
+    label = "Q"
+
+    def send(self, request):
+        reply = super().send(request)
+        if "[Q]" not in request["messages"][0]["content"]:
+            return reply
+        return replace(
+            reply, text=reply.text.replace('"sources": []', f'"sources": ["{self.label}"]')
+        )
+
+
 @pytest.fixture
 def small_side(monkeypatch, root):
     """Four questions on the invented cards in place of the 204."""
@@ -147,7 +163,14 @@ def asking(
     _, schema, _ = invented_graph
     assert build_search(None, database_url, schema, search_schema, fake_model) == 0
     capsys.readouterr()
-    folder = tmp_path / "runs"
+    folder, checked = tmp_path / "runs", tmp_path / "checked.json"
+
+    def says_checked():
+        """The record of a check of version 2's instructions, as they stand."""
+        second = contenders.read_prompts(contenders.VERSIONS[2])
+        one = {"revision": contenders.revision("D", second)}
+        one["fingerprint"] = contenders.fingerprint("D", second)
+        checked.write_text(json.dumps({"tries": [one]}), encoding="utf-8")
 
     def asks(model=None, letters=("A", "B", "C", "D"), first=None, yes=True, **others):
         settings = {
@@ -158,11 +181,12 @@ def asking(
             "folder": folder,
             "workers": 1,
             "wait": lambda seconds: None,
+            "checked": checked,
         }
         code = ask_contenders(letters, first, yes, model=model, **settings | others)
         return code, capsys.readouterr().out.strip().splitlines()
 
-    asks.folder = folder
+    asks.folder, asks.checked, asks.says_checked = folder, checked, says_checked
     return asks
 
 
@@ -436,11 +460,16 @@ def test_a_question_whose_answers_are_all_blocked_is_answered_like_the_others(as
 
 
 @pytest.mark.db
-def test_a_held_back_question_among_the_others_stops_the_run_before_it_starts(asking, monkeypatch):
-    held = replace(SMALL[0], id="filter-02-1", split="held_back")
+@pytest.mark.parametrize("split", ["held_back", "chosen"])
+@pytest.mark.parametrize("version", [1, 2])
+def test_a_held_back_question_among_the_others_stops_the_run_before_it_starts(
+    asking, monkeypatch, split, version
+):
+    held = replace(SMALL[0], id="filter-02-1", split=split)
     monkeypatch.setattr(cli, "_tuning_side", lambda: ([*SMALL, held], None))
+    asking.says_checked()
     model = StandIn()
-    code, lines = asking(model)
+    code, lines = asking(model, version=version)
     assert (code, lines[-1]) == (
         1,
         "The run stopped, and what was written down until then is kept: Only the tuning side may "
@@ -739,17 +768,26 @@ def test_the_real_questions_are_read_and_a_missing_file_is_named(
 @pytest.mark.parametrize(
     ("typed", "passed_on"),
     [
-        (["ask"], (("A", "B", "C", "D"), None, False, "tuning")),
-        (["ask", "--first", "20", "--yes"], (("A", "B", "C", "D"), 20, True, "tuning")),
-        (["ask", "--only", "C", "--only", "A", "--only", "C"], (("A", "C"), None, False, "tuning")),
-        (["ask", "--again"], (("A", "B", "C", "D"), None, False, "again")),
-        (["ask", "--final", "--yes"], (("A", "B", "C", "D"), None, True, "final")),
+        (["ask"], (("A", "B", "C", "D"), None, False, "tuning", 1)),
+        (["ask", "--first", "20", "--yes"], (("A", "B", "C", "D"), 20, True, "tuning", 1)),
+        (
+            ["ask", "--only", "C", "--only", "A", "--only", "C"],
+            (("A", "C"), None, False, "tuning", 1),
+        ),
+        (["ask", "--again"], (("A", "B", "C", "D"), None, False, "again", 1)),
+        (["ask", "--final", "--yes"], (("A", "B", "C", "D"), None, True, "final", 1)),
+        (["ask", "--version", "2"], (("A", "B", "C", "D"), None, False, "tuning", 2)),
+        (["ask", "--version", "2", "--again"], (("A", "B", "C", "D"), None, False, "again", 2)),
+        (["ask", "--version", "2", "--mend", "--yes"], (("D",), None, True, "mend", 2)),
+        (["ask", "--mend", "--version", "2", "--only", "D"], (("D",), None, False, "mend", 2)),
     ],
 )
 def test_what_is_typed_reaches_the_run(monkeypatch, typed, passed_on):
     seen = []
     monkeypatch.setattr(
-        cli, "ask_contenders", lambda *given, which: seen.append((*given, which)) or 7
+        cli,
+        "ask_contenders",
+        lambda *given, which, version: seen.append((*given, which, version)) or 7,
     )
     assert main(["contest", *typed]) == 7
     assert seen == [passed_on]
@@ -757,11 +795,20 @@ def test_what_is_typed_reaches_the_run(monkeypatch, typed, passed_on):
 
 def test_what_is_typed_reaches_the_scoring(monkeypatch):
     seen = []
-    monkeypatch.setattr(cli, "score_contest", lambda *given: seen.append(given) or 7)
-    assert main(["contest", "score"]) == main(["contest", "score", "--write"]) == 7
-    assert [(str(results), write) for results, write in seen] == [
-        ("results/contest.json", False),
-        ("results/contest.json", True),
+    monkeypatch.setattr(
+        cli, "score_contest", lambda *given, version: seen.append((*given, version)) or 7
+    )
+    monkeypatch.setattr(cli, "score_mend", lambda *given: seen.append((*given, "mend")) or 7)
+    for typed in ([], ["--version", "2"], ["--version", "2", "--mend"]):
+        assert main(["contest", "score", *typed]) == 7
+        assert main(["contest", "score", *typed, "--write"]) == 7
+    assert [(str(results), write, what) for results, write, what in seen] == [
+        ("results/contest.json", False, 1),
+        ("results/contest.json", True, 1),
+        ("results/v2-contest.json", False, 2),
+        ("results/v2-contest.json", True, 2),
+        ("results/v2-mend.json", False, "mend"),
+        ("results/v2-mend.json", True, "mend"),
     ]
 
 
@@ -1190,3 +1237,322 @@ def test_the_final_table_waits_for_every_answer_it_stands_on(asking, sealing, tu
             f"B has 1 of the {of} questions still to answer, so there is nothing to score yet. "
             f"Ask them with: topdeck contest ask {how}"
         )
+
+
+# Version 2: other instructions, files of their own, one cap, and the check that D is mended.
+
+RULED = replace(HASTE, id="chosen-001", text="May it attack?", group="ruling", split="chosen")
+RULED = replace(RULED, key={"kind": "ruling", "answer": {"kind": "yes_or_no", "answer": "yes"}})
+RULED = replace(RULED, key=RULED.key | {"parts": [{"rulings": [], "texts": []}]}, template=None)
+
+
+@pytest.fixture
+def mending(asking, monkeypatch, capsys):
+    """The check that D is mended, on one ruling question and the four small ones, with version
+    1's answers to all five kept."""
+    monkeypatch.setattr(cli, "_mend_side", lambda: (mend.questions(SMALL, [RULED]), None))
+    monkeypatch.setattr(mend, "LEAST_WITH_ROWS", 1)
+    monkeypatch.setattr(cli, "_final_side", lambda *given: ([replace(RULED, split="held")], None))
+    assert asking(CitesItsRows(), letters=("D",))[0] == 0
+    assert asking(CitesItsRows(), letters=("D",), which="final")[0] == 0
+
+    def scores(results, write=False):
+        code = score_mend(results, write, asking.folder)
+        return code, capsys.readouterr().out.strip().splitlines()
+
+    return scores
+
+
+def names_in(folder):
+    return sorted(path.name for path in folder.glob("*.jsonl"))
+
+
+@pytest.mark.db
+def test_version_2_asks_with_its_own_words_into_its_own_files_under_the_same_cap(asking):
+    assert asking(StandIn())[0] == 0
+    asking.says_checked()
+    first = {path: path.read_bytes() for path in asking.folder.glob("*.jsonl")}
+    model = StandIn()
+    code, lines = asking(model, version=2)
+    assert code == 0 and len(model.sent) == 24
+    assert lines[1] == "Spent so far: $0.0048. The cap is $5.00, over every run together."
+    assert {path: path.read_bytes() for path in first} == first
+    assert names_in(asking.folder) == [
+        "tuning-A-r1.jsonl",
+        "tuning-B-r1.jsonl",
+        "tuning-C-r1.jsonl",
+        "tuning-D-r2.jsonl",
+        *(f"v2-tuning-{letter}-r1.jsonl" for letter in "ABCD"),
+    ]
+    second = contenders.read_prompts(contenders.VERSIONS[2])
+    for letter in "ABCD":
+        kept = runs.read_lines(asking.folder / f"v2-tuning-{letter}-r1.jsonl")
+        assert {line["settings"] for line in kept} == {contenders.fingerprint(letter, second)}
+    # What both versions cost together is what the cap stops: $0.0096 is spent by now.
+    code, lines = asking(StandIn(), which="again", version=2, cap=0.0097)
+    assert code == 1
+    assert lines[-1] == (
+        "Stopped: the next question could take the total past $0.01. Every reply that came back "
+        "is kept, and $0.0096 is spent in all. The same command goes on from here."
+    )
+
+
+@pytest.mark.db
+def test_version_2_is_scored_into_a_record_that_says_so(asking, tmp_path, capsys):
+    results = tmp_path / "v2.json"
+    asking.says_checked()
+    assert asking(StandIn())[0] == 0
+    assert score_contest(results, False, asking.folder, version=2) == 1
+    assert capsys.readouterr().out.strip() == (
+        "A has 4 of the 4 questions still to answer, so there is nothing to score yet. Ask them "
+        "with: topdeck contest ask --version 2 --yes"
+    )
+    assert asking(StandIn(), version=2)[0] == 0
+    assert score_contest(results, False, asking.folder, version=2) == 1
+    assert (
+        capsys.readouterr()
+        .out.strip()
+        .endswith("Record it with: topdeck contest score --version 2 --write")
+    )
+    assert score_contest(results, True, asking.folder, version=2) == 0
+    assert score_contest(results, False, asking.folder, version=2) == 0
+    record = json.loads(results.read_text(encoding="utf-8"))
+    assert (record["version"], record["revisions"]) == (2, dict.fromkeys("ABCD", 1))
+    assert score_contest(results, True, asking.folder) == 0
+    assert "version" not in json.loads(results.read_text(encoding="utf-8"))
+
+
+@pytest.mark.db
+def test_the_check_asks_d_alone_once_and_says_whether_it_is_mended(asking, mending, tmp_path):
+    results, folder = tmp_path / "mend.json", asking.folder
+    assert mending(results) == (
+        1,
+        [
+            "D has 5 of the 5 questions still to answer, so there is nothing to score yet. Ask "
+            "them with: topdeck contest ask --version 2 --mend --yes"
+        ],
+    )
+    first = {path: path.read_bytes() for path in folder.glob("*.jsonl")}
+    model = CitesItsRows()
+    code, lines = asking(model, letters=("D",), which="mend", version=2)
+    assert code == 0 and len(model.sent) == 10
+    assert lines[0] == (
+        "5 questions for D, answered by claude-haiku-5-5: 5 answers to get, and 0 already kept in "
+        f"{folder}/."
+    )
+    assert "The question: May it attack?" in model.sent[0]
+    assert {path: path.read_bytes() for path in first} == first
+    assert names_in(folder) == ["final-D-r2.jsonl", "tuning-D-r2.jsonl", "v2-tuning-D-r1.jsonl"]
+    # The same command again pays for nothing, and the run of the whole side keeps these answers.
+    assert asking(letters=("D",), which="mend", version=2)[1][-1] == (
+        "Every one of these is answered already, so nothing was asked."
+    )
+    asking.says_checked()
+    assert asking(letters=("D",), version=2, yes=False)[1][-1] == (
+        "Every one of these is answered already, so nothing was asked."
+    )
+
+    code, lines = mending(results, write=True)
+    assert code == 0
+    assert lines == [
+        "Contender D on the same questions, in version 1 and under version 2's instructions:",
+        "",
+        "  My 1 ruling questions                    version 1  revision 1",
+        "    gave a whole answer                            1           1",
+        "    wrote a query                                  1           1",
+        "    had rows from it                               1           1",
+        "    cited a source                                 1           1",
+        "    cited one it was not given                     0           0",
+        "    right                                          0           0",
+        "  The 4 tuning questions                   version 1  revision 1",
+        "    gave a whole answer                            4           4",
+        "    wrote a query                                  3           3",
+        "    had rows from it                               3           3",
+        "    brought the true rows                          3           3",
+        "    cited a source                                 3           3",
+        "    cited one it was not given                     0           0",
+        "    right                                          3           3",
+        "",
+        "Revision 1:",
+        "  met     D cites nothing it was not given, and cites a source in at least 1 of the 1 "
+        "ruling questions and 1 of the 4 tuning questions",
+        "  met     D has rows from a query of its own for at least 1 of the 1 ruling questions",
+        "  met     D gets at most 1 fewer of the 4 tuning questions right than in version 1",
+        "",
+        "Both faults are mended: every bar set before the run is met.",
+        "",
+        f"Recorded in {results}.",
+    ]
+    assert mending(results)[1][-1] == f"Every score matches {results}."
+    record = json.loads(results.read_text(encoding="utf-8"))
+    second = contenders.read_prompts(contenders.VERSIONS[2])
+    (one,) = record["tries"]
+    assert (record["version"], one["revision"]) == (2, 1)
+    assert one["fingerprint"] == contenders.fingerprint("D", second)
+    assert (one["mended"], one["after"]["rulings"]["cost"]) == (True, 0.0004)
+
+
+@pytest.mark.db
+def test_the_rest_of_version_2_waits_until_the_check_is_on_record(asking, mending):
+    waits = (
+        "Nothing was asked. Version 2's instructions are checked on a few questions before the "
+        f"rest are paid for, and {asking.checked} holds no check of today's. Ask them with: "
+        "topdeck contest ask --version 2 --mend --yes. Then record it with: topdeck contest score "
+        "--version 2 --mend --write"
+    )
+    model = StandIn()
+    for which in ("tuning", "again"):
+        assert asking(model, version=2, which=which) == (1, [waits])
+    assert asking(StandIn(), letters=("D",), which="mend", version=2)[0] == 0
+    assert asking(model, version=2) == (1, [waits])  # asked, and not yet scored
+    assert mending(asking.checked, write=True)[0] == 0
+    # It cited nothing, so it is not mended. What a miss means for the rest is mine to decide.
+    assert json.loads(asking.checked.read_text())["tries"][0]["mended"] is False
+    assert model.sent == []
+    assert asking(model, version=2)[0] == 0
+    assert model.sent
+
+
+@pytest.mark.db
+def test_the_check_too_asks_no_held_back_question(asking, monkeypatch):
+    held = replace(SMALL[0], id="filter-02-1", split="held_back")
+    monkeypatch.setattr(cli, "_mend_side", lambda: ([RULED, held], None))
+    model = StandIn()
+    code, lines = asking(model, letters=("D",), which="mend", version=2)
+    assert (code, model.sent) == (1, [])
+    assert lines[-1].endswith("one question here is not on it: filter-02-1.")
+
+
+@pytest.mark.db
+def test_a_missed_bar_is_said_and_recorded(asking, mending, tmp_path):
+    class CitesWhatItLacks(CitesItsRows):
+        label = "S1"
+
+    assert asking(CitesWhatItLacks(), letters=("D",), which="mend", version=2)[0] == 0
+    results = tmp_path / "mend.json"
+    code, lines = mending(results, write=True)
+    assert code == 0  # it is a finding, and no failure of the command
+    assert any(line.startswith("  MISSED  D cites nothing it was not given") for line in lines)
+    assert lines[-3] == "Not mended: a bar set before the run is missed."
+    record = json.loads(results.read_text(encoding="utf-8"))
+    (one,) = record["tries"]
+    assert one["mended"] is False
+    assert one["after"]["tuning"]["cite_what_was_not_given"] == 3
+
+
+@pytest.mark.db
+def test_with_version_1s_answers_gone_there_is_nothing_to_set_the_new_ones_beside(
+    asking, mending, tmp_path
+):
+    (asking.folder / "final-D-r2.jsonl").rename(tmp_path / "elsewhere.jsonl")
+    assert mending(tmp_path / "mend.json") == (
+        1,
+        [
+            "D's version 1 answers to 1 of the 5 questions aren't in "
+            f"{asking.folder}/, so there is nothing to set the new ones beside. Bring its files "
+            "back from Git."
+        ],
+    )
+
+
+def reworded(folder, monkeypatch):
+    """Version 2's file with one passage changed, and nothing logged yet. Logging it is the call."""
+    words = contenders.VERSIONS[2].read_text(encoding="utf-8")
+    assert words.count("even when you think you know the answer") == 1
+    words = words.replace("even when you think you know the answer", "always")
+    again = folder / "prompts-v2.toml"
+    again.write_text(words, encoding="utf-8")
+    monkeypatch.setitem(contenders.VERSIONS, 2, again)
+
+    def log():
+        second = contenders.read_prompts(again)
+        prints = {name: contenders.fingerprint(name, second) for name in "ABCD"}
+        logged = "".join(f'{name} = "{value}"\n' for name, value in prints.items())
+        entry = 'number = 2\ndate = "2026-12-28"\nwhy = "Again."\n[revision.fingerprints]'
+        again.write_text(f"{words}\n[[revision]]\n{entry}\n{logged}", encoding="utf-8")
+        return prints["D"]
+
+    return log
+
+
+@pytest.mark.db
+def test_a_wording_that_was_only_part_asked_has_no_check_of_its_own(
+    asking, mending, monkeypatch, tmp_path
+):
+    asks = {"letters": ("D",), "which": "mend", "version": 2}
+    assert asking(CitesItsRows(), first=2, **asks)[0] == 0
+    log = reworded(tmp_path, monkeypatch)
+    log()
+    results = tmp_path / "mend.json"
+    code, lines = mending(results)
+    assert code == 1 and lines[0].startswith("D has 5 of the 5 questions still to answer")
+    assert asking(CitesItsRows(), **asks)[0] == 0
+    assert mending(results, write=True)[0] == 0
+    tries = json.loads(results.read_text(encoding="utf-8"))["tries"]
+    assert [one["revision"] for one in tries] == [2]
+
+
+@pytest.mark.db
+def test_another_wording_is_asked_afresh_and_the_first_ones_replies_stay(
+    asking, mending, monkeypatch, tmp_path
+):
+    """What follows a missed bar: one more logged revision, and one more try."""
+    assert asking(StandIn(), letters=("D",), which="mend", version=2)[0] == 0
+    first = (asking.folder / "v2-tuning-D-r1.jsonl").read_bytes()
+    settings = contenders.fingerprint("D", contenders.read_prompts(contenders.VERSIONS[2]))
+    log = reworded(tmp_path, monkeypatch)
+    code, lines = asking(letters=("D",), which="mend", version=2)
+    assert code == 1 and lines[-1].startswith("What contender D is told, or how it is asked, has")
+    fingerprint = log()
+
+    model = CitesItsRows()
+    assert asking(model, letters=("D",), which="mend", version=2)[0] == 0
+    assert len(model.sent) == 10
+    assert (asking.folder / "v2-tuning-D-r1.jsonl").read_bytes() == first
+    assert "v2-tuning-D-r2.jsonl" in names_in(asking.folder)
+    results = tmp_path / "mend.json"
+    code, lines = mending(results, write=True)
+    assert code == 0
+    assert "  My 1 ruling questions                    version 1  revision 1  revision 2" in lines
+    assert ["Revision 1:" in lines, "Revision 2:" in lines] == [True, True]
+    assert "Both faults are mended: every bar set before the run is met." in lines  # by the last
+    record = json.loads(results.read_text(encoding="utf-8"))
+    tried = [(one["revision"], one["fingerprint"]) for one in record["tries"]]
+    assert [one["mended"] for one in record["tries"]] == [False, True]
+    assert tried == [(1, settings), (2, fingerprint)]
+
+
+def test_the_check_is_33_questions_from_the_records(root, monkeypatch):
+    monkeypatch.chdir(root)
+    questions, problem = cli._mend_side()
+    assert problem is None and len(questions) == 33
+    monkeypatch.setattr(cli, "CHOSEN_RESULTS", Path("results/no-such.json"))
+    assert cli._mend_side() == (
+        None,
+        "The questions in results/no-such.json aren't here. Run this from the repo's own folder.",
+    )
+
+
+@pytest.mark.parametrize(
+    ("typed", "why"),
+    [
+        (["ask", "--mend"], "--mend is version 2's, so it needs --version 2"),
+        (["score", "--mend"], "--mend is version 2's, so it needs --version 2"),
+        (["ask", "--final", "--version", "2"], "--final is version 1's: version 2 has none yet"),
+        (["score", "--final", "--version", "2"], "--final is version 1's: version 2 has none yet"),
+        (["ask", "--mend", "--version", "2", "--only", "C"], "--mend asks contender D alone"),
+        (["ask", "--version", "3"], "argument --version: invalid choice: 3 (choose from 1, 2)"),
+        (["score", "--final", "--mend"], "argument --mend: not allowed with argument --final"),
+        (["ask", "--again", "--mend"], "argument --mend: not allowed with argument --again"),
+        (["open", "--version", "2"], "unrecognized arguments: --version 2"),
+    ],
+)
+def test_what_a_version_does_not_have_is_refused_in_words(typed, why, monkeypatch, capsys):
+    for name in ("ask_contenders", "score_contest", "score_final", "score_mend"):
+        monkeypatch.setattr(cli, name, lambda *given, **others: pytest.fail("it ran"))
+    with pytest.raises(SystemExit) as raised:
+        main(["contest", *typed])
+    assert raised.value.code == 2
+    # Some Python releases put a refused number in quotes and others don't, even within 3.12.
+    said = re.sub(r"'(\d)'", r"\1", capsys.readouterr().err.strip())
+    assert said.endswith(f"error: {why}")

@@ -4,6 +4,7 @@ import hashlib
 import json
 import re
 from dataclasses import fields, replace
+from pathlib import Path
 
 import pytest
 from conftest import FakeEmbedder, database_required
@@ -54,6 +55,14 @@ def prompts(root):
     return contenders.read_prompts(
         root / contenders.PROMPTS,
         root / contenders.WORDS,
+    )
+
+
+@pytest.fixture(params=contenders.VERSIONS, ids="version {}".format)
+def either(request, root):
+    """What each version is told, one after the other."""
+    return contenders.read_prompts(
+        root / contenders.VERSIONS[request.param], root / contenders.WORDS
     )
 
 
@@ -112,7 +121,8 @@ class Handed:
 # What they are told.
 
 
-def test_every_contender_answers_under_the_same_rules_and_the_same_meanings(prompts):
+def test_every_contender_answers_under_the_same_rules_and_the_same_meanings(either):
+    prompts = either
     told = {letter: prompts.answer(letter) for letter in "ABCD"}
     for letter, text in told.items():
         assert text.startswith(prompts.role + "\n\n" + prompts.contenders[letter])
@@ -130,7 +140,8 @@ def test_every_contender_answers_under_the_same_rules_and_the_same_meanings(prom
     assert "- It may run for 20 seconds." in told
 
 
-def test_the_tables_the_model_is_told_of_are_the_views_it_can_read(prompts):
+def test_the_tables_the_model_is_told_of_are_the_views_it_can_read(either):
+    prompts = either
     named = re.findall(r"(\w+) \((\w+(?:, \w+)*)\)", prompts.tables)
     told = {table: columns.split(", ") for table, columns in named}
     assert len(named) == len(told) == 22
@@ -148,8 +159,19 @@ def test_a_meaning_that_holds_for_some_questions_only_is_told_with_that_said(tmp
     assert told.splitlines()[1:] == ["- One.", "- set: any.", "- Three."]
     # A slip in a name is not passed over.
     for instead, also in (({"tow": "x"}, {}), ({}, {"one": "x"})):
-        with pytest.raises(ValueError, match="a meaning in the wrong place"):
-            contenders.meanings(words, instead, also)
+        with pytest.raises(ValueError, match="^second.toml has a meaning in the wrong place"):
+            contenders.meanings(words, instead, also, Path("second.toml"))
+
+
+def test_a_slip_in_version_2s_file_is_laid_at_its_own_door(root, tmp_path):
+    words = (root / contenders.VERSIONS[2]).read_text(encoding="utf-8")
+    assert words.count("\n[meanings.also]\n") == 1
+    slipped = tmp_path / "prompts-v2.toml"
+    slipped.write_text(
+        words.replace("\n[meanings.also]\n", '\n[meanings.also]\nas_of = "x"\n'), encoding="utf-8"
+    )
+    with pytest.raises(ValueError, match="prompts-v2.toml has a meaning in the wrong place"):
+        contenders.read_prompts(slipped, root / contenders.WORDS)
 
 
 def test_the_meanings_are_the_shared_ones_with_their_blanks_as_words(tmp_path):
@@ -182,7 +204,8 @@ def test_a_question_is_known_again_whatever_its_blanks_hold(root):
     assert is_in("Which {colour} cards fit?", "as in: which  red\ncards\n fit?")
 
 
-def test_no_prompt_holds_a_question_or_a_word_of_a_held_back_template(prompts, root):
+def test_no_prompt_holds_a_question_or_a_word_of_a_held_back_template(either, root):
+    prompts = either
     library = golden.load(root / golden.TEMPLATES)
     sides = golden.split(library)
     held = [one for one in library.templates if sides[one.id] == golden.HELD_BACK]
@@ -215,6 +238,45 @@ def test_todays_words_and_settings_are_the_last_revision_in_the_log(prompts):
     assert [entry["number"] for entry in prompts.revisions] == [1, 2]
 
 
+def test_version_2_is_version_1_but_for_what_its_log_says(prompts, root):
+    """Its first revision changes two passages. A later one says here what else it changed."""
+    second = contenders.read_prompts(root / contenders.VERSIONS[2], root / contenders.WORDS)
+    assert {letter: contenders.revision(letter, second) for letter in "ABCD"} == dict.fromkeys(
+        "ABCD", 1
+    )
+    changed = [
+        one.name
+        for one in fields(prompts)
+        if getattr(prompts, one.name) != getattr(second, one.name)
+    ]
+    assert changed == ["answering", "query", "revisions", "path"]
+    asked_for = (
+        'settles the answer, as "S1", without the brackets. Leave it empty when you answer from '
+        "memory.",
+        "settles the answer. A label is what stands in square brackets at the head of each thing "
+        "you were given: copy it exactly, without the brackets. Leave `sources` empty when you "
+        "were given nothing, or when you answer from memory.",
+    )
+    assert prompts.answering.count(asked_for[0]) == 1
+    assert second.answering == prompts.answering.replace(*asked_for)
+    told = (
+        "\n\nA question about how a card or a rule of the game works is one a query helps with, "
+        "even when you think you know the answer. Bring back the rules text and the official "
+        "rulings of every card it names. Where it names no card, look for the words it asks about "
+        "in the texts of the official rulings."
+    )
+    assert second.query.count(told) == 1
+    assert second.query.replace(told, "") == prompts.query
+
+
+def test_no_label_stands_in_version_2_as_an_example(root):
+    """The one that did was copied, for rows that had another."""
+    second = contenders.read_prompts(root / contenders.VERSIONS[2], root / contenders.WORDS)
+    for letter in "ABCD":
+        labels = set(re.findall(r"\b(?:S\d+|[MQ])\b", second.answer(letter)))
+        assert labels == {"A": set(), "B": set(), "C": {"M"}, "D": {"Q"}}[letter]
+
+
 def test_a_revision_that_changes_the_others_leaves_a_contenders_replies_be(prompts):
     now = {letter: contenders.fingerprint(letter, prompts) for letter in "ABC"}
 
@@ -229,14 +291,21 @@ def test_a_revision_that_changes_the_others_leaves_a_contenders_replies_be(promp
     assert log({}, {"A": "old"}, {}) == [3, 1, 1]
 
 
-def test_a_change_that_is_not_logged_stops_everything(prompts):
-    changed = replace(prompts, role="You are a wizard.")
+@pytest.mark.parametrize(
+    ("version", "last", "file"),
+    [(1, 2, "questions/prompts.toml"), (2, 1, "questions/prompts-v2.toml")],
+)
+def test_a_change_that_is_not_logged_stops_everything(root, monkeypatch, version, last, file):
+    monkeypatch.chdir(root)
+    changed = replace(
+        contenders.read_prompts(contenders.VERSIONS[version]), role="You are a wizard."
+    )
     now = contenders.fingerprint("B", changed)
     with pytest.raises(contenders.NotLogged) as raised:
         contenders.revision("B", changed)
     assert str(raised.value) == (
-        "What contender B is told, or how it is asked, has changed since revision 2 was logged. "
-        f"Add a revision to questions/prompts.toml, with its reason and this fingerprint: {now}"
+        "What contender B is told, or how it is asked, has changed since revision "
+        f"{last} was logged. Add a revision to {file}, with its reason and this fingerprint: {now}"
     )
 
 
@@ -276,6 +345,7 @@ def test_every_word_a_contender_is_told_moves_its_fingerprint_and_no_others(prom
         "tables",
         "meanings",
         "revisions",
+        "path",
     }
 
 

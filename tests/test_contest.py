@@ -4,6 +4,7 @@ import json
 from collections import Counter
 from dataclasses import replace
 from itertools import groupby
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
@@ -261,6 +262,30 @@ def test_only_a_run_that_says_the_seal_is_open_may_ask_a_held_back_question(two_
     assert model.asked == []
     assert ask(held, files, model, opened=True) == {}
     assert model.asked == ["X: one?", "Y: one?", "X: two?", "Y: two?"]
+
+
+def test_my_own_questions_are_asked_only_by_a_run_that_names_their_side(two_contenders, files):
+    mine = [replace(plain_question("one"), split="chosen")]
+    held = replace(plain_question("two"), split="held_back")
+    model = Free()
+    for asked, sides in ((mine, {}), ([*mine, held], {"sides": ("tuning", "chosen")})):
+        with pytest.raises(HeldBackRefused):
+            ask(asked, files, model, **sides)
+    assert model.asked == []
+    assert ask(mine, files, model, sides=("tuning", "chosen")) == {}
+    assert model.asked == ["X: one?", "Y: one?"]
+
+
+def test_the_replies_of_each_version_have_files_of_their_own():
+    names = [
+        contest.run_path("D", 1, Path("runs"), contest.run_name(run, version)).as_posix()
+        for run, version in (("tuning", 1), ("final", 1), ("tuning", 2))
+    ]
+    assert names == [
+        "runs/tuning-D-r1.jsonl",
+        "runs/final-D-r1.jsonl",
+        "runs/v2-tuning-D-r1.jsonl",
+    ]
 
 
 def test_the_later_times_a_question_is_asked_are_kept_apart_from_the_first(two_contenders, files):

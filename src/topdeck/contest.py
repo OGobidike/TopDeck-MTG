@@ -96,13 +96,19 @@ def texts_of(question: Question) -> tuple[str, ...]:
     return tuple(card["id"] for card in key["cards"]) if key.get("kind") == "card_texts" else ()
 
 
-def refuse_held_back(questions: list[Question]) -> None:
+def refuse_held_back(questions: list[Question], sides: tuple[str, ...] = (TUNING,)) -> None:
     for question in questions:
-        if question.split != TUNING:
+        if question.split not in sides:
             raise HeldBackRefused(
                 "Only the tuning side may be asked before the final run, and one question here "
                 f"is not on it: {question.id}."
             )
+
+
+def run_name(run: str, version: int = 1) -> str:
+    """What the files of a run are called. They all lie in one folder, so one cap holds over the
+    spending of every version."""
+    return run if version == 1 else f"v{version}-{run}"
 
 
 def run_path(letter: str, revision: int, folder: Path = runs.FOLDER, run: str = "tuning") -> Path:
@@ -137,14 +143,16 @@ def ask(
     workers: int = runs.WORKERS,
     repeats: tuple[int, ...] = ONCE,
     opened: bool = False,
+    sides: tuple[str, ...] = (TUNING,),
     **waiting,
 ) -> dict[str, str]:
     """Ask every contender every question it hasn't answered yet, and keep the answers. What
     comes back is the questions that got no reply this time, each with the reason. The
     contenders take turns, so a run cut short has asked each of them nearly the same. Only the
-    final run says that the held-back side was opened."""
+    final run says that the held-back side was opened, and only a run that names another side in
+    `sides` may ask what is on it."""
     if not opened:
-        refuse_held_back(questions)
+        refuse_held_back(questions, sides)
 
     def job(letter: str, question: Question, repeat: int) -> Callable[[], str]:
         def answer() -> str:

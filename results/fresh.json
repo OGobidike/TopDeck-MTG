@@ -1,0 +1,1203 @@
+{
+  "snapshot": "2026-11-21",
+  "sources_snapshot": "2026-11-22",
+  "seed": "topdeck-fresh-2026-12-28",
+  "made": {
+    "rulings": {
+      "drawn_from": 32367,
+      "looked_at": 107,
+      "skipped": {
+        "the card's own words already settle it": 28,
+        "too close to another question": 5,
+        "needs another ruling beside it": 1
+      },
+      "doubted": {
+        "skipped": 22,
+        "reworded": 18,
+        "kept": 1
+      },
+      "written": 73,
+      "same_ruling": 73,
+      "dropped": {
+        "not needed": 13
+      }
+    },
+    "definitions": {
+      "cards_marked": 8,
+      "that_count": 4,
+      "must_agree": 7,
+      "marked_alike": 320,
+      "written_again": 35
+    },
+    "second_way": 48,
+    "opened": {
+      "stayed": 32,
+      "left": 4
+    },
+    "reworded": 0
+  },
+  "held_back_sha256": "10f4d9b736498daf4c48d22d1867c98ec2ffca3cb046497edc4e6786a18b5e6d",
+  "tuning": [
+    {
+      "id": "ruling-03",
+      "kind": "ruling",
+      "split": "tuning",
+      "text": "If I pick no target when my creature wearing Giant Inheritance attacks, do I still get a Monster Role out of it?",
+      "how": "An official ruling on Giant Inheritance settles it.",
+      "answer": {
+        "kind": "values",
+        "values": [
+          "no"
+        ]
+      },
+      "parts": [
+        {
+          "says": "With no attacker chosen for it, the Role is never made at all.",
+          "rulings": [
+            {
+              "card": "Giant Inheritance",
+              "card_id": "6be21185-f85c-49e8-988a-a76b6613fdaa",
+              "place": 32619,
+              "sha256": "271ad879614f7efe389c133a2137fb2aab796520598f7f5aa0e2ad1e2c70aa92",
+              "same_text": 1
+            }
+          ],
+          "texts": []
+        }
+      ]
+    },
+    {
+      "id": "ruling-06",
+      "kind": "ruling",
+      "split": "tuning",
+      "text": "In Two-Headed Giant, nobody on the other team wants to discard or sacrifice to Polygraph Orb. How much life does that team lose?",
+      "how": "An official ruling on Polygraph Orb settles it.",
+      "answer": {
+        "kind": "count",
+        "count": 6
+      },
+      "parts": [
+        {
+          "says": "Each player on the opposing team faces the choice separately, so a team that refuses twice loses 3 life twice.",
+          "rulings": [
+            {
+              "card": "Polygraph Orb",
+              "card_id": "bb039957-9e88-48cf-b41c-38d42eb87251",
+              "place": 56380,
+              "sha256": "e352dfc5385046dc27196542945bcbf65ef8b9e140816c9a392afb742745f485",
+              "same_text": 1
+            }
+          ],
+          "texts": []
+        }
+      ]
+    },
+    {
+      "id": "ruling-07",
+      "kind": "ruling",
+      "split": "tuning",
+      "text": "If my creature has been shrunk to -2/5, does Exponential Growth with X as 1 push its power down even further?",
+      "how": "An official ruling on Exponential Growth settles it.",
+      "answer": {
+        "kind": "values",
+        "values": [
+          "yes"
+        ]
+      },
+      "parts": [
+        {
+          "says": "Doubling a negative power makes it more negative instead of bringing it back up.",
+          "rulings": [
+            {
+              "card": "Exponential Growth",
+              "card_id": "18616f70-e30c-4ff7-b62a-55939a96ca1b",
+              "place": 7451,
+              "sha256": "388ad17406f4b0d26df196959ddfd2a7ce5a660aa59fccc39d3076486418801d",
+              "same_text": 1
+            }
+          ],
+          "texts": []
+        }
+      ]
+    },
+    {
+      "id": "ruling-13",
+      "kind": "ruling",
+      "split": "tuning",
+      "text": "All I have in the graveyard is two plain creature cards, one of them legendary. Is one card the most Revival Experiment can bring back?",
+      "how": "An official ruling on Revival Experiment settles it.",
+      "answer": {
+        "kind": "values",
+        "values": [
+          "yes"
+        ]
+      },
+      "parts": [
+        {
+          "says": "Legendary isn't a card type, so it doesn't earn a second card beside the one for creatures.",
+          "rulings": [
+            {
+              "card": "Revival Experiment",
+              "card_id": "913ec957-5f4e-46b4-a819-9448837f72a3",
+              "place": 43862,
+              "sha256": "929562c73de2591986c572786e12a425d698d0ede3ce7ad31ed908e0d42e1178",
+              "same_text": 1
+            }
+          ],
+          "texts": []
+        }
+      ]
+    },
+    {
+      "id": "ruling-15",
+      "kind": "ruling",
+      "split": "tuning",
+      "text": "If the free Aura I find with Herald of Amity says to sacrifice a creature as an extra cost, can I skip that?",
+      "how": "An official ruling on Herald of Amity settles it.",
+      "answer": {
+        "kind": "values",
+        "values": [
+          "no"
+        ]
+      },
+      "parts": [
+        {
+          "says": "Casting for free waives the mana only; any compulsory extra cost still has to be paid.",
+          "rulings": [
+            {
+              "card": "Herald of Amity",
+              "card_id": "6c25c6b5-d98c-4eb4-aacd-b6960a8779a9",
+              "place": 32692,
+              "sha256": "f851db291d1f217d1ba3adb7865c5a3b26dc507d0a373afe814f2b48a98c76a5",
+              "same_text": 1
+            }
+          ],
+          "texts": []
+        }
+      ]
+    },
+    {
+      "id": "ruling-16",
+      "kind": "ruling",
+      "split": "tuning",
+      "text": "If I sacrifice a creature on my opponent's turn and Rakdos, the Muscle exiles a land, is my own turn the earliest I can play it?",
+      "how": "An official ruling on Rakdos, the Muscle settles it.",
+      "answer": {
+        "kind": "values",
+        "values": [
+          "yes"
+        ]
+      },
+      "parts": [
+        {
+          "says": "The exiled cards still obey ordinary timing, so a land needs your main phase with nothing waiting to resolve.",
+          "rulings": [
+            {
+              "card": "Rakdos, the Muscle",
+              "card_id": "e2c141af-925e-42bd-8d83-e1a71f4c9794",
+              "place": 68324,
+              "sha256": "f1cb8160dcd40151baabd6519f3b62e29a03f3ed6e1b1524a568fdc130f2b5a9",
+              "same_text": 1
+            }
+          ],
+          "texts": []
+        }
+      ]
+    },
+    {
+      "id": "ruling-18",
+      "kind": "ruling",
+      "split": "tuning",
+      "text": "If something lets me cast Swift Reckoning out of my graveyard, does it count itself towards the two cards it needs for flash?",
+      "how": "An official ruling on Swift Reckoning settles it.",
+      "answer": {
+        "kind": "values",
+        "values": [
+          "no"
+        ]
+      },
+      "parts": [
+        {
+          "says": "Spell mastery wants two cards besides the one being cast.",
+          "rulings": [
+            {
+              "card": "Swift Reckoning",
+              "card_id": "82b0c006-bf58-4f05-8801-e5d2857a6fd6",
+              "place": 39374,
+              "sha256": "0a41a7a6d8d288d1ea4a1459132437aaf53c7ec3f47017b31b2659237e559627",
+              "same_text": 1
+            }
+          ],
+          "texts": []
+        }
+      ]
+    },
+    {
+      "id": "ruling-21",
+      "kind": "ruling",
+      "split": "tuning",
+      "text": "Is the moment I declare attacks my only chance to tap the creature Keldon Flamesage enlists?",
+      "how": "An official ruling on Keldon Flamesage settles it.",
+      "answer": {
+        "kind": "values",
+        "values": [
+          "yes"
+        ]
+      },
+      "parts": [
+        {
+          "says": "Enlisting is decided at the moment of attacking; it can't be done afterwards.",
+          "rulings": [
+            {
+              "card": "Keldon Flamesage",
+              "card_id": "0efedec3-b57c-4395-ad72-19d79560c99f",
+              "place": 4565,
+              "sha256": "dd6f5321df1fb19a0a4e025d87ec806fc85026fed72af04aee0ce0773c114e0b",
+              "same_text": 3
+            }
+          ],
+          "texts": []
+        }
+      ]
+    },
+    {
+      "id": "ruling-24",
+      "kind": "ruling",
+      "split": "tuning",
+      "text": "When Affectionate Indrik enters and I pick its target, do I have to say right then whether they'll fight?",
+      "how": "An official ruling on Affectionate Indrik settles it.",
+      "answer": {
+        "kind": "values",
+        "values": [
+          "no"
+        ]
+      },
+      "parts": [
+        {
+          "says": "The target is named first, but whether to fight is decided only when the trigger resolves.",
+          "rulings": [
+            {
+              "card": "Affectionate Indrik",
+              "card_id": "88aa032d-dc11-4cae-81f3-ce66353963e0",
+              "place": 41191,
+              "sha256": "70e7e0dc6c9352352dcfab467d7e73bb250ce2835bdf5d408ff5be0ad0545562",
+              "same_text": 1
+            }
+          ],
+          "texts": []
+        }
+      ]
+    },
+    {
+      "id": "ruling-25",
+      "kind": "ruling",
+      "split": "tuning",
+      "text": "Cold-Blooded Crew got blocked by a 3/3. If I shrink that blocker to 1/1 before damage, does the Crew get through to my opponent?",
+      "how": "An official ruling on Cold-Blooded Crew settles it.",
+      "answer": {
+        "kind": "values",
+        "values": [
+          "no"
+        ]
+      },
+      "parts": [
+        {
+          "says": "The power limit only matters when blockers are declared; shrinking a blocker later doesn't undo the block.",
+          "rulings": [
+            {
+              "card": "Cold-Blooded Crew",
+              "card_id": "d5e9b04f-4a97-4da1-bf86-3715fc75ab23",
+              "place": 64636,
+              "sha256": "d88df7864c4062f54d8cb70b6ac121a6c53a86014908e43f4f437bee4062cccf",
+              "same_text": 1
+            }
+          ],
+          "texts": []
+        }
+      ]
+    },
+    {
+      "id": "ruling-30",
+      "kind": "ruling",
+      "split": "tuning",
+      "text": "If I convoke Lethal Scheme with three creatures, do I draw all three cards before I discard anything?",
+      "how": "An official ruling on Lethal Scheme settles it.",
+      "answer": {
+        "kind": "values",
+        "values": [
+          "no"
+        ]
+      },
+      "parts": [
+        {
+          "says": "The creatures connive separately, one after another, each finishing its draw and discard before the next.",
+          "rulings": [
+            {
+              "card": "Lethal Scheme",
+              "card_id": "c4660b3c-a234-4a3e-83e7-e2fa9d556685",
+              "place": 59324,
+              "sha256": "4ca02b8655d585254d1eec5f19e772bd2972f9c7ccf86ef0cceaf4c8731f5973",
+              "same_text": 1
+            }
+          ],
+          "texts": []
+        }
+      ]
+    },
+    {
+      "id": "ruling-31",
+      "kind": "ruling",
+      "split": "tuning",
+      "text": "If my opponent kills one of my other attacking Allies in response to Angelic Captain's trigger, does the Captain get a smaller bonus?",
+      "how": "An official ruling on Angelic Captain settles it.",
+      "answer": {
+        "kind": "values",
+        "values": [
+          "yes"
+        ]
+      },
+      "parts": [
+        {
+          "says": "The Allies are counted when the trigger resolves, so one that has died by then adds nothing.",
+          "rulings": [
+            {
+              "card": "Angelic Captain",
+              "card_id": "ffc56a2e-f3bd-493b-9b7b-5f04fad69382",
+              "place": 77080,
+              "sha256": "900f75a5ed3277e82c15dcfeebb461a69afc6ac3d9c5f2dcb09ee6167810a9f4",
+              "same_text": 1
+            }
+          ],
+          "texts": []
+        }
+      ]
+    },
+    {
+      "id": "ruling-35",
+      "kind": "ruling",
+      "split": "tuning",
+      "text": "Once my opponent says which creature they're bouncing with Shrieking Drake, can I respond by killing that creature?",
+      "how": "An official ruling on Shrieking Drake settles it.",
+      "answer": {
+        "kind": "values",
+        "values": [
+          "no"
+        ]
+      },
+      "parts": [
+        {
+          "says": "The creature is picked as the ability resolves, with no target, so nobody can act between the pick and the bounce.",
+          "rulings": [
+            {
+              "card": "Shrieking Drake",
+              "card_id": "2a8e14be-6f93-428d-a204-e2399dc93797",
+              "place": 12759,
+              "sha256": "19557926fcc2c53af2b57d2b71f1bc2a3c55985fbf7999118fc24f4d97067285",
+              "same_text": 1
+            }
+          ],
+          "texts": []
+        }
+      ]
+    },
+    {
+      "id": "ruling-37",
+      "kind": "ruling",
+      "split": "tuning",
+      "text": "My Town Gossipmonger has been out since last turn. Does the other creature I tap for its ability need to have been out that long too?",
+      "how": "An official ruling on Town Gossipmonger // Incited Rabble settles it.",
+      "answer": {
+        "kind": "values",
+        "values": [
+          "no"
+        ]
+      },
+      "parts": [
+        {
+          "says": "The helper may be freshly arrived; only the Gossipmonger itself has to have been there since the turn began.",
+          "rulings": [
+            {
+              "card": "Town Gossipmonger // Incited Rabble",
+              "card_id": "8a8e225b-14e4-464f-bebe-89b4c9be7fe1",
+              "place": 41793,
+              "sha256": "35f0d679a441932c7d804a72fb43406f7c0bbd8c50dd558d1b79d6d500e7fdf1",
+              "same_text": 1
+            }
+          ],
+          "texts": []
+        }
+      ]
+    },
+    {
+      "id": "ruling-39",
+      "kind": "ruling",
+      "split": "tuning",
+      "text": "My creature, printed as a 6/6, got shrunk to a 1/1 until end of turn. If Mercurial Pretender copies it right now, does the copy come in as a 6/6?",
+      "how": "An official ruling on Mercurial Pretender settles it.",
+      "answer": {
+        "kind": "values",
+        "values": [
+          "yes"
+        ]
+      },
+      "parts": [
+        {
+          "says": "The copy takes only what's printed, so an effect that resized the original isn't carried over.",
+          "rulings": [
+            {
+              "card": "Mercurial Pretender",
+              "card_id": "07d0bd24-7731-4abb-9dc6-912aa17943f2",
+              "place": 2324,
+              "sha256": "cc21e4916e041f6666a9ebdcb18bc93ef82040970ac0191b3aeb30a7273e35b5",
+              "same_text": 1
+            }
+          ],
+          "texts": []
+        }
+      ]
+    },
+    {
+      "id": "ruling-43",
+      "kind": "ruling",
+      "split": "tuning",
+      "text": "Can I ninjutsu Kaito, Bane of Nightmares into combat without him setting off \"whenever a creature attacks\" triggers?",
+      "how": "An official ruling on Kaito, Bane of Nightmares settles it.",
+      "answer": {
+        "kind": "values",
+        "values": [
+          "yes"
+        ]
+      },
+      "parts": [
+        {
+          "says": "He arrives already in the fight without having been declared, so attack triggers don't see him.",
+          "rulings": [
+            {
+              "card": "Kaito, Bane of Nightmares",
+              "card_id": "fa43077b-5d8b-4fb1-8dda-2a9185e6715e",
+              "place": 75232,
+              "sha256": "93f74de8a3ddecff7976af8d79801306c67bb9454e5352ed42f484861791961c",
+              "same_text": 1
+            }
+          ],
+          "texts": []
+        }
+      ]
+    },
+    {
+      "id": "ruling-44",
+      "kind": "ruling",
+      "split": "tuning",
+      "text": "A spell gives me 1 life for each creature I control, and I have five creatures. How much life does each opponent lose from Epicure of Blood?",
+      "how": "An official ruling on Epicure of Blood settles it.",
+      "answer": {
+        "kind": "count",
+        "count": 1
+      },
+      "parts": [
+        {
+          "says": "Life counted up per creature still arrives all together, so there is a single trigger.",
+          "rulings": [
+            {
+              "card": "Epicure of Blood",
+              "card_id": "bdb319a6-a1cd-44f5-999d-af1bb55b2fc4",
+              "place": 57175,
+              "sha256": "6a876fb0166f632c4aa41ef768eb7b07052d6ec27d6244d22c44256b8a14b955",
+              "same_text": 1
+            }
+          ],
+          "texts": []
+        }
+      ]
+    },
+    {
+      "id": "ruling-45",
+      "kind": "ruling",
+      "split": "tuning",
+      "text": "When my opponent draws three off one spell with Smothering Tithe out, must they decide about paying for the first card before drawing the second?",
+      "how": "An official ruling on Smothering Tithe settles it.",
+      "answer": {
+        "kind": "values",
+        "values": [
+          "no"
+        ]
+      },
+      "parts": [
+        {
+          "says": "All the drawing is done first, and the payments are sorted out afterwards.",
+          "rulings": [
+            {
+              "card": "Smothering Tithe",
+              "card_id": "153376c9-dffd-458c-8ce3-a4c8269bc4e9",
+              "place": 6520,
+              "sha256": "f325dc4e90572677d81c43744430e284165ab15bb415b70f2619a88f00b0b6b0",
+              "same_text": 1
+            }
+          ],
+          "texts": []
+        }
+      ]
+    },
+    {
+      "id": "ruling-50",
+      "kind": "ruling",
+      "split": "tuning",
+      "text": "My Squirrel token was made as a 1/1 and has four +1/+1 counters by now. If Hazel of the Rootbloom copies it, are the new ones 1/1s?",
+      "how": "An official ruling on Hazel of the Rootbloom settles it.",
+      "answer": {
+        "kind": "values",
+        "values": [
+          "yes"
+        ]
+      },
+      "parts": [
+        {
+          "says": "Only what the token was made as gets copied; counters, tapping and things attached to it are left behind.",
+          "rulings": [
+            {
+              "card": "Hazel of the Rootbloom",
+              "card_id": "845b40b1-dc09-44fa-9910-22544c1424ba",
+              "place": 39814,
+              "sha256": "f4050f7bb85f541584df2761f5c0760b0c0da4b7cc35eb4cd0fc24cafbc0bd05",
+              "same_text": 1
+            }
+          ],
+          "texts": []
+        }
+      ]
+    },
+    {
+      "id": "ruling-55",
+      "kind": "ruling",
+      "split": "tuning",
+      "text": "If a board wipe kills Hushbringer and my opponent's creature with a death trigger together, can Hushbringer still stop that trigger?",
+      "how": "An official ruling on Hushbringer settles it.",
+      "answer": {
+        "kind": "values",
+        "values": [
+          "yes"
+        ]
+      },
+      "parts": [
+        {
+          "says": "Hushbringer still shuts off triggers for creatures that die or enter at the same moment it does.",
+          "rulings": [
+            {
+              "card": "Hushbringer",
+              "card_id": "3d21f710-6bbc-41ae-a8e5-02debe3e02bd",
+              "place": 18640,
+              "sha256": "3103f287391df997a021ab816a89b4b408a28e6453c4eb8d9695248e2388a1a8",
+              "same_text": 1
+            }
+          ],
+          "texts": []
+        }
+      ]
+    },
+    {
+      "id": "meaning-07",
+      "kind": "meaning",
+      "split": "tuning",
+      "text": "Which cards can store up my mana on one turn, unspent or as counters on the card, so I can spend it on a later one?",
+      "answer_form": "cards",
+      "rule": "Right: cards that keep unspent mana from being lost from one turn to the next, and cards that take on counters when you pay mana for them, be it as you cast the card (for X or for its colours) or afterwards, or when you tap the card for a counter instead of using it, and later use those counters up to make mana. A card left tapped to gain a counter is the same. It counts if only one colour is kept, if kept mana changes colour, if the saved mana can be spent only on some things, and if a condition must be met. Wrong: mana that is kept only until end of turn or end of combat; a fixed number of counters the card simply arrives with and that is never added to; counters that come by themselves or from something else, such as attacking, playing lands, casting spells or creatures dying; counters that raise the mana made each turn but aren't used up; Treasures and other tokens that make mana; cards that merely tap for mana or untap lands; cards that promise mana for a set later moment without using up such counters; and paying part of a card's own cost early."
+    },
+    {
+      "id": "meaning-09",
+      "kind": "meaning",
+      "split": "tuning",
+      "text": "Which cards can make my opponents' creatures block when they'd rather not?",
+      "answer_form": "cards",
+      "rule": "Right: cards that can order a creature an opponent controls to block if able, that can make one of your creatures have to be blocked if able, or that let you choose how opponents' creatures block. It counts if one, some or all creatures must block, if only certain creatures must (those with flying, one creature type), if they need only block one particular attacker, if the order is to attack or block, if it lasts only a turn, if mana, a trigger or a condition is needed, if the card gives the effect to another creature or to a token it makes, and if creatures of every player are ordered alike. Wrong: creatures that make only themselves block; cards that make creatures attack, goading included, and say nothing of blocking; cards that keep creatures from blocking or only let them block more attackers; and cards that merely reward you, or punish an opponent, when a creature blocks or doesn't."
+    },
+    {
+      "id": "meaning-10",
+      "kind": "meaning",
+      "split": "tuning",
+      "text": "Which cards let me keep playing cards straight off the top of my library, turn after turn?",
+      "answer_form": "cards",
+      "rule": "Right: cards with an effect, usable on more than one turn, that lets you play lands or cast spells from the top of your library while they still lie there. It counts if only some kinds of card may be played (only lands, only creatures, one creature type), if it works only once each turn or only on your turn, if each card costs something extra, if a condition must be met, and if only one face, chapter or level of the card does it. Wrong: cards that first exile or draw the top card and let you play it from there, cascade and the like included; cards that dig through several cards from the top and let you cast one from among them, however often they do it; effects that last a single turn and can't be repeated; cards that only let you look at or reveal the top card; and cards that put the top card onto the battlefield without your playing it."
+    },
+    {
+      "id": "meaning-15",
+      "kind": "meaning",
+      "split": "tuning",
+      "text": "Which cards let me sacrifice creatures over and over, as many as I like, with nothing else to pay?",
+      "answer_form": "cards",
+      "rule": "Right: cards with an ability you can use again and again whose only cost is sacrificing one or more creatures, or something wider that any creature can be, such as a permanent or \"an artifact or creature\". It counts if only some creatures qualify (one creature type, only other creatures), if it can be used only when you could cast a sorcery or only while some condition holds, and if the card gives the ability to other permanents, such as letting each of your creatures sacrifice itself. Wrong: abilities that also need mana, tapping, life, discarding or anything else; abilities limited to once a turn; triggers that let you sacrifice a creature only when something happens; abilities that need some other card type, such as an artifact or a land; creatures that can sacrifice only themselves, and cards that only make such creatures; and one-time sacrifices, however many creatures they take, such as a cost to cast a spell or a choice made as something enters."
+    },
+    {
+      "id": "meaning-18",
+      "kind": "meaning",
+      "split": "tuning",
+      "text": "Which cards punish or stop other people searching through their decks, or give me something for it?",
+      "answer_form": "cards",
+      "rule": "Right: cards that keep an opponent from searching a library, cut down or change what they may search or find, take away what they found, or cost them something or give you something each time they search. It counts if all players are affected, you included, if it lasts only a turn, if a player can pay to get around it, if it reacts to other things as well as searching, and if the reward comes only once, such as a card you may cast free because an opponent has searched this turn. Wrong: cards that make or allow an opponent to search; cards with which you search an opponent's library; cards that react to shuffling or to drawing but not to searching; and general counterspells or hand attack that could merely hit a card that searches."
+    },
+    {
+      "id": "meaning-20",
+      "kind": "meaning",
+      "split": "tuning",
+      "text": "Which cards can keep me in the game when I ought to have lost?",
+      "answer_form": "cards",
+      "rule": "Right: cards that say you can't lose, that replace losing with something else, that stop one reason for losing (no life left, poison, an empty library) from making you lose, or that stop damage or life loss from lowering your life total, whether at all (a life total that can't change, life you can't lose) or past a set point such as 1. It counts if it comes from an emblem or a counter the card gives, if it lasts only a turn or works only once, if it has a condition, a price or a delay, if it covers other players too, and if it covers only one way of losing. Wrong: cards that only gain life, prevent damage, send it elsewhere, turn it into something else or give you protection, take poison counters away or keep you from getting any; cards that make you win instead; cards that say only that opponents can't win, or that opponents can't lose; and cards that restart the game."
+    },
+    {
+      "id": "mixed-02",
+      "kind": "mixed",
+      "split": "tuning",
+      "text": "Which cards legal in Standard can put another creature from the graveyard onto the battlefield, without casting it?",
+      "answer_form": "cards",
+      "rule": "Right: cards that put a creature card other than themselves from a graveyard onto the battlefield, under anyone's control. It counts if only some creatures qualify (a type, a cost limit, ones that died this turn), if the wording is any permanent, artifact, enchantment or Saga card, since some of those are creatures, if the creature comes back tapped, changed or only for a while, if it returns right after dying or right after being milled, if the card exiles it from the graveyard first and puts it onto the battlefield later, and if it is one mode, chapter or face of the card. Wrong: cards that bring back only themselves; cards that return creatures only to a hand or a library; cards that let you cast a creature from the graveyard; tokens that copy a dead creature; cards worded only for other kinds of card, such as Equipment, Vehicles or lands; and cards that exile a creature from play and return it.",
+      "facts": "format legality",
+      "shared": [
+        "formats",
+        "legal"
+      ],
+      "query": "SELECT cards.card_id, cards.name FROM cards JOIN card_legality ON card_legality.card_id = cards.card_id AND card_legality.format = 'standard' AND card_legality.status = 'legal'",
+      "meet": 5460
+    },
+    {
+      "id": "mixed-04",
+      "kind": "mixed",
+      "split": "tuning",
+      "text": "Which creatures with a power of 7 or more come with a catch for whoever controls them?",
+      "answer_form": "cards",
+      "rule": "Right: creatures whose own text leaves their controller worse off than a creature of that size with no text would: a price besides its mana cost to cast it, have it enter or keep it, mana paid to keep it included; something it makes you sacrifice, discard, lose or take as damage; not untapping as normal or entering tapped; not being able to attack or block, or only under a condition; having to attack; getting smaller under some condition; or giving an opponent something. It counts if the card has good abilities too, and if the catch can be dodged. Wrong: creatures whose only fault is a high mana cost; optional extras and optional cheaper ways to cast it; bonuses that need a condition; and effects that hit every player alike without singling you out.",
+      "facts": "power or toughness",
+      "shared": [
+        "front_face",
+        "creature",
+        "power"
+      ],
+      "query": "SELECT cards.card_id, cards.name FROM cards JOIN card_type ON card_type.card_id = cards.card_id AND card_type.type = 'Creature' WHERE cards.power_number >= 7",
+      "meet": 487
+    },
+    {
+      "id": "mixed-06",
+      "kind": "mixed",
+      "split": "tuning",
+      "text": "Which creatures with a power of 1 have a tap ability that deals damage to something?",
+      "answer_form": "cards",
+      "rule": "Right: creatures with an activated ability that includes tapping the creature itself in its cost and has it or anything else deal damage to a creature, a player or a planeswalker. It counts if mana, a sacrifice, counters or anything else must be paid too, if only some things can be hit, if it can be used only at certain times, if the damage is more than 1, and if you are hurt as well. Making creatures fight counts too, and so does a \"when you do\" inside the tap ability. Wrong: combat damage; damage that is only moved or prevented; damage from a separate trigger or from an ability that doesn't tap the creature; abilities that tap other creatures instead; loss of life, -1/-1 and the like, which aren't damage; and creatures that only hand such an ability to others.",
+      "facts": "power or toughness",
+      "shared": [
+        "front_face",
+        "creature",
+        "power"
+      ],
+      "query": "SELECT cards.card_id, cards.name FROM cards JOIN card_type ON card_type.card_id = cards.card_id AND card_type.type = 'Creature' WHERE cards.power_number = 1",
+      "meet": 3421
+    },
+    {
+      "id": "mixed-14",
+      "kind": "mixed",
+      "split": "tuning",
+      "text": "Which cards with a colour identity of exactly red and white reward me for attacking with several creatures at once?",
+      "answer_form": "cards",
+      "rule": "Right: cards that do something only when you attack with two or more creatures, whose effect grows with or repeats for each attacking creature or each creature that deals combat damage to a player, or that help all your attacking creatures at the same time. It counts if only some creatures are counted (one type, tokens), if a set number must attack, if the card has to attack along with the others, and if it needs a second attacker to work on, as mentor does. Wrong: cards that do the same thing whether one creature attacks or many; cards that reward attacking alone; cards that help all your creatures whether they attack or not; cards that stop creatures from blocking; effects that count only the opponents attacked, as melee does, unless they help all your attackers; and cards whose help is only another combat, untapping included.",
+      "facts": "colour identity",
+      "shared": [],
+      "query": "SELECT cards.card_id, cards.name FROM cards JOIN card_colour_identity ON card_colour_identity.card_id = cards.card_id GROUP BY cards.card_id, cards.name HAVING count(*) = 2 AND count(*) FILTER (WHERE card_colour_identity.colour IN ('R', 'W')) = 2",
+      "meet": 466
+    },
+    {
+      "id": "mixed-15",
+      "kind": "mixed",
+      "split": "tuning",
+      "text": "Which cards first printed in Odyssey let me discard cards as the price of an effect I want?",
+      "answer_form": "cards",
+      "rule": "Right: cards where you discard one or more of your own cards to get an effect: as a cost to cast the card, as a cost of an ability, or as a choice that makes its effect bigger. It counts if the discard is at random, if mana or something else is paid too, and if the ability is given to the permanent the card is attached to. Wrong: cards that only make a target player or everyone discard; cards that draw cards and then have you discard; cards that make you discard or else suffer something bad, such as losing the creature; cards that reward discards caused by something else; cards that take a card from your hand without a discard, such as exiling it; and cards that use cards in the graveyard.",
+      "facts": "set",
+      "shared": [
+        "set",
+        "first_printed_in_set",
+        "printing",
+        "promo_sets"
+      ],
+      "query": "SELECT cards.card_id, cards.name FROM cards WHERE EXISTS (SELECT 1 FROM printings WHERE printings.card_id = cards.card_id AND printings.set_code = 'ody' AND printings.released_at = cards.first_printed)",
+      "meet": 320
+    },
+    {
+      "id": "mixed-18",
+      "kind": "mixed",
+      "split": "tuning",
+      "text": "Which cards that have been printed at mythic rare give my creatures, or one kind of them, a bonus like +1/+1 for as long as the card stays in play?",
+      "answer_form": "cards",
+      "rule": "Right: cards that, while they are on the battlefield, steadily raise the power, the toughness or both of your creatures as a group. It counts if the group is only some of them (a colour, a type, tokens, attackers, all the others), if it works only on some turns or under a condition, if the size of the bonus changes, and if other players' creatures get it too. Wrong: bonuses that wear off at end of turn or at your next turn, whatever gives them; +1/+1 counters put on creatures; bonuses to a single creature, such as the card itself or the one it is attached to; effects that set the size of creatures, fixed or counted; and emblems, which stay after the card has gone.",
+      "facts": "rarity",
+      "shared": [
+        "rarity",
+        "printing"
+      ],
+      "query": "SELECT cards.card_id, cards.name FROM cards WHERE EXISTS (SELECT 1 FROM printings WHERE printings.card_id = cards.card_id AND printings.rarity = 'mythic')",
+      "meet": 2711
+    }
+  ],
+  "held_back": [
+    {
+      "id": "ruling-01",
+      "kind": "ruling"
+    },
+    {
+      "id": "ruling-02",
+      "kind": "ruling"
+    },
+    {
+      "id": "ruling-04",
+      "kind": "ruling"
+    },
+    {
+      "id": "ruling-05",
+      "kind": "ruling"
+    },
+    {
+      "id": "ruling-08",
+      "kind": "ruling"
+    },
+    {
+      "id": "ruling-09",
+      "kind": "ruling"
+    },
+    {
+      "id": "ruling-10",
+      "kind": "ruling"
+    },
+    {
+      "id": "ruling-11",
+      "kind": "ruling"
+    },
+    {
+      "id": "ruling-12",
+      "kind": "ruling"
+    },
+    {
+      "id": "ruling-14",
+      "kind": "ruling"
+    },
+    {
+      "id": "ruling-17",
+      "kind": "ruling"
+    },
+    {
+      "id": "ruling-19",
+      "kind": "ruling"
+    },
+    {
+      "id": "ruling-20",
+      "kind": "ruling"
+    },
+    {
+      "id": "ruling-22",
+      "kind": "ruling"
+    },
+    {
+      "id": "ruling-23",
+      "kind": "ruling"
+    },
+    {
+      "id": "ruling-26",
+      "kind": "ruling"
+    },
+    {
+      "id": "ruling-27",
+      "kind": "ruling"
+    },
+    {
+      "id": "ruling-28",
+      "kind": "ruling"
+    },
+    {
+      "id": "ruling-29",
+      "kind": "ruling"
+    },
+    {
+      "id": "ruling-32",
+      "kind": "ruling"
+    },
+    {
+      "id": "ruling-33",
+      "kind": "ruling"
+    },
+    {
+      "id": "ruling-34",
+      "kind": "ruling"
+    },
+    {
+      "id": "ruling-36",
+      "kind": "ruling"
+    },
+    {
+      "id": "ruling-38",
+      "kind": "ruling"
+    },
+    {
+      "id": "ruling-40",
+      "kind": "ruling"
+    },
+    {
+      "id": "ruling-41",
+      "kind": "ruling"
+    },
+    {
+      "id": "ruling-42",
+      "kind": "ruling"
+    },
+    {
+      "id": "ruling-46",
+      "kind": "ruling"
+    },
+    {
+      "id": "ruling-47",
+      "kind": "ruling"
+    },
+    {
+      "id": "ruling-48",
+      "kind": "ruling"
+    },
+    {
+      "id": "ruling-49",
+      "kind": "ruling"
+    },
+    {
+      "id": "ruling-51",
+      "kind": "ruling"
+    },
+    {
+      "id": "ruling-52",
+      "kind": "ruling"
+    },
+    {
+      "id": "ruling-53",
+      "kind": "ruling"
+    },
+    {
+      "id": "ruling-54",
+      "kind": "ruling"
+    },
+    {
+      "id": "ruling-56",
+      "kind": "ruling"
+    },
+    {
+      "id": "ruling-57",
+      "kind": "ruling"
+    },
+    {
+      "id": "ruling-58",
+      "kind": "ruling"
+    },
+    {
+      "id": "ruling-59",
+      "kind": "ruling"
+    },
+    {
+      "id": "ruling-60",
+      "kind": "ruling"
+    },
+    {
+      "id": "meaning-01",
+      "kind": "meaning"
+    },
+    {
+      "id": "meaning-02",
+      "kind": "meaning"
+    },
+    {
+      "id": "meaning-03",
+      "kind": "meaning"
+    },
+    {
+      "id": "meaning-04",
+      "kind": "meaning"
+    },
+    {
+      "id": "meaning-05",
+      "kind": "meaning"
+    },
+    {
+      "id": "meaning-06",
+      "kind": "meaning"
+    },
+    {
+      "id": "meaning-08",
+      "kind": "meaning"
+    },
+    {
+      "id": "meaning-11",
+      "kind": "meaning"
+    },
+    {
+      "id": "meaning-12",
+      "kind": "meaning"
+    },
+    {
+      "id": "meaning-13",
+      "kind": "meaning"
+    },
+    {
+      "id": "meaning-14",
+      "kind": "meaning"
+    },
+    {
+      "id": "meaning-16",
+      "kind": "meaning"
+    },
+    {
+      "id": "meaning-17",
+      "kind": "meaning"
+    },
+    {
+      "id": "meaning-19",
+      "kind": "meaning"
+    },
+    {
+      "id": "mixed-01",
+      "kind": "mixed"
+    },
+    {
+      "id": "mixed-03",
+      "kind": "mixed"
+    },
+    {
+      "id": "mixed-05",
+      "kind": "mixed"
+    },
+    {
+      "id": "mixed-07",
+      "kind": "mixed"
+    },
+    {
+      "id": "mixed-08",
+      "kind": "mixed"
+    },
+    {
+      "id": "mixed-09",
+      "kind": "mixed"
+    },
+    {
+      "id": "mixed-10",
+      "kind": "mixed"
+    },
+    {
+      "id": "mixed-11",
+      "kind": "mixed"
+    },
+    {
+      "id": "mixed-12",
+      "kind": "mixed"
+    },
+    {
+      "id": "mixed-13",
+      "kind": "mixed"
+    },
+    {
+      "id": "mixed-16",
+      "kind": "mixed"
+    },
+    {
+      "id": "mixed-17",
+      "kind": "mixed"
+    },
+    {
+      "id": "mixed-19",
+      "kind": "mixed"
+    },
+    {
+      "id": "mixed-20",
+      "kind": "mixed"
+    },
+    {
+      "id": "lookup-13-1",
+      "kind": "lookup"
+    },
+    {
+      "id": "lookup-13-2",
+      "kind": "lookup"
+    },
+    {
+      "id": "lookup-13-3",
+      "kind": "lookup"
+    },
+    {
+      "id": "lookup-13-4",
+      "kind": "lookup"
+    },
+    {
+      "id": "lookup-14-1",
+      "kind": "lookup"
+    },
+    {
+      "id": "lookup-14-2",
+      "kind": "lookup"
+    },
+    {
+      "id": "lookup-14-3",
+      "kind": "lookup"
+    },
+    {
+      "id": "lookup-14-4",
+      "kind": "lookup"
+    },
+    {
+      "id": "filter-13-1",
+      "kind": "filter"
+    },
+    {
+      "id": "filter-13-2",
+      "kind": "filter"
+    },
+    {
+      "id": "filter-13-3",
+      "kind": "filter"
+    },
+    {
+      "id": "filter-13-4",
+      "kind": "filter"
+    },
+    {
+      "id": "filter-14-1",
+      "kind": "filter"
+    },
+    {
+      "id": "filter-14-2",
+      "kind": "filter"
+    },
+    {
+      "id": "filter-14-3",
+      "kind": "filter"
+    },
+    {
+      "id": "filter-14-4",
+      "kind": "filter"
+    },
+    {
+      "id": "count-13-1",
+      "kind": "count"
+    },
+    {
+      "id": "count-13-2",
+      "kind": "count"
+    },
+    {
+      "id": "count-13-3",
+      "kind": "count"
+    },
+    {
+      "id": "count-13-4",
+      "kind": "count"
+    },
+    {
+      "id": "count-14-1",
+      "kind": "count"
+    },
+    {
+      "id": "count-14-2",
+      "kind": "count"
+    },
+    {
+      "id": "count-14-3",
+      "kind": "count"
+    },
+    {
+      "id": "count-14-4",
+      "kind": "count"
+    },
+    {
+      "id": "best_of-13-1",
+      "kind": "best_of"
+    },
+    {
+      "id": "best_of-13-2",
+      "kind": "best_of"
+    },
+    {
+      "id": "best_of-13-3",
+      "kind": "best_of"
+    },
+    {
+      "id": "best_of-13-4",
+      "kind": "best_of"
+    },
+    {
+      "id": "best_of-14-1",
+      "kind": "best_of"
+    },
+    {
+      "id": "best_of-14-2",
+      "kind": "best_of"
+    },
+    {
+      "id": "best_of-14-3",
+      "kind": "best_of"
+    },
+    {
+      "id": "best_of-14-4",
+      "kind": "best_of"
+    },
+    {
+      "id": "multi_step-13-1",
+      "kind": "multi_step"
+    },
+    {
+      "id": "multi_step-13-2",
+      "kind": "multi_step"
+    },
+    {
+      "id": "multi_step-13-3",
+      "kind": "multi_step"
+    },
+    {
+      "id": "multi_step-13-4",
+      "kind": "multi_step"
+    },
+    {
+      "id": "multi_step-14-1",
+      "kind": "multi_step"
+    },
+    {
+      "id": "multi_step-14-2",
+      "kind": "multi_step"
+    },
+    {
+      "id": "multi_step-14-3",
+      "kind": "multi_step"
+    },
+    {
+      "id": "multi_step-14-4",
+      "kind": "multi_step"
+    },
+    {
+      "id": "none-13-1",
+      "kind": "none"
+    },
+    {
+      "id": "none-13-2",
+      "kind": "none"
+    },
+    {
+      "id": "none-13-3",
+      "kind": "none"
+    },
+    {
+      "id": "none-13-4",
+      "kind": "none"
+    },
+    {
+      "id": "none-14-1",
+      "kind": "none"
+    },
+    {
+      "id": "none-14-2",
+      "kind": "none"
+    },
+    {
+      "id": "none-14-3",
+      "kind": "none"
+    },
+    {
+      "id": "none-14-4",
+      "kind": "none"
+    }
+  ]
+}

@@ -2,6 +2,7 @@
 
 import json
 import re
+from collections import Counter
 from dataclasses import fields
 
 import pytest
@@ -662,8 +663,8 @@ def test_the_golden_sets_sources_in_the_papers_are_the_records(root):
     sources = [int(n) for n in re.findall(r"^- \*\*(\d+) ", blueprint, flags=re.MULTILINE)]
     assert sources == [templates, meaning, chosen, paraphrased, out_of_scope]
     for claim in (
-        f"It will hold {written + meaning} questions from five sources, and {written} of them "
-        "are written:",
+        f"It holds {written + meaning} questions from five sources. {written} of them were "
+        f"written for version 1, and the {meaning} on meaning came with version 2:",
         f"- **{templates} from templates,**",
         f"- **{chosen} I chose**",
         f"- **{paraphrased} paraphrases**",
@@ -672,8 +673,11 @@ def test_the_golden_sets_sources_in_the_papers_are_the_records(root):
         f"the {meaning} questions on meaning.",
     ):
         assert claim in readme, f"README is missing: {claim}"
-    assert f"Four of the five are written: {written} questions." in blueprint
-    assert f"The {meaning} on meaning come later" in blueprint
+    assert f"Four of the five were written for version 1: {written} questions." in blueprint
+    assert f"The {meaning} on meaning came with version 2" in blueprint
+    fresh = json.loads((root / "results/fresh.json").read_text())
+    named = [q["kind"] for q in [*fresh["tuning"], *fresh["held_back"]]]
+    assert named.count("meaning") + named.count("mixed") == meaning
 
 
 def test_how_the_108_are_scored_in_the_papers_is_the_record(root):
@@ -697,7 +701,7 @@ def test_how_the_108_are_scored_in_the_papers_is_the_record(root):
         f"Each of the {len(record['questions'])} questions I chose has its way of being scored, "
         f"and {keyed + counts['pooled']} of them have their key: the {keyed} proved and ruling "
         f"questions, and the {counts['pooled']} pooled.",
-        f"What is left: my labels for {counts['labelled']} questions, and the 40 "
+        f"What is left: my labels for {counts['labelled']} questions, and answers to the 40 "
         "questions on meaning.",
         f"- **{keyed} have their key now,** the proved and the ruling questions",
         f"Each of the {rulings} rulings the ruling keys name is found again",
@@ -1693,3 +1697,139 @@ def test_the_scores_on_record_are_what_the_kept_replies_give(root, monkeypatch):
         f"{theirs['questions_with_an_answer']} on the held-back side."
     )
     assert said in (root / "README.md").read_text(encoding="utf-8")
+
+
+def test_the_new_questions_in_the_papers_are_the_records(root):
+    record = json.loads((root / "results/fresh.json").read_text())
+    made = record["made"]
+    ours, dropped = made["rulings"], dict(made["rulings"]["dropped"])
+    spare = dropped.pop("not needed", 0)
+    assert dropped == {} and ours["same_ruling"] == ours["written"]
+    out, opened = ours["doubted"]["skipped"], made["opened"]
+    tested = made["definitions"]
+    misses = tested["cards_marked"] - tested["that_count"]
+    held = Counter(question["kind"] for question in record["held_back"])
+    asked = held + Counter(question["kind"] for question in record["tuning"])
+    assert tested["marked_alike"] == tested["cards_marked"] * (asked["meaning"] + asked["mixed"])
+    named, code = asked["meaning"] + asked["mixed"], sum(asked[kind] for kind in golden.TYPES)
+    side = f"Of the {len(record['held_back'])} held back it holds only their ids and their kinds"
+    blueprint = plain_words(root / "docs/BLUEPRINT.md")
+    for said in (
+        f"The {ours['drawn_from']:,} different rulings that no older question rests on",
+        f"It looked at {ours['looked_at']}, wrote a question for {ours['written'] + out} and "
+        f"skipped {sum(ours['skipped'].values()) - out}, each for a reason",
+        f"{sum(ours['doubted'].values())} of those questions came into doubt later: {out} were "
+        f"skipped after all, {ours['doubted']['reworded']} were reworded, and "
+        f"{ours['doubted']['kept']} stayed as it was",
+        f"On all {ours['written']} that were left, the second helper reached the same answer from "
+        f"the same ruling, and {spare} of them weren't needed",
+        f"{tested['written_again']} of the {named} had their question or their definition worded",
+        f"the two marked all {tested['marked_alike']} cards alike",
+        f"had the first {len(record['tuning'])} open to us",
+        f"The reader then read the {len(record['tuning'])} that stood after that",
+        f"the second helper searched all {ours['written']} ruling questions and all {named} "
+        "definitions for those as well",
+        f"{opened['left'] + opened['stayed']} questions had been open to one of us by then, and "
+        f"{opened['left']} of those were taken out. The {opened['stayed']} that are left, some of "
+        "them in other words, are all for tuning",
+        f"takes away those of the {asked['mixed'] - held['mixed']} open Mixed questions knows "
+        f"which facts the {held['mixed']} held-back ones lean on",
+        f"marked the same {tested['cards_marked']} cards by it, apart, and had to "
+        f"agree on at least {tested['must_agree']}. The first {tested['cards_marked']} came",
+        f"{tested['that_count']} cards that count but only just and {misses} that just miss",
+        f"the second helper worked all {made['second_way']} out again",
+        f"The {len(record['tuning'])} for tuning stand whole in `results/fresh.json`. {side}",
+        f"**The {asked['ruling']} on rulings.** The {ours['drawn_from']:,} different",
+        f"**The {named} on Meaning and Mixed.** Each",
+        f"**The {code} from new templates.** Two",
+        f"`topdeck fresh` checks the {len(record['tuning'])} against the graph. Where the sealed "
+        f"file is at hand it checks the {len(record['held_back'])} too",
+        f"And {held['ruling']} held-back rulings can show only a large gap",
+        f"Until then it stays at ${runs.CAP:.0f}, over every run of both versions together",
+        "None shares more than five words in a row",
+    ):
+        assert blueprint.count(said) == 1, said
+    changed = f"changed the words of {made['reworded']}." if made["reworded"] else "changed none of"
+    said = f"I read the final {len(record['tuning'])} before they went in, and {changed}"
+    assert said in blueprint
+    assert f"The other {len(record['held_back'])} I haven't read." in blueprint
+    readme = plain_words(root / "README.md")
+    total = len(record["tuning"]) + len(record["held_back"])
+    assert f"**Version 2 has {total} new questions,**" in readme
+    for said in (
+        f"holds the {len(record['tuning'])} for tuning whole. {side.replace(' and', ',')}",
+        f"and its {total} new questions are written, {len(record['held_back'])} of them sealed.",
+        f"An official ruling settles {asked['ruling']} of them. {named} ask what cards mean or do",
+        f"And {code} are of the kinds version 1 asked.",
+        f"`topdeck fresh` checks version 2's new questions: the {len(record['tuning'])} for tuning "
+        "whole, with every ruling they cite and every fact "
+        f"they lean on, and the {len(record['held_back'])} held back by their hash",
+    ):
+        assert readme.count(said) == 1, said
+
+
+def test_who_marks_stands_as_it_was_fixed_before_the_questions(root):
+    """The rule was decided before the new questions were written, and its gaps were filled
+    before any contender had answered. So its words are kept here by hand."""
+    blueprint = plain_words(root / "docs/BLUEPRINT.md")
+    for said in (
+        "**Who marks the Meaning and Mixed answers** (decided 2026-12-28, before the new "
+        "questions were written). Claude does, and I check its marks:",
+        "- Claude marks every card a contender brings back, by the question's written definition, "
+        "without seeing which contender brought it. A card that two to five contenders bring for "
+        "one question is marked once, and so is one that the same contender brings again. For the "
+        "effects it labels the cards, by each effect's written rule.",
+        "- I mark 150 of the same cards, drawn by a seed and without seeing Claude's marks: 50 "
+        "from Meaning, 50 from Mixed and 50 for the effects, or 75 and 75 if the effects aren't "
+        "built. The Meaning and Mixed ones are drawn from the held-back questions, once every "
+        "contender has answered. The effects' 50 are drawn from Claude's labels, before any link "
+        "joins the graph.",
+        "- Where the two of us differ on a card, my mark stands.",
+        "- Where we agree on fewer than 90% of a group's cards, I mark the rest of that group too, "
+        "and my marks count. The rest is every other card that my sample could have been drawn "
+        "from.",
+        "That second figure is there to read and decides nothing.",
+        "whose mark stands, where the 150 are drawn from and when, what the rest of a group is, "
+        "that a card is marked once for each question, that Claude labels the cards for the "
+        "effects, and that the second figure decides nothing.",
+        "chose by a seed which questions sit on which side, save that any already open stay for "
+        "tuning (in the end those filled all 32 places there), and sealed the held-back ones.",
+        "and to label 50 of the cards again a week later to see how steady I am.",
+        "I mark 50 of them without seeing its labels, as",
+        "I marked the 50 art tags once, and nobody checked me.",
+        "In version 2 Claude marks and I check 150, as",
+        "and I mark 150 to check it, or a whole group where we agree too seldom. The choice of "
+        "108 questions is done.",
+        "**How the new questions were made** (2026-12-28).",
+        "so from then on one to three more cards were mixed in, and their marks weren't counted.",
+        "It named four of the five that the reader had found, and it looked again at everything "
+        "that was new or changed.",
+        "It named 15 of the questions and 23 of the definitions. Four of the reader's five were "
+        "among them, and the fifth was a close call that I left as it was. All 38 were mended, "
+        "and each one was answered or marked again without the first helper's answer. The second "
+        "helper had proposed some of the new words itself, so its agreement on those shows less.",
+        "That look, at the 38 alone, found ten close calls and three faults to mend, and what was "
+        "mended was tested once more.",
+        "a fault that could cost a contender a point is mended or its question taken out, and a "
+        "close call is left.",
+        "So a few faults may still be among the 116. The 48 from templates had no such search.",
+        "In version 1 the held-back templates sat in the repo, where anyone could fill them again.",
+        "Version 2 changed who does the marking: Claude marks them all, and I mark 150 to check it",
+    ):
+        assert blueprint.count(said) == 1, said
+    moved = (
+        "the marks on the pools came in phase 3, the 40 meaning questions came with version 2, "
+        "and my labels come later |",
+        "they came with [version 2](docs/BLUEPRINT.md#version-2-and-its-rules)",
+    )
+    readme = plain_words(root / "README.md")
+    assert blueprint.count(moved[0]) == 1
+    assert all(readme.count(said) == 1 for said in moved)
+    assert readme.count("In version 2 Claude marks and I mark 150 to check it.") == 1
+    for paper in (blueprint, readme):
+        assert "my held-back labels" not in paper and "the only labeller. " not in paper
+        assert "my effect labels" not in paper
+
+
+def plain_words(paper) -> str:
+    return " ".join(paper.read_text(encoding="utf-8").split())

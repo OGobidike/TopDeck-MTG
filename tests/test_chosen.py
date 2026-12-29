@@ -764,12 +764,14 @@ def test_the_second_check_names_a_ruling_that_moved_or_changed(card_files, sourc
 
 
 def cited(root: Path) -> list[dict]:
-    """Every ruling and rules text the records name, the 108's keys and the bank's."""
+    """Every ruling and rules text the records name: the 108's keys, the bank's and the open
+    side of version 2's questions."""
     chosen_record = json.loads((root / "results/chosen.json").read_text())
     bank = json.loads((root / "results/out_of_scope.json").read_text())["bank"]
+    open_side = json.loads((root / "results/fresh.json").read_text())["tuning"]
     return [
         cite
-        for question in [*chosen_record["questions"], *bank]
+        for question in [*chosen_record["questions"], *bank, *open_side]
         for part in question.get("parts", ())
         for cite in [*part["rulings"], *part["texts"]]
     ]
@@ -781,6 +783,10 @@ def test_no_line_or_quote_in_the_repo_is_a_ruling_or_rules_text_the_records_name
     to one of them."""
     hashes = {cite["sha256"] for cite in cited(root)}
     assert len(hashes) > 30
+    later = json.loads((root / "results/fresh.json").read_text())["tuning"]
+    parts = [part for question in later for part in question.get("parts", ())]
+    assert len(parts) == 20
+    assert {cite["sha256"] for part in parts for cite in part["rulings"]} < hashes
     for path, text in written_texts(root):
         for line in text.splitlines():
             for piece in (line, line.strip(), *re.findall(r'"([^"]+)"', line)):

@@ -20,7 +20,7 @@ That a database can count and a top-five search can't is known before the first 
 - Does knowledge pulled out of rules text help, or mislead?
 - What does each answer cost?
 
-Code checks nearly every answer against a true answer that a query can prove. The few that need my judgement are labelled blind and marked as such.
+Code checks nearly every answer against a true answer that a query can prove. The few that need a judgement are marked blind, and I say which they are.
 
 I started TopDeck in 2024 as a notebook that asked three questions about the cards and stopped before answering them. This rebuild answers those three first, then builds the system.
 
@@ -32,7 +32,7 @@ TopDeck shows four skills none of my other projects show yet, and it reuses the 
 | --- | --- |
 | Answers from a knowledge graph, compared with search on the same questions | The Disease Division searches by meaning and by keywords only |
 | A model that writes database queries, fenced in so it can only read | No project lets a model run a tool yet |
-| Facts pulled out of free text, scored against labels I write by hand | Nothing yet |
+| Facts pulled out of free text, scored against blind labels | Nothing yet |
 | Telling apart what a model remembers from what it looked up | The Disease Division avoids the problem with a made-up airline; here I test it |
 
 **Where the idea comes from.** A September 2024 paper from Ant Group and Zhejiang University calls it Knowledge Augmented Generation, or KAG ([arXiv 2409.13731](https://arxiv.org/abs/2409.13731)). Its abstract reports its method scoring 19.6% and 33.5% higher than earlier methods on two public tests of multi-step questions.
@@ -55,7 +55,7 @@ Three more files were pinned a day later, on 2026-11-22:
 | File | What it holds | What I use it for | Measured on 2026-11-22 |
 | --- | --- | --- | --- |
 | Rulings | Official rulings on how cards work, each tied to its card | Rules questions, answered with the ruling they rest on | 80,928 rulings, 69 of them written by Scryfall's staff; 5.5 MB packed |
-| Oracle Tags | Community labels on what cards do, from Scryfall Tagger | A second opinion beside my effect labels, never the answer key | 4,607 tags used 241,236 times; 6.1 MB packed |
+| Oracle Tags | Community labels on what cards do, from Scryfall Tagger | A second opinion beside the effect labels, never the answer key | 4,607 tags used 241,236 times; 6.1 MB packed |
 | Art Tags | Community labels on what each picture shows, from Scryfall Tagger | A search aid for some art questions, never their answer key | 11,863 tags used 512,162 times; 13.5 MB packed |
 
 All five are gzipped JSON Lines files: one card, printing, ruling or tag to a line, compressed. I read them as a stream, so nothing has to be unpacked to disk.
@@ -120,7 +120,7 @@ Set and Artist hang off a printing, not the card itself: one card can be printed
 
 **No tag, checked or not, is ever the answer key for any score.** A template's true answer comes from its proving query over the given links only, and the build refuses to fill a single question while a table such a query may read holds a link that is not given, the rulings aside, where every query must keep to Wizards' own. The golden questions and their answers are in files and in no database, out of the reach of a model that writes queries. The same holds for the chosen 108 and for any question about art: its true answer comes from my blind labels, or it is scored as one a system can't answer, and it is never read from the community tables. A tag may help a system find cards, and that is all.
 
-**The check of 50 art tags** measures how often Tagger is right and reports that number; it does not promote any tag. The 50 are drawn by a fixed hash, spread across Tagger's own weights: 5 weak, 35 median, 5 strong and 5 very strong. The weight is Tagger's grading of each label, and the notes on the labels suggest it says how prominent the thing is in the picture. I set the bar before I mark: at least 90% right, weighted by how many links of each weight the graph holds, the same bar as for extracted links. Nearly every art-tag link is median, so that overall share rests almost wholly on the 35 median labels: with all 50 judged, it is worth about 37 labels, it carries a Wilson interval at that size, and it clears the bar only if at most 3 of those 35 are wrong. With 5 labels each, the other weights can show a weight that is mostly wrong, but not whether Tagger's weights mean anything. Oracle Tags are not checked: they serve only as a second opinion beside my effect labels.
+**The check of 50 art tags** measures how often Tagger is right and reports that number; it does not promote any tag. The 50 are drawn by a fixed hash, spread across Tagger's own weights: 5 weak, 35 median, 5 strong and 5 very strong. The weight is Tagger's grading of each label, and the notes on the labels suggest it says how prominent the thing is in the picture. I set the bar before I mark: at least 90% right, weighted by how many links of each weight the graph holds, the same bar as for extracted links. Nearly every art-tag link is median, so that overall share rests almost wholly on the 35 median labels: with all 50 judged, it is worth about 37 labels, it carries a Wilson interval at that size, and it clears the bar only if at most 3 of those 35 are wrong. With 5 labels each, the other weights can show a weight that is mostly wrong, but not whether Tagger's weights mean anything. Oracle Tags are not checked: they serve only as a second opinion beside the effect labels.
 
 I mark each label by rules written before the first one, as for the effects below:
 
@@ -146,7 +146,7 @@ Extraction then runs in two stages:
 
 **The bar.** An effect's links join the graph only if at least 90% of a fresh sample of 50 of them are right. How many true cases each effect misses is reported and not gated. An effect that can't reach the bar stays out, and the README says so.
 
-I am the only labeller. To measure how steady I am, I label 50 of the cards again a week later and report how often I agree with myself.
+I was to be the only labeller, and to label 50 of the cards again a week later to see how steady I am. Version 2 changed that: Claude labels the cards, and I mark 50 of them without seeing its labels, as [its rules](#version-2-and-its-rules) say.
 
 **Every link carries its source:** the card, the field or the exact words in the rules text, and the method that produced it. That is what lets an answer cite its evidence, and what lets me trace a wrong answer back to one bad link.
 
@@ -154,7 +154,7 @@ I am the only labeller. To measure how steady I am, I label 50 of the cards agai
 
 ## The questions
 
-The golden set (the questions with known true answers that every system is scored on) holds about 540 questions in nine types. Six types have answers a query can prove; the rest need my own labels, and I say which.
+The golden set (the questions with known true answers that every system is scored on) holds about 540 questions in nine types. Six types have answers a query can prove; the rest are marked by hand, and I say which.
 
 | Type | Example | What it tests | My prediction |
 | --- | --- | --- | --- |
@@ -173,12 +173,12 @@ The predictions were written before any run. Each stands beside its result in th
 **Five sources, so no score rests on one kind of wording:**
 
 - **288 from templates.** Each of the six provable types gets 12 templates, and each template is filled in 4 ways. A template comes with a query I write and test by hand, over the given links only; its result is the true answer. A list template is filled only where its answer holds 1 to 25 items; a longer answer is the Count type's job.
-- **40 on meaning,** 20 Meaning and 20 Mixed. No query can prove these, and using my own extracted links as the truth would let the graph mark its own homework. So I write a definition for each question, then label by hand every card any system returns for it, without seeing which system returned it. Search engines are judged the same way.
+- **40 on meaning,** 20 Meaning and 20 Mixed. No query can prove these, and using my own extracted links as the truth would let the graph mark its own homework. So each question gets a written definition, and then every card any system returns for it is marked by hand, without seeing which system returned it. Search engines are judged the same way. Version 2 changed who does the marking: Claude marks them all, and I mark 150 to check it, as [its rules](#version-2-and-its-rules) say.
 - **108 chosen by me in Phase 0,** before the graph had a layout, so the layout can't shape them. Model helpers that never saw the layout drafted them; I rated every draft and kept the ones I rated highest. They live in [`questions/chosen.md`](../questions/chosen.md).
 - **80 paraphrases** of template questions, to measure how much the wording alone moves the score.
 - **20 out of scope:** 10 on prices and 10 asking for deck advice.
 
-Four of the five are written: 496 questions. The 40 on meaning come later, when there are systems whose answers I can label.
+Four of the five were written for version 1: 496 questions. The 40 on meaning came with version 2, once there were systems whose answers can be marked.
 
 **Out of scope means prices and advice, not rules.** I first planned some out-of-scope questions on how two cards interact where no ruling covers it, and drafted 10. But under the rule that a ruling on any card counts when it states the rule that settles the question, each of the 10 is answered, by a ruling on some other card or by the two cards' own text, and calling it out of scope would mark a right, cited answer wrong. Interactions that no ruling settles turned out to be rare. The 10 are kept in [`questions/banked_rules.toml`](../questions/banked_rules.toml), each with the ruling or the card text that settles it, as a bank of rules questions outside the golden set and its counts. The 20 out-of-scope questions, in [`questions/out_of_scope.toml`](../questions/out_of_scope.toml), are public and not split, like the 108, and `topdeck out-of-scope` checks against the graph that every card they name counts and has the printing or legality they take as given.
 
@@ -191,7 +191,7 @@ Four of the five are written: 496 questions. The 40 on meaning come later, when 
 | Proved | 37 | A query over the given links, held to the template queries' four guards |
 | Pooled | 18 | A broad query gathers every card or name that could count, and each is marked once, by a rule written first, before any system runs |
 | Ruling | 13 | An official ruling that states the rule, on whichever card it sits; the system must give the answer and cite a ruling in the key |
-| Labelled | 6 | My blind labels on what systems return, as for the meaning questions |
+| Labelled | 6 | My blind labels on what systems return |
 | Cite or decline | 21 | Nothing in the graph; declining scores, and an answer scores only with a source I can check |
 | Out of scope | 13 | No checkable answer: a price, advice, taste, or a "most" no source settles |
 
@@ -309,10 +309,10 @@ The headline is one grid, question type by contender, and not one overall number
 | Citations | Every source an answer cites is one it was handed: a card, a ruling, a list of matches, or a row that came back |
 | Route | The router's choice against the route each question was built for |
 | Wording | The score on paraphrases beside the score on their originals |
-| Extraction | Each effect's share right, and share found, against my held-back labels |
+| Extraction | Each effect's share right, and share found, against held-back labels |
 | Cost and speed | Cost per answer, and the model's own time for a typical and for a slow answer |
 
-Meaning questions are the exception: their true set is my blind labels, so their recall is measured within the labelled cards.
+Meaning questions are the exception: their true set is the blind marks on the cards that came back, so their recall is measured within the marked cards.
 
 **The statistics, decided now.**
 
@@ -356,10 +356,10 @@ Nine phases, twelve tasks, and each phase ends on a proof that one command can r
 | --- | --- | --- | --- |
 | 0. Ground | This blueprint in the repo, tooling, CI, the 2024 notebook moved aside unchanged, the data policies read, and my 108 chosen questions | CI green on an empty package | T0 |
 | 1. The cards | The rule for what counts as a card, the pinned download, the parser, the cards in Postgres, every given link, the rulings and the community tags, the 2024 questions answered, and my check of 50 art tags | Card and link counts reproduce from one command, and so does the score of my 50 art-tag verdicts. Done: both reproduce, and the art tags score 76.2% right, short of the 90% bar | T1, T2, T3 |
-| 2. The questions | Templates with their proving queries, paraphrases, the out-of-scope set, the split | Every true answer is rebuilt by its query, and a test checks it. Done: the 288 template questions, 80 paraphrases, 20 out of scope and how each of the 108 is scored, each rebuilt or checked by one command; the marks on the pools came in phase 3, and my labels and the 40 meaning questions come later | T4 |
+| 2. The questions | Templates with their proving queries, paraphrases, the out-of-scope set, the split | Every true answer is rebuilt by its query, and a test checks it. Done: the 288 template questions, 80 paraphrases, 20 out of scope and how each of the 108 is scored, each rebuilt or checked by one command; the marks on the pools came in phase 3, the 40 meaning questions came with version 2, and my labels come later | T4 |
 | 3. Search | The marks on the pools, then contenders A, B and C, searching the card text and the official rulings | Every pooled question's key, from the marks; the grid's first three rows, with intervals. Done: the pools are marked, 765 items on 17 sheets, by Claude at my request, and each of the 18 pooled questions has its key; search, filters, the three contenders and the scales are built, and the three have answered all 204 questions on the tuning side, then the held-back ones for the final table | T5 |
 | 4. The graph route | Contender D with its fence | The grid's fourth row; the fence's attack tests pass. Done: the fence, its attack tests and contender D are built, and D has answered all 204 questions on the tuning side, then the held-back ones for the final table | T6, T7 |
-| 5. Extraction | The twelve effects and their rules, my labels, the patterns, the model pass, the new links | Each effect's score against held-back labels; the grid re-scored | T8 |
+| 5. Extraction | The twelve effects and their rules, the labels, the patterns, the model pass, the new links | Each effect's score against held-back labels; the grid re-scored | T8 |
 | 6. The router | Contender E with its stored plans, and the memory tests | The final grid, on held-back questions written for it, as version 1 opens the first ones | T9 |
 | 7. Serving | The API, the Docker image, a small page to ask questions | The image builds from clean and answers the README's example. Begun: the page, on one machine | T10 |
 | 8. The telling | The README, charts for light and dark screens (the first six landed in Phase 1, the seventh in Phase 3, and the eighth is the final table's), the failure list, the project page | Every number rebuilds from the stored outputs; a fresh run lands inside the intervals. Begun: the final table of version 1 and its failure list, both rebuilt from the stored outputs | T11 |
@@ -384,7 +384,7 @@ I decided these on 2026-12-27, before version 2 had asked a model anything.
 
 **Two comparisons get a verdict:** E against D on the held-back Ruling, Meaning and Mixed questions together, and D before and after the effects on the held-back Mixed ones. If the effects aren't built, the second falls away. The first takes the place of D against E overall, because version 1 left no room to show a gain there: a router that always picked the best of B, C and D would have had 143 of its 144 held-back questions right, and D alone had 137. By version 1's spread, a gap of less than about 14 points on those 68 questions can't be called, and on the Mixed ones alone only a very large one can.
 
-**The seal is a cleaner one than last time.** A helper that writes no prompt writes the new held-back questions, and whoever writes the prompts doesn't read them until they are opened.
+**The seal is a cleaner one than last time.** A helper that writes no prompt writes the new held-back questions, and whoever writes the prompts doesn't read them until they are opened. How they were made is below.
 
 **Version 2 has instructions of its own,** in `questions/prompts-v2.toml`, with a log of their own. Version 1's file stays as it was, so its tables still rebuild from the kept replies with the same commands. The page to ask questions keeps version 1's instructions until version 2 has a final table.
 
@@ -404,7 +404,37 @@ A query that is refused, or that brings nothing back, doesn't count: D would sti
 
 It also got 7 of the 13 right, where version 1 had 1. No bar asks for that, for the reason above. And most of that gain is the citing: an answer to these is right only when it also cites the text that settles it, and in version 1 D had the answer itself right in 8 of the 9 that ask for a yes, a no or a number. The record is `results/v2-mend.json`, and every reply is in `results/runs/`.
 
-**Two things are still open,** and each is written here before the card that needs it: who marks the cards that the Meaning and Mixed questions bring back, before the second card, and the spending cap, before the third. Until then the cap stays at $5, over every run of both versions together.
+**Who marks the Meaning and Mixed answers** (decided 2026-12-28, before the new questions were written). Claude does, and I check its marks:
+
+- Claude marks every card a contender brings back, by the question's written definition, without seeing which contender brought it. A card that two to five contenders bring for one question is marked once, and so is one that the same contender brings again. For the effects it labels the cards, by each effect's written rule.
+- I mark 150 of the same cards, drawn by a seed and without seeing Claude's marks: 50 from Meaning, 50 from Mixed and 50 for the effects, or 75 and 75 if the effects aren't built. The Meaning and Mixed ones are drawn from the held-back questions, once every contender has answered. The effects' 50 are drawn from Claude's labels, before any link joins the graph.
+- Where the two of us differ on a card, my mark stands.
+- The final table says how often we agree in each of these groups, and says it again for the cards Claude marked right. If most cards are wrong ones, a single figure looks better than it is. That second figure is there to read and decides nothing.
+- Where we agree on fewer than 90% of a group's cards, I mark the rest of that group too, and my marks count. The rest is every other card that my sample could have been drawn from.
+
+A fresh reader then found gaps in this rule, and I filled them the same day, before any contender had answered: whose mark stands, where the 150 are drawn from and when, what the rest of a group is, that a card is marked once for each question, that Claude labels the cards for the effects, and that the second figure decides nothing.
+
+The weak point is plain: a Claude model gave the answers, and a Claude model marks them.
+
+**How the new questions were made** (2026-12-28). Two helpers made them. Both are Claude, each in a session of its own, and neither was shown the contenders' instructions. The first wrote each question with its answer. The second got the questions without the answers and worked them out from the graph. Code then compared the two, chose by a seed which questions sit on which side, save that any already open stay for tuning (in the end those filled all 32 places there), and sealed the held-back ones.
+
+- **The 60 on rulings.** The 32,367 different rulings that no older question rests on were put in a random order, and the first helper went down it without passing one over. It looked at 107, wrote a question for 95 and skipped 12, each for a reason from a list fixed beforehand, such as that the card's own words already settle it. 41 of those questions came into doubt later: 22 were skipped after all, 18 were reworded, and 1 stayed as it was. On all 73 that were left, the second helper reached the same answer from the same ruling, and 13 of them weren't needed. Every answer is a yes, a no or a number, with as many yes as no on each side, and the draw said beforehand which of the two a question had to come out as. None shares more than five words in a row with a ruling that settles it, card names aside, so a keyword search can't find the ruling by a copied phrase.
+- **The 40 on Meaning and Mixed.** Each has a written definition of what counts. The two helpers marked the same 8 cards by it, apart, and had to agree on at least 7. The first 8 came from a search, and most of them didn't count, so agreeing on them showed little. So the first helper then named the closest calls it could find for each definition, 4 cards that count but only just and 4 that just miss, and the second marked those without being told which were which. Which cards are close is the first helper's own judgement, and by its own account it couldn't always find eight. 35 of the 40 had their question or their definition worded anew on the way, and each of those was tested again after its last change. By then the second helper had noticed that every set held four of each, so from then on one to three more cards were mixed in, and their marks weren't counted. In the last test of each, the two marked all 320 cards alike. The Mixed ones lean on ten kinds of fact, two on each.
+- **The 48 from new templates.** Two templates for each of the six types, with four fillings each. A query proves every answer, and the second helper worked all 48 out again from the card files, with no database.
+
+**What a fresh reader changed.** Before the set was final, I and a fresh reader, Claude again in a third session, had the first 32 open to us. The reader found questions that the card's own words settle, and questions that don't ask quite what their definition counts. So the second helper went over all the written ones for those two faults, without being told what the reader had found, and the first helper mended or replaced what it named. It named four of the five that the reader had found, and it looked again at everything that was new or changed.
+
+The reader then read the 32 that stood after that, and found two more sorts of fault: a question that somebody who knows the answer could still answer with the wrong word, and a rule that can be read two ways. So the second helper searched all 73 ruling questions and all 40 definitions for those as well, again without being told what the reader had found. It named 15 of the questions and 23 of the definitions. Four of the reader's five were among them, and the fifth was a close call that I left as it was. All 38 were mended, and each one was answered or marked again without the first helper's answer. The second helper had proposed some of the new words itself, so its agreement on those shows less. How the search would end was settled before its last look: a fault that could cost a contender a point is mended or its question taken out, and a close call is left. That look, at the 38 alone, found ten close calls and three faults to mend, and what was mended was tested once more. So a few faults may still be among the 116. The 48 from templates had no such search.
+
+36 questions had been open to one of us by then, and 4 of those were taken out. The 32 that are left, some of them in other words, are all for tuning, because what somebody has read can't be held back any more.
+
+I read the final 32 before they went in, and changed none of them. The other 116 I haven't read.
+
+**What is public and what is sealed.** The 32 for tuning stand whole in `results/fresh.json`. Of the 116 held back it holds only their ids and their kinds, with one SHA-256 over all of them. One thing more can be worked out: the list of ten facts is in the code, so whoever takes away those of the 6 open Mixed questions knows which facts the 14 held-back ones lean on, though not which question leans on which. In version 1 the held-back templates sat in the repo, where anyone could fill them again. This time the templates, their queries and the second helper's own way of working them out are sealed with the questions. So is a random key that the draw hangs on, because the rulings and the code are public: if there were no key, anyone could draw again and see which rulings the held-back questions rest on. `topdeck fresh` checks the 32 against the graph. Where the sealed file is at hand it checks the 116 too, and draws the rulings again with the key.
+
+**What this can't show.** The contenders run on a Claude model as well, so questions written by one may suit them. The SHA-256 proves that the questions didn't change, not that nobody looked. And 40 held-back rulings can show only a large gap, not a small one.
+
+**One thing is still open,** and it is written here before the third card: the spending cap. Until then it stays at $5, over every run of both versions together.
 
 ### Stretch goals
 
@@ -438,7 +468,7 @@ TopDeck measures graph answers on a clean, shallow graph of game cards; it does 
 
 - **Part of the result is known in advance.** A database can count and a top-five search can't. Contender C is there so the graph gets no credit for what plain filters already do, and the open questions are the ones listed under The idea.
 - **The cells are small.** 24 held-back template questions per type, from 6 templates, means only large gaps can be called.
-- **One labeller.** Every hand label is mine. I measure how often I agree with myself on the effect labels, and I marked the 50 art tags once; nobody else checks me. The pools' marks are Claude's, not mine.
+- **Few eyes on each mark.** I marked the 50 art tags once, and nobody checked me. The pools' marks are Claude's, and nobody checked those. In version 2 Claude marks and I check 150, as [its rules](#version-2-and-its-rules) say.
 - **Models have read about Magic.** The closed-book contender, the newer-cards twins and the invented cards test that memory; they can't remove it.
 - **The graph is shallow and mostly given.** Scryfall's fields are already structured, so only the effects test extraction. The KAG paper's tests need deeper steps over plain documents.
 - **Template questions are tidier than real ones.** The chosen set and the paraphrases measure the gap.
@@ -466,7 +496,7 @@ TopDeck measures graph answers on a clean, shallow graph of game cards; it does 
 - [ ] Whether card text may sit in a public repo inside the golden questions, the kept replies and the failure list. The policy allows free fan content that uses Wizards' text, and doesn't speak of test data. I read that as yes, with the notice; it is my reading, not a ruling. The tests avoid the question by using invented cards.
 - [ ] The policy asks that fan content be free for others to use without giving credit, and the MIT licence asks that its notice be kept. I read the licence as covering my code and the policy as covering Wizards' material. Nobody has checked that reading.
 - [ ] The policy bars a list of logos, shown as pictures. By their file names they are the Magic and Arena logos, the planeswalker symbol and the mana symbols. TopDeck writes costs as text and uses no logo; I have yet to look at the pictures themselves.
-- [ ] Oracle Tags, where Scryfall's community labels what cards do, and Art Tags, where it labels what is in each picture. Both are now in the graph as community links, kept apart from the official ones. The first could be a second opinion on my effect labels; the second could help a system find cards for my art questions. Neither ever grades an answer. I checked a fixed sample of 50 art tags by eye: 76.2% are right (95% interval 59% to 88%), short of my 90% bar. Art Tags stay a search aid, as planned. Whether Oracle Tags are right is not checked.
+- [ ] Oracle Tags, where Scryfall's community labels what cards do, and Art Tags, where it labels what is in each picture. Both are now in the graph as community links, kept apart from the official ones. The first could be a second opinion on the effect labels; the second could help a system find cards for my art questions. Neither ever grades an answer. I checked a fixed sample of 50 art tags by eye: 76.2% are right (95% interval 59% to 88%), short of my 90% bar. Art Tags stay a search aid, as planned. Whether Oracle Tags are right is not checked.
 - [ ] Tagger's own pages: how it reviews volunteers' edits, and the terms its data comes under. I have not read them yet.
 - [ ] Load three more fields Scryfall already gives, in a later task: the Reserved List flag, loyalty and flavour text. With them, question 51 of the 108 could be proved, 52 too, and 21, 89 and 95, which need flavour text, pooled or labelled; until then they are cite or decline. The scoring is set again when they load.
 
@@ -477,7 +507,7 @@ Seven choices were mine to make before task T0; my recommendation is beside each
 - [x] **Approve this blueprint.** Approved 2026-11-20.
 - [ ] **Rebuild in place or start a new repo?** In place, in TopDeck-MTG, with the history kept, as I did for the churn project.
 - [ ] **Include every printing from the start?** Yes, once its size is known: the artist question and the first-printing dates can't be answered without printings.
-- [ ] **How much hand labelling?** As planned: up to 720 effect judgements, the labels for 40 meaning questions, and the choice of 108 questions, which is done. It is the largest hand job in the project and the part no tool can do for me.
+- [ ] **How much hand labelling?** Less than I planned. In version 2 Claude marks the cards, those for the effects too, and I mark 150 to check it, or a whole group where we agree too seldom. The choice of 108 questions is done.
 - [x] **Which model answers?** Claude Haiku 5.5 (`claude-haiku-5-5`), at its medium effort, decided 2026-12-25. It is the one The Disease Division settled on, and it was the cheapest Claude model on that day.
 - [x] **Where it sits in the queue.** Phases 0 to 2 began on 2026-11-20: they need nothing from my other projects. Phase 3 reuses The Disease Division's search and scoring, so it waits for those. A LoRA fine-tune, my first PyTorch build, follows TopDeck.
 - [ ] **Read the policy pages by eye,** and settle the six boxes still open in the section above.

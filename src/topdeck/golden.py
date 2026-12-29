@@ -503,8 +503,10 @@ def family_of(library: Library) -> dict[str, str]:
     return families
 
 
-def problems(library: Library) -> list[str]:
-    """Everything wrong with the templates as written, before any is filled."""
+def problems(library: Library, per_type: int | None = None) -> list[str]:
+    """Everything wrong with the templates as written, before any is filled. Version 1 has
+    TEMPLATES_PER_TYPE of each type; another set names its own number."""
+    per_type = TEMPLATES_PER_TYPE if per_type is None else per_type
     found = []
     by_id = library.by_id()
     if len(by_id) != len(library.templates):
@@ -516,8 +518,8 @@ def problems(library: Library) -> list[str]:
             found.append(f"the meaning {name!r} that templates take without naming is missing")
     for kind in TYPES:
         count = sum(template.type == kind for template in library.templates)
-        if count != TEMPLATES_PER_TYPE:
-            found.append(f"{kind} has {count} templates, not {TEMPLATES_PER_TYPE}")
+        if count != per_type:
+            found.append(f"{kind} has {count} templates, not {per_type}")
     twins = {}
     for template in library.templates:
         where = f"{template.id} ({template.source})"
@@ -1155,16 +1157,23 @@ def fill_none(
     return kept
 
 
-def build(connection: psycopg.Connection, library: Library, schema: str = SCHEMA) -> dict:
+def build(
+    connection: psycopg.Connection,
+    library: Library,
+    schema: str = SCHEMA,
+    sides: dict[str, str] | None = None,
+    per_type: int | None = None,
+) -> dict:
     """Fill every template and record each question with its true answer, in full. The
-    record kept in the repo is this one sealed: see seal().
+    record kept in the repo is this one sealed: see seal(). A set that isn't split half
+    and half, as version 1's is, names each template's side itself.
 
     Everything runs in a read-only transaction, or a savepoint, that is rolled back at
     the end, so no query can change the graph."""
-    wrong = problems(library)
+    wrong = problems(library, per_type)
     if wrong:
         raise ValueError(f"the templates are not ready: {wrong[0]}")
-    sides = split(library)
+    sides = split(library) if sides is None else sides
     by_id = library.by_id()
     questions, filled = [], {}
     with connection.transaction(force_rollback=True), connection.cursor() as cursor:
@@ -1218,7 +1227,7 @@ def build(connection: psycopg.Connection, library: Library, schema: str = SCHEMA
         "list_max": LIST_MAX,
         "tie_max": TIE_MAX,
         "drawn_one_at_a_time": drawn,
-        "templates": summary(library),
+        "templates": summary(library, sides),
         "questions": sorted(
             questions, key=lambda q: (TYPES.index(q["type"]), q["template"], q["id"])
         ),
@@ -1274,12 +1283,12 @@ def seal(full: dict) -> tuple[dict, dict]:
     return record, sealed
 
 
-def summary(library: Library) -> list[dict]:
+def summary(library: Library, sides: dict[str, str] | None = None) -> list[dict]:
     """Each template as the record keeps it: its words in full, its family and side of the
     split, a SHA-256 of its query, and for a None template its twin and the blank it
     changes. A None template shows its twin's text and query, since its questions are
     worded the same way and proved by the same query."""
-    sides = split(library)
+    sides = split(library) if sides is None else sides
     families = family_of(library)
     by_id = library.by_id()
     out = []

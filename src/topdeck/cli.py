@@ -38,6 +38,7 @@ from topdeck import (
     web,
 )
 from topdeck import filters as filters_module
+from topdeck import fresh as fresh_module
 from topdeck import golden as golden_module
 from topdeck import paraphrases as paraphrases_module
 from topdeck import tags as tags_module
@@ -99,6 +100,8 @@ CHOSEN_RESULTS = Path("results/chosen.json")
 OUT_OF_SCOPE_RESULTS = Path("results/out_of_scope.json")
 PARAPHRASE_RESULTS = paraphrases_module.PARAPHRASES
 PARAPHRASE_SEALED = paraphrases_module.SEALED
+FRESH_RESULTS = fresh_module.FRESH
+FRESH_SEALED = fresh_module.SEALED
 CONTEST_RESULTS = Path("results/contest.json")
 CONTEST_2_RESULTS = Path("results/v2-contest.json")
 POOL_RULES_RESULTS = Path("results/pool_rules.json")
@@ -956,6 +959,135 @@ def build_out_of_scope(
     print(
         f"All {outcome.checked} checked again straight from the card files, without the "
         "database, hold."
+    )
+    return 0
+
+
+def read_written(folder: Path) -> dict:
+    """What the two helpers wrote for the new questions, by file name."""
+    texts = {name: (folder / name).read_text(encoding="utf-8") for name in fresh_module.WRITTEN}
+    return {
+        name: json.loads(text) if name.endswith(".json") else text for name, text in texts.items()
+    }
+
+
+def asked_before() -> tuple[set[str], list[str]]:
+    """The hashes of the rulings that settle a question version 1 asked, and the words of all
+    its questions, the opened ones and the paraphrases with them."""
+    records = {}
+    for name, path in (
+        ("golden", GOLDEN_RESULTS),
+        ("chosen", CHOSEN_RESULTS),
+        ("outside", OUT_OF_SCOPE_RESULTS),
+        ("opened", final.OPENED),
+        ("reworded", PARAPHRASE_RESULTS),
+    ):
+        records[name], problem = read_record(path)
+        if problem:
+            raise ValueError(problem)
+    resting = [*records["chosen"]["questions"], *records["outside"]["bank"]]
+    used = {
+        cite["sha256"]
+        for question in resting
+        for part in question.get("parts", ())
+        for cite in part["rulings"]
+    }
+    questions = [
+        *resting,
+        *records["golden"]["questions"],
+        *records["outside"]["questions"],
+        *records["opened"]["questions"],
+    ]
+    reworded = [*records["reworded"]["tuning"], *records["opened"]["paraphrases"]]
+    asked = [question["text"] for question in questions if "text" in question]
+    return used, asked + [one["paraphrase"] for one in reworded]
+
+
+def check_fresh(
+    results: Path,
+    sealed_file: Path,
+    source: Path | None = None,
+    url: str | None = None,
+    schema: str = graph.SCHEMA,
+) -> int:
+    """Check version 2's new questions: the tuning side whole, and against the graph. When the
+    sealed file is here the held-back side is checked too, by its hash and against the graph,
+    and the rulings are drawn again with the sealed key. Nothing it prints holds a held-back
+    question's words.
+
+    With a source, a folder of what the two helpers wrote, the record is made from it."""
+    if source is not None:
+        try:
+            files, (used, asked) = read_written(source), asked_before()
+        except (OSError, ValueError) as error:
+            print(f"Nothing was recorded: {first_line(error)}")
+            return 1
+        made = build_on_the_graph(
+            url,
+            schema,
+            lambda connection: fresh_module.make(connection, files, used, asked, schema),
+            "The new questions",
+        )
+        if made is None:
+            return 1
+        for path, what in zip((results, sealed_file), made, strict=True):
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(json.dumps(what, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        print(f"Recorded in {results}, with the held-back side sealed in {sealed_file}.\n")
+    record, problem = read_record(results)
+    if problem:
+        print(problem)
+        return 1
+    sealed = None
+    if sealed_file.exists():
+        sealed, problem = read_record(sealed_file)
+        if problem:
+            print(problem)
+            return 1
+        try:
+            used, _ = asked_before()
+        except ValueError as error:
+            print(first_line(error))
+            return 1
+    wrong = fresh_module.check(record, sealed)
+    tuning, held = len(record.get("tuning", [])), len(record.get("held_back", []))
+    print(f"{tuning + held} new questions: {tuning} for tuning, {held} held back.")
+    if not wrong:
+
+        def on_the_graph(connection):
+            found = fresh_module.graph_problems(connection, record["tuning"], schema)
+            if sealed is not None:
+                drawn = fresh_module.draw_again(connection, sealed["draw_key"], used, schema)
+                both = [*record["tuning"], *sealed["questions"]]
+                found += fresh_module.draw_problems(drawn, both, record["made"]["rulings"])
+                found += fresh_module.graph_problems(connection, sealed["questions"], schema)
+                again = fresh_module.template_questions(connection, sealed["templates"], schema)
+                theirs = {q["id"]: q for q in sealed["questions"]}
+                found += [
+                    f"{q['id']}: the graph gives another question or answer"
+                    for q in again
+                    if theirs.get(q["id"]) != q
+                ]
+            return found
+
+        wrong = build_on_the_graph(url, schema, on_the_graph, "The new questions")
+        if wrong is None:
+            return 1
+    if wrong:
+        print("\nWhere it fails:")
+        for difference in wrong[:20]:
+            print(f"  - {difference}")
+        print(f"\nThe new questions do not match {results}.")
+        return 1
+    if sealed is None:
+        print(
+            f"\nThe {tuning} for tuning match {results} and the graph. The {held} held back are "
+            f"only listed there: {sealed_file} is not here, so nothing else about them was checked."
+        )
+        return 0
+    print(
+        f"\nAll {tuning + held} match {results} and the graph: the {tuning} for tuning whole, "
+        f"the {held} held back by their hash."
     )
     return 0
 
@@ -2010,6 +2142,16 @@ def main(argv: list[str] | None = None) -> int:
         metavar="FILE",
         help="read all 80 paraphrases in full from FILE, check them, and record them",
     )
+    fresh_parser = commands.add_parser(
+        "fresh",
+        help="check version 2's new questions: the tuning side whole, the held-back side by hash",
+    )
+    fresh_parser.add_argument(
+        "--make",
+        type=Path,
+        metavar="FOLDER",
+        help="make the record from what the two helpers wrote in FOLDER, and seal it",
+    )
     rules_parser = commands.add_parser("rules", help="fetch the pinned Comprehensive Rules")
     rules_actions = rules_parser.add_subparsers(dest="action", required=True)
     rules_fetch_parser = rules_actions.add_parser(
@@ -2186,6 +2328,8 @@ def main(argv: list[str] | None = None) -> int:
         )
     if arguments.command == "paraphrases":
         return check_paraphrases(PARAPHRASE_RESULTS, PARAPHRASE_SEALED, source=arguments.write)
+    if arguments.command == "fresh":
+        return check_fresh(FRESH_RESULTS, FRESH_SEALED, source=arguments.make)
     if arguments.command == "rules":
         return fetch_rules(arguments.data, arguments.yes)
     if arguments.command == "pools":

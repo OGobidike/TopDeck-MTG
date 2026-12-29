@@ -728,6 +728,23 @@ def small(tmp_path, monkeypatch) -> Library:
     return golden.load(folder)
 
 
+def test_a_set_of_another_size_is_checked_against_its_own(small, monkeypatch):
+    monkeypatch.setattr(golden, "TEMPLATES_PER_TYPE", 12)
+    assert "lookup has 1 templates, not 12" in golden.problems(small)
+    assert golden.problems(small, 1) == []
+    assert "lookup has 1 templates, not 2" in golden.problems(small, 2)
+
+
+@pytest.mark.db
+def test_a_set_may_name_the_side_of_each_template_itself(invented_graph, small, monkeypatch):
+    connection, schema, _ = invented_graph
+    monkeypatch.setattr(golden, "TEMPLATES_PER_TYPE", 12)
+    sides = {template.id: "held_back" for template in small.templates} | {"count-t": "tuning"}
+    built = golden.build(connection, small, schema, sides, 1)
+    assert {q["template"]: q["split"] for q in built["questions"]} == sides
+    assert {t["id"]: t["split"] for t in built["templates"]} == sides
+
+
 def with_query(library: Library, template_id: str, query: str) -> Library:
     return Library(
         [replace(t, query=query) if t.id == template_id else t for t in library.templates],

@@ -9,14 +9,14 @@ import logging
 import sys
 import time
 import urllib.request
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from pathlib import Path
 
 import psycopg
 
 from topdeck import answers as answers_module
-from topdeck import chosen as chosen_module
 from topdeck import (
+    baseline,
     claude,
     comprules,
     contenders,
@@ -37,6 +37,7 @@ from topdeck import (
     search,
     web,
 )
+from topdeck import chosen as chosen_module
 from topdeck import filters as filters_module
 from topdeck import fresh as fresh_module
 from topdeck import golden as golden_module
@@ -2263,6 +2264,13 @@ def main(argv: list[str] | None = None) -> int:
         dest="which",
         help="with --version 2: the 33 questions that show whether D's two faults are gone",
     )
+    which_parser.add_argument(
+        "--baseline",
+        action="store_const",
+        const="baseline",
+        dest="which",
+        help="with --version 2: the 32 open questions of the new kinds, three times each",
+    )
     ask_parser.set_defaults(which="tuning")
     open_parser = contest_actions.add_parser(
         "open", help="check the seals of the held-back questions, and open them once with --yes"
@@ -2280,6 +2288,19 @@ def main(argv: list[str] | None = None) -> int:
     )
     scored_parser.add_argument(
         "--mend", action="store_true", help="with --version 2: whether D's two faults are gone"
+    )
+    scored_parser.add_argument(
+        "--baseline", action="store_true", help="with --version 2: the 32 open questions' scores"
+    )
+    marks_parser = contest_actions.add_parser(
+        "marks", help="check the marks on the baseline's cards against its answers and the graph"
+    )
+    marks_group = marks_parser.add_mutually_exclusive_group()
+    marks_group.add_argument(
+        "--sheets", action="store_true", help="write the sheets to mark, instead of checking"
+    )
+    marks_group.add_argument(
+        "--write", action="store_true", help="record the marks on the sheets, instead of checking"
     )
     for sub in (ask_parser, contest_score_parser):
         sub.add_argument(
@@ -2356,13 +2377,20 @@ def main(argv: list[str] | None = None) -> int:
     if arguments.command == "contest":
         if arguments.action == "open":
             return open_the_seals(arguments.yes)
+        if arguments.action == "marks":
+            return mark_baseline(arguments.sheets, arguments.write)
         asks, version = arguments.action == "ask", arguments.version
         mends = arguments.which == "mend" if asks else arguments.mend
         if version != 1 and (arguments.which == "final" if asks else arguments.final):
             contest_parser.error(f"--final is version 1's: version {version} has none yet")
         if version != 2 and mends:
             contest_parser.error("--mend is version 2's, so it needs --version 2")
+        whole = arguments.which == "baseline" if asks else arguments.baseline
+        if version != 2 and whole:
+            contest_parser.error("--baseline is version 2's, so it needs --version 2")
         if not asks:
+            if whole:
+                return score_baseline(baseline.RESULTS, arguments.write)
             if mends:
                 return score_mend(mend.RESULTS, arguments.write)
             if arguments.final:
@@ -2414,6 +2442,12 @@ def _mend_side() -> tuple[list[contest.Question] | None, str | None]:
         return None, problem
     records, problem = _questions_in(CHOSEN_RESULTS, POOL_MARKS_RESULTS)
     return (None, problem) if problem else (mend.questions(tuning, final.my_own(*records)), None)
+
+
+def _baseline_side() -> tuple[list[contest.Question] | None, str | None]:
+    """The open questions of version 2's new kinds."""
+    records, problem = _questions_in(FRESH_RESULTS)
+    return (None, problem) if problem else (baseline.questions(*records), None)
 
 
 def _opened_before(opened_file: Path, folder: Path) -> str | None:
@@ -2551,6 +2585,10 @@ def open_the_seals(
     return 0
 
 
+# How often each question is asked, as the commands say it.
+TIMES = {contest.ONCE: "", contest.AGAIN_REPEATS: " twice more", baseline.ROUNDS: " three times"}
+
+
 def ask_contenders(
     letters: tuple[str, ...],
     first: int | None,
@@ -2569,22 +2607,29 @@ def ask_contenders(
     checked: Path = mend.RESULTS,
     **waiting,
 ) -> int:
-    """Ask the contenders the tuning questions, part of them two more times, the final run's or
-    those of the check that D is mended. Every reply is kept, and the cap is never passed."""
+    """Ask the contenders the tuning questions, part of them two more times, the final run's,
+    those of the check that D is mended or those of version 2's baseline. Every reply is kept, and
+    the cap is never passed."""
     if which == "final":
         questions, problem = _final_side(opened_file, folder)
     else:
-        questions, problem = _mend_side() if which == "mend" else _tuning_side()
+        side = {"mend": _mend_side, "baseline": _baseline_side}.get(which, _tuning_side)
+        questions, problem = side()
     if problem:
         print(problem)
         return 1
     repeats = contest.ONCE
-    run = contest.run_name("final" if which == "final" else "tuning", version)
+    run = {"final": "final", "baseline": baseline.RUN}.get(which, "tuning")
+    run = contest.run_name(run, version)
     sides = (freenumbers.TUNING, final.CHOSEN) if which == "mend" else (freenumbers.TUNING,)
     if which == "again":
         questions, repeats = questions[: contest.AGAIN], contest.AGAIN_REPEATS
-    asked = questions[:first]
-    times = "" if repeats == contest.ONCE else " twice more"
+    asked, whole = questions[:first], repeats
+    if which == "baseline":
+        # The first few are asked once, and price all three rounds.
+        whole = baseline.ROUNDS
+        repeats = whole if first is None else contest.ONCE
+    times = TIMES[repeats]
     try:
         prompts = contenders.read_prompts(contenders.VERSIONS[version])
         files = contest.open_files(letters, prompts, folder, run)
@@ -2610,13 +2655,19 @@ def ask_contenders(
             f"{folder}/."
         )
         print(f"Spent so far: ${spent:.4f}. The cap is ${cap:.2f}, over every run together.")
+        if which == "baseline":
+            _, own = baseline.limited(folder, run, cap)
+            print(
+                f"This run has a limit of its own as well, ${baseline.LIMIT:.2f}, and has spent "
+                f"${own:.4f} of it."
+            )
         if not any(left.values()):
-            _say_prices(questions, files, repeats)
+            _say_prices(questions, files, whole)
             print("Every one of these is answered already, so nothing was asked.")
             return 0
         if not yes:
-            if which == "again":
-                _say_prices(questions, files, repeats)
+            if which in ("again", "baseline"):
+                _say_prices(questions, files, whole)
             print("Nothing was asked. This spends money, so say yes to it with: --yes")
             return 0
         if model is None:
@@ -2629,7 +2680,8 @@ def ask_contenders(
                 return 1
             # Read again now that no other run can add to them.
             files = contest.open_files(letters, prompts, folder, run)
-            purse = runs.Purse(runs.spent_so_far(folder), cap)
+            most = baseline.limited(folder, run, cap)[0] if which == "baseline" else cap
+            purse = runs.Purse(runs.spent_so_far(folder), most)
             started = time.perf_counter()
 
             def told(done: int, all_: int) -> None:
@@ -2668,15 +2720,23 @@ def ask_contenders(
                     )
             except runs.CapReached:
                 stopped = f"Stopped: the next question could take the total past ${cap:.2f}."
+                if most < cap:
+                    stopped = (
+                        "Stopped: the next question could take this run past its own limit, "
+                        f"${baseline.LIMIT:.2f}."
+                    )
             except KeyboardInterrupt:
                 stopped = "Stopped."
             finally:  # however the run ends
                 if stands is not None:
                     _say_left(stands)
             if stopped:
+                goes_on = "The same command goes on from here."
+                if stopped != "Stopped.":
+                    goes_on = "The same command asks more only if the limit has room for it."
                 print(
                     f"\n{stopped} Every reply that came back is kept, and ${purse.spent:.4f} is "
-                    "spent in all. The same command goes on from here."
+                    f"spent in all. {goes_on}"
                 )
                 return 1 if stopped != "Stopped." else INTERRUPTED
     except KeyboardInterrupt:
@@ -2697,7 +2757,7 @@ def ask_contenders(
         print(f"The run stopped, and what was written down until then is kept: {first_line(error)}")
         return 1
     print()
-    _say_prices(questions, files, repeats)
+    _say_prices(questions, files, whole)
     if failed:
         for name, why in sorted(failed.items()):
             print(f"  no answer from {name}: {why}")
@@ -2812,7 +2872,7 @@ def _say_prices(
     """What each contender's answers to these have cost, and what all of them are likely to."""
     whole = 0.0
     these = {(question.id, repeat) for question in questions for repeat in repeats}
-    times = "" if repeats == contest.ONCE else " twice more"
+    times = TIMES[repeats]
     for letter, file in files.items():
         lines = [line for line in file.lines if (line["question"], line["repeat"]) in these]
         answers, spent = len(these & file.answers.keys()), runs.spent_in(lines)
@@ -2945,6 +3005,221 @@ def _say_mend(found: dict) -> None:
         "\nBoth faults are mended: every bar set before the run is met."
         if tries[-1]["mended"]
         else "\nNot mended: a bar set before the run is missed."
+    )
+
+
+def _baseline_answers(
+    folder: Path,
+) -> tuple[tuple[dict, contenders.Prompts, dict[str, runs.RunFile]] | None, str | None]:
+    """The open questions' record, the instructions they were asked under and every reply to them,
+    or what is still missing."""
+    records, problem = _questions_in(FRESH_RESULTS)
+    if problem:
+        return None, problem
+    try:
+        prompts = contenders.read_prompts(contenders.VERSIONS[2])
+        run = contest.run_name(baseline.RUN, 2)
+        files = contest.open_files(contenders.LETTERS, prompts, folder, run)
+    except (contenders.NotLogged, runs.CantRun, OSError, ValueError) as error:
+        return None, first_line(error)
+    how = "topdeck contest ask --version 2 --baseline --yes"
+    problem = _missing(baseline.questions(*records), files, baseline.ROUNDS, how)
+    return (None, problem) if problem else ((records[0], prompts, files), None)
+
+
+WRITE_THE_SHEETS = "Write the sheets with: topdeck contest marks --sheets"
+
+
+def mark_baseline(
+    write_sheets: bool,
+    write: bool,
+    url: str | None = None,
+    schema: str = graph.SCHEMA,
+    folder: Path = runs.FOLDER,
+    sheets: Path = baseline.SHEETS,
+    results: Path = baseline.MARKS,
+) -> int:
+    """Write the sheets that every card the contenders named is marked on, record the marks, or
+    check the recorded ones against the answers and the graph."""
+    found, problem = _baseline_answers(folder)
+    if problem:
+        print(problem)
+        return 1
+    record, _, files = found
+    cards = baseline.brought(record, [line for file in files.values() for line in file.lines])
+    queries = baseline.its_queries(record, files["D"].lines)
+    looked = build_on_the_graph(
+        url,
+        schema,
+        lambda connection: baseline.look_up(connection, record, cards, schema),
+        "The sheets",
+    )
+    if looked is None:
+        return 1
+    names, texts, facts = looked
+    now = baseline.sheets(record, cards, queries, texts)
+    number = sum(map(len, cards.values()))
+    if write_sheets:
+        sheets.mkdir(parents=True, exist_ok=True)
+        kept = []
+        for name, sheet in now.items():
+            path = sheets / f"{name}.json"
+            # A file that can't be read comes back as None, and is left alone like one with marks.
+            if path.exists() and baseline.has_marks(read_record(path)[0]):
+                kept.append(path.name)
+                continue
+            words = json.dumps(sheet, indent=2, ensure_ascii=False)
+            path.write_text(words + "\n", encoding="utf-8")
+        print(
+            f"{len(now)} sheets are in {sheets}/: {number:,} cards on {len(cards)}, and "
+            f"{len(queries)} queries on one."
+        )
+        if kept:
+            print(
+                f"Left as they were, since they may hold marks: {', '.join(kept)}. To start one "
+                "again, move it aside first."
+            )
+        print(
+            f"Mark every row y or n. Whoever marks the cards sees neither the answers, nor "
+            f"{baseline.AGREED}, nor {baseline.QUERIES}.json, which shows what D looked for. Then "
+            "record the marks with: topdeck contest marks --write"
+        )
+        return 0
+    if write:
+        marks = {}
+        for name, sheet in now.items():
+            path = sheets / f"{name}.json"
+            if not path.exists():
+                print(f"Nothing was recorded. {path} isn't here. {WRITE_THE_SHEETS}")
+                return 1
+            filled, problem = read_record(path)
+            if problem:
+                print(f"Nothing was recorded. {problem}")
+                return 1
+            try:
+                marks[name] = baseline.marks_on(name, filled, sheet)
+            except ValueError as error:
+                print(f"Nothing was recorded. {first_line(error)}.")
+                return 1
+        said = {
+            "version": 2,
+            "snapshot": SNAPSHOT_DATE,
+            "questions": baseline.recorded(record, cards, marks, names, facts),
+            "queries": [
+                {
+                    "question": question,
+                    "query": contenders.words_hash(query),
+                    "mark": "y" if mark else "n",
+                }
+                for (question, query), mark in zip(queries, marks[baseline.QUERIES], strict=True)
+            ],
+        }
+        results.write_text(json.dumps(said, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        print(f"The marks on {number:,} cards and {len(queries)} queries are in {results}.")
+        return 0
+    if not results.exists():
+        print(f"The cards aren't marked yet. {WRITE_THE_SHEETS}")
+        return 1
+    records, problem = _questions_in(baseline.AGREED, results)
+    if problem:
+        print(problem)
+        return 1
+    agreed, said = records
+    wrong = baseline.problems(record, files, agreed, said)
+    if not wrong:
+        marks = {
+            entry["id"]: [card["mark"] == "y" for card in entry["cards"]]
+            for entry in said["questions"]
+        }
+        again = baseline.recorded(record, cards, marks, names, facts)
+        wrong = [
+            f"{old['id']}: the graph says something else of its cards"
+            for old, new in zip(said["questions"], again, strict=True)
+            if old != new
+        ]
+    for difference in wrong:
+        print(f"  - {difference}")
+    if wrong:
+        print(f"The marks in {results} don't fit the answers or the graph.")
+        return 1
+    print(
+        f"The marks on {number:,} cards and {len(queries)} queries in {results} fit the answers "
+        "and the graph."
+    )
+    return 0
+
+
+def score_baseline(
+    results: Path, write: bool, folder: Path = runs.FOLDER, marked: Path = baseline.MARKS
+) -> int:
+    """Version 2's baseline, from the kept replies and the marks: every contender's scores, why D
+    missed what it missed, and whether that calls for links pulled out of rules text."""
+    found, problem = _baseline_answers(folder)
+    if not problem and not marked.exists():
+        problem = f"The cards aren't marked yet. {WRITE_THE_SHEETS}"
+    if not problem:
+        records, problem = _questions_in(baseline.AGREED, marked)
+    if problem:
+        print(problem)
+        return 1
+    record, prompts, files = found
+    if wrong := baseline.problems(record, files, *records):
+        print(f"Nothing was scored. {marked} doesn't fit the answers: {wrong[0]}.")
+        return 1
+    scored = (
+        {"version": 2}
+        | _asked_with(prompts, freenumbers.TUNING)
+        | baseline.result(record, files, *records)
+    )
+    _say_baseline(scored)
+    how = "topdeck contest score --version 2 --baseline --write"
+    return _keep_or_check(scored, results, write, how)
+
+
+def _say_baseline(found: dict) -> None:
+    columns, kinds = found["contenders"], found["questions"]
+
+    def row(name: str, cells: Iterable[object]) -> None:
+        print(f"  {name:34}" + "".join(f"{cell:>12}" for cell in cells))
+
+    def rounds(numbers: Iterable[int]) -> str:
+        return ", ".join(map(str, numbers))
+
+    print(f"The {sum(kinds.values())} open questions, asked three times each:\n")
+    row("", columns)
+    row(
+        f"rulings right, of {kinds['ruling']}",
+        [rounds(column["ruling"]["right_by_round"]) for column in columns.values()],
+    )
+    row(
+        "right with or without a source",
+        [rounds(column["ruling"]["answer_right_by_round"]) for column in columns.values()],
+    )
+    for kind in ("meaning", "mixed", "both"):
+        for name in scales.MEASURES:
+            row(f"{kind}, {name}", [f"{column[kind][name]:.4f}" for column in columns.values()])
+    row(
+        f"agreed cards named, of {found['agreed_cards']}",
+        [rounds(column["agreed_by_round"]) for column in columns.values()],
+    )
+    row("names no card bears", [column["invented"] for column in columns.values()])
+    row("cost", [f"${column['cost']:.4f}" for column in columns.values()])
+    marks = found["marks"]
+    print(
+        f"\nThe marks: {marks['count']} of {marks['cards']} cards count. Of the "
+        f"{marks['agreed_cards_that_came_back']} cards that came back and that both helpers had "
+        f"marked alike, {marks['marked_as_the_helpers_did']} were marked as they did."
+    )
+    print("\nWhy D missed a card that counts, or named one that doesn't, over the three rounds:\n")
+    for cause, count in found["why_d_missed"].items():
+        print(f"  {count:6}  {cause}")
+    print("\nThe two bars for links pulled out of rules text, both set before the run:")
+    for bar, met in found["bars"].items():
+        print(f"  {'holds' if met else 'does not':10}{bar}")
+    print(
+        "\nBoth hold, so the results call for links."
+        if found["links_are_called_for"]
+        else "\nThey don't both hold, so the results don't call for links."
     )
 
 

@@ -878,6 +878,7 @@ def test_the_rows_are_kept_as_their_values_and_the_cards_they_lead_to(cards, ids
     ]
     assert cards.traced(fence.Result(["name", "card_id", "n", "text", "type"], rows)) == {
         "rows": 3,
+        "cards": [raider, elder],
         "columns": [
             {
                 "name": "name",
@@ -906,7 +907,31 @@ def test_the_rows_are_kept_as_their_values_and_the_cards_they_lead_to(cards, ids
         "reads": [],
     }
     assert cards.traced(None) is None
-    assert cards.traced(fence.Result([], [])) == {"rows": 0, "columns": [], "reads": []}
+    nothing = {"rows": 0, "cards": [], "columns": [], "reads": []}
+    assert cards.traced(fence.Result([], [])) == nothing
+
+
+@pytest.mark.db
+def test_the_cards_of_the_rows_are_kept_in_the_rows_order_however_many_there_are(cards, ids):
+    """Where a card stood says whether a list that stopped had reached it."""
+    raider, elder = ids["Cinderpot Raider"], ids["Mossback Elder"]
+
+    def in_order(columns, rows):
+        return cards.traced(fence.Result(columns, rows))["cards"]
+
+    assert in_order(["name"], [["Mossback Elder"], ["Cinderpot Raider"]]) == [elder, raider]
+    assert in_order(["card_id"], [[raider], [elder], [raider]]) == [raider, elder]
+    # Two columns that name cards are read row by row, and a missing name names none.
+    pairs = [[None, "Cinderpot Raider"], ["Mossback Elder", "Cinderpot Raider"]]
+    assert in_order(["one", "other"], pairs) == [raider, elder]
+    # A column that holds anything else beside cards names none, and then nobody knows.
+    assert in_order(["what"], [["Mossback Elder"], ["Goblin"]]) is None
+    assert in_order(["count"], [["2"]]) is None
+    assert in_order(["name"], [[None]]) is None
+    assert in_order(["name"], []) == []
+    # A long column's own values aren't kept, and its cards still are.
+    many = [[elder, str(n)] for n in range(contenders.VALUES_KEPT + 1)]
+    assert in_order(["card_id", "n"], many) == [elder]
 
 
 @pytest.mark.db

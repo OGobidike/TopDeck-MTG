@@ -107,7 +107,7 @@ def test_a_closed_purse_lets_nothing_out():
 
 
 def test_the_cap_is_five_dollars():
-    assert runs.CAP == 5.00 and runs.Purse(0.0).cap == 5.00
+    assert runs.CAP == 10.00 and runs.Purse(0.0).cap == 10.00
 
 
 # One call.

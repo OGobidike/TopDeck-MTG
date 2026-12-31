@@ -9,6 +9,7 @@ import pytest
 from psycopg.conninfo import conninfo_to_dict
 
 from topdeck import (
+    baseline,
     cli,
     contenders,
     contest,
@@ -1745,7 +1746,8 @@ def test_the_new_questions_in_the_papers_are_the_records(root):
         f"`topdeck fresh` checks the {len(record['tuning'])} against the graph. Where the sealed "
         f"file is at hand it checks the {len(record['held_back'])} too",
         f"And {held['ruling']} held-back rulings can show only a large gap",
-        f"Until then it stays at ${runs.CAP:.0f}, over every run of both versions together",
+        f"The spending cap goes up from $5 to ${runs.CAP:.0f}, over every run of both versions "
+        "together",
         "None shares more than five words in a row",
     ):
         assert blueprint.count(said) == 1, said
@@ -1766,6 +1768,81 @@ def test_the_new_questions_in_the_papers_are_the_records(root):
         f"they lean on, and the {len(record['held_back'])} held back by their hash",
     ):
         assert readme.count(said) == 1, said
+
+
+def test_the_baseline_in_the_papers_is_the_one_the_code_runs(root, monkeypatch):
+    """Its rules and its bars were set before its run, so the numbers are also here by hand: a
+    change of the code alone, or of the papers alone, is told."""
+    assert (baseline.ROUNDS, baseline.LIMIT, baseline.UNDER) == ((1, 2, 3), 1.00, 0.75)
+    assert (baseline.LEAST_AGREED, baseline.LEAST_READING) == (36, 0.5)
+    record = json.loads((root / "results/fresh.json").read_text())
+    kinds = Counter(question["kind"] for question in record["tuning"])
+    kept_back = Counter(question["kind"] for question in record["held_back"])
+    assert kinds == {"ruling": 20, "meaning": 6, "mixed": 6}
+    agreed = json.loads((root / baseline.AGREED).read_text())["questions"]
+    count, miss = (sum(len(sides[side]) for sides in agreed.values()) for side in ("count", "miss"))
+    assert count == miss == 48
+    marked, open_ones = kinds["meaning"] + kinds["mixed"], len(record["tuning"])
+    letters, rounds = len(contenders.LETTERS), len(baseline.ROUNDS)
+    monkeypatch.chdir(root)
+    older = len(cli._tuning_side()[0])
+    blueprint = plain_words(root / "docs/BLUEPRINT.md")
+    for said in (
+        "**The baseline has its rules and its bars too, set before its run** (2026-12-29).",
+        f"The cap was $5 for version 1 and is ${runs.CAP:.0f} now, over every run together.",
+        f"Contenders A to D are asked the {open_ones} open questions under version 2's "
+        "instructions, three times each.",
+        f"That is {letters * rounds * open_ones} answers, and this run stops at "
+        f"${baseline.LIMIT:.0f} of its own.",
+        f"The {len(record['held_back'])} sealed questions aren't touched. The {older} older "
+        "tuning questions wait for the fifth card",
+        f"**The {kinds['ruling']} on rulings** are scored as before",
+        f"**The {marked} on Meaning and Mixed** are scored from the marks.",
+        f"both marked {count} cards as counting for these {marked} questions, "
+        f"{count // marked} for each and every one a close call.",
+        f"They are in `{baseline.AGREED}`, beside the {miss} that just miss.",
+        f"says how many of the {count} each contender named.",
+        "are called for if both of these hold for D** over the three rounds:",
+        f"on average, its F1 on the {marked} is under {baseline.UNDER} or it names fewer than "
+        f"{baseline.LEAST_AGREED} of the {count} cards;",
+        "at least half of the cards it missed or named wrongly, those of all three rounds counted "
+        "together, come from how it read the rules text.",
+        f"It is {baseline.UNDER} because the verdict on the links rests on {kept_back['mixed']} "
+        "sealed Mixed questions",
+        f"and those of the {count} that nobody named.",
+        f"{marked} questions are few, and all {open_ones} are open",
+    ):
+        assert blueprint.count(said) == 1, said
+    # The causes stand in the blueprint's own words, so they are only counted there.
+    part = blueprint[blueprint.index("Three causes are a matter of reading") :]
+    part = part[: part.index("Most queries choose by both")]
+    reading, others = part.split("The others are not:")
+    assert len(baseline.READING) == 3 == reading.count(" - ")
+    assert len(baseline.CAUSES) - 3 == 7 == others.count(" - ")
+    readme = plain_words(root / "README.md")
+    for said in (
+        f"The {open_ones} are asked first, three times each, to see whether links",
+        "`--first 5` asks 20 answers, and they price the rest.",
+        f"a ${runs.CAP:.0f} cap on what every run together may spend.",
+        f"**The spending can't pass ${runs.CAP:.0f}.**",
+        "it holds the close calls that version 2's two helpers marked alike",
+        f"[`src/topdeck/baseline.py`](src/topdeck/baseline.py) | Version 2's {open_ones} open "
+        "questions, asked three times",
+    ):
+        assert readme.count(said) == 1, said
+    assert 5 * letters == contest.SAMPLE == 20
+    for step in (
+        "ask --version 2 --baseline",
+        "ask --version 2 --baseline --first 5 --yes",
+        "ask --version 2 --baseline --yes",
+        "marks --sheets",
+        "marks --write",
+        "marks",
+        "score --version 2 --baseline --write",
+        "score --version 2 --baseline",
+    ):
+        command = f"uv run topdeck contest {step}"
+        assert (root / "README.md").read_text().splitlines().count(command) == 1, command
 
 
 def test_who_marks_stands_as_it_was_fixed_before_the_questions(root):

@@ -528,18 +528,21 @@ class Cards:
         """What is kept of the rows a query brought back, so that the query itself can be scored:
         how many there were, and for each column its values and the cards they lead to, by name
         or by id. A long value, such as a ruling, is not kept. In its place stands the SHA-256 of
-        its words, which is how the keys of the ruling questions name a text."""
+        its words, which is how the keys of the ruling questions name a text. However many cards the
+        rows name, each is kept once, in the rows' order, or None when no column names cards."""
         if result is None:
             return None
         with self._lock:
             known = self._named()
         ids = set(known.values())
-        columns = []
+        columns, naming = [], []
         for place, name in enumerate(result.columns):
             values = list(
                 dict.fromkeys(row[place] for row in result.rows if row[place] is not None)
             )
             column: dict = {"name": name, "different": len(values)}
+            if values and all(value in ids or plain(value) in known for value in values):
+                naming.append(place)
             if len(values) <= VALUES_KEPT and all(len(value) <= SHORT for value in values):
                 column["values"] = values
                 cards = [value if value in ids else known.get(plain(value)) for value in values]
@@ -549,8 +552,11 @@ class Cards:
                 column["sha256"] = [words_hash(value) for value in values]
             columns.append(column)
         one = result.rows[0] if len(result.rows) == 1 else []
+        named = [row[place] for row in result.rows for place in naming if row[place] is not None]
+        in_order = [value if value in ids else known[plain(value)] for value in named]
         return {
             "rows": len(result.rows),
+            "cards": list(dict.fromkeys(in_order)) if naming or not result.rows else None,
             "columns": columns,
             "reads": sorted({card for value in one if value for card in self.reads(value)}),
         }

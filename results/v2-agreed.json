@@ -1,0 +1,461 @@
+{
+  "snapshot": "2026-11-21",
+  "questions": {
+    "meaning-07": {
+      "count": [
+        {
+          "id": "3348df85-e61c-47b5-857d-c79befb38a8a",
+          "name": "Hollow Trees"
+        },
+        {
+          "id": "add46292-470e-47fa-a261-4884d02e65fe",
+          "name": "Horizon Stone"
+        },
+        {
+          "id": "e2ad4b4d-d5fe-4a64-9b40-296c8fc8bcce",
+          "name": "Jeweled Amulet"
+        },
+        {
+          "id": "7c699180-d18e-4599-acd1-27b951d82136",
+          "name": "Mana Bloom"
+        }
+      ],
+      "miss": [
+        {
+          "id": "393a254f-be31-431a-9341-a51286f8cbce",
+          "name": "Blast Zone"
+        },
+        {
+          "id": "6832f9e2-294a-44a2-8af9-eb16ccfdfc36",
+          "name": "Empowered Autogenerator"
+        },
+        {
+          "id": "9a691e96-fb47-4c23-a063-3b287c51147b",
+          "name": "Treasure Dredger"
+        },
+        {
+          "id": "3c43efd6-b1a8-452c-ae20-9a936c3340ab",
+          "name": "Treasure Vault"
+        }
+      ]
+    },
+    "meaning-09": {
+      "count": [
+        {
+          "id": "d4dd6edf-1e9e-46fa-92b5-5df9aa0e4338",
+          "name": "Frodo Baggins"
+        },
+        {
+          "id": "e294d85f-caf2-4939-99d3-7ca5bba2b8d1",
+          "name": "Hustle // Bustle"
+        },
+        {
+          "id": "96bcabee-e84e-409f-8439-80f5308d73e9",
+          "name": "Marble Priest"
+        },
+        {
+          "id": "e51cbdce-017e-4b14-b3a7-2db50ddd8037",
+          "name": "Slayer's Cleaver"
+        }
+      ],
+      "miss": [
+        {
+          "id": "9b084cd4-cc21-4f3a-9ac5-1e1160a31aa6",
+          "name": "Disrupt Decorum"
+        },
+        {
+          "id": "285cf707-df0c-4eb9-8f60-5d052ee8eb8c",
+          "name": "Entangler"
+        },
+        {
+          "id": "5c09d646-afea-4fd0-9752-04820b81cc5b",
+          "name": "Eternal of Harsh Truths"
+        },
+        {
+          "id": "1818324c-2738-42e2-a78b-63abf325d8e9",
+          "name": "Razorgrass Screen"
+        }
+      ]
+    },
+    "meaning-10": {
+      "count": [
+        {
+          "id": "180ba940-2b11-4953-b7ce-74847e1aebfd",
+          "name": "Assemble the Players"
+        },
+        {
+          "id": "14fe4531-96cd-415b-aa4a-b41fd271d902",
+          "name": "Cemetery Illuminator"
+        },
+        {
+          "id": "3715e8b8-31df-499b-8a91-1bcd1199d6eb",
+          "name": "Experimental Frenzy"
+        },
+        {
+          "id": "927fb139-0493-48be-8cc4-2c7d854d6a55",
+          "name": "Radha, Heart of Keld"
+        }
+      ],
+      "miss": [
+        {
+          "id": "470ec98e-120c-446d-ade6-7d80aa836b55",
+          "name": "Aetherworks Marvel"
+        },
+        {
+          "id": "0866a630-d962-4aa9-a15f-08b2947540ef",
+          "name": "Cosmic Cube"
+        },
+        {
+          "id": "95df54e2-0196-4e54-8144-de5982ce07f5",
+          "name": "Kiora, Sovereign of the Deep"
+        },
+        {
+          "id": "f0bcdc43-c43d-4ce7-a283-b8dcab4fc497",
+          "name": "Perception Bobblehead"
+        }
+      ]
+    },
+    "meaning-15": {
+      "count": [
+        {
+          "id": "270508aa-b2e7-4066-be2f-4308cffe2b94",
+          "name": "Consecrated by Blood"
+        },
+        {
+          "id": "91fe1075-e170-4575-ae28-8d692f051637",
+          "name": "Elvish Farmer"
+        },
+        {
+          "id": "8191342b-b25e-4c4d-8f69-aee662148ff4",
+          "name": "Teysa, Orzhov Scion"
+        },
+        {
+          "id": "587368eb-068c-44a3-ba8c-5ad0f59f880f",
+          "name": "Tooth and Claw"
+        }
+      ],
+      "miss": [
+        {
+          "id": "d6b56d6d-e2f6-47f5-a9d1-cd0e17f94a0d",
+          "name": "Akul the Unrepentant"
+        },
+        {
+          "id": "f955bc96-d602-4142-a9a2-87009cc7028c",
+          "name": "Awakening Zone"
+        },
+        {
+          "id": "688e5e19-8f28-45c4-ace4-a38144f494f1",
+          "name": "Sifter of Skulls"
+        },
+        {
+          "id": "3641ceef-4f26-4647-ac12-c958524d68ca",
+          "name": "Spawn-Gang Commander"
+        }
+      ]
+    },
+    "meaning-18": {
+      "count": [
+        {
+          "id": "08b13e1f-27ca-40a8-b5ed-88ac933d24bf",
+          "name": "Archivist of Oghma"
+        },
+        {
+          "id": "d9517c5d-66d0-4178-96fb-a8c04f311ad8",
+          "name": "Aven Mindcensor"
+        },
+        {
+          "id": "73021bd2-3b60-4fe4-8858-6eb525be1422",
+          "name": "Ob Nixilis, Unshackled"
+        },
+        {
+          "id": "2bace3ea-7d28-4a1c-857a-d3c3a1c11b59",
+          "name": "Wan Shi Tong, Librarian"
+        }
+      ],
+      "miss": [
+        {
+          "id": "d4e3440d-4e34-40d7-8a42-c673225c0332",
+          "name": "Deep Gnome Terramancer"
+        },
+        {
+          "id": "69e1a166-02f7-43f8-b099-dbb01034370c",
+          "name": "Sphinx Ambassador"
+        },
+        {
+          "id": "a9a84fbb-0972-4a3d-bdae-a3b01219b35d",
+          "name": "Thada Adel, Acquisitor"
+        },
+        {
+          "id": "5b8b1f03-9e2e-40f2-97e0-c9fb8d780d56",
+          "name": "Wave of Vitriol"
+        }
+      ]
+    },
+    "meaning-20": {
+      "count": [
+        {
+          "id": "6517edb3-30e2-40ba-b6e4-4554b4bbb342",
+          "name": "Ali from Cairo"
+        },
+        {
+          "id": "472efb69-47c8-4c93-b60a-f6dba4364b8c",
+          "name": "Exquisite Archangel"
+        },
+        {
+          "id": "860add4f-8fe4-4441-b394-f3a48d610b90",
+          "name": "Fortune Thief"
+        },
+        {
+          "id": "6598d988-d60e-4441-88b6-8d0995c4675a",
+          "name": "Phyrexian Unlife"
+        }
+      ],
+      "miss": [
+        {
+          "id": "e03b553a-3d0d-453e-ad3e-f7d4b9fb2624",
+          "name": "Delaying Shield"
+        },
+        {
+          "id": "3a105959-dfce-4202-b37f-ae635dfcb30b",
+          "name": "Empyrial Archangel"
+        },
+        {
+          "id": "655ae8e7-372b-4d8d-b33f-4aca46831abb",
+          "name": "Force Bubble"
+        },
+        {
+          "id": "2c5c8250-1860-42a1-a335-071f54830d37",
+          "name": "Pariah"
+        }
+      ]
+    },
+    "mixed-02": {
+      "count": [
+        {
+          "id": "0bb20c36-689f-4a7c-80b5-a12bda821847",
+          "name": "Fabrication Foundry"
+        },
+        {
+          "id": "a08f79b7-d66f-47da-9670-afd7409c0c5c",
+          "name": "Rydia, Summoner of Mist"
+        },
+        {
+          "id": "7903666e-7803-4cfc-9ed9-482a6b577c96",
+          "name": "Salvation Engine"
+        },
+        {
+          "id": "3dee768a-612c-4960-bad2-2fe5b83a70c3",
+          "name": "Yuna, Hope of Spira"
+        }
+      ],
+      "miss": [
+        {
+          "id": "5e1bf23b-7fb0-45ff-8544-fce9fa3eba00",
+          "name": "Blossoming Tortoise"
+        },
+        {
+          "id": "0b19082c-8f80-448b-9e1b-0f324a159409",
+          "name": "Builder's Talent"
+        },
+        {
+          "id": "8f85088c-256d-4925-a4dd-aafcc2632282",
+          "name": "Magnetic Snuffler"
+        },
+        {
+          "id": "50994df7-300d-4e30-897a-0974dc0820ee",
+          "name": "Relentless X-ATM092"
+        }
+      ]
+    },
+    "mixed-04": {
+      "count": [
+        {
+          "id": "d4e8aa93-c0d1-49b7-bbf4-35a155048774",
+          "name": "Child of Gaea"
+        },
+        {
+          "id": "6157ade6-9037-4339-869b-493fdee71dcf",
+          "name": "Draco"
+        },
+        {
+          "id": "e26bf6a9-b31c-4bc0-b55b-c01f2f69be6b",
+          "name": "Nicol Bolas"
+        },
+        {
+          "id": "ead1bcc4-6bf7-4ace-b705-e3095e6a716c",
+          "name": "Tectonic Fiend"
+        }
+      ],
+      "miss": [
+        {
+          "id": "58d8ff36-4a4d-40e0-b812-3d23b2c7606a",
+          "name": "Chromium, the Mutable"
+        },
+        {
+          "id": "ab0e2aa0-1ddd-4a4c-b7cd-4063caaa8bcd",
+          "name": "Cloudthresher"
+        },
+        {
+          "id": "a2414a2d-0fd8-4084-8762-ace48f70c853",
+          "name": "Dargo, the Shipwrecker"
+        },
+        {
+          "id": "be465805-1a37-4212-acf1-5dfec890b338",
+          "name": "Demon of Death's Gate"
+        }
+      ]
+    },
+    "mixed-06": {
+      "count": [
+        {
+          "id": "14537df5-e2c8-4906-99ac-742fb628fe08",
+          "name": "Fire Shrine Keeper"
+        },
+        {
+          "id": "933a1811-7e1a-4173-b1c9-34b2c858ba68",
+          "name": "Orcish Vandal"
+        },
+        {
+          "id": "9ad956c8-71d3-436f-961e-e2dfc1d2ca70",
+          "name": "Rust Harvester"
+        },
+        {
+          "id": "e507df33-d150-4b21-8ddb-90799f412dd8",
+          "name": "Wayta, Trainer Prodigy"
+        }
+      ],
+      "miss": [
+        {
+          "id": "1e1d4d81-4a45-41b5-a781-ae2227b4f4c0",
+          "name": "Cho-Arrim Alchemist"
+        },
+        {
+          "id": "457bee4c-2332-440c-9336-36f6a69614f9",
+          "name": "Goblin Medics"
+        },
+        {
+          "id": "b331c5fa-cd97-4fd8-b1df-d2c9e6a5a854",
+          "name": "Phyrexian Denouncer"
+        },
+        {
+          "id": "3bb1536f-06cc-433f-aeeb-afd528f9af03",
+          "name": "Scalding Devil"
+        }
+      ]
+    },
+    "mixed-14": {
+      "count": [
+        {
+          "id": "e15db59f-4477-4139-8e7e-741ab4584e7f",
+          "name": "Akroan Hoplite"
+        },
+        {
+          "id": "88939cb3-5f61-4857-95cb-9446c6c1f1aa",
+          "name": "Alpine Houndmaster"
+        },
+        {
+          "id": "314f0a96-5e91-42a3-9d75-3f641f22a9ee",
+          "name": "Blade Historian"
+        },
+        {
+          "id": "fd561a9a-45d2-4e9b-82df-5d4b24cca24a",
+          "name": "Honored Crop-Captain"
+        }
+      ],
+      "miss": [
+        {
+          "id": "05551d91-50c6-46d1-86a4-cd3d177d0923",
+          "name": "Anim Pakal, Thousandth Moon"
+        },
+        {
+          "id": "32e7385e-525e-4925-8cfd-bfea21fcd1bf",
+          "name": "Asari Captain"
+        },
+        {
+          "id": "fcc7ed01-ff64-4ffe-9b83-daa4132fd92d",
+          "name": "Commander Liara Portyr"
+        },
+        {
+          "id": "08c6ca45-09ff-4fe4-bc9b-45876e94f430",
+          "name": "Rite of Ascension"
+        }
+      ]
+    },
+    "mixed-15": {
+      "count": [
+        {
+          "id": "73a1552e-bbfa-445e-8306-b347354c0364",
+          "name": "Amugaba"
+        },
+        {
+          "id": "7fbd5f69-f6b4-4ad7-8e9e-47a798324f6c",
+          "name": "Dirty Wererat"
+        },
+        {
+          "id": "74f4d505-e114-47be-be27-a7949e8abdc7",
+          "name": "Escape Artist"
+        },
+        {
+          "id": "860a0e32-135b-4972-a1af-ebac60cae08f",
+          "name": "Sacred Rites"
+        }
+      ],
+      "miss": [
+        {
+          "id": "4c68282b-776f-463a-9652-f611538c53ee",
+          "name": "Balancing Act"
+        },
+        {
+          "id": "18bb35a8-01ac-414f-9a45-e550060ff905",
+          "name": "Cephalid Broker"
+        },
+        {
+          "id": "c733873e-77db-471f-8061-139db24f7e7c",
+          "name": "Cephalid Coliseum"
+        },
+        {
+          "id": "4db59824-6bcb-4707-977b-0ff699d8662b",
+          "name": "Hint of Insanity"
+        }
+      ]
+    },
+    "mixed-18": {
+      "count": [
+        {
+          "id": "5e1bf23b-7fb0-45ff-8544-fce9fa3eba00",
+          "name": "Blossoming Tortoise"
+        },
+        {
+          "id": "0cbf6ad8-9bf1-455d-bd74-9c142e17acb0",
+          "name": "Crovax, Ascendant Hero"
+        },
+        {
+          "id": "b72fde5e-862a-45e8-9880-f2c16975a9ac",
+          "name": "Intrepid Adversary"
+        },
+        {
+          "id": "47657df2-0e58-46c8-87e2-cc752708a612",
+          "name": "Sliver Legion"
+        }
+      ],
+      "miss": [
+        {
+          "id": "19d8937e-23fb-4758-a306-0e7af9bb44c4",
+          "name": "Aettir and Priwen"
+        },
+        {
+          "id": "68d97ebb-63f8-4795-bddb-03582e13b34d",
+          "name": "Duskana, the Rage Mother"
+        },
+        {
+          "id": "05e6b243-48a6-4a42-bc5f-413441de9c33",
+          "name": "Elspeth, Sun's Champion"
+        },
+        {
+          "id": "92a287a0-b3cc-4040-a530-fb71510cfc67",
+          "name": "Leonardo da Vinci"
+        }
+      ]
+    }
+  }
+}

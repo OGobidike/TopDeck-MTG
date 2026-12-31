@@ -343,7 +343,7 @@ TopDeck adds no new infrastructure: it runs on the stack Morning Manna and The D
 
 **Four costs were unknown when this plan was written, and each has a guard.** Three are measured now:
 
-- **Answering.** Phase 3 measured the cost per answer on 20 questions before the full run, and then over every answer of it: what one costs each contender is in `results/contest.json`. The run script carries a hard spending cap and stops when it is reached. The cap is $5, over every run together. Each call sets aside the most it could cost before it is sent, so calls made side by side can't pass the cap between them, and a call whose answer is lost counts as the most it could have cost. So does one whose answer the API's content filter stops. Anthropic says that such stops [generally come of keeping Claude from giving back a text that exists already](https://support.claude.com/en/articles/10023638), and some questions here ask for just that, a card's rules text. It was settled before any paid run that such an answer is wrong, like one the model declines, and that it isn't asked for again. Eight of them in a row stop the run, for that is no longer about any one answer. A call that never left, with no connection to send it over, costs nothing, and five questions in a row with no reply stop the run.
+- **Answering.** Phase 3 measured the cost per answer on 20 questions before the full run, and then over every answer of it: what one costs each contender is in `results/contest.json`. The run script carries a hard spending cap and stops when it is reached. The cap was $5 for version 1 and is $10 now, over every run together. Each call sets aside the most it could cost before it is sent, so calls made side by side can't pass the cap between them, and a call whose answer is lost counts as the most it could have cost. So does one whose answer the API's content filter stops. Anthropic says that such stops [generally come of keeping Claude from giving back a text that exists already](https://support.claude.com/en/articles/10023638), and some questions here ask for just that, a card's rules text. It was settled before any paid run that such an answer is wrong, like one the model declines, and that it isn't asked for again. Eight of them in a row stop the run, for that is no longer about any one answer. A call that never left, with no connection to send it over, costs nothing, and five questions in a row with no reply stop the run.
 - **Extraction.** Reading tens of thousands of rules texts with a model is likely the largest bill. It is priced on 500 cards first, and I decide then how much of the pass to run.
 - **Disk.** The card files, the database and the embedding model each get their installed size quoted before anything downloads. For the search, on top of the charts' packages: 40 MB more to download, 113 MB installed, a model of 67 MB, and about 265 MB in the database. For asking the model: 7 MB more to download and 33 MB installed.
 - **Time to embed every card.** Measured on 1,000 passages first, then scaled. The whole build took 20 to 27 minutes in three runs on a machine with 4 processor cores.
@@ -434,7 +434,38 @@ I read the final 32 before they went in, and changed none of them. The other 116
 
 **What this can't show.** The contenders run on a Claude model as well, so questions written by one may suit them. The SHA-256 proves that the questions didn't change, not that nobody looked. And 40 held-back rulings can show only a large gap, not a small one.
 
-**One thing is still open,** and it is written here before the third card: the spending cap. Until then it stays at $5, over every run of both versions together.
+**The baseline has its rules and its bars too, set before its run** (2026-12-29). The spending cap goes up from $5 to $10, over every run of both versions together. Contenders A to D are asked the 32 open questions under version 2's instructions, three times each. That is 384 answers, and this run stops at $1 of its own. The 116 sealed questions aren't touched. The 204 older tuning questions wait for the fifth card, because the router needs them under the same instructions, and asking them now could mean paying for them twice.
+
+- **The 20 on rulings** are scored as before: the right answer, and a cited text that settles it.
+- **The 12 on Meaning and Mixed** are scored from the marks. A card counts when its mark says so and, on a Mixed question, when it has the fact as well. Code checks the fact, with the question's own query. From those cards come each answer's precision, recall and F1.
+- **The marks can only be as complete as what the contenders named,** so there is a second look that doesn't hang on them. The two helpers had both marked 48 cards as counting for these 12 questions, 4 for each and every one a close call. They are in `results/v2-agreed.json`, beside the 48 that just miss. The table says how many of the 48 each contender named.
+
+**Links pulled out of rules text are called for if both of these hold for D** over the three rounds:
+
+- on average, its F1 on the 12 is under 0.75 or it names fewer than 36 of the 48 cards;
+- at least half of the cards it missed or named wrongly, those of all three rounds counted together, come from how it read the rules text.
+
+It is 0.75 because the verdict on the links rests on 14 sealed Mixed questions, where only a very large gap can be called. A D that starts higher leaves no room for one. The bars give a recommendation, and I decide.
+
+Code puts each card that D missed or named wrongly under one cause. The cards it can miss are those that count by the marks, and those of the 48 that nobody named. Three causes are a matter of reading the rules text. They count only where D's query looked into that text or brought it back:
+
+- it named a card from its rows that the rule doesn't count;
+- its query brought the card back, and D passed it over: it named one further down, or none of the cards in its rows;
+- its query didn't bring the card back, and nothing below explains why, so it looked for other words than the card's. A query that brought back no rows at all is counted here too.
+
+The others are not:
+
+- it named a card without the fact;
+- it named a card that wasn't in its rows, so the name came from memory;
+- it gave a name that no card bears, in a list or as plain text (the table counts those in lists alone);
+- its query chose by something else than the rules text, such as a type, a colour, an official ruling or a community tag;
+- a list was cut short: the query filled a LIMIT of its own, or has one that code can't tell was filled, or the card stands further down than the last one D named;
+- no query ran, or its rows name no cards;
+- it gave no list of cards, because the answer never came whole or was something else, such as a number, a yes or nothing but names that no card bears.
+
+Most queries choose by both, the rules text and something else. So Claude marks each query as well: could anything but its look into the rules text leave out a card that counts? If so, what the query didn't bring is put down to that. These marks are on a sheet of their own. No F1 hangs on them, but the second bar does. Where code can tell that a cause of each sort fits a card, it counts the one that isn't reading, so a doubt speaks against building. It can't always tell: a query that looks for words or for a tag may bring a wrong card by the tag, and that still counts as reading.
+
+This can't show much more than that. 12 questions are few, and all 32 are open, so nothing here is a verdict on any contender.
 
 ### Stretch goals
 

@@ -213,6 +213,26 @@ NOT_THE_REPO = frozenset(
 )
 
 
+def as_first_told(words: str) -> str:
+    """Version 2's instructions with contender D's second revision taken out of them, so that what
+    was asked under the first can be walked through again."""
+    for now, then in (
+        ("Where it asks how something works and names no card,", "Where it names no card,"),
+        (
+            "A question that asks which cards do something is answered from the cards' own rules "
+            "texts. Bring back the name and the rules text, one row for each card, and leave the "
+            "rulings out: joined to a card, they repeat its text once for every ruling.\n\n",
+            "",
+        ),
+        ("\ntoo_long = ", "\n# "),
+    ):
+        assert words.count(now) == 1, now
+        words = words.replace(now, then)
+    words, second, last = words.partition("\n[[revision]]\nnumber = 2\n")
+    assert second and "[[revision]]" not in last
+    return words
+
+
 def repo_texts(root: Path):
     """Every text file of the repo, as (path, text)."""
     for path in sorted(root.rglob("*")):

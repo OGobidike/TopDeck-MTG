@@ -73,7 +73,7 @@ Every wrong answer is listed by its cause in [`docs/FAILURES.md`](docs/FAILURES.
 
 ## 🗺️ Where it stands
 
-TopDeck takes a question of your own now, [on your own machine](#-ask-it-yourself). Phase 1 is done. The cards are counted, the graph is built with the official rulings and the community tags beside it, and the three questions my 2024 notebook asked are [answered](docs/2024-QUESTIONS.md). My check of 50 art tags is scored too: of those I could judge, Tagger's labels are right 76.2% of the time, short of the 90% bar I set before marking. Phase 2, the questions, is done. The 288 template questions are written, each with a true answer a query proves and a second check works out again from the card files, and so are 80 paraphrases of them and 20 questions no system should try to answer. Each of the 108 questions I chose has its way of being scored, and 68 of them have their key: the 50 proved and ruling questions, and the 18 pooled. Phase 3, search, began with [the pools, made ready to mark](#-the-pools-ready-to-mark). Wizards of the Coast's Comprehensive Rules, pinned as a fifth source, settle most of the largest pool: of its 516 names, 4 are right by the rules and 453 wrong, so 59 are left to mark. With the other pools, 765 items are to be marked in all, on 17 sheets. Claude [marked them](#-the-pools-marked), at my request, and I haven't checked its marks; each of the 18 pooled questions has its key from them. [Search and filters](#-search-and-filters) are built too, and were measured before any model answered: search's five cards hold the whole answer to 11 of the 96 tuning questions with a card to look for, and filters set by hand reach 56 of all 144. [The first four contenders](#how-a-run-works) are written, with the scales that score them and a $10 cap on what every run together may spend. The fourth writes its own queries over the graph, so it works [inside a fence](#the-fence-around-contender-d). They have answered all 204 questions on the tuning side and then, once, the held-back ones and 102 of my 108. Every reply and its score is kept in `results/`, and [the final table](#-the-final-table) is worked out from them. What is left: my labels for 6 questions, and answers to the 40 questions on meaning. They come with version 2, as do links pulled out of rules text, the router, and a copy anyone can try without installing it. Version 2 has begun: [two faults that version 1 showed in contender D are mended](docs/BLUEPRINT.md#version-2-and-its-rules), and its 148 new questions are written, 116 of them sealed.
+TopDeck takes a question of your own now, [on your own machine](#-ask-it-yourself). Phase 1 is done. The cards are counted, the graph is built with the official rulings and the community tags beside it, and the three questions my 2024 notebook asked are [answered](docs/2024-QUESTIONS.md). My check of 50 art tags is scored too: of those I could judge, Tagger's labels are right 76.2% of the time, short of the 90% bar I set before marking. Phase 2, the questions, is done. The 288 template questions are written, each with a true answer a query proves and a second check works out again from the card files, and so are 80 paraphrases of them and 20 questions no system should try to answer. Each of the 108 questions I chose has its way of being scored, and 68 of them have their key: the 50 proved and ruling questions, and the 18 pooled. Phase 3, search, began with [the pools, made ready to mark](#-the-pools-ready-to-mark). Wizards of the Coast's Comprehensive Rules, pinned as a fifth source, settle most of the largest pool: of its 516 names, 4 are right by the rules and 453 wrong, so 59 are left to mark. With the other pools, 765 items are to be marked in all, on 17 sheets. Claude [marked them](#-the-pools-marked), at my request, and I haven't checked its marks; each of the 18 pooled questions has its key from them. [Search and filters](#-search-and-filters) are built too, and were measured before any model answered: search's five cards hold the whole answer to 11 of the 96 tuning questions with a card to look for, and filters set by hand reach 56 of all 144. [The first four contenders](#how-a-run-works) are written, with the scales that score them and a $10 cap on what every run together may spend. The fourth writes its own queries over the graph, so it works [inside a fence](#the-fence-around-contender-d). They have answered all 204 questions on the tuning side and then, once, the held-back ones and 102 of my 108. Every reply and its score is kept in `results/`, and [the final table](#-the-final-table) is worked out from them. What is left: my labels for 6 questions, and answers to the 40 questions on meaning. They come with version 2, as do links pulled out of rules text, the router, and a copy anyone can try without installing it. Version 2 has begun: [two faults that version 1 showed in contender D are mended](docs/BLUEPRINT.md#version-2-and-its-rules), and its 148 new questions are written, 116 of them sealed. The first four contenders have answered the other 32, and [contender D gets one more try at them](#version-2-the-first-result).
 
 | Phase | What it ships | Status |
 | --- | --- | --- |
@@ -295,6 +295,23 @@ A model that writes queries is a stranger with a hand on the database. So nothin
 **So was a query that nothing calls back.** PostgreSQL looks up from its work only between steps, and one step can be a search for a very long text in a longer one, which can take days. It hears neither its own time limit nor a cancel until that step is done. So the clock outside the database hangs up: the run goes on without that query, and the model is told it took too long. Once the database has been left with four of those, no new question is begun and the run stops. However a run ends, the command says how many such queries the database may still be working on, and how to end them.
 
 Every query is kept beside its answer in `results/runs/`, with how many rows it brought back and which cards and short values were in them. So the record can tell a wrong query from a right one that was then answered wrong.
+
+### Version 2, the first result
+
+Version 2 asks first whether links pulled out of rules text are worth building. Contenders A to D have answered its 32 open questions, three times each, and by the bars I had set the answer is no. The 384 answers cost $0.49, and [`results/v2-baseline.json`](results/v2-baseline.json) holds their scores:
+
+| | A. Closed book | B. Search | C. Search with filters | D. Graph |
+| --- | --- | --- | --- | --- |
+| Rulings right of 20, round by round | 0, 0, 0 | 13, 12, 12 | 16, 15, 15 | 16, 16, 17 |
+| The same, with or without a source | 11, 11, 10 | 17, 16, 16 | 19, 19, 19 | 20, 19, 20 |
+| F1 on the 12 questions about meaning | 0.10 | 0.12 | 0.13 | 0.64 |
+| Agreed cards named of 48, round by round | 2, 2, 2 | 1, 2, 2 | 2, 2, 2 | 17, 18, 21 |
+
+An answer on a ruling is right only with a source that settles it, and A is handed none. Claude marked the cards without seeing who had named them, and I haven't checked those marks: the 150 I mark come from the held-back questions.
+
+Only 27% of what D missed or got wrong comes from how it read the rules text, and the bar asks for half. But 12 of its 36 answers about meaning were lost before its reading was put to any test. In 9 of them no query of its own ran, mostly because its results held too much text, and in 3 it gave no list. Where it had rows and gave a list, its F1 is 0.88. The probable cause is a line of mine in its instructions, which sent it to the official rulings for questions that the cards' own texts answer.
+
+So D's instructions are mended once more, and D alone is asked the 32 once more. [The blueprint](docs/BLUEPRINT.md#version-2-and-its-rules) holds the rules for that, and my guess at how it ends. Both were written before it is asked. I had D's answers before me when I mended it, so a better score on these 32 proves nothing about D.
 
 ## 💬 Ask it yourself
 
@@ -546,9 +563,9 @@ uv run topdeck contest score --final
 uv run topdeck figures
 ```
 
-Version 2 is asked under instructions of its own, with `--version 2`. The first thing asked under them is whether two faults of contender D's are gone: it cited sources it was never given, and wrote no query for many ruling questions. That takes 33 questions, all of them open already, and cost about $0.04 in version 1. Until that check is on record, `--version 2` asks nothing else.
+Version 2 is asked under instructions of its own, with `--version 2`. The first thing asked under them is whether two faults of contender D's are gone: it cited sources it was never given, and wrote no query for many ruling questions. That takes 33 questions, all of them open already, and cost about $0.04 in version 1. Until that check is on record, `--version 2` asks nothing else. The same goes for every later change to D's instructions, and a wording that misses a bar, after an earlier one met them all, is asked nothing more.
 
-It is on record now, in [`results/v2-mend.json`](results/v2-mend.json), and both faults are gone on these 33. D cited a source it was never given in none of the 33, where version 1 had 12. It had rows from a query of its own for 12 of my 13 ruling questions, where version 1 had 6. [The blueprint](docs/BLUEPRINT.md#version-2-and-its-rules) holds the bars, set before the run, and what the check doesn't show.
+It is on record, in [`results/v2-mend.json`](results/v2-mend.json), for the wording of 2026-12-27, and under that both faults are gone on these 33. D cited a source it was never given in none of the 33, where version 1 had 12. It had rows from a query of its own for 12 of my 13 ruling questions, where version 1 had 6. [The blueprint](docs/BLUEPRINT.md#version-2-and-its-rules) holds the bars, set before the run, and what the check doesn't show.
 
 ```bash
 uv run topdeck contest ask --version 2 --mend
@@ -557,7 +574,7 @@ uv run topdeck contest score --version 2 --mend --write
 uv run topdeck contest score --version 2 --mend
 ```
 
-**Version 2 has 148 new questions,** because version 1's held-back ones are all open now. An official ruling settles 60 of them. 40 ask what cards mean or do, half of them with a fact beside it, such as a colour. And 48 are of the kinds version 1 asked. [`results/fresh.json`](results/fresh.json) holds the 32 for tuning whole. Of the 116 held back it holds only their ids, their kinds and one SHA-256. No contender has been asked any of them yet. Two helpers wrote and checked them, both Claude models that were never shown the prompts, and [the blueprint](docs/BLUEPRINT.md#version-2-and-its-rules) says how, and who marks the answers that no code can check.
+**Version 2 has 148 new questions,** because version 1's held-back ones are all open now. An official ruling settles 60 of them. 40 ask what cards mean or do, half of them with a fact beside it, such as a colour. And 48 are of the kinds version 1 asked. [`results/fresh.json`](results/fresh.json) holds the 32 for tuning whole. Of the 116 held back it holds only their ids, their kinds and one SHA-256. Contenders A to D have answered the 32, and none has been asked any of the 116. Two helpers wrote and checked them, both Claude models that were never shown the prompts, and [the blueprint](docs/BLUEPRINT.md#version-2-and-its-rules) says how, and who marks the answers that no code can check.
 
 The 32 are asked first, three times each, to see whether links pulled out of rules text are worth building. [The blueprint](docs/BLUEPRINT.md#version-2-and-its-rules) holds the bars for that, set before the run. `--first 5` asks 20 answers, and they price the rest. Once all are kept, `contest marks --sheets` writes one sheet for each question on what cards mean, with every card that was named and no word of who named it. One more sheet holds D's queries. Whoever marks the cards doesn't see that one, the answers, or `results/v2-agreed.json`, which tells the cards two helpers had agreed on before. The marked sheets are recorded with `--write`, `contest marks` checks them against the answers and the graph, and the scores are worked out from them.
 
@@ -570,6 +587,16 @@ uv run topdeck contest marks --write
 uv run topdeck contest marks
 uv run topdeck contest score --version 2 --baseline --write
 uv run topdeck contest score --version 2 --baseline
+```
+
+D is asked the 32 [once more](#version-2-the-first-result), under a new wording. The check of its instructions is asked and recorded again first. Then `ask --version 2 --baseline --yes` asks D alone, because the other three have answered. What is new in its answers is marked on new sheets, mixed with cards that are marked already. Whoever marks them doesn't see `results/v2-baseline-marks.json` either, which would tell the new from the old:
+
+```bash
+uv run topdeck contest marks --retry --sheets
+uv run topdeck contest marks --retry --write
+uv run topdeck contest marks --retry
+uv run topdeck contest score --version 2 --retry --write
+uv run topdeck contest score --version 2 --retry
 ```
 
 To ask a question of your own, [on a page](#-ask-it-yourself):
@@ -592,7 +619,7 @@ Each command ends on one plain line that says whether it worked. The database is
 
 ## ✅ Tested
 
-- ✅ **1071 tests**, run by CI on every push and pull request, all but seven: one loads FastEmbed itself and needs the `search` extra, three load Anthropic's own package and need the `model` extra, and three read the pinned rules, and CI fetches none of these
+- ✅ **1094 tests**, run by CI on every push and pull request, all but seven: one loads FastEmbed itself and needs the `search` extra, three load Anthropic's own package and need the `model` extra, and three read the pinned rules, and CI fetches none of these
 - ✅ **The 2024 files are pinned by their SHA-256 fingerprints.** No formatter may touch them, and Git may not rewrite their line endings; a test covers each
 - ✅ **Every rule for a chosen question is tested against the fault it exists to catch**: a missing question mark, a repeat, a gap in the numbering, a fragment
 - ✅ **The rule for what counts as a card is tested reason by reason,** on cards I invented, so no real card text sits in the tests
@@ -656,7 +683,7 @@ Each command ends on one plain line that says whether it worked. The database is
 | [`questions/prompts.toml`](questions/prompts.toml) | The instructions the contenders are given, and the log of each change |
 | [`questions/prompts-v2.toml`](questions/prompts-v2.toml) | The same for version 2 |
 | [`src/topdeck/mend.py`](src/topdeck/mend.py) | The check that contender D's two faults are gone, and its three bars |
-| [`src/topdeck/baseline.py`](src/topdeck/baseline.py) | Version 2's 32 open questions, asked three times: the sheets they are marked on, the scores, why D missed what it missed, and the two bars |
+| [`src/topdeck/baseline.py`](src/topdeck/baseline.py) | Version 2's 32 open questions, asked three times: the sheets they are marked on, the scores, why D missed what it missed, the two bars, and D's retry |
 | [`src/topdeck/contenders.py`](src/topdeck/contenders.py) | Contenders A to D: what each is handed, and what is kept of its answer |
 | [`src/topdeck/fence.py`](src/topdeck/fence.py) | The fence around contender D: the lists a query is read against, and the login it runs as |
 | [`src/topdeck/contest.py`](src/topdeck/contest.py) | Which questions are asked, in which order, and the guard on the held-back half |
@@ -672,7 +699,7 @@ Each command ends on one plain line that says whether it worked. The database is
 | [`docs/images/`](docs/images) | The charts, light and dark, drawn by `topdeck figures` from the records |
 | [`src/topdeck/sql/schema.sql`](src/topdeck/sql/schema.sql) | The graph's layout |
 | [`docker-compose.yml`](docker-compose.yml) | The local database |
-| [`results/`](results) | The recorded counts, answers, art-tag draw and golden questions, how my 108 are scored, what the rules decide in question 96's pool, the marks on the pools, how far search and filters get, every reply the contenders gave and its score, the check of version 2's instructions, version 2's new questions, the out-of-scope set and the paraphrases, each reproduced or checked by one command, and my art-tag verdicts, scored by one. `v2-agreed.json` is only read: it holds the close calls that version 2's two helpers marked alike for its open questions. The questions I write by hand sit in `questions/` as TOML, plain to read and checked by code; what the graph says of them sits here |
+| [`results/`](results) | The recorded counts, answers, art-tag draw and golden questions, how my 108 are scored, what the rules decide in question 96's pool, the marks on the pools, how far search and filters get, every reply the contenders gave and its score, the check of version 2's instructions, version 2's new questions, the marks and the scores of its open ones, the out-of-scope set and the paraphrases, each reproduced or checked by one command, and my art-tag verdicts, scored by one. `v2-agreed.json` is only read: it holds the close calls that version 2's two helpers marked alike for its open questions. The questions I write by hand sit in `questions/` as TOML, plain to read and checked by code; what the graph says of them sits here |
 | [`tests/`](tests) | The tests, and the invented cards they run on |
 | [`notebooks/2024-original/`](notebooks/2024-original) | Where I began, unchanged |
 

@@ -4,7 +4,9 @@ import json
 import re
 from collections import Counter
 from dataclasses import fields
+from statistics import fmean
 
+import pgparse
 import pytest
 from psycopg.conninfo import conninfo_to_dict
 
@@ -15,6 +17,7 @@ from topdeck import (
     contest,
     embed,
     failures,
+    fence,
     filters,
     final,
     freenumbers,
@@ -1559,8 +1562,8 @@ def test_the_check_on_record_is_what_the_kept_replies_give(root, monkeypatch, ca
     monkeypatch.chdir(root)
     assert cli.score_mend(mend.RESULTS, False) == 0, capsys.readouterr().out[-300:]
     record = json.loads((root / mend.RESULTS).read_text(encoding="utf-8"))
-    was, [once] = record["before"], record["tries"]
-    assert once["mended"]
+    was, once = record["before"], record["tries"][0]
+    assert once["revision"] == 1 and once["mended"]
     mine, others = once["after"]["rulings"], once["after"]["tuning"]
     assert mine["wrote_a_query"] == mine["questions"] == 13
     assert others["right"] == others["questions"] == 20
@@ -1840,6 +1843,245 @@ def test_the_baseline_in_the_papers_is_the_one_the_code_runs(root, monkeypatch):
         "marks",
         "score --version 2 --baseline --write",
         "score --version 2 --baseline",
+    ):
+        command = f"uv run topdeck contest {step}"
+        assert (root / "README.md").read_text().splitlines().count(command) == 1, command
+
+
+def test_the_first_result_in_the_papers_is_what_the_replies_give(root, monkeypatch, capsys):
+    """The record is worked out again from the replies and the marks, and the papers say what it
+    says. How D's answers were lost is counted here from its replies."""
+    monkeypatch.chdir(root)
+    code = cli.score_baseline(baseline.RESULTS, False, runs.FOLDER, baseline.MARKS)
+    assert code == 0, capsys.readouterr().out[-300:]
+    record = json.loads(baseline.RESULTS.read_text(encoding="utf-8"))
+    a, b, c, d = record["contenders"].values()
+    rulings = [side["ruling"]["right_by_round"] for side in (a, b, c, d)]
+    whether = [side["ruling"]["answer_right_by_round"] for side in (a, b, c, d)]
+    scores = [f"{side['both']['f1']:.2f}" for side in (a, b, c, d)]
+    named = [side["agreed_by_round"] for side in (a, b, c, d)]
+    cost = f"${sum(side['cost'] for side in (a, b, c, d)):.2f}"
+    why = record["why_d_missed"]
+    everything, reading = sum(why.values()), sum(why[cause] for cause in baseline.READING)
+    assert not record["links_are_called_for"] and list(record["bars"].values()) == [True, False]
+    assert record["revisions"] == dict.fromkeys("ABCD", 1)
+    assert sum(rulings[0]) == 0
+
+    marks = json.loads(baseline.MARKS.read_text(encoding="utf-8"))
+    agreed = json.loads(baseline.AGREED.read_text(encoding="utf-8"))["questions"]
+    entries = {entry["id"]: entry for entry in marks["questions"]}
+    f1 = {
+        (row["id"], repeat): row["f1"]
+        for repeat, rows in enumerate(record["answers"]["D"], 1)
+        for row in rows
+        if row["id"] in entries
+    }
+    left_out = {(one["question"], one["query"]) for one in marks["queries"] if one["mark"] == "n"}
+    lots = {"list": [], "no query": [], "no list": []}
+    replies = baseline.answers(runs.read_lines(runs.FOLDER / d["replies"]))
+    for line in replies:
+        if line["question"] in entries:
+            query = baseline.ran(line)
+            about = line["question"], contenders.words_hash(query or "")
+            lost = baseline.causes(
+                line, entries[line["question"]], agreed[line["question"]], about not in left_out
+            )
+            lot = "no query" if query is None else "no list" if lost[baseline.NO_LIST] else "list"
+            lots[lot].append((line, lost))
+    assert sum((lost for lot in lots.values() for _, lost in lot), Counter()) == +Counter(why)
+
+    def row(said, lot):
+        average = fmean(f1[line["question"], line["repeat"]] for line, _ in lots[lot])
+        missed = sum(lost.total() for _, lost in lots[lot])
+        return f"| {said} | {len(lots[lot])} | {average:.2f} | {missed} |"
+
+    of_lists = sum((lost for _, lost in lots["list"]), Counter())
+    in_lists = sum(of_lists[cause] for cause in baseline.READING)
+    theirs = sum(
+        len(baseline.named(line) & {card["id"] for card in agreed[line["question"]]["count"]})
+        for line, _ in lots["list"]
+    )
+    could = 4 * len(lots["list"])
+
+    def for_its_size(line, place):
+        refused = line["query"]["refused"][place : place + 1]
+        return any(why.startswith("the result holds more than 100,000 char") for why in refused)
+
+    marked = [line for lot in lots.values() for line, _ in lot]
+    first = [line for line in marked if for_its_size(line, 0)]
+    twice = [line for line in first if for_its_size(line, 1)]
+
+    def rulings_in(parts):
+        tables = [part["RangeVar"]["relname"] for part in parts if "RangeVar" in part]
+        return tables.count("rulings")
+
+    def brings_rulings(query):
+        """Whether it reads the rulings anywhere but in a condition on which cards to bring."""
+        parts = list(baseline._parts(pgparse.parse(query)))
+        looks = [part["SubLink"] for part in parts if "SubLink" in part]
+        return rulings_in(parts) > sum(rulings_in(baseline._parts(look)) for look in looks)
+
+    with_rulings = sum(brings_rulings(line["query"]["written"][1]) for line in twice)
+    joined = [
+        {part["RangeVar"]["relname"] for part in baseline._parts(tree) if "RangeVar" in part}
+        for tree in (pgparse.parse(line["query"]["written"][0]) for line in first)
+    ]
+    assert all({"cards", "rulings"} <= tables for tables in joined)
+    assert all(len(line["query"]["refused"]) == 2 for line, _ in lots["no query"])
+    assert all(for_its_size(line, 0) or for_its_size(line, 1) for line, _ in lots["no query"])
+    assert not any(for_its_size(line, 0) for line in replies if line["question"] not in entries)
+    others = [
+        line
+        for side in (a, b, c)
+        for line in baseline.answers(runs.read_lines(runs.FOLDER / side["replies"]))
+    ]
+    assert all(line["form"] and line["stop_reason"] == "end_turn" for line in others)
+    outside = [
+        sum(line["form"] is not None and line["form"]["answer"] == "out_of_scope" for line in those)
+        for those in (others, replies)
+    ]
+    assert outside == [5, 2]
+
+    alike = {mark: sum(len(two[mark]) for two in agreed.values()) for mark in ("count", "miss")}
+    met = record["marks"]
+    assert met["agreed_cards_that_came_back"] == met["marked_as_the_helpers_did"]
+    tried = json.loads((root / "results/v2-mend.json").read_text())["tries"][0]["after"]
+    checked = sum(side["cost"] for side in tried.values())
+    by_round = "{}, {} and {}".format
+    blueprint = plain_words(root / "docs/BLUEPRINT.md")
+    for said in (
+        f"**The first result doesn't call for links** (asked on 2026-12-31, for {cost}).",
+        f"- Its F1 on the 12 is {scores[3]}, and it named {by_round(*named[3])} of the 48 cards.",
+        f"- It missed or named wrongly {everything} cards over the three rounds, and {reading} of "
+        f"those come from how it read the rules text. That is {reading / everything:.0%}, where "
+        "the bar asks for half.",
+        f"A, B and C have an F1 of {by_round(*scores[:3])} there. On the rulings D had "
+        f"{by_round(*rulings[3])} of the 20 right, C {by_round(*rulings[2])}, and B "
+        f"{by_round(*rulings[1])}. A had none, because",
+        f"Claude marked {met['cards']} cards and {len(marks['queries'])} of D's queries. "
+        f"{met['count']} of the cards count. The two helpers had agreed on "
+        f"{sum(alike.values())} cards, {alike['count']} that count and {alike['miss']} that don't. "
+        f"{met['agreed_cards_that_came_back']} of them were named by some contender, and Claude "
+        f"marked all {met['marked_as_the_helpers_did']} as the helpers had.",
+        f"Its {len(marked)} answers on the 12 fall into three lots:",
+        row("It had rows and gave a list", "list"),
+        row("No query of its own ran", "no query"),
+        row("It had rows and gave no list", "no list"),
+        f"In all {len(lots['no query'])} of the second lot, both queries that D may write were "
+        f"refused, and at least one of them because its result held more than {fence.LETTERS:,} "
+        f"characters. {len(first)} of the {len(marked)} first queries were refused for that, and "
+        f"{len(twice)} of those {len(first)} were refused for it a second time. All {len(first)} "
+        "had joined the official rulings to the cards",
+        f"Of the {len(twice)} second ones, {with_rulings} brought rulings back again. The other "
+        f"{len(twice) - with_rulings} brought the cards' names and rules texts and nothing "
+        "else, and those alone were too much.",
+        f"The {len(others)} answers of A, B and C were searched for any that its instructions had "
+        f"lost. All {len(others)} came whole. Five of them called a fair question out of scope, as "
+        "D did twice.",
+        f"It should cost about ${checked + d['cost']:.2f}, going by what D cost before: "
+        f"${checked:.2f} for the check and ${d['cost']:.2f} for the {len(replies)} answers.",
+        f"Each of the {len(lots['list'])} answers with rows and a list could name 4 agreed cards, "
+        f"{could} in all, and D named {theirs}. That is {theirs / could:.0%}, and the bar of "
+        f"{baseline.LEAST_AGREED} of the 48 is {baseline.LEAST_AGREED / 48:.0%}. Of what it missed "
+        f"or named wrongly there, {in_lists / of_lists.total():.0%} comes from how it read",
+    ):
+        assert blueprint.count(said) == 1, said
+    readme = plain_words(root / "README.md")
+
+    def table_row(name, columns):
+        return " | ".join([f"| {name}", *(", ".join(map(str, one)) for one in columns)]) + " |"
+
+    lost = len(lots["no query"]) + len(lots["no list"])
+    for said in (
+        f"The {_every_answer(record)} answers cost {cost}, and",
+        table_row("Rulings right of 20, round by round", rulings),
+        table_row("The same, with or without a source", whether),
+        table_row("F1 on the 12 questions about meaning", [[one] for one in scores]),
+        table_row("Agreed cards named of 48, round by round", named),
+        f"Only {reading / everything:.0%} of what D missed or got wrong comes from how it read the "
+        f"rules text, and the bar asks for half. But {lost} of its {len(marked)} answers about "
+        "meaning were lost before its reading was put to any test. In "
+        f"{len(lots['no query'])} of them no query of its own ran, mostly because its results held "
+        f"too much text, and in {len(lots['no list'])} it gave no list.",
+        "Where it had rows and gave a list, its F1 is "
+        f"{fmean(f1[line['question'], line['repeat']] for line, _ in lots['list']):.2f}.",
+    ):
+        assert readme.count(said) == 1, said
+    # The log of D's instructions tells the same.
+    entry = contenders.read_prompts(contenders.VERSIONS[2]).revisions[1]
+    assert (
+        f"so {len(first)} of D's {len(marked)} first queries on those were refused for too much "
+        f"text. {len(twice)} of the second ones were refused for it too, {with_rulings} of them "
+        "with rulings in what they brought."
+    ) in entry["why"]
+
+
+def _every_answer(record):
+    return len(record["contenders"]) * record["rounds"] * sum(record["questions"].values())
+
+
+def test_the_rules_of_the_retry_stand_as_they_were_written_before_it(root):
+    """They were fixed before D was asked again, so their words are kept here by hand."""
+    assert (baseline.LEAST_RULINGS, baseline.UNDER, baseline.LEAST_AGREED) == (15, 0.75, 36)
+    assert baseline.LEAST_ALIKE == 90
+    blueprint = plain_words(root / "docs/BLUEPRINT.md")
+    for said in (
+        "**So D's instructions are mended once more, and D is asked once more.** These rules were "
+        "written on 2026-12-31, before the retry is asked:",
+        "Those words are now part of what D's fingerprint covers. The limits stay as they were, "
+        "and so do the two tries. So a query that fits too many cards is still refused, as 2 of "
+        "D's second queries were, and the refusal's new words are there to help the second try.",
+        "It asks for fewer rows first, where the old one asked for fewer columns alone, because "
+        "the rules text that D has to read is a column too.",
+        "The new sheets are marked once: if the two lots of marks turn out too far apart, nobody "
+        "marks them again to bring them closer.",
+        "**Only D's instructions change,** and that gives D one revision more than the others.",
+        "**The check from the first card comes first,** with the same three bars. If the new "
+        "wording misses one, nothing more is asked, and the first result stands.",
+        "**Then D answers the 32 again, three times each.** The two bars for links don't move, and "
+        "the new answers decide them.",
+        "**The new wording is kept only if three things hold.** D gets at least 15 of the 20 "
+        "rulings right on average. Its F1 on the 12 is no lower than before, against the same "
+        "cards. And at least 90% of the cards that are marked twice get the same mark. If one of "
+        "them fails, the first result stands, and D goes back to its old wording and the answers "
+        "it gave under it.",
+        "**There is one retry and no second one.** The first result stays on record, and the "
+        "README will show both.",
+        "**A card that is marked keeps its mark.** What is new is marked on new sheets, mixed with "
+        "as many cards that are marked already, as far as a question has them.",
+        "**My guess, written before the retry is asked, is that it will call for links.**",
+        "Version 2 breaks the rule on revisions once: contender D has one more than the others, "
+        "and [its rules](#version-2-and-its-rules) say why.",
+        "Whoever marks isn't shown the first marks, as those tell which cards are new.",
+    ):
+        assert blueprint.count(said) == 1, said
+    second = contenders.read_prompts(root / contenders.VERSIONS[2], root / contenders.WORDS)
+    changed = {letter: len(contenders.revisions(letter, second)) for letter in contenders.LETTERS}
+    assert changed == {"A": 1, "B": 1, "C": 1, "D": 2}
+    fresh = json.loads((root / "results/fresh.json").read_text(encoding="utf-8"))
+    those, held = len(fresh["tuning"]), len(fresh["held_back"])
+    assert f"The {held} sealed questions aren't touched by any of it." in blueprint
+    readme = plain_words(root / "README.md")
+    for said in (
+        f"The first four contenders have answered the other {those}, and [contender D gets one "
+        "more try at them](#version-2-the-first-result).",
+        f"Contenders A to D have answered its {those} open questions, three times each, and by "
+        "the bars I had set the answer is no.",
+        "and I haven't checked those marks: the 150 I mark come from the held-back questions.",
+        f"So D's instructions are mended once more, and D alone is asked the {those} once more.",
+        f"so a better score on these {those} proves nothing about D.",
+        f"Contenders A to D have answered the {those}, and none has been asked any of the {held}.",
+        f"D is asked the {those} [once more](#version-2-the-first-result), under a new wording.",
+        "It is on record, in [`results/v2-mend.json`](results/v2-mend.json), for the wording of "
+        f"{second.revisions[0]['date']}, and under that both faults are gone on these 33.",
+    ):
+        assert readme.count(said) == 1, said
+    for step in (
+        "marks --retry --sheets",
+        "marks --retry --write",
+        "marks --retry",
+        "score --version 2 --retry --write",
+        "score --version 2 --retry",
     ):
         command = f"uv run topdeck contest {step}"
         assert (root / "README.md").read_text().splitlines().count(command) == 1, command

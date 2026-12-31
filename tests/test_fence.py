@@ -697,6 +697,18 @@ def test_a_result_too_long_is_refused_and_never_cut(stands, monkeypatch):
 
 
 @pytest.mark.db
+def test_a_result_with_too_much_text_says_what_filled_it(stands):
+    with pytest.raises(fence.TooLong) as raised:
+        stands.run_unread(
+            "SELECT n, repeat('a', 40000) AS long, NULL::text AS none, repeat('b', n) AS short "
+            "FROM generate_series(1, 9) AS n"
+        )
+    # Two rows hold 80,005 characters, and the third brings it past the limit.
+    assert raised.value.rows == 3
+    assert raised.value.columns == [("n", 3), ("long", 120_000), ("none", 0), ("short", 6)]
+
+
+@pytest.mark.db
 def test_an_error_goes_back_in_the_servers_words_with_its_hint(stands):
     assert refused(stands.run, "SELECT nam FROM cards") == (
         'column "nam" does not exist. Perhaps you meant to reference the column "cards.name".'

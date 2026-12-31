@@ -9,7 +9,7 @@ import logging
 import sys
 import time
 import urllib.request
-from collections.abc import Callable, Iterable
+from collections.abc import Callable, Iterable, Iterator
 from pathlib import Path
 
 import psycopg
@@ -2292,8 +2292,16 @@ def main(argv: list[str] | None = None) -> int:
     scored_parser.add_argument(
         "--baseline", action="store_true", help="with --version 2: the 32 open questions' scores"
     )
+    scored_parser.add_argument(
+        "--retry",
+        action="store_true",
+        help="with --version 2: the same, with D's second answers beside its first",
+    )
     marks_parser = contest_actions.add_parser(
         "marks", help="check the marks on the baseline's cards against its answers and the graph"
+    )
+    marks_parser.add_argument(
+        "--retry", action="store_true", help="the marks on what came only with D's second answers"
     )
     marks_group = marks_parser.add_mutually_exclusive_group()
     marks_group.add_argument(
@@ -2378,7 +2386,8 @@ def main(argv: list[str] | None = None) -> int:
         if arguments.action == "open":
             return open_the_seals(arguments.yes)
         if arguments.action == "marks":
-            return mark_baseline(arguments.sheets, arguments.write)
+            marking = mark_retry if arguments.retry else mark_baseline
+            return marking(arguments.sheets, arguments.write)
         asks, version = arguments.action == "ask", arguments.version
         mends = arguments.which == "mend" if asks else arguments.mend
         if version != 1 and (arguments.which == "final" if asks else arguments.final):
@@ -2389,6 +2398,10 @@ def main(argv: list[str] | None = None) -> int:
         if version != 2 and whole:
             contest_parser.error("--baseline is version 2's, so it needs --version 2")
         if not asks:
+            if arguments.retry:
+                if version != 2:
+                    contest_parser.error("--retry is version 2's, so it needs --version 2")
+                return score_retry(baseline.RETRY, arguments.write)
             if whole:
                 return score_baseline(baseline.RESULTS, arguments.write)
             if mends:
@@ -2495,6 +2508,41 @@ def _asked_as(prompts: contenders.Prompts) -> dict[str, dict]:
     number alone would still fit a prompt rewritten under it."""
     prints = {letter: contenders.fingerprint(letter, prompts) for letter in contenders.LETTERS}
     return {"revisions": _revisions(prompts), "fingerprints": prints}
+
+
+def _retry_is_over(prompts: contenders.Prompts, which: str, retried: Path) -> str | None:
+    """Why D is asked nothing under its present wording, by the rules of its one retry."""
+    number = contenders.standing("D", prompts)
+    if which == "baseline" and number in list(contenders.revisions("D", prompts))[2:]:
+        return (
+            "The open questions are asked under two wordings of D's at most, and revision "
+            f"{number} is a third."
+        )
+    if retried.exists():
+        record = json.loads(retried.read_text(encoding="utf-8"))
+        if not record["the_new_wording_is_kept"] and record["revisions"][baseline.AGAIN] == number:
+            return (
+                f"By {retried}, revision {number} of D's instructions isn't kept. Put the wording "
+                f"before it back in {prompts.path}, and log that. Its answers are kept, and stand."
+            )
+    return None
+
+
+def _on_record(records: Iterable[Path], folder: Path, run: str) -> Iterator[tuple[Path, Path]]:
+    """Each file of replies that a record's scores stand on."""
+    for path in records:
+        if path.exists():
+            record = json.loads(path.read_text(encoding="utf-8"))
+            under = [("D", one["revision"]) for one in record.get("tries", [])]
+            for name, number in [*under, *record.get("revisions", {}).items()]:
+                yield path, contest.run_path(name[0], number, folder, run)
+
+
+def _not_whole(record: Path, answers: Path) -> str:
+    return (
+        f"The scores in {record} stand on {answers}, which doesn't hold all of its answers any "
+        "more. Bring it back from Git, so that none is paid for twice."
+    )
 
 
 def _missing(
@@ -2605,6 +2653,8 @@ def ask_contenders(
     opened_file: Path = final.OPENED,
     version: int = 1,
     checked: Path = mend.RESULTS,
+    scored: Path = baseline.RESULTS,
+    retried: Path = baseline.RETRY,
     **waiting,
 ) -> int:
     """Ask the contenders the tuning questions, part of them two more times, the final run's,
@@ -2643,11 +2693,35 @@ def ask_contenders(
                     "record it with: topdeck contest score --version 2 --mend --write"
                 )
                 return 1
+            if not mend.stands(checked, words[0]):
+                print(
+                    f"Nothing was asked. Revision {words[0]} of D's instructions misses a bar in "
+                    f"{checked} that an earlier one met, so it doesn't take that one's place."
+                )
+                return 1
+            if "D" in letters and (why := _retry_is_over(prompts, which, retried)):
+                print(f"Nothing was asked. {why}")
+                return 1
         spent = runs.spent_so_far(folder)
         left = {
             letter: sum((q.id, repeat) not in file.answers for q in asked for repeat in repeats)
             for letter, file in files.items()
         }
+        # What a record's scores stand on was paid for, so a file that lost some of it comes back.
+        records, those, rounds = (), [], repeats
+        if which == "baseline":
+            records, those, rounds = (scored, retried), questions, baseline.ROUNDS
+        elif version != 1:
+            those, problem = _mend_side()
+            if problem:
+                print(problem)
+                return 1
+            records, rounds = (checked,), contest.ONCE
+        for path, answers in _on_record(records, folder, run):
+            stands_on = {name: file for name, file in files.items() if file.path == answers}
+            if _missing(those, stands_on, rounds, ""):
+                print(f"Nothing was asked. {_not_whole(path, answers)}")
+                return 1
         print(
             f"{len(asked)} questions{times} for {_and(letters)}, answered by {claude.MODEL}: "
             f"{sum(left.values()):,} answers to get, and "
@@ -2953,15 +3027,24 @@ def score_mend(results: Path, write: bool, folder: Path = runs.FOLDER) -> int:
         )
         return 1
     how = "topdeck contest ask --version 2 --mend --yes"
-    if problem := _missing(questions, {"D": tries[last]}, contest.ONCE, how):
-        print(problem)
-        return 1
     # A wording that was changed again before all of it was asked has no check of its own.
     whole = {
         number: file.lines
         for number, file in tries.items()
         if not _missing(questions, {"D": file}, contest.ONCE, how)
     }
+    record, _ = read_record(results)
+    for one in (record or {}).get("tries", []):
+        answers = tries.get(one["revision"])
+        if one["revision"] not in whole and answers and answers.settings == one["fingerprint"]:
+            print(f"Nothing was scored. {_not_whole(results, answers.path)}")
+            return 1
+    # Until the last wording is asked anything, the checks of those before it can be made again.
+    begun = any((question.id, 1) in tries[last].answers for question in questions)
+    if begun or not whole:
+        if problem := _missing(questions, {"D": tries[last]}, contest.ONCE, how):
+            print(problem)
+            return 1
     before = [line for file in kept for line in file.lines]
     found = {
         "version": 2,
@@ -2972,11 +3055,15 @@ def score_mend(results: Path, write: bool, folder: Path = runs.FOLDER) -> int:
     } | mend.result(questions, before, whole)
     for one in found["tries"]:
         one["fingerprint"] = tries[one["revision"]].settings
-    _say_mend(found)
+    _say_mend(found, last)
+    if last not in whole:
+        print(f"\nRevision {last} hasn't been asked yet. Ask it with: {how}")
     return _keep_or_check(found, results, write, "topdeck contest score --version 2 --mend --write")
 
 
-def _say_mend(found: dict) -> None:
+def _say_mend(found: dict, last: int) -> None:
+    """Every try beside version 1, and how it stands with the wording the log ends on, or with the
+    last one tried where that one hasn't been asked yet."""
     was, tries = found["before"], found["tries"]
     print("Contender D on the same questions, in version 1 and under version 2's instructions:\n")
     names = ["version 1", *(f"revision {one['revision']}" for one in tries)]
@@ -3001,33 +3088,63 @@ def _say_mend(found: dict) -> None:
         print(f"\nRevision {one['revision']}:")
         for bar, met in one["bars"].items():
             print(f"  {'met' if met else 'MISSED':8}{bar}")
+    met = {one["revision"]: one["mended"] for one in tries}
+    said = last if last in met else tries[-1]["revision"]
     print(
-        "\nBoth faults are mended: every bar set before the run is met."
-        if tries[-1]["mended"]
-        else "\nNot mended: a bar set before the run is missed."
+        f"\nBoth faults are mended under revision {said}: every bar set before the run is met."
+        if met[said]
+        else f"\nNot mended under revision {said}: a bar set before the run is missed."
     )
 
 
 def _baseline_answers(
-    folder: Path,
-) -> tuple[tuple[dict, contenders.Prompts, dict[str, runs.RunFile]] | None, str | None]:
-    """The open questions' record, the instructions they were asked under and every reply to them,
-    or what is still missing."""
+    folder: Path, retry: bool = False
+) -> tuple[tuple[dict, dict[str, int], dict[str, runs.RunFile]] | None, str | None]:
+    """The open questions' record, the revision that each contender was first asked them under,
+    and every reply to them, or what is still missing. For the retry, D's second revision and the
+    replies to that come beside the others, as contender D again."""
     records, problem = _questions_in(FRESH_RESULTS)
     if problem:
         return None, problem
     try:
         prompts = contenders.read_prompts(contenders.VERSIONS[2])
+        under = {letter: contenders.revisions(letter, prompts) for letter in contenders.LETTERS}
+        those = {letter: list(every.items())[0] for letter, every in under.items()}
+        if retry:
+            if len(under["D"]) < 2:
+                return None, "D's instructions have one revision, so there is no retry to look at."
+            those[baseline.AGAIN] = list(under["D"].items())[1]
         run = contest.run_name(baseline.RUN, 2)
-        files = contest.open_files(contenders.LETTERS, prompts, folder, run)
-    except (contenders.NotLogged, runs.CantRun, OSError, ValueError) as error:
+        files = {
+            name: runs.RunFile(contest.run_path(name[0], number, folder, run), words)
+            for name, (number, words) in those.items()
+        }
+    except (runs.CantRun, OSError, ValueError) as error:
         return None, first_line(error)
     how = "topdeck contest ask --version 2 --baseline --yes"
-    problem = _missing(baseline.questions(*records), files, baseline.ROUNDS, how)
-    return (None, problem) if problem else ((records[0], prompts, files), None)
+    questions = baseline.questions(*records)
+    for name, (number, _) in those.items():
+        if number != contenders.standing(name[0], prompts) and _missing(
+            questions, {name: files[name]}, baseline.ROUNDS, how
+        ):
+            return None, (
+                f"{files[name].path} doesn't hold every answer of revision {number}, and nothing "
+                "is asked under that one any more. Bring it back from Git."
+            )
+    problem = _missing(questions, files, baseline.ROUNDS, how)
+    revisions = {name: number for name, (number, _) in those.items()}
+    return (None, problem) if problem else ((records[0], revisions, files), None)
 
 
-WRITE_THE_SHEETS = "Write the sheets with: topdeck contest marks --sheets"
+def _write_the_sheets(retry: bool = False) -> str:
+    return f"Write the sheets with: topdeck contest marks{' --retry' if retry else ''} --sheets"
+
+
+def mark_retry(write_sheets: bool, write: bool, **settings) -> int:
+    """The same for what came only with D's second answers, with some that is marked already
+    beside it."""
+    places = {"sheets": baseline.RETRY_SHEETS, "results": baseline.RETRY_MARKS}
+    return mark_baseline(write_sheets, write, **places | settings, retry=True)
 
 
 def mark_baseline(
@@ -3038,16 +3155,22 @@ def mark_baseline(
     folder: Path = runs.FOLDER,
     sheets: Path = baseline.SHEETS,
     results: Path = baseline.MARKS,
+    retry: bool = False,
 ) -> int:
     """Write the sheets that every card the contenders named is marked on, record the marks, or
     check the recorded ones against the answers and the graph."""
-    found, problem = _baseline_answers(folder)
+    found, problem = _baseline_answers(folder, retry)
     if problem:
         print(problem)
         return 1
     record, _, files = found
-    cards = baseline.brought(record, [line for file in files.values() for line in file.lines])
-    queries = baseline.its_queries(record, files["D"].lines)
+    if retry:
+        again = files.pop(baseline.AGAIN)
+        cards, queries = baseline.to_mark(record, files, again)
+    else:
+        cards = baseline.brought(record, [line for file in files.values() for line in file.lines])
+        queries = baseline.its_queries(record, files["D"].lines)
+    how = _write_the_sheets(retry)
     looked = build_on_the_graph(
         url,
         schema,
@@ -3079,10 +3202,12 @@ def mark_baseline(
                 f"Left as they were, since they may hold marks: {', '.join(kept)}. To start one "
                 "again, move it aside first."
             )
+        known = f"{baseline.MARKS}, nor the sheets it came from, which show which cards are new"
         print(
-            f"Mark every row y or n. Whoever marks the cards sees neither the answers, nor "
-            f"{baseline.AGREED}, nor {baseline.QUERIES}.json, which shows what D looked for. Then "
-            "record the marks with: topdeck contest marks --write"
+            "Mark every row y or n. Whoever marks the cards sees neither the answers, nor "
+            f"{baseline.AGREED}, nor {baseline.QUERIES}.json, which shows what D looked for"
+            f"{f', nor {known}' if retry else ''}. Then record the marks with: topdeck contest "
+            f"marks{' --retry' if retry else ''} --write"
         )
         return 0
     if write:
@@ -3090,7 +3215,7 @@ def mark_baseline(
         for name, sheet in now.items():
             path = sheets / f"{name}.json"
             if not path.exists():
-                print(f"Nothing was recorded. {path} isn't here. {WRITE_THE_SHEETS}")
+                print(f"Nothing was recorded. {path} isn't here. {how}")
                 return 1
             filled, problem = read_record(path)
             if problem:
@@ -3118,14 +3243,17 @@ def mark_baseline(
         print(f"The marks on {number:,} cards and {len(queries)} queries are in {results}.")
         return 0
     if not results.exists():
-        print(f"The cards aren't marked yet. {WRITE_THE_SHEETS}")
+        print(f"The cards aren't marked yet. {how}")
         return 1
     records, problem = _questions_in(baseline.AGREED, results)
     if problem:
         print(problem)
         return 1
     agreed, said = records
-    wrong = baseline.problems(record, files, agreed, said)
+    if retry:
+        wrong = baseline.unfit(record, cards, queries, said)
+    else:
+        wrong = baseline.problems(record, files, agreed, said)
     if not wrong:
         marks = {
             entry["id"]: [card["mark"] == "y" for card in entry["cards"]]
@@ -3156,19 +3284,19 @@ def score_baseline(
     missed what it missed, and whether that calls for links pulled out of rules text."""
     found, problem = _baseline_answers(folder)
     if not problem and not marked.exists():
-        problem = f"The cards aren't marked yet. {WRITE_THE_SHEETS}"
+        problem = f"The cards aren't marked yet. {_write_the_sheets()}"
     if not problem:
         records, problem = _questions_in(baseline.AGREED, marked)
     if problem:
         print(problem)
         return 1
-    record, prompts, files = found
+    record, revisions, files = found
     if wrong := baseline.problems(record, files, *records):
         print(f"Nothing was scored. {marked} doesn't fit the answers: {wrong[0]}.")
         return 1
     scored = (
         {"version": 2}
-        | _asked_with(prompts, freenumbers.TUNING)
+        | _asked_with(revisions, freenumbers.TUNING)
         | baseline.result(record, files, *records)
     )
     _say_baseline(scored)
@@ -3176,7 +3304,46 @@ def score_baseline(
     return _keep_or_check(scored, results, write, how)
 
 
-def _say_baseline(found: dict) -> None:
+def score_retry(
+    results: Path,
+    write: bool,
+    folder: Path = runs.FOLDER,
+    marked: Path = baseline.MARKS,
+    marked_again: Path = baseline.RETRY_MARKS,
+) -> int:
+    """D before and after its instructions were mended, against the same cards, and which of the
+    two results decides on links."""
+    found, problem = _baseline_answers(folder, retry=True)
+    for path, retry in ((marked, False), (marked_again, True)):
+        if not problem and not path.exists():
+            problem = f"{path} isn't here. {_write_the_sheets(retry)}"
+    if not problem:
+        records, problem = _questions_in(baseline.AGREED, marked, marked_again)
+    if problem:
+        print(problem)
+        return 1
+    record, revisions, files = found
+    again = files.pop(baseline.AGAIN)
+    agreed, first, second = records
+    for path, wrong in (
+        (marked, baseline.problems(record, files, agreed, first)),
+        (marked_again, baseline.unfit(record, *baseline.to_mark(record, files, again), second)),
+    ):
+        if wrong:
+            print(f"Nothing was scored. {path} doesn't fit the answers: {wrong[0]}.")
+            return 1
+    scored = (
+        {"version": 2}
+        | _asked_with(revisions, freenumbers.TUNING)
+        | baseline.retried(record, files, again, agreed, first, second)
+    )
+    _say_retry(scored)
+    how = "topdeck contest score --version 2 --retry --write"
+    return _keep_or_check(scored, results, write, how)
+
+
+def _say_columns(found: dict) -> None:
+    """Every contender's scores, side by side."""
     columns, kinds = found["contenders"], found["questions"]
 
     def row(name: str, cells: Iterable[object]) -> None:
@@ -3185,7 +3352,6 @@ def _say_baseline(found: dict) -> None:
     def rounds(numbers: Iterable[int]) -> str:
         return ", ".join(map(str, numbers))
 
-    print(f"The {sum(kinds.values())} open questions, asked three times each:\n")
     row("", columns)
     row(
         f"rulings right, of {kinds['ruling']}",
@@ -3204,6 +3370,11 @@ def _say_baseline(found: dict) -> None:
     )
     row("names no card bears", [column["invented"] for column in columns.values()])
     row("cost", [f"${column['cost']:.4f}" for column in columns.values()])
+
+
+def _say_baseline(found: dict) -> None:
+    print(f"The {sum(found['questions'].values())} open questions, asked three times each:\n")
+    _say_columns(found)
     marks = found["marks"]
     print(
         f"\nThe marks: {marks['count']} of {marks['cards']} cards count. Of the "
@@ -3214,13 +3385,47 @@ def _say_baseline(found: dict) -> None:
     for cause, count in found["why_d_missed"].items():
         print(f"  {count:6}  {cause}")
     print("\nThe two bars for links pulled out of rules text, both set before the run:")
-    for bar, met in found["bars"].items():
-        print(f"  {'holds' if met else 'does not':10}{bar}")
+    _say_bars(found["bars"])
     print(
         "\nBoth hold, so the results call for links."
         if found["links_are_called_for"]
         else "\nThey don't both hold, so the results don't call for links."
     )
+
+
+def _say_bars(bars: dict[str, bool]) -> None:
+    for bar, met in bars.items():
+        print(f"  {'holds' if met else 'does not':10}{bar}")
+
+
+def _say_retry(found: dict) -> None:
+    print(
+        f"The {sum(found['questions'].values())} open questions, asked three times each, and D "
+        "three times more under its new wording:\n"
+    )
+    _say_columns(found)
+    marks = found["marks"]
+    twice = marks["marked_twice"]
+    print(
+        f"\nThe marks: {marks['count']} of {marks['cards']} cards count. Of the {twice['cards']} "
+        f"cards that were marked a second time, {twice['cards_the_same']} got the same mark, and "
+        f"of the {twice['queries']} queries {twice['queries_the_same']} did."
+    )
+    print("\nWhy D missed a card that counts, or named one that doesn't, before and after:\n")
+    was, now = found["why_d_missed"].values()
+    for cause, count in was.items():
+        print(f"  {count:6}  {now[cause]:6}  {cause}")
+    print("\nThe two bars for links pulled out of rules text, on D's second answers:")
+    _say_bars(found["bars"])
+    print("\nThe new wording is kept if all of these hold:")
+    _say_bars(found["kept_if"])
+    print(
+        "\nThey do, so it is kept, and its answers decide."
+        if found["the_new_wording_is_kept"]
+        else "\nThey don't, so the old wording and the first result stand."
+    )
+    call = found["links_are_called_for"]
+    print(f"The results {'call' if call else 'do not call'} for links.")
 
 
 def _scored(
@@ -3229,17 +3434,17 @@ def _scored(
     prompts: contenders.Prompts,
 ) -> dict:
     """The record of the tuning side: how it was asked, and every score."""
-    return _asked_with(prompts, freenumbers.TUNING) | scales.result(questions, files)
+    return _asked_with(_revisions(prompts), freenumbers.TUNING) | scales.result(questions, files)
 
 
-def _asked_with(prompts: contenders.Prompts, side: str) -> dict:
+def _asked_with(revisions: dict[str, int], side: str) -> dict:
     return {
         "snapshot": SNAPSHOT_DATE,
         "side": side,
         "model": claude.MODEL,
         "effort": claude.EFFORT,
         "max_tokens": claude.MAX_TOKENS,
-        "revisions": _revisions(prompts),
+        "revisions": revisions,
     }
 
 
@@ -3279,7 +3484,7 @@ def score_final(
     if problem:
         print(problem)
         return 1
-    found = _asked_with(prompts, golden_module.HELD_BACK) | final.table(
+    found = _asked_with(_revisions(prompts), golden_module.HELD_BACK) | final.table(
         questions, files, tuning, before, left_out
     )
     _say_grid(found)

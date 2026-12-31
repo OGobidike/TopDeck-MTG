@@ -195,3 +195,25 @@ def test_the_record_holds_a_check_of_these_very_instructions_or_none(tmp_path):
     record.write_text(json.dumps({"tries": tries}), encoding="utf-8")
     assert mend.checked(record, 1, "abc") is True  # a miss is a check too
     assert mend.checked(record, 2, "abc") is mend.checked(record, 1, "abd") is False
+
+
+@pytest.mark.parametrize(
+    ("tries", "revision", "stands"),
+    [
+        ([(1, True)], 1, True),
+        ([(1, False)], 1, True),  # the first one may go on with a bar missed
+        ([(1, True), (2, True)], 2, True),
+        ([(1, True), (2, False)], 2, False),
+        ([(1, False), (2, False)], 2, True),
+        ([(1, False), (2, True), (3, False)], 3, False),
+        ([(1, True), (2, False)], 1, True),
+        ([(1, True)], 2, False),
+    ],
+)
+def test_a_wording_that_misses_a_bar_does_not_replace_one_that_met_them(
+    tmp_path, tries, revision, stands
+):
+    record = tmp_path / "mend.json"
+    listed = [{"revision": number, "mended": mended} for number, mended in tries]
+    record.write_text(json.dumps({"tries": listed}), encoding="utf-8")
+    assert mend.stands(record, revision) is stands

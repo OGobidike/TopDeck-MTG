@@ -7,7 +7,7 @@ from dataclasses import fields, replace
 from pathlib import Path
 
 import pytest
-from conftest import FakeEmbedder, database_required
+from conftest import FakeEmbedder, as_first_told, database_required
 from psycopg import sql
 
 from topdeck import claude, contenders, embed, fence, golden, search
@@ -239,17 +239,21 @@ def test_todays_words_and_settings_are_the_last_revision_in_the_log(prompts):
 
 
 def test_version_2_is_version_1_but_for_what_its_log_says(prompts, root):
-    """Its first revision changes two passages. A later one says here what else it changed."""
+    """Its first revision changes two passages, and its second what contender D alone is told."""
     second = contenders.read_prompts(root / contenders.VERSIONS[2], root / contenders.WORDS)
-    assert {letter: contenders.revision(letter, second) for letter in "ABCD"} == dict.fromkeys(
-        "ABCD", 1
-    )
+    assert {letter: contenders.revision(letter, second) for letter in "ABCD"} == {
+        "A": 1,
+        "B": 1,
+        "C": 1,
+        "D": 2,
+    }
+    assert [entry["number"] for entry in second.revisions] == [1, 2]
     changed = [
         one.name
         for one in fields(prompts)
         if getattr(prompts, one.name) != getattr(second, one.name)
     ]
-    assert changed == ["answering", "query", "revisions", "path"]
+    assert changed == ["answering", "query", "revisions", "query_too_long", "path"]
     asked_for = (
         'settles the answer, as "S1", without the brackets. Leave it empty when you answer from '
         "memory.",
@@ -262,11 +266,76 @@ def test_version_2_is_version_1_but_for_what_its_log_says(prompts, root):
     told = (
         "\n\nA question about how a card or a rule of the game works is one a query helps with, "
         "even when you think you know the answer. Bring back the rules text and the official "
-        "rulings of every card it names. Where it names no card, look for the words it asks about "
-        "in the texts of the official rulings."
+        "rulings of every card it names. Where it asks how something works and names no card, "
+        "look for the words it asks about in the texts of the official rulings."
+        "\n\nA question that asks which cards do something is answered from the cards' own rules "
+        "texts. Bring back the name and the rules text, one row for each card, and leave the "
+        "rulings out: joined to a card, they repeat its text once for every ruling."
     )
     assert second.query.count(told) == 1
     assert second.query.replace(told, "") == prompts.query
+
+
+def test_what_d_was_first_told_in_version_2_can_be_put_back_word_for_word(root, tmp_path):
+    """Its answers under the first revision stay on record, so what it read then is shown here."""
+    words = (root / contenders.VERSIONS[2]).read_text(encoding="utf-8")
+    old = tmp_path / "prompts-v2.toml"
+    old.write_text(as_first_told(words), encoding="utf-8")
+    first = contenders.read_prompts(old, root / contenders.WORDS)
+    second = contenders.read_prompts(root / contenders.VERSIONS[2], root / contenders.WORDS)
+    logged = [entry["fingerprints"] for entry in second.revisions]
+    assert prints(first) == logged[0] and prints(second) == logged[1]
+    assert logged[0] | {"D": "ac26d818ee49d0c0"} == logged[1]
+    assert logged[0]["D"] == "f1a4e1fb8696c243"
+    changed = {
+        one.name for one in fields(first) if getattr(first, one.name) != getattr(second, one.name)
+    }
+    assert changed == {"query", "query_too_long", "revisions", "path"}
+
+
+TOO_MUCH = [("name", 1_200), ("rules_text", 55_012), ("ruling", 43_801)]
+
+
+@pytest.mark.parametrize(
+    ("rows", "columns", "why"),
+    [
+        (214, TOO_MUCH, "214 rows, with 55,012 in rules_text and 43,801 in ruling"),
+        (1_000, TOO_MUCH[::-1], "1,000 rows, with 55,012 in rules_text and 43,801 in ruling"),
+        (1, [("rules_text", 100_001)], "1 row, with 100,001 in rules_text"),
+        (2, [("a", 0), ("b", 100_002)], "2 rows, with 100,002 in b"),
+        (2, [("a", 60_000), ("b", 60_000)], "2 rows, with 60,000 in a and 60,000 in b"),
+    ],
+)
+def test_a_result_with_too_much_text_is_refused_with_what_filled_it(
+    prompts, root, rows, columns, why
+):
+    second = contenders.read_prompts(root / contenders.VERSIONS[2], root / contenders.WORDS)
+    refused = fence.TooLong(rows, columns)
+    assert second.refusal(refused) == (
+        f"the result holds more than 100,000 characters. It got there after {why}. Ask for fewer "
+        "rows, or leave out a column that the answer doesn't need"
+    )
+    # Version 1 heard the fence's own words, and its tables were scored under them.
+    first = "the result holds more than 100,000 characters. Ask for fewer columns"
+    assert prompts.refusal(refused) == str(refused) == first
+    # What is refused for another reason is told as it is in both.
+    assert {told.refusal(fence.Refused("why")) for told in (prompts, second)} == {"why"}
+
+
+def test_d_hears_what_filled_the_result_and_its_fingerprint_covers_the_words(prompts, root):
+    second = contenders.read_prompts(root / contenders.VERSIONS[2], root / contenders.WORDS)
+    heard = (
+        "Your query could not be used: the result holds more than 100,000 characters. It got "
+        "there after 2,000 rows, with 60,000 in rules_text and 40,000 in ruling. Ask for fewer "
+        "rows, or leave out a column that the answer doesn't need. Write it once more."
+    )
+
+    def times(letter, told):
+        sent = contenders.written_out(letter, told)
+        return sum(heard in request["messages"][0]["content"] for request in sent)
+
+    assert times("D", second) == 1
+    assert times("D", prompts) == sum(times(letter, second) for letter in "ABC") == 0
 
 
 def test_no_label_stands_in_version_2_as_an_example(root):
@@ -287,13 +356,19 @@ def test_a_revision_that_changes_the_others_leaves_a_contenders_replies_be(promp
 
     assert log({"C": "old"}, {"C": "older"}, {}) == [1, 1, 3]
     assert log({"B": "old", "C": "old"}, {"C": "older"}, {}) == [1, 2, 3]
-    # Words taken back are asked under again: the file between holds other replies.
-    assert log({}, {"A": "old"}, {}) == [3, 1, 1]
+    # Words that come back find their own replies again, so nobody is asked twice under them.
+    assert log({}, {"A": "old"}, {}) == [1, 1, 1]
+    assert log({"A": "older"}, {}, {"A": "old"}, {}) == [2, 1, 1]
+    # Each wording is counted once, and a revision that doesn't name a contender gives it none.
+    told = [{}, {"A": "old"}, {"A": "older"}, {"A": "old"}, {"A": "new"}]
+    entries = [{"number": n, "fingerprints": prints} for n, prints in enumerate(told, 1)]
+    logged = replace(prompts, revisions=tuple(entries))
+    assert contenders.revisions("A", logged) == {2: "old", 3: "older", 5: "new"}
 
 
 @pytest.mark.parametrize(
     ("version", "last", "file"),
-    [(1, 2, "questions/prompts.toml"), (2, 1, "questions/prompts-v2.toml")],
+    [(1, 2, "questions/prompts.toml"), (2, 2, "questions/prompts-v2.toml")],
 )
 def test_a_change_that_is_not_logged_stops_everything(root, monkeypatch, version, last, file):
     monkeypatch.chdir(root)
@@ -324,16 +399,17 @@ def prints(prompts):
         ("filters_again", "C"),
         ("query", "D"),
         ("query_again", "D"),
+        ("query_too_long", "D"),
         ("tables", "D"),
         ("revisions", ""),
     ],
 )
-def test_every_word_a_contender_is_told_moves_its_fingerprint_and_no_others(prompts, field, moved):
-    was = getattr(prompts, field)
-    changed = replace(prompts, **{field: (*was, {}) if field == "revisions" else was + " More."})
-    before, after = prints(prompts), prints(changed)
+def test_every_word_a_contender_is_told_moves_its_fingerprint_and_no_others(either, field, moved):
+    was = getattr(either, field) or ""  # version 1 has no words of its own for a long result
+    changed = replace(either, **{field: (*was, {}) if field == "revisions" else was + " More."})
+    before, after = prints(either), prints(changed)
     assert "".join(letter for letter in "ABCD" if before[letter] != after[letter]) == moved
-    assert {one.name for one in fields(prompts)} == {
+    assert {one.name for one in fields(either)} == {
         "role",
         "answering",
         "given",
@@ -342,6 +418,7 @@ def test_every_word_a_contender_is_told_moves_its_fingerprint_and_no_others(prom
         "filters_again",
         "query",
         "query_again",
+        "query_too_long",
         "tables",
         "meanings",
         "revisions",

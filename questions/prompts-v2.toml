@@ -3,7 +3,8 @@
 # Version 1's instructions stay in prompts.toml, word for word, because its tables are scored under
 # them. This file began as a copy of that one, and the same terms hold here: one model, the same
 # settings, the same way of answering, the same meanings for the same words, and the same number of
-# revisions each. A test holds it to what the log says was changed.
+# revisions each, but for contender D, which has one more: revision 2 says why. A test holds the file
+# to what the log says was changed.
 #
 # No line here is taken from a held-back question. A change to anything a contender is sent changes
 # its fingerprint, and the contender is asked nothing more until the new fingerprint is in a revision
@@ -69,7 +70,9 @@ Write the PostgreSQL query whose rows answer the question. The rows come back to
 
 Set `use` to false, and leave `query` empty, when no query over the tables below would help.
 
-A question about how a card or a rule of the game works is one a query helps with, even when you think you know the answer. Bring back the rules text and the official rulings of every card it names. Where it names no card, look for the words it asks about in the texts of the official rulings.
+A question about how a card or a rule of the game works is one a query helps with, even when you think you know the answer. Bring back the rules text and the official rulings of every card it names. Where it asks how something works and names no card, look for the words it asks about in the texts of the official rulings.
+
+A question that asks which cards do something is answered from the cards' own rules texts. Bring back the name and the rules text, one row for each card, and leave the rulings out: joined to a card, they repeat its text once for every ruling.
 
 - Write one SELECT. WITH, WITH RECURSIVE, joins, subqueries, UNION, GROUP BY, window functions and most ordinary functions of text, numbers and dates all work. Those that join many rows into one text or list, such as string_agg, don't.
 - It reads only the tables below, each by its name alone.
@@ -78,6 +81,9 @@ A question about how a card or a rule of the game works is one a query helps wit
 - Texts are compared letter for letter, capitals included, so a name in the wrong capitals finds nothing and gives no error. ILIKE takes no notice of capitals.
 '''
 again = "Your query could not be used: {why}. Write it once more."
+# The reason it reads when a result held too much text. In version 1 it was only told to ask for
+# fewer columns, and the rules text that it has to read is a column too.
+too_long = "the result holds more than {letters} characters. It got there after {rows}, with {columns}. Ask for fewer rows, or leave out a column that the answer doesn't need"
 # The tables it may read, which are the views of src/topdeck/fence.py: a test holds the two together.
 tables = '''
 The tables, each with its columns:
@@ -120,3 +126,9 @@ number = 1
 date = "2026-12-27"
 why = "Two faults that version 1's answers showed. Everyone was given the label S1 as an example, and D cited it for rows labelled Q, so the example is gone and the label is to be copied as it stands. D wrote no query for 6 of my 13 ruling questions, so it is told that a query helps with those."
 fingerprints = { A = "cf59ad5ae01ec8bd", B = "5441cbc7eae81b4a", C = "9dd03c1661080521", D = "f1a4e1fb8696c243" }
+
+[[revision]]
+number = 2
+date = "2026-12-31"
+why = "A fault that D's answers to the 32 open questions showed. It was told to look in the official rulings wherever a question names no card, and it did so for questions that ask which cards do something. A card joined to its rulings repeats its text once for each, so 18 of D's 36 first queries on those were refused for too much text. 8 of the second ones were refused for it too, 6 of them with rulings in what they brought. The rulings are now for questions on how something works, and the refusal says what filled the result and asks for fewer rows first. No answer of A, B or C was lost to its instructions, so theirs stay."
+fingerprints = { A = "cf59ad5ae01ec8bd", B = "5441cbc7eae81b4a", C = "9dd03c1661080521", D = "ac26d818ee49d0c0" }

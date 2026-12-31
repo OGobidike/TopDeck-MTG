@@ -12,6 +12,11 @@ counting, four to a question, each a close call.
 
 What would call for links pulled out of rules text is set here, before the run, in `bars`. All 32
 questions are open, so nothing here proves one contender better than another.
+
+The first run showed a fault in what D is told, so D alone is asked once more, under new wording.
+The first result stays on record as it was. The retry has marks and a record of its own: cards that
+nobody had named before are marked beside some that were, and D is scored before and after against
+the same cards.
 """
 
 from __future__ import annotations
@@ -35,6 +40,10 @@ RESULTS = Path("results/v2-baseline.json")
 MARKS = Path("results/v2-baseline-marks.json")
 AGREED = Path("results/v2-agreed.json")
 SHEETS = Path("marking/v2-baseline")  # not in the repo, since a sheet holds rules text
+RETRY = Path("results/v2-retry.json")
+RETRY_MARKS = Path("results/v2-retry-marks.json")
+RETRY_SHEETS = Path("marking/v2-retry")
+AGAIN = "D again"  # contender D under its new wording, beside the four of the first run
 MARKED = ("meaning", "mixed")
 QUERIES = "queries"  # the sheet for D's queries
 
@@ -43,6 +52,11 @@ UNDER = 0.75
 LEAST_AGREED = 36
 # ... and when at least this share of what it missed or got wrong lies in reading the rules text.
 LEAST_READING = 0.5
+# D had 16, 16 and 17 of the 20 on rulings right. New wording that brings the average under this
+# isn't kept, whatever it does for the others.
+LEAST_RULINGS = 15
+# And in how many of 100 the two lots of marks have to agree on a card that is in both.
+LEAST_ALIKE = 90
 
 HOW = (
     "Mark every card y if what stands after Right counts it and nothing after Wrong rules it out, "
@@ -85,6 +99,8 @@ CAUSES = (
     NO_LIST,
 )
 WORDS = "rules_text"  # the column that holds what is printed on a card, wherever it stands
+
+OTHER_QUESTIONS = "the questions that are marked are not the ones on record"
 
 # In the place of a true set with nothing in it, so that whatever was named scores nought.
 NOTHING_COUNTS = {"id": "no card that was named counts", "name": ""}
@@ -155,6 +171,37 @@ def its_queries(fresh_record: dict, lines: Iterable[dict]) -> list[tuple[str, st
         if line["question"] in marked and ran(line) is not None
     }
     return sorted(found, key=lambda one: fresh.rank("sheet", *one))
+
+
+def unmarked(every: list[tuple[str, str]], before: set[tuple[str, str]]) -> list[tuple[str, str]]:
+    """What a second lot of sheets holds, as pairs of a question and a card or a query: all that
+    isn't marked yet and, for each question, as many that are, chosen by a hash. So nothing on a
+    sheet shows which are new, and the ones marked twice show how steady the marks are."""
+    found = []
+    for question in dict.fromkeys(question for question, _ in every):
+        those = [one for one in every if one[0] == question]
+        new = [one for one in those if one not in before]
+        old = sorted(before.intersection(those), key=lambda one: fresh.rank("again", *one))
+        found += [one for one in those if one in new or one in old[: len(new)]]
+    return found
+
+
+def to_mark(
+    fresh_record: dict, files: dict[str, runs.RunFile], again: runs.RunFile
+) -> tuple[dict[str, list[str]], list[tuple[str, str]]]:
+    """The cards and the queries on the retry's sheets. A question with no new card has none."""
+    first = [line for file in files.values() for line in file.lines]
+    before, every = brought(fresh_record, first), brought(fresh_record, first + again.lines)
+    cards: dict[str, list[str]] = {}
+    for question, card in unmarked(_pairs(every), set(_pairs(before))):
+        cards.setdefault(question, []).append(card)
+    asks = its_queries(fresh_record, files["D"].lines + again.lines)
+    queries = set(unmarked(asks, set(its_queries(fresh_record, files["D"].lines))))
+    return cards, [one for one in asks if one in queries]
+
+
+def _pairs(cards: dict[str, list[str]]) -> list[tuple[str, str]]:
+    return [(question, card) for question, those in cards.items() for card in those]
 
 
 def look_up(
@@ -328,11 +375,23 @@ def problems(
     fresh_record: dict, files: dict[str, runs.RunFile], agreed: dict, marks: dict
 ) -> list[str]:
     """Where the marks on record aren't the ones these answers need."""
-    asked = {one["id"]: one for one in fresh_record["tuning"]}
     cards = brought(fresh_record, [line for file in files.values() for line in file.lines])
+    if set(agreed["questions"]) != set(cards):
+        return [OTHER_QUESTIONS]
+    return unfit(fresh_record, cards, its_queries(fresh_record, files["D"].lines), marks)
+
+
+def unfit(
+    fresh_record: dict,
+    cards: dict[str, list[str]],
+    asks: list[tuple[str, str]],
+    marks: dict,
+) -> list[str]:
+    """Where the marks on record aren't those of these cards and these queries."""
+    asked = {one["id"]: one for one in fresh_record["tuning"]}
     on_record = {entry["id"]: entry for entry in marks["questions"]}
-    if set(on_record) != set(cards) or set(agreed["questions"]) != set(cards):
-        return ["the questions that are marked are not the ones on record"]
+    if set(on_record) != set(cards):
+        return [OTHER_QUESTIONS]
     found = []
     for question, those in cards.items():
         entry = on_record[question]
@@ -342,7 +401,6 @@ def problems(
             found.append(f"{question}: the cards with marks are not the ones the answers name")
         if any(card["mark"] not in tuple(YES_OR_NO) for card in entry["cards"]):
             found.append(f"{question}: a card has no mark")
-    asks = its_queries(fresh_record, files["D"].lines)
     if [(one["question"], one["query"]) for one in marks["queries"]] != [
         (question, contenders.words_hash(query)) for question, query in asks
     ]:
@@ -528,4 +586,85 @@ def result(
         "bars": met_bars,
         "links_are_called_for": all(met_bars.values()),
         "answers": rounds,
+    }
+
+
+# The retry.
+
+
+def together(first: dict, second: dict) -> dict:
+    """Both lots of marks as one, and how often they say the same of what was marked twice. There
+    the first mark stands, so no score of the first run can move by a change of mind."""
+    twice = Counter()
+    later = {entry["id"]: entry["cards"] for entry in second["questions"]}
+    questions = []
+    for entry in first["questions"]:
+        marked = {card["id"]: card for card in entry["cards"]}
+        for card in later.get(entry["id"], []):
+            if card["id"] in marked:
+                twice["cards"] += 1
+                twice["cards_the_same"] += card["mark"] == marked[card["id"]]["mark"]
+        new = [card for card in later.get(entry["id"], []) if card["id"] not in marked]
+        questions.append(entry | {"cards": entry["cards"] + new})
+    marked = {(one["question"], one["query"]): one["mark"] for one in first["queries"]}
+    queries = list(first["queries"])
+    for one in second["queries"]:
+        about = one["question"], one["query"]
+        if about in marked:
+            twice["queries"] += 1
+            twice["queries_the_same"] += one["mark"] == marked[about]
+        else:
+            queries.append(one)
+    names = ("cards", "cards_the_same", "queries", "queries_the_same")
+    return {
+        "questions": questions,
+        "queries": queries,
+        "marked_twice": {name: twice[name] for name in names},
+    }
+
+
+def keeps(was: dict, now: dict, rulings: int, twice: dict) -> dict[str, bool]:
+    """What has to hold for D's new wording to take the old one's place. The first bar for links
+    holds where F1 is low, so a wording that made D worse could call for links by itself."""
+    right = fmean(now["ruling"]["right_by_round"])
+    better = now["both"]["f1"] - was["both"]["f1"]
+    alike = 100 * twice["cards_the_same"] - LEAST_ALIKE * twice["cards"]
+    return {
+        f"D has at least {LEAST_RULINGS} of the {rulings} rulings right on average": right
+        >= LEAST_RULINGS,
+        "its F1 on Meaning and Mixed is no lower than before": better >= 0,
+        f"at least {LEAST_ALIKE}% of the cards marked twice got the same mark": alike >= 0,
+    }
+
+
+def retried(
+    fresh_record: dict,
+    files: dict[str, runs.RunFile],
+    again: runs.RunFile,
+    agreed_record: dict,
+    first: dict,
+    second: dict,
+) -> dict:
+    """The record of the retry: everyone's first answers and D's second ones, all against the
+    cards that either lot of marks says count, and whether the new wording is kept."""
+    marks = together(first, second)
+    before = result(fresh_record, files, agreed_record, marks)
+    after = result(fresh_record, {"D": again}, agreed_record, marks)
+    was, now = (one["contenders"]["D"] for one in (before, after))
+    kept_if = keeps(was, now, before["questions"]["ruling"], marks["marked_twice"])
+    kept = all(kept_if.values())
+    # Where it isn't kept, the first result stands, by its own marks alone.
+    decides = after if kept else result(fresh_record, files, agreed_record, first)
+    return {
+        "rounds": before["rounds"],
+        "questions": before["questions"],
+        "agreed_cards": before["agreed_cards"],
+        "contenders": before["contenders"] | {AGAIN: now},
+        "marks": before["marks"] | {"marked_twice": marks["marked_twice"]},
+        "why_d_missed": {"D": before["why_d_missed"], AGAIN: after["why_d_missed"]},
+        "bars": after["bars"],
+        "kept_if": kept_if,
+        "the_new_wording_is_kept": kept,
+        "links_are_called_for": decides["links_are_called_for"],
+        "answers": before["answers"] | {AGAIN: after["answers"]["D"]},
     }

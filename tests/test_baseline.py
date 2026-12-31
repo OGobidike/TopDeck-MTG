@@ -860,3 +860,223 @@ def test_the_run_has_a_limit_of_its_own_beside_the_cap(tmp_path):
     # What the run has spent itself doesn't move its limit, and the cap still holds.
     assert limited(10.0) == (3.4, 0.35)
     assert limited(3.0) == (3.0, 0.35)
+
+
+# The retry.
+
+
+def test_a_second_lot_of_sheets_holds_what_is_new_and_as_much_that_is_not():
+    def those(question, letters):
+        return [(question, letter) for letter in letters]
+
+    every = (
+        those("one", "abcdef") + those("two", "abc") + those("three", "ab") + those("four", "xy")
+    )
+    before = {*those("one", "acdf"), *those("two", "abc"), *those("three", "a"), ("one", "gone")}
+    found = baseline.unmarked(every, before)
+
+    def chosen(question, letters, count):
+        """Worked out here again: by a hash, and by nothing else."""
+
+        def place(letter):
+            return hashlib.sha256(f"{fresh.SEED}|again|{question}|{letter}".encode()).hexdigest()
+
+        return sorted(letters, key=place)[:count]
+
+    # Two are new for the first question, so two of the four old ones stand beside them. The
+    # second has nothing new. The third has one of each, and nothing was marked for the fourth.
+    old = chosen("one", "acdf", 2)
+    assert old not in (["a", "c"], ["c", "a"])  # which any slice of the list would have given
+    assert found == [
+        *[("one", letter) for letter in "abcdef" if letter in "be" or letter in old],
+        *those("three", "ab"),
+        *those("four", "xy"),
+    ]
+    assert baseline.unmarked(every, set()) == every
+    assert baseline.unmarked(every, set(every)) == []
+
+
+@pytest.fixture
+def again(whole):
+    """D asked once more. For the first question it now names d as well, and e for the second."""
+    files, both, marks = whole
+    another = QUERY.replace("haste", "attack")
+    held = {"held": "abcde", "query": another}
+    ruling = ("no", "no", "yes")
+    return answered("D", ["abcd", "ad", "a"], ["ae", "a", "e"], ruling, **held)
+
+
+def test_the_retrys_sheets_hold_the_new_cards_and_queries_beside_old_ones(whole, again):
+    files, _, _ = whole
+    cards, queries = baseline.to_mark(RECORD, files, again)
+    assert {question: len(those) for question, those in cards.items()} == {
+        "meaning-01": 2,
+        "mixed-01": 2,
+    }
+    assert "d" in cards["meaning-01"] and set(cards["meaning-01"]) < set("abcdn")
+    assert "e" in cards["mixed-01"] and set(cards["mixed-01"]) < set("aef")
+    # In the order of a sheet, which shows nothing of which is new.
+    for question, those in cards.items():
+        assert those == in_no_order(those, lambda card, question=question: f"{question}|{card}")
+    attack = QUERY.replace("haste", "attack")
+    everything = {(q, query) for q in ("meaning-01", "mixed-01") for query in (QUERY, attack)}
+    assert set(queries) == everything and len(queries) == 4
+    # What was named before is not marked again where nothing new stands beside it.
+    assert baseline.to_mark(RECORD, files, files["D"]) == ({}, [])
+
+
+def second_marks(cards, queries, said):
+    """The marks on the retry's sheets, each y but for those given a mark."""
+    return {
+        "questions": [
+            {
+                "id": question,
+                "made_under": entry(question=question)["made_under"],
+                "cards": [
+                    {"id": card, "name": f"Card {card}", "mark": said.get((question, card), "y")}
+                    | ({"fact": card != "f"} if question == "mixed-01" else {})
+                    for card in those
+                ],
+            }
+            for question, those in cards.items()
+        ],
+        "queries": [
+            {
+                "question": question,
+                "query": contenders.words_hash(query),
+                "mark": said.get((question, query), "y"),
+            }
+            for question, query in queries
+        ],
+    }
+
+
+def test_the_first_mark_stands_where_a_card_was_marked_twice(whole, again):
+    files, _, first = whole
+    cards, queries = baseline.to_mark(RECORD, files, again)
+    [old] = [card for card in cards["meaning-01"] if card != "d"]
+    [other] = [card for card in cards["mixed-01"] if card != "e"]
+    turned = "n" if old != "n" else "y"
+    other_mark = {"a": "y", "f": "y"}[other]
+    # The old card of the first question gets the other mark this time. The query that was marked
+    # n for the second question stays n, and the one for the first is turned.
+    said = {("meaning-01", old): turned, ("mixed-01", other): other_mark}
+    said |= {("mixed-01", QUERY): "n", ("meaning-01", QUERY): "n"}
+    second = second_marks(cards, queries, said)
+    assert baseline.unfit(RECORD, cards, queries, second) == []
+    kept = copy.deepcopy(first)
+    both = baseline.together(first, second)
+    assert first == kept  # and the marks on record are not touched by it
+    assert both["marked_twice"] == {
+        "cards": 2,
+        "cards_the_same": 1,
+        "queries": 2,
+        "queries_the_same": 1,
+    }
+    for entry_now, entry_then, new in zip(
+        both["questions"], first["questions"], ("d", "e"), strict=True
+    ):
+        assert entry_now["cards"][:-1] == entry_then["cards"]
+        assert entry_now["cards"][-1]["id"] == new and entry_now["cards"][-1]["mark"] == "y"
+    assert both["queries"][: len(first["queries"])] == first["queries"]
+    attack = contenders.words_hash(QUERY.replace("haste", "attack"))
+    assert [one["query"] for one in both["queries"][len(first["queries"]) :]] == [attack] * 2
+
+
+def test_how_often_the_two_lots_of_marks_say_the_same():
+    def lot(cards, queries):
+        return {
+            "questions": [{"id": "q", "cards": [{"id": c, "mark": m} for c, m in cards.items()]}],
+            "queries": [{"question": "q", "query": c, "mark": m} for c, m in queries.items()],
+        }
+
+    first = lot(dict(zip("abcde", "ynyny", strict=True)), dict(zip("stuvw", "yynny", strict=True)))
+    second = lot({"a": "y", "b": "n", "c": "n", "x": "y"}, dict(zip("stuvz", "yynyn", strict=True)))
+    assert baseline.together(first, second)["marked_twice"] == {
+        "cards": 3,
+        "cards_the_same": 2,
+        "queries": 4,
+        "queries_the_same": 3,
+    }
+
+
+def test_the_new_wording_is_kept_only_if_all_three_rules_hold():
+    def kept(rounds, was, now, same, twice):
+        said = baseline.keeps(
+            {"both": {"f1": was}},
+            {"both": {"f1": now}, "ruling": {"right_by_round": rounds}},
+            20,
+            {"cards": twice, "cards_the_same": same},
+        )
+        assert list(said) == [
+            "D has at least 15 of the 20 rulings right on average",
+            "its F1 on Meaning and Mixed is no lower than before",
+            "at least 90% of the cards marked twice got the same mark",
+        ]
+        return list(said.values())
+
+    assert kept([15, 15, 15], 0.6385, 0.6385, 9, 10) == [True, True, True]
+    assert kept([15, 15, 14], 0.6385, 0.7, 10, 10) == [False, True, True]
+    assert kept([16, 14, 15], 0.6385, 0.6384, 10, 10) == [True, False, True]
+    assert kept([20, 20, 20], 0.6385, 0.7, 899, 1000) == [True, True, False]
+    assert kept([20, 20, 20], 0.6385, 0.7, 0, 0) == [True, True, True]  # nothing was new
+
+
+def test_the_retry_scores_d_before_and_after_against_the_same_cards(whole, again, monkeypatch):
+    monkeypatch.setattr(baseline, "LEAST_RULINGS", 0.66)
+    files, both, first = whole
+    second = second_marks(*baseline.to_mark(RECORD, files, again), {("meaning-01", "n"): "n"})
+    found = baseline.retried(RECORD, files, again, both, first, second)
+    assert list(found["contenders"]) == ["C", "D", "D again"] == list(found["answers"])
+    c, d, now = found["contenders"].values()
+    # a, b, c and d count for the first question now, and a and e for the second. So what D named
+    # first, ab, a and an, has F1 2/3, 2/5 and 1/3, and a, nothing and a have 2/3, 0 and 2/3.
+    assert d["meaning"]["f1_by_round"] == [0.6667, 0.4, 0.3333]
+    assert d["mixed"]["f1_by_round"] == [0.6667, 0.0, 0.6667]
+    # The second time abcd, ad and a have 1, 2/3 and 2/5, and ae, a and e have 1, 2/3 and 2/3.
+    assert now["meaning"]["f1_by_round"] == [1.0, 0.6667, 0.4]
+    assert now["mixed"]["f1_by_round"] == [1.0, 0.6667, 0.6667]
+    assert c["meaning"]["f1_by_round"] == [0.8571] * 3  # abc, of four
+    # Of the agreed cards, abd and ae: ab and a, then a, then a and a. Then abd and ae, ad and a,
+    # and a and e.
+    assert (d["agreed_by_round"], now["agreed_by_round"]) == ([3, 1, 2], [5, 3, 2])
+    assert (d["settings"], now["settings"]) == ("DDDD", "DDDD")
+    assert found["marks"]["cards"] == 8 and found["marks"]["count"] == 6
+    assert found["marks"]["marked_twice"]["cards"] == 2
+    assert list(found["why_d_missed"]) == ["D", "D again"]
+
+    # Its rulings were right in two rounds of three.
+    assert now["ruling"]["right_by_round"] == [1, 1, 0]
+    assert found["kept_if"] == baseline.keeps(d, now, 1, {"cards": 2, "cards_the_same": 2})
+    assert found["the_new_wording_is_kept"] is all(found["kept_if"].values()) is True
+    assert (
+        found["bars"]
+        == baseline.result(RECORD, {"D": again}, both, baseline.together(first, second))["bars"]
+    )
+
+
+def test_the_verdict_comes_from_the_answers_that_stand(whole, again, monkeypatch):
+    """The first result calls for links here, by its own marks. The second one doesn't."""
+    files, both, first = whole
+    second = second_marks(*baseline.to_mark(RECORD, files, again), {})
+    monkeypatch.setattr(baseline, "UNDER", 0.7)
+    monkeypatch.setattr(baseline, "LEAST_AGREED", 0)
+
+    def verdict(least, alike=0):
+        monkeypatch.setattr(baseline, "LEAST_RULINGS", least)
+        monkeypatch.setattr(baseline, "LEAST_ALIKE", alike)
+        found = baseline.retried(RECORD, files, again, both, first, second)
+        return list(found["bars"].values()), found["links_are_called_for"]
+
+    # The second answers have F1 0.7333 on average, over the bar of this test.
+    assert baseline.result(RECORD, files, both, first)["links_are_called_for"] is True
+    bars, calls = verdict(0)
+    assert (bars[0], calls) == (False, False)
+    assert verdict(15) == (bars, True)
+    assert verdict(0, alike=101) == (bars, True)
+    # Then the marks made for it count for nothing either. By the first ones alone the first
+    # answers have F1 0.6167, and by both lots 0.4556, which would call for links here.
+    monkeypatch.setattr(baseline, "UNDER", 0.6)
+    assert verdict(15) == (bars, False)
+    everyones = baseline.together(first, second)
+    assert baseline.result(RECORD, files, both, everyones)["links_are_called_for"] is True

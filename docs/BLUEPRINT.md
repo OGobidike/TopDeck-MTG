@@ -272,7 +272,7 @@ The graph route is the one under test; the other four exist to show what it adds
 
 **Contender C keeps D honest.** If filters reach the same score on a question type, the graph bought nothing there, and the grid will show it.
 
-**The same terms for all five.** One model version, the same settings, and the same number of prompt revisions each, with every revision logged. The instructions each contender is given are in [`questions/prompts.toml`](../questions/prompts.toml), with a log of every change and a fingerprint of every request a contender would send about a made-up question: its instructions, forms, settings and layouts. If any of that changes and the change isn't logged, that contender's next run stops before it asks anything. Version 2's instructions are kept the same way, in [`questions/prompts-v2.toml`](../questions/prompts-v2.toml). Everyone reads the same meanings of the same words beside every question, so no meaning says which question it belongs to; six of them are used by held-back templates alone, and are told all the same, as a meaning gives no question away. No wording is taken from a held-back question, and a test looks for each one, with its blanks empty or filled.
+**The same terms for all five.** One model version, the same settings, and the same number of prompt revisions each, with every revision logged. Version 2 breaks the rule on revisions once: contender D has one more than the others, and [its rules](#version-2-and-its-rules) say why. The instructions each contender is given are in [`questions/prompts.toml`](../questions/prompts.toml), with a log of every change and a fingerprint of every request a contender would send about a made-up question: its instructions, forms, settings and layouts. If any of that changes and the change isn't logged, that contender's next run stops before it asks anything. Version 2's instructions are kept the same way, in [`questions/prompts-v2.toml`](../questions/prompts-v2.toml). Everyone reads the same meanings of the same words beside every question, so no meaning says which question it belongs to; six of them are used by held-back templates alone, and are told all the same, as a meaning gives no question away. No wording is taken from a held-back question, and a test looks for each one, with its blanks empty or filled.
 
 **The fence around contender D.** A model that writes queries is a model holding a tool, so I treat what it writes as untrusted, the lesson The Disease Division is built on:
 
@@ -466,6 +466,41 @@ The others are not:
 Most queries choose by both, the rules text and something else. So Claude marks each query as well: could anything but its look into the rules text leave out a card that counts? If so, what the query didn't bring is put down to that. These marks are on a sheet of their own. No F1 hangs on them, but the second bar does. Where code can tell that a cause of each sort fits a card, it counts the one that isn't reading, so a doubt speaks against building. It can't always tell: a query that looks for words or for a tag may bring a wrong card by the tag, and that still counts as reading.
 
 This can't show much more than that. 12 questions are few, and all 32 are open, so nothing here is a verdict on any contender.
+
+**The first result doesn't call for links** (asked on 2026-12-31, for $0.49). The first bar holds for D, and the second doesn't:
+
+- Its F1 on the 12 is 0.64, and it named 17, 18 and 21 of the 48 cards.
+- It missed or named wrongly 560 cards over the three rounds, and 151 of those come from how it read the rules text. That is 27%, where the bar asks for half.
+
+A, B and C have an F1 of 0.10, 0.12 and 0.13 there. On the rulings D had 16, 16 and 17 of the 20 right, C 16, 15 and 15, and B 13, 12 and 12. A had none, because it has no source to cite.
+
+Claude marked 544 cards and 26 of D's queries. 531 of the cards count. The two helpers had agreed on 96 cards, 48 that count and 48 that don't. 30 of them were named by some contender, and Claude marked all 30 as the helpers had.
+
+**But most of what D missed was lost before its reading was put to any test.** Its 36 answers on the 12 fall into three lots:
+
+| D's answers | How many | Average F1 | Cards missed or wrong |
+| --- | --- | --- | --- |
+| It had rows and gave a list | 24 | 0.88 | 165 |
+| No query of its own ran | 9 | 0.19 | 173 |
+| It had rows and gave no list | 3 | 0.00 | 222 |
+
+In all 9 of the second lot, both queries that D may write were refused, and at least one of them because its result held more than 100,000 characters. 18 of the 36 first queries were refused for that, and 8 of those 18 were refused for it a second time. All 18 had joined the official rulings to the cards, and such a join repeats a card's whole text once for every ruling it has. Of the 8 second ones, 6 brought rulings back again. The other 2 brought the cards' names and rules texts and nothing else, and those alone were too much.
+
+The probable cause is a line I wrote for the first card, though that isn't proven. It told D to look in the rulings wherever a question names no card. I meant it for questions on how something works, and it reads as if it covered "which cards do this?" as well.
+
+**So D's instructions are mended once more, and D is asked once more.** These rules were written on 2026-12-31, before the retry is asked:
+
+- **What changes.** The line on rulings now speaks only of questions on how something works. A new paragraph says that a question that asks which cards do something is answered from the cards' own rules texts, one row for each card, without the rulings. And a refusal for too much text now says what filled the result: after how many rows, and which two columns held the most. It asks for fewer rows first, where the old one asked for fewer columns alone, because the rules text that D has to read is a column too. Those words are now part of what D's fingerprint covers. The limits stay as they were, and so do the two tries. So a query that fits too many cards is still refused, as 2 of D's second queries were, and the refusal's new words are there to help the second try.
+- **Only D's instructions change,** and that gives D one revision more than the others. The 288 answers of A, B and C were searched for any that its instructions had lost. All 288 came whole. Five of them called a fair question out of scope, as D did twice. So nothing was found to mend there.
+- **The check from the first card comes first,** with the same three bars. If the new wording misses one, nothing more is asked, and the first result stands.
+- **Then D answers the 32 again, three times each.** The two bars for links don't move, and the new answers decide them.
+- **The new wording is kept only if three things hold.** D gets at least 15 of the 20 rulings right on average. Its F1 on the 12 is no lower than before, against the same cards. And at least 90% of the cards that are marked twice get the same mark. If one of them fails, the first result stands, and D goes back to its old wording and the answers it gave under it. The second is there because the first bar for links holds when F1 is low: a mend that made D worse could call for links by itself.
+- **There is one retry and no second one.** The first result stays on record, and the README will show both. It should cost about $0.26, going by what D cost before: $0.04 for the check and $0.22 for the 96 answers.
+- **A card that is marked keeps its mark.** What is new is marked on new sheets, mixed with as many cards that are marked already, as far as a question has them. A sheet doesn't say which are which. D's answers before and after are then held against the same cards. More cards count then, so everyone's first scores can come out lower beside the retry than they are above. Whoever marks isn't shown the first marks, as those tell which cards are new. The new sheets are marked once: if the two lots of marks turn out too far apart, nobody marks them again to bring them closer.
+
+**My guess, written before the retry is asked, is that it will call for links.** Each of the 24 answers with rows and a list could name 4 agreed cards, 96 in all, and D named 50. That is 52%, and the bar of 36 of the 48 is 75%. Of what it missed or named wrongly there, 92% comes from how it read the rules text. If its other answers come to look like those, both bars hold.
+
+The verdict would then turn after a change that I made with D's answers to these very questions before me. That is why the bars stay, why there is one retry, and why both results are shown. The 116 sealed questions aren't touched by any of it.
 
 ### Stretch goals
 

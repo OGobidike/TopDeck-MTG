@@ -13,7 +13,7 @@ from types import SimpleNamespace
 
 import psycopg
 import pytest
-from conftest import database_required
+from conftest import as_first_told, database_required
 
 from topdeck import (
     baseline,
@@ -37,11 +37,13 @@ from topdeck.cli import (
     build_search,
     main,
     mark_baseline,
+    mark_retry,
     open_the_seals,
     score_baseline,
     score_contest,
     score_final,
     score_mend,
+    score_retry,
 )
 from topdeck.contest import Question
 
@@ -160,6 +162,7 @@ def asking(
     fake_model,
     small_side,
     tmp_path,
+    monkeypatch,
     capsys,
 ):
     """The ask command on the invented cards, with their search built."""
@@ -167,6 +170,8 @@ def asking(
     assert build_search(None, database_url, schema, search_schema, fake_model) == 0
     capsys.readouterr()
     folder, checked = tmp_path / "runs", tmp_path / "checked.json"
+    # Behind the record of a check that is only made up here no reply stands, so it has no question.
+    monkeypatch.setattr(cli, "_mend_side", lambda: ([], None))
 
     def says_checked():
         """The record of a check of version 2's instructions, as they stand."""
@@ -185,6 +190,8 @@ def asking(
             "workers": 1,
             "wait": lambda seconds: None,
             "checked": checked,
+            "scored": tmp_path / "v2.json",
+            "retried": tmp_path / "v2-again.json",
         }
         code = ask_contenders(letters, first, yes, model=model, **settings | others)
         return code, capsys.readouterr().out.strip().splitlines()
@@ -808,11 +815,13 @@ def test_what_is_typed_reaches_the_scoring(monkeypatch):
     )
     monkeypatch.setattr(cli, "score_mend", lambda *given: seen.append((*given, "mend")) or 7)
     monkeypatch.setattr(cli, "score_baseline", lambda *given: seen.append((*given, "base")) or 7)
+    monkeypatch.setattr(cli, "score_retry", lambda *given: seen.append((*given, "retry")) or 7)
     for typed in (
         [],
         ["--version", "2"],
         ["--version", "2", "--mend"],
         ["--version", "2", "--baseline"],
+        ["--version", "2", "--retry"],
     ):
         assert main(["contest", "score", *typed]) == 7
         assert main(["contest", "score", *typed, "--write"]) == 7
@@ -825,15 +834,20 @@ def test_what_is_typed_reaches_the_scoring(monkeypatch):
         ("results/v2-mend.json", True, "mend"),
         ("results/v2-baseline.json", False, "base"),
         ("results/v2-baseline.json", True, "base"),
+        ("results/v2-retry.json", False, "retry"),
+        ("results/v2-retry.json", True, "retry"),
     ]
 
 
 def test_what_is_typed_reaches_the_marks(monkeypatch, capsys):
     seen = []
     monkeypatch.setattr(cli, "mark_baseline", lambda *given: seen.append(given) or 7)
+    monkeypatch.setattr(cli, "mark_retry", lambda *given: seen.append((*given, "retry")) or 7)
     for typed in ([], ["--sheets"], ["--write"]):
         assert main(["contest", "marks", *typed]) == 7
-    assert seen == [(False, False), (True, False), (False, True)]
+        assert main(["contest", "marks", "--retry", *typed]) == 7
+    given = [(False, False), (True, False), (False, True)]
+    assert seen[::2] == given and seen[1::2] == [(*one, "retry") for one in given]
     with pytest.raises(SystemExit):
         main(["contest", "marks", "--sheets", "--write"])
     assert "not allowed with argument --sheets" in capsys.readouterr().err
@@ -1274,7 +1288,21 @@ RULED = replace(RULED, key=RULED.key | {"parts": [{"rulings": [], "texts": []}]}
 
 
 @pytest.fixture
-def mending(asking, monkeypatch, capsys):
+def first_told(root, monkeypatch, tmp_path):
+    """Version 2's instructions as its first run had them. A call puts today's in their place, and
+    one with `again` puts the first ones back."""
+    today = root / contenders.VERSIONS[2]
+    first = tmp_path / "first" / "prompts-v2.toml"
+    first.parent.mkdir()
+    first.write_text(as_first_told(today.read_text(encoding="utf-8")), encoding="utf-8")
+    monkeypatch.setitem(contenders.VERSIONS, 2, first)
+    return lambda again=False: monkeypatch.setitem(
+        contenders.VERSIONS, 2, first if again else today
+    )
+
+
+@pytest.fixture
+def mending(asking, first_told, monkeypatch, capsys):
     """The check that D is mended, on one ruling question and the four small ones, with version
     1's answers to all five kept."""
     monkeypatch.setattr(cli, "_mend_side", lambda: (mend.questions(SMALL, [RULED]), None))
@@ -1309,11 +1337,14 @@ def test_version_2_asks_with_its_own_words_into_its_own_files_under_the_same_cap
         "tuning-B-r1.jsonl",
         "tuning-C-r1.jsonl",
         "tuning-D-r2.jsonl",
-        *(f"v2-tuning-{letter}-r1.jsonl" for letter in "ABCD"),
+        "v2-tuning-A-r1.jsonl",
+        "v2-tuning-B-r1.jsonl",
+        "v2-tuning-C-r1.jsonl",
+        "v2-tuning-D-r2.jsonl",
     ]
     second = contenders.read_prompts(contenders.VERSIONS[2])
-    for letter in "ABCD":
-        kept = runs.read_lines(asking.folder / f"v2-tuning-{letter}-r1.jsonl")
+    for letter, number in {"A": 1, "B": 1, "C": 1, "D": 2}.items():
+        kept = runs.read_lines(asking.folder / f"v2-tuning-{letter}-r{number}.jsonl")
         assert {line["settings"] for line in kept} == {contenders.fingerprint(letter, second)}
     # What both versions cost together is what the cap stops: $0.0096 is spent by now.
     code, lines = asking(StandIn(), which="again", version=2, cap=0.0097)
@@ -1345,7 +1376,7 @@ def test_version_2_is_scored_into_a_record_that_says_so(asking, tmp_path, capsys
     assert score_contest(results, True, asking.folder, version=2) == 0
     assert score_contest(results, False, asking.folder, version=2) == 0
     record = json.loads(results.read_text(encoding="utf-8"))
-    assert (record["version"], record["revisions"]) == (2, dict.fromkeys("ABCD", 1))
+    assert (record["version"], record["revisions"]) == (2, {"A": 1, "B": 1, "C": 1, "D": 2})
     assert score_contest(results, True, asking.folder) == 0
     assert "version" not in json.loads(results.read_text(encoding="utf-8"))
 
@@ -1407,7 +1438,7 @@ def test_the_check_asks_d_alone_once_and_says_whether_it_is_mended(asking, mendi
         "  met     D has rows from a query of its own for at least 1 of the 1 ruling questions",
         "  met     D gets at most 1 fewer of the 4 tuning questions right than in version 1",
         "",
-        "Both faults are mended: every bar set before the run is met.",
+        "Both faults are mended under revision 1: every bar set before the run is met.",
         "",
         f"Recorded in {results}.",
     ]
@@ -1461,7 +1492,7 @@ def test_a_missed_bar_is_said_and_recorded(asking, mending, tmp_path):
     code, lines = mending(results, write=True)
     assert code == 0  # it is a finding, and no failure of the command
     assert any(line.startswith("  MISSED  D cites nothing it was not given") for line in lines)
-    assert lines[-3] == "Not mended: a bar set before the run is missed."
+    assert lines[-3] == "Not mended under revision 1: a bar set before the run is missed."
     record = json.loads(results.read_text(encoding="utf-8"))
     (one,) = record["tries"]
     assert one["mended"] is False
@@ -1543,11 +1574,125 @@ def test_another_wording_is_asked_afresh_and_the_first_ones_replies_stay(
     assert code == 0
     assert "  My 1 ruling questions                    version 1  revision 1  revision 2" in lines
     assert ["Revision 1:" in lines, "Revision 2:" in lines] == [True, True]
-    assert "Both faults are mended: every bar set before the run is met." in lines  # by the last
+    assert (
+        "Both faults are mended under revision 2: every bar set before the run is met." in lines
+    )  # by the last
     record = json.loads(results.read_text(encoding="utf-8"))
     tried = [(one["revision"], one["fingerprint"]) for one in record["tries"]]
     assert [one["mended"] for one in record["tries"]] == [False, True]
     assert tried == [(1, settings), (2, fingerprint)]
+
+
+@pytest.mark.db
+def test_a_check_can_be_made_again_until_the_next_wording_is_asked(
+    asking, mending, first_told, tmp_path
+):
+    results = tmp_path / "mend.json"
+    asks = {"letters": ("D",), "which": "mend", "version": 2}
+    first_told()
+    # With neither wording asked there is nothing to check.
+    code, lines = mending(results)
+    assert code == 1 and lines[0].startswith("D has 5 of the 5 questions still to answer")
+    first_told(again=True)
+    assert asking(CitesItsRows(), **asks)[0] == 0
+    assert mending(results, write=True)[0] == 0
+    kept = results.read_bytes()
+
+    first_told()
+    how = "topdeck contest ask --version 2 --mend --yes"
+    code, lines = mending(results)
+    assert code == 0 and lines[-1] == f"Every score matches {results}."
+    assert lines[-3] == f"Revision 2 hasn't been asked yet. Ask it with: {how}"
+    assert mending(results, write=True)[0] == 0 and results.read_bytes() == kept
+    # Once it has begun, what is missing comes first.
+    assert asking(CitesItsRows(), first=2, **asks)[0] == 0
+    assert mending(results) == (
+        1,
+        [
+            "D has 3 of the 5 questions still to answer, so there is nothing to score yet. Ask "
+            f"them with: {how}"
+        ],
+    )
+    assert asking(CitesItsRows(), **asks)[0] == 0
+    code, lines = mending(results, write=True)
+    assert code == 0 and not any("hasn't been asked" in line for line in lines)
+    tries = json.loads(results.read_text(encoding="utf-8"))["tries"]
+    assert [one["revision"] for one in tries] == [1, 2]
+
+
+@pytest.mark.db
+def test_a_second_wording_that_misses_a_bar_is_asked_no_more(
+    asking, mending, first_told, monkeypatch, tmp_path
+):
+    asks = {"letters": ("D",), "which": "mend", "version": 2}
+    assert asking(CitesItsRows(), **asks)[0] == 0  # the first one meets them all
+    first_told()
+    assert asking(StandIn(), **asks)[0] == 0  # and the second cites nothing
+    assert mending(asking.checked, write=True)[0] == 0
+    tries = json.loads(asking.checked.read_text(encoding="utf-8"))["tries"]
+    assert [one["mended"] for one in tries] == [True, False]
+    how_it_ends = "Not mended under revision 2: a bar set before the run is missed."
+    assert how_it_ends in mending(asking.checked)[1]
+    model = StandIn()
+    for which in ("baseline", "tuning", "again"):
+        assert asking(model, which=which, version=2) == (
+            1,
+            [
+                "Nothing was asked. Revision 2 of D's instructions misses a bar in "
+                f"{asking.checked} that an earlier one met, so it doesn't take that one's place."
+            ],
+        )
+    assert model.sent == []
+    # With the first wording back in the log, the check of that one is what counts.
+    logged(tmp_path, monkeypatch, as_first_told)
+    code, lines = mending(asking.checked)
+    assert code == 0 and how_it_ends not in lines
+    assert "Both faults are mended under revision 1: every bar set before the run is met." in lines
+    assert asking(model, which="tuning", version=2, yes=False)[0] == 0
+
+
+@pytest.mark.db
+def test_a_check_on_record_is_neither_dropped_nor_paid_for_twice(
+    asking, mending, first_told, monkeypatch
+):
+    asks = {"letters": ("D",), "which": "mend", "version": 2}
+    assert asking(CitesItsRows(), **asks)[0] == 0
+    assert mending(asking.checked, write=True)[0] == 0
+    kept = asking.checked.read_bytes()
+    path = asking.folder / "v2-tuning-D-r1.jsonl"
+    path.rename(path.with_suffix(".aside"))
+    gone = (
+        f"The scores in {asking.checked} stand on {path}, which doesn't hold all of its answers "
+        "any more. Bring it back from Git, so that none is paid for twice."
+    )
+    # The other questions go to the same file, so they wait for it too.
+    model = CitesItsRows()
+    for which in ("mend", "tuning", "again"):
+        assert asking(model, **asks | {"which": which}) == (1, [f"Nothing was asked. {gone}"])
+    assert model.sent == []
+    # Scoring asks for no file back for other words, or for a revision the log doesn't hold.
+    nothing_yet = mending(asking.folder / "no-such.json")
+    record = json.loads(kept)
+    for change in ({"fingerprint": "0" * 16}, {"revision": 9}):
+        tries = [one | change for one in record["tries"]]
+        asking.checked.write_text(json.dumps(record | {"tries": tries}), encoding="utf-8")
+        assert mending(asking.checked) == nothing_yet and nothing_yet[0] == 1
+    # Version 1's answers are no part of that record, whatever number their file has.
+    tries = [record["tries"][0] | {"revision": number} for number in (1, 2, 3)]
+    asking.checked.write_text(json.dumps(record | {"tries": tries}), encoding="utf-8")
+    assert asking(model, letters=("D",))[0] == 0 and model.sent == []
+    asking.checked.write_bytes(kept)
+    # Without the check's questions nobody can tell what the record stands on.
+    with monkeypatch.context() as patch:
+        patch.setattr(cli, "_mend_side", lambda: (None, "They aren't here."))
+        assert asking(model, **asks | {"which": "tuning"}) == (1, ["They aren't here."])
+        assert model.sent == []
+    # Under the next wording as well, the check of the one before it has to stay.
+    first_told()
+    assert asking(StandIn(), **asks)[0] == 0
+    for write in (False, True):
+        assert mending(asking.checked, write=write) == (1, [f"Nothing was scored. {gone}"])
+    assert asking.checked.read_bytes() == kept
 
 
 def test_the_check_is_33_questions_from_the_records(root, monkeypatch):
@@ -1568,6 +1713,7 @@ def test_the_check_is_33_questions_from_the_records(root, monkeypatch):
         (["score", "--mend"], "--mend is version 2's, so it needs --version 2"),
         (["ask", "--baseline"], "--baseline is version 2's, so it needs --version 2"),
         (["score", "--baseline"], "--baseline is version 2's, so it needs --version 2"),
+        (["score", "--retry"], "--retry is version 2's, so it needs --version 2"),
         (["ask", "--final", "--version", "2"], "--final is version 1's: version 2 has none yet"),
         (["score", "--final", "--version", "2"], "--final is version 1's: version 2 has none yet"),
         (["ask", "--mend", "--version", "2", "--only", "C"], "--mend asks contender D alone"),
@@ -1578,12 +1724,16 @@ def test_the_check_is_33_questions_from_the_records(root, monkeypatch):
             ["score", "--mend", "--baseline"],
             "argument --baseline: not allowed with argument --mend",
         ),
+        (
+            ["score", "--baseline", "--retry"],
+            "argument --retry: not allowed with argument --baseline",
+        ),
         (["open", "--version", "2"], "unrecognized arguments: --version 2"),
     ],
 )
 def test_what_a_version_does_not_have_is_refused_in_words(typed, why, monkeypatch, capsys):
     commands = ("ask_contenders", "score_contest", "score_final", "score_mend", "score_baseline")
-    for name in commands:
+    for name in (*commands, "score_retry"):
         monkeypatch.setattr(cli, name, lambda *given, **others: pytest.fail("it ran"))
     with pytest.raises(SystemExit) as raised:
         main(["contest", *typed])
@@ -1626,7 +1776,7 @@ ELDER = "00000000-0000-4000-8000-000000000001"
 
 
 @pytest.fixture
-def baselining(asking, invented_graph, database_url, monkeypatch, tmp_path, capsys):
+def baselining(asking, first_told, invented_graph, database_url, monkeypatch, tmp_path, capsys):
     """The baseline on three open questions, and the commands that mark and score it."""
     counts = {"id": RAIDER, "name": "Cinderpot Raider"}, {"id": ELDER, "name": "Mossback Elder"}
     both = {"count": [counts[0]], "miss": [counts[1]]}
@@ -1642,6 +1792,8 @@ def baselining(asking, invented_graph, database_url, monkeypatch, tmp_path, caps
 
     class Baseline:
         sheets, marks, results = tmp_path / "sheets", tmp_path / "marks.json", tmp_path / "v2.json"
+        sheets_again, marks_again = tmp_path / "sheets-again", tmp_path / "marks-again.json"
+        results_again = tmp_path / "v2-again.json"
 
         @staticmethod
         def asks(model=None, **others):
@@ -1658,12 +1810,30 @@ def baselining(asking, invented_graph, database_url, monkeypatch, tmp_path, caps
             code = mark_baseline(write_sheets, write, **settings | others)
             return code, capsys.readouterr().out.strip().splitlines()
 
+        def marks_with_again(self, write_sheets=False, write=False):
+            code = mark_retry(
+                write_sheets,
+                write,
+                url=database_url,
+                schema=invented_graph[1],
+                folder=asking.folder,
+                sheets=self.sheets_again,
+                results=self.marks_again,
+            )
+            return code, capsys.readouterr().out.strip().splitlines()
+
+        def scores_again(self, write=False):
+            code = score_retry(
+                self.results_again, write, asking.folder, self.marks, self.marks_again
+            )
+            return code, capsys.readouterr().out.strip().splitlines()
+
         def scores(self, write=False):
             code = score_baseline(self.results, write, asking.folder, self.marks)
             return code, capsys.readouterr().out.strip().splitlines()
 
-        def mark(self, name, marks):
-            path = self.sheets / f"{name}.json"
+        def mark(self, name, marks, again=False):
+            path = (self.sheets_again if again else self.sheets) / f"{name}.json"
             sheet = json.loads(path.read_text(encoding="utf-8"))
             for row, mark in zip(sheet["rows"], marks, strict=True):
                 row["mark"] = mark
@@ -1933,6 +2103,13 @@ def test_marks_that_do_not_fit_are_told_and_nothing_is_scored(marked):
     spoilt(lambda entries: entries[1]["cards"][0].update(fact=True))
     why = "mixed-01: the graph says something else of its cards"
     assert marked.marks_with() == (1, [f"- {why}", last])
+    # And the cards that both helpers marked alike must be of the same questions.
+    marked.marks.write_text(json.dumps(marks), encoding="utf-8")
+    assert marked.marks_with()[0] == 0
+    agreed = json.loads(baseline.AGREED.read_text(encoding="utf-8"))
+    del agreed["questions"]["mixed-01"]
+    baseline.AGREED.write_text(json.dumps(agreed), encoding="utf-8")
+    assert marked.marks_with() == (1, [f"- {baseline.OTHER_QUESTIONS}", last])
 
 
 @pytest.mark.db
@@ -2009,3 +2186,348 @@ def test_a_record_that_is_missing_or_broken_is_told_and_nothing_goes_on(marked, 
     )
     for _, lines in said:
         assert len(lines) == 1 and lines[0].startswith(gone), lines
+
+
+# The retry: contender D alone once more, under its second wording.
+
+
+class LooksAgain(StandIn):
+    """It names the Elder as well for one question, and the Elder alone for the other."""
+
+    query = "SELECT name, rules_text FROM cards"
+
+    def send(self, request):
+        reply = super().send(request)
+        for question, names in (
+            ("Which cards may", '"Cinderpot Raider", "Mossback Elder"'),
+            ("Which green cards may", '"Mossback Elder"'),
+        ):
+            if question in request["messages"][0]["content"]:
+                reply = replace(reply, text=reply.text.replace('"Cinderpot Raider"', names))
+        return reply
+
+
+@pytest.fixture
+def retried(marked, asking, first_told):
+    """The first run scored, and then D asked again under today's words."""
+    assert marked.scores(write=True)[0] == 0
+    marked.kept = {
+        path: path.read_bytes()
+        for path in (*asking.folder.glob("*.jsonl"), marked.marks, marked.results)
+    }
+    first_told()
+    asking.says_checked()
+    marked.model = LooksAgain()
+    marked.asked = marked.asks(marked.model)
+    return marked
+
+
+@pytest.mark.db
+def test_the_retry_asks_d_alone_and_the_first_result_stands_as_it_was(retried, asking):
+    code, lines = retried.asked
+    assert code == 0 and len(retried.model.sent) == 18
+    assert lines[0] == (
+        "3 questions three times for A, B, C and D, answered by claude-haiku-5-5: 9 answers to "
+        f"get, and 27 already kept in {asking.folder}/."
+    )
+    assert names_in(asking.folder) == [
+        "v2-baseline-A-r1.jsonl",
+        "v2-baseline-B-r1.jsonl",
+        "v2-baseline-C-r1.jsonl",
+        "v2-baseline-D-r1.jsonl",
+        "v2-baseline-D-r2.jsonl",
+    ]
+    code, lines = retried.scores()
+    assert code == 0 and lines[-1] == f"Every score matches {retried.results}."
+    assert retried.marks_with()[0] == 0
+    assert {path: path.read_bytes() for path in retried.kept} == retried.kept
+
+
+@pytest.mark.db
+def test_the_retry_is_marked_on_sheets_of_its_own_and_scored_beside_the_first(
+    retried, asking, monkeypatch, tmp_path
+):
+    sheets_first = "Write the sheets with: topdeck contest marks --retry --sheets"
+    gone = f"{retried.marks_again} isn't here. {sheets_first}"
+    assert retried.scores_again() == (1, [gone])
+    assert retried.marks_with_again() == (1, [f"The cards aren't marked yet. {sheets_first}"])
+    path = retried.sheets_again / "meaning-01.json"
+    assert retried.marks_with_again(write=True) == (
+        1,
+        [f"Nothing was recorded. {path} isn't here. {sheets_first}"],
+    )
+    # For each question the Elder is new, and the Raider, marked before, stands beside it. So does
+    # D's first query beside its second.
+    code, lines = retried.marks_with_again(True)
+    assert code == 0
+    assert lines[0] == (
+        f"3 sheets are in {retried.sheets_again}/: 4 cards on 2, and 4 queries on one."
+    )
+    assert lines[1] == (
+        "Mark every row y or n. Whoever marks the cards sees neither the answers, nor "
+        f"{baseline.AGREED}, nor queries.json, which shows what D looked for, nor "
+        f"{baseline.MARKS}, nor the sheets it came from, which show which cards are new. Then "
+        "record the marks with: topdeck contest marks --retry --write"
+    )
+    order = {}
+    for name in ("meaning-01", "mixed-01"):
+        sheet = json.loads((retried.sheets_again / f"{name}.json").read_text(encoding="utf-8"))
+        order[name] = [row["card"].split("\n")[0].split(" {")[0] for row in sheet["rows"]]
+        assert sorted(order[name]) == ["Cinderpot Raider", "Mossback Elder"]
+        assert set(sheet) == {"question", "rule", "how", "rows"}
+        assert all(set(row) == {"row", "card", "mark"} for row in sheet["rows"])
+    # The Raider's second mark on the green cards is another than its first.
+    said = {
+        "meaning-01": {"Cinderpot Raider": "y", "Mossback Elder": "n"},
+        "mixed-01": {"Cinderpot Raider": "n", "Mossback Elder": "y"},
+    }
+    for name, marks in said.items():
+        retried.mark(name, [marks[card] for card in order[name]], again=True)
+    retried.mark("queries", "yyyy", again=True)
+    assert retried.marks_with_again(write=True) == (
+        0,
+        [f"The marks on 4 cards and 4 queries are in {retried.marks_again}."],
+    )
+    assert retried.marks_with_again() == (
+        0,
+        [
+            f"The marks on 4 cards and 4 queries in {retried.marks_again} fit the answers and the "
+            "graph."
+        ],
+    )
+
+    monkeypatch.setattr(baseline, "LEAST_RULINGS", 0)
+    monkeypatch.setattr(baseline, "LEAST_ALIKE", 50)
+    code, lines = retried.scores_again()
+    assert code == 1 and lines[-1].endswith(
+        "Record it with: topdeck contest score --version 2 --retry --write"
+    )
+    assert retried.scores_again(write=True)[0] == 0
+    code, lines = retried.scores_again()
+    assert code == 0 and lines[-1] == f"Every score matches {retried.results_again}."
+    # Of the two that count now, the Raider for the one and the Elder for the other, everyone named
+    # the first. D named both the second time, and one that doesn't count.
+    assert lines[:-1] == [
+        "The 3 open questions, asked three times each, and D three times more under its new "
+        "wording:",
+        "",
+        "                                               A           B           C           D     "
+        "D again",
+        "  rulings right, of 1                    0, 0, 0     0, 0, 0     0, 0, 0     0, 0, 0     "
+        "0, 0, 0",
+        "  right with or without a source         1, 1, 1     1, 1, 1     1, 1, 1     1, 1, 1     "
+        "1, 1, 1",
+        "  meaning, precision                      1.0000      1.0000      1.0000      1.0000      "
+        "0.5000",
+        "  meaning, recall                         1.0000      1.0000      1.0000      1.0000      "
+        "1.0000",
+        "  meaning, f1                             1.0000      1.0000      1.0000      1.0000      "
+        "0.6667",
+        "  mixed, precision                        0.0000      0.0000      0.0000      0.0000      "
+        "1.0000",
+        "  mixed, recall                           0.0000      0.0000      0.0000      0.0000      "
+        "1.0000",
+        "  mixed, f1                               0.0000      0.0000      0.0000      0.0000      "
+        "1.0000",
+        "  both, precision                         0.5000      0.5000      0.5000      0.5000      "
+        "0.7500",
+        "  both, recall                            0.5000      0.5000      0.5000      0.5000      "
+        "1.0000",
+        "  both, f1                                0.5000      0.5000      0.5000      0.5000      "
+        "0.8333",
+        "  agreed cards named, of 2               2, 2, 2     2, 2, 2     2, 2, 2     2, 2, 2     "
+        "1, 1, 1",
+        "  names no card bears                          0           0           0           0     "
+        "      0",
+        "  cost                                   $0.0018     $0.0018     $0.0036     $0.0036     "
+        "$0.0036",
+        "",
+        "The marks: 2 of 4 cards count. Of the 2 cards that were marked a second time, 1 got the "
+        "same mark, and of the 2 queries 2 did.",
+        "",
+        "Why D missed a card that counts, or named one that doesn't, before and after:",
+        "",
+        "       0       0  its query looked for other words",
+        "       0       0  its query brought the card, and it passed it over",
+        "       0       3  it named a card from its rows that the rule doesn't count",
+        "       3       0  it named a card without the fact",
+        "       3       0  its query chose by something else than the rules text",
+        "       0       0  it named a card that wasn't in its rows",
+        "       0       0  a name no card bears",
+        "       0       0  a list cut short",
+        "       0       0  it had no rows with cards in them",
+        "       0       0  it gave no list of cards",
+        "",
+        "The two bars for links pulled out of rules text, on D's second answers:",
+        "  holds     D scores under 0.75 on the 12 Meaning and Mixed questions, or names fewer "
+        "than 36 of the 48 agreed cards",
+        "  holds     at least half of the cards D missed or got wrong come from how it read the "
+        "rules text",
+        "",
+        "The new wording is kept if all of these hold:",
+        "  holds     D has at least 0 of the 1 rulings right on average",
+        "  holds     its F1 on Meaning and Mixed is no lower than before",
+        "  holds     at least 50% of the cards marked twice got the same mark",
+        "",
+        "They do, so it is kept, and its answers decide.",
+        "The results call for links.",
+        "",
+    ]
+    record = json.loads(retried.results_again.read_text(encoding="utf-8"))
+    assert record["version"] == 2
+    assert record["revisions"] == {"A": 1, "B": 1, "C": 1, "D": 1, "D again": 2}
+
+    # Were the two lots of marks too far apart, the first result would stand, and that one calls
+    # for nothing. Then nothing more is asked under the new wording.
+    monkeypatch.setattr(baseline, "LEAST_ALIKE", 51)
+    code, lines = retried.scores_again(write=True)
+    assert code == 0
+    assert "  does not  at least 51% of the cards marked twice got the same mark" in lines
+    assert lines[-4:-2] == [
+        "They don't, so the old wording and the first result stand.",
+        "The results do not call for links.",
+    ]
+    model = StandIn()
+    for which in ("baseline", "tuning", "again"):
+        assert asking(model, which=which, version=2) == (
+            1,
+            [
+                f"Nothing was asked. By {retried.results_again}, revision 2 of D's instructions "
+                "isn't kept. Put the wording before it back in "
+                f"{contenders.VERSIONS[2]}, and log that. Its answers are kept, and stand."
+            ],
+        )
+    assert model.sent == []
+    # The others may still be asked, and D as well once its old words are back in the log.
+    assert asking(model, letters=("A",), which="baseline", version=2)[0] == 0
+    logged(tmp_path, monkeypatch, as_first_told)
+    second = contenders.read_prompts(contenders.VERSIONS[2])
+    assert [one["number"] for one in second.revisions] == [1, 2, 3]
+    assert contenders.revision("D", second) == 1
+    asking.says_checked()
+    code, lines = retried.asks(model)
+    assert code == 0 and model.sent == []
+    assert lines[-1] == "Every one of these is answered already, so nothing was asked."
+    assert retried.scores_again()[0] == 0  # the retry is still revision 2's
+
+
+def logged(folder, monkeypatch, change):
+    """Version 2's file with its words changed, and one more revision that logs them."""
+    now = contenders.VERSIONS[2].read_text(encoding="utf-8")
+    words, _, log = now.partition("\n[[revision]]\nnumber = 1\n")
+    changed = change(now).partition("\n[[revision]]\nnumber = 1\n")[0]
+    again = folder / "logged" / "prompts-v2.toml"
+    again.parent.mkdir()
+    again.write_text(f"{changed}\n[[revision]]\nnumber = 1\n{log}", encoding="utf-8")
+    second = contenders.read_prompts(again)
+    prints = {name: contenders.fingerprint(name, second) for name in "ABCD"}
+    with again.open("a", encoding="utf-8") as file:
+        file.write('\n[[revision]]\nnumber = 3\ndate = "2027-01-01"\nwhy = "Again."\n')
+        file.write("[revision.fingerprints]\n")
+        file.writelines(f'{name} = "{value}"\n' for name, value in prints.items())
+    monkeypatch.setitem(contenders.VERSIONS, 2, again)
+    assert words != changed
+
+
+@pytest.mark.db
+def test_the_open_questions_are_asked_under_no_third_wording(
+    retried, asking, monkeypatch, tmp_path
+):
+    logged(
+        tmp_path,
+        monkeypatch,
+        lambda words: words.replace("even when you think you know the answer", "always"),
+    )
+    asking.says_checked()
+    model = StandIn()
+    assert retried.asks(model) == (
+        1,
+        [
+            "Nothing was asked. The open questions are asked under two wordings of D's at most, "
+            "and revision 3 is a third."
+        ],
+    )
+    assert model.sent == []
+    assert asking(model, which="tuning", version=2, yes=False)[0] == 0  # the others may be asked
+    # The retry stays the one that was asked second.
+    code, lines = retried.marks_with_again(True)
+    assert code == 0 and lines[0].startswith("3 sheets are in ")
+
+
+@pytest.mark.db
+@pytest.mark.parametrize(
+    ("letter", "revision", "record"), [("A", 1, "results"), ("D", 2, "results_again")]
+)
+def test_answers_that_a_record_stands_on_are_not_paid_for_twice(
+    retried, asking, letter, revision, record
+):
+    record = getattr(retried, record)
+    if record == retried.results_again:
+        again = {"the_new_wording_is_kept": True, "revisions": {"D": 1, "D again": 2}}
+        record.write_text(json.dumps(again), encoding="utf-8")
+    path = asking.folder / f"v2-baseline-{letter}-r{revision}.jsonl"
+    path.rename(path.with_suffix(".aside"))
+    model = StandIn()
+    for yes in (False, True):
+        assert retried.asks(model, yes=yes) == (
+            1,
+            [
+                f"Nothing was asked. The scores in {record} stand on {path}, which doesn't hold "
+                "all of its answers any more. Bring it back from Git, so that none is paid for "
+                "twice."
+            ],
+        )
+    assert model.sent == []
+    others = tuple(name for name in "ABCD" if name != letter)
+    assert retried.asks(model, letters=others)[0] == 0 and model.sent == []
+
+
+@pytest.mark.db
+def test_the_retrys_marks_must_fit_what_it_named(retried):
+    assert retried.marks_with_again(True)[0] == 0
+    for name in ("meaning-01", "mixed-01"):
+        retried.mark(name, "yy", again=True)
+    retried.mark("queries", "yyyy", again=True)
+    assert retried.marks_with_again(write=True)[0] == 0
+    marks = json.loads(retried.marks_again.read_text(encoding="utf-8"))
+    marks["questions"][0]["cards"].reverse()
+    retried.marks_again.write_text(json.dumps(marks), encoding="utf-8")
+    why = "meaning-01: the cards with marks are not the ones the answers name"
+    last = f"The marks in {retried.marks_again} don't fit the answers or the graph."
+    assert retried.marks_with_again() == (1, [f"- {why}", last])
+    nothing = "Nothing was scored. {} doesn't fit the answers: {}."
+    assert retried.scores_again() == (1, [nothing.format(retried.marks_again, why)])
+    # The first run's marks are looked at too, and first.
+    marks = json.loads(retried.marks.read_text(encoding="utf-8"))
+    marks["questions"][0]["cards"].clear()
+    retried.marks.write_text(json.dumps(marks), encoding="utf-8")
+    assert retried.scores_again() == (1, [nothing.format(retried.marks, why)])
+
+
+@pytest.mark.db
+def test_without_a_second_wording_or_its_answers_there_is_no_retry(marked, asking, first_told):
+    for step in (marked.scores_again, marked.marks_with_again):
+        assert step() == (
+            1,
+            ["D's instructions have one revision, so there is no retry to look at."],
+        )
+    first_told()
+    for step in (marked.scores_again, marked.marks_with_again):
+        assert step() == (
+            1,
+            [
+                "D again has 9 of the 9 questions still to answer, so there is nothing to score "
+                "yet. Ask them with: topdeck contest ask --version 2 --baseline --yes"
+            ],
+        )
+    # Nothing is asked under the first wording any more, so its answers have to come back.
+    path = asking.folder / "v2-baseline-D-r1.jsonl"
+    path.rename(path.with_suffix(".aside"))
+    for step in (marked.scores, marked.marks_with, marked.scores_again):
+        assert step() == (
+            1,
+            [
+                f"{path} doesn't hold every answer of revision 1, and nothing is asked under that "
+                "one any more. Bring it back from Git."
+            ],
+        )

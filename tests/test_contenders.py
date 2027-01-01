@@ -58,6 +58,12 @@ def prompts(root):
     )
 
 
+@pytest.fixture
+def second(root):
+    """What version 2 is told."""
+    return contenders.read_prompts(root / contenders.VERSIONS[2], root / contenders.WORDS)
+
+
 @pytest.fixture(params=contenders.VERSIONS, ids="version {}".format)
 def either(request, root):
     """What each version is told, one after the other."""
@@ -123,7 +129,7 @@ class Handed:
 
 def test_every_contender_answers_under_the_same_rules_and_the_same_meanings(either):
     prompts = either
-    told = {letter: prompts.answer(letter) for letter in "ABCD"}
+    told = {letter: prompts.answer(letter) for letter in prompts.letters}
     for letter, text in told.items():
         assert text.startswith(prompts.role + "\n\n" + prompts.contenders[letter])
         assert text.endswith(prompts.answering.strip() + "\n\n" + prompts.meanings)
@@ -210,8 +216,10 @@ def test_no_prompt_holds_a_question_or_a_word_of_a_held_back_template(either, ro
     sides = golden.split(library)
     held = [one for one in library.templates if sides[one.id] == golden.HELD_BACK]
     assert len(held) == 36
-    told = [prompts.answer(letter) for letter in "ABCD"]
+    told = [prompts.answer(letter) for letter in prompts.letters]
     told = "\n".join([*told, prompts.set_filters(), prompts.write_query()])
+    if "E" in prompts.letters:
+        told = "\n".join([told, prompts.write_plan(), prompts.step, prompts.no_room])
     told = told.casefold()
     texts = {one.id: one.text for one in library.templates}
     for template in held:
@@ -239,21 +247,28 @@ def test_todays_words_and_settings_are_the_last_revision_in_the_log(prompts):
 
 
 def test_version_2_is_version_1_but_for_what_its_log_says(prompts, root):
-    """Its first revision changes two passages, and its second what contender D alone is told."""
+    """Its first revision changes two passages, its second what contender D alone is told, and its
+    third brings in contender E."""
     second = contenders.read_prompts(root / contenders.VERSIONS[2], root / contenders.WORDS)
-    assert {letter: contenders.revision(letter, second) for letter in "ABCD"} == {
+    assert {letter: contenders.revision(letter, second) for letter in second.letters} == {
         "A": 1,
         "B": 1,
         "C": 1,
         "D": 2,
+        "E": 3,
     }
-    assert [entry["number"] for entry in second.revisions] == [1, 2]
+    assert [entry["number"] for entry in second.revisions] == [1, 2, 3]
+    assert prompts.letters == contenders.LETTERS == ("A", "B", "C", "D")
+    assert {letter: second.contenders[letter] for letter in "ABCD"} == prompts.contenders
     changed = [
         one.name
         for one in fields(prompts)
         if getattr(prompts, one.name) != getattr(second, one.name)
     ]
-    assert changed == ["answering", "query", "revisions", "query_too_long", "path"]
+    of_e = ["plan", "plan_again", "step", "no_room"]
+    before = ["answering", "contenders", "query", "revisions", "query_too_long"]
+    assert changed == [*before, *of_e, "path"]
+    assert [getattr(prompts, name) for name in of_e] == [None] * 4
     asked_for = (
         'settles the answer, as "S1", without the brackets. Leave it empty when you answer from '
         "memory.",
@@ -276,21 +291,25 @@ def test_version_2_is_version_1_but_for_what_its_log_says(prompts, root):
     assert second.query.replace(told, "") == prompts.query
 
 
-def test_what_d_was_first_told_in_version_2_can_be_put_back_word_for_word(root, tmp_path):
+def test_what_d_was_first_told_in_version_2_can_be_put_back_word_for_word(root, second, tmp_path):
     """Its answers under the first revision stay on record, so what it read then is shown here."""
     words = (root / contenders.VERSIONS[2]).read_text(encoding="utf-8")
     old = tmp_path / "prompts-v2.toml"
     old.write_text(as_first_told(words), encoding="utf-8")
     first = contenders.read_prompts(old, root / contenders.WORDS)
-    second = contenders.read_prompts(root / contenders.VERSIONS[2], root / contenders.WORDS)
     logged = [entry["fingerprints"] for entry in second.revisions]
-    assert prints(first) == logged[0] and prints(second) == logged[1]
+    now = prints(second)
+    assert now == logged[2] and now.keys() - logged[1].keys() == {"E"}
+    assert prints(first) == logged[0]
+    assert {letter: now[letter] for letter in "ABCD"} == logged[1]
     assert logged[0] | {"D": "ac26d818ee49d0c0"} == logged[1]
     assert logged[0]["D"] == "f1a4e1fb8696c243"
     changed = {
         one.name for one in fields(first) if getattr(first, one.name) != getattr(second, one.name)
     }
-    assert changed == {"query", "query_too_long", "revisions", "path"}
+    of_e = {"contenders", "plan", "plan_again", "step", "no_room"}
+    assert changed == {"query", "query_too_long", "revisions", "path"} | of_e
+    assert first.contenders | {"E": second.contenders["E"]} == second.contenders
 
 
 TOO_MUCH = [("name", 1_200), ("rules_text", 55_012), ("ruling", 43_801)]
@@ -341,9 +360,10 @@ def test_d_hears_what_filled_the_result_and_its_fingerprint_covers_the_words(pro
 def test_no_label_stands_in_version_2_as_an_example(root):
     """The one that did was copied, for rows that had another."""
     second = contenders.read_prompts(root / contenders.VERSIONS[2], root / contenders.WORDS)
-    for letter in "ABCD":
-        labels = set(re.findall(r"\b(?:S\d+|[MQ])\b", second.answer(letter)))
-        assert labels == {"A": set(), "B": set(), "C": {"M"}, "D": {"Q"}}[letter]
+    for letter in second.letters:
+        labels = set(re.findall(r"\b(?:S\d+|[MQ]\d*)\b", second.answer(letter)))
+        assert labels == {"C": {"M"}, "D": {"Q"}}.get(letter, set())
+    assert not re.findall(r"\b(?:S\d+|[MQ]\d*)\b", second.plan + second.step)
 
 
 def test_a_revision_that_changes_the_others_leaves_a_contenders_replies_be(prompts):
@@ -368,7 +388,7 @@ def test_a_revision_that_changes_the_others_leaves_a_contenders_replies_be(promp
 
 @pytest.mark.parametrize(
     ("version", "last", "file"),
-    [(1, 2, "questions/prompts.toml"), (2, 2, "questions/prompts-v2.toml")],
+    [(1, 2, "questions/prompts.toml"), (2, 3, "questions/prompts-v2.toml")],
 )
 def test_a_change_that_is_not_logged_stops_everything(root, monkeypatch, version, last, file):
     monkeypatch.chdir(root)
@@ -385,7 +405,18 @@ def test_a_change_that_is_not_logged_stops_everything(root, monkeypatch, version
 
 
 def prints(prompts):
-    return {letter: contenders.fingerprint(letter, prompts) for letter in "ABCD"}
+    return {letter: contenders.fingerprint(letter, prompts) for letter in prompts.letters}
+
+
+def moves(before, after):
+    """The contenders whose fingerprint is another one now."""
+    return "".join(letter for letter in before if before[letter] != after[letter])
+
+
+def with_e(moved, prompts):
+    """E is asked in all the ways the others are, so in version 2 what moves any of them moves
+    it too."""
+    return moved + "E" if moved and "E" in prompts.letters else moved
 
 
 @pytest.mark.parametrize(
@@ -407,8 +438,7 @@ def prints(prompts):
 def test_every_word_a_contender_is_told_moves_its_fingerprint_and_no_others(either, field, moved):
     was = getattr(either, field) or ""  # version 1 has no words of its own for a long result
     changed = replace(either, **{field: (*was, {}) if field == "revisions" else was + " More."})
-    before, after = prints(either), prints(changed)
-    assert "".join(letter for letter in "ABCD" if before[letter] != after[letter]) == moved
+    assert moves(prints(either), prints(changed)) == with_e(moved, either)
     assert {one.name for one in fields(either)} == {
         "role",
         "answering",
@@ -423,14 +453,23 @@ def test_every_word_a_contender_is_told_moves_its_fingerprint_and_no_others(eith
         "meanings",
         "revisions",
         "path",
+        "plan",  # and these four are contender E's alone
+        "plan_again",
+        "step",
+        "no_room",
     }
 
 
-@pytest.mark.parametrize("letter", ["A", "B", "C", "D"])
-def test_a_contenders_own_words_move_its_own_fingerprint(prompts, letter):
-    own = prompts.contenders | {letter: "Guess."}
-    before, after = prints(prompts), prints(replace(prompts, contenders=own))
-    assert [one for one in "ABCD" if before[one] != after[one]] == [letter]
+@pytest.mark.parametrize("field", ["plan", "plan_again", "step", "no_room"])
+def test_what_only_e_is_told_moves_only_its_fingerprint(second, field):
+    changed = replace(second, **{field: getattr(second, field) + " More."})
+    assert moves(prints(second), prints(changed)) == "E"
+
+
+@pytest.mark.parametrize("letter", ["A", "B", "C", "D", "E"])
+def test_a_contenders_own_words_move_its_own_fingerprint(second, letter):
+    own = second.contenders | {letter: "Guess."}
+    assert moves(prints(second), prints(replace(second, contenders=own))) == letter
 
 
 @pytest.mark.parametrize(
@@ -468,12 +507,28 @@ def test_a_contenders_own_words_move_its_own_fingerprint(prompts, letter):
     ],
 )
 def test_every_setting_that_shapes_a_reply_moves_the_fingerprints_it_shapes(
-    prompts, monkeypatch, module, name, value, moved
+    either, monkeypatch, module, name, value, moved
 ):
-    before = prints(prompts)
+    before = prints(either)
     monkeypatch.setattr(module, name, value)
-    after = prints(prompts)
-    assert "".join(letter for letter in "ABCD" if before[letter] != after[letter]) == moved
+    assert moves(before, prints(either)) == with_e(moved, either)
+
+
+@pytest.mark.parametrize(
+    ("name", "value"),
+    [
+        ("STEPS", 2),
+        ("HANDED", 199_999),
+        ("ROUTES", {"query": "a question", "search": "a search", "filters": "filters"}),
+        ("PLAN_FORM", {**contenders.PLAN_FORM, "description": "A plan."}),
+        ("NO_PLAN", "Nothing was planned."),
+        ("NO_ROOM_FOR_PASSAGES", "{passages} were found."),
+    ],
+)
+def test_every_setting_of_a_plan_moves_es_fingerprint_alone(second, monkeypatch, name, value):
+    before = prints(second)
+    monkeypatch.setattr(contenders, name, value)
+    assert moves(before, prints(second)) == "E"
 
 
 def test_the_made_up_question_shows_every_way_what_is_handed_over_is_written(prompts):
@@ -491,12 +546,11 @@ def test_the_made_up_question_shows_every_way_what_is_handed_over_is_written(pro
     ) in asked
 
 
-@pytest.mark.parametrize("letter", ["A", "B", "C", "D"])
-def test_a_contenders_layout_moves_its_own_fingerprint(prompts, monkeypatch, letter):
-    before = prints(prompts)
+@pytest.mark.parametrize("letter", ["A", "B", "C", "D", "E"])
+def test_a_contenders_layout_moves_its_own_fingerprint(second, monkeypatch, letter):
+    before = prints(second)
     monkeypatch.setitem(contenders.MESSAGES, letter, "{question}?")
-    after = prints(prompts)
-    assert [one for one in "ABCD" if before[one] != after[one]] == [letter]
+    assert moves(before, prints(second)) == letter
 
 
 # What they are handed.
@@ -740,11 +794,259 @@ def test_a_query_form_cut_short_is_asked_for_once_more(prompts):
     assert kept == {"written": [GOBLINS], "refused": ["the form did not come back whole"]}
 
 
-@pytest.mark.parametrize("contender", ["A", "B", "C", "D"])
-def test_an_answer_cut_short_is_kept_as_no_form_with_why_it_stopped(prompts, contender):
-    replies = {"C": [HASTE], "D": [wrote(use=False)]}.get(contender, [])
+# Contender E's plan, and its steps.
+
+
+def planned(*steps):
+    return {"steps": [{"route": route, "looks_for": words} for route, words in steps]}
+
+
+class Searched(Handed):
+    """One that finds other passages for other words, and says what it was asked for."""
+
+    def closest(self, question):
+        self.asked_for.append(question)
+        return super().closest(question)
+
+
+FINDS = {GOBLINS: FOUND}
+HANDED_ROWS = (
+    "[Q1] Rows that came back: 2.\nname | power\n- Goblin King | 2\n- Goblin {Test} | NULL"
+)
+THREE = planned(("query", "every Goblin"), ("search", "burns twice"), ("filters", "haste"))
+
+
+def test_a_plan_is_written_first_then_carried_out_and_answered_from_once(second):
+    asked = Asked(THREE, wrote(GOBLINS), HASTE, ANSWER)
+    handed = Searched((1, ["Cinderpot Raider; red; Creature; mana value 1; 2/1"]), found=FINDS)
+    found = contenders.with_plan("Which?", second, asked, handed)
+    plan, query, set_to, last = asked.requests
+    assert plan == claude.request(second.write_plan(), "The question: Which?", contenders.PLAN_FORM)
+    assert query == claude.request(
+        second.write_query(in_a_plan=True),
+        "The question: Which?\n\nThis is step 1 of 3. It looks for: every Goblin",
+        contenders.QUERY_FORM,
+    )
+    # A later step hears what the earlier ones asked and how much they brought, and not what.
+    assert set_to == claude.request(
+        second.set_filters(in_a_plan=True),
+        "The question: Which?\n\nThis is step 3 of 3. It looks for: haste\n\n"
+        "The steps before it:\n\n"
+        f"Step 1, a query: every Goblin\nThe query: {GOBLINS}\n[Q1] Rows that came back: 2.\n\n"
+        "Step 2, a search: burns twice\nPassages that came back: 2.",
+        contenders.FILTER_FORM,
+    )
+    assert last == claude.request(
+        second.answer("E"),
+        "Your plan, and what each step brought back:\n\n"
+        f"Step 1, a query: every Goblin\nThe query: {GOBLINS}\n{HANDED_ROWS}\n\n"
+        "Step 2, a search: burns twice\n"
+        "[S1] a card, as it reads today\nCinderpot Raider\n{R}\nCreature\n\n"
+        "[S2] an official ruling on a card\nCinderpot Raider\nIt burns.\nTwice.\n\n"
+        "Step 3, filters: haste\nThe filters: keywords: Haste\n"
+        "[M3] Cards that match them: 1.\n"
+        "Cinderpot Raider; red; Creature; mana value 1; 2/1\n\n"
+        "The question: Which?",
+        contenders.ANSWER_FORM,
+    )
+    # The search looks for the step's own words.
+    assert handed.asked_for == [GOBLINS, "burns twice", Filters(keywords=("Haste",))]
+    assert found == contenders.Answered(
+        ANSWER,
+        "end_turn",
+        handed.passages,
+        plan={
+            "steps": [
+                {
+                    "route": "query",
+                    "looks_for": "every Goblin",
+                    "label": "Q1",
+                    "query": {"written": [GOBLINS], "refused": []},
+                },
+                {"route": "search", "looks_for": "burns twice", "labels": ["S1", "S2"]},
+                {
+                    "route": "filters",
+                    "looks_for": "haste",
+                    "label": "M3",
+                    "filters": {"set": HASTE, "refused": [], "matched": 1, "named": 1},
+                },
+            ],
+            "refused": [],
+        },
+        results=(FOUND, None, None),
+    )
+
+
+def test_what_e_is_told_of_a_step_is_what_the_others_are_told_and_that_it_is_a_step(second):
+    step = second.step.strip()
+    assert second.write_plan() == "\n\n".join([second.role, second.plan.strip(), second.meanings])
+    for told, alone in (
+        (second.write_query(in_a_plan=True), second.write_query()),
+        (second.set_filters(in_a_plan=True), second.set_filters()),
+    ):
+        assert told.count(step) == 1 and step not in alone
+        assert told.replace(step + "\n\n", "") == alone
+
+
+def test_the_labels_of_a_second_search_go_on_where_the_first_ones_ended(second):
+    asked = Asked(planned(("search", "one"), ("query", "two"), ("search", "three")), wrote(GOBLINS))
+    asked.replies.append(ANSWER)
+    found = contenders.with_plan("Which?", second, asked, Handed(found=FINDS))
+    assert [passage.label for passage in found.handed] == ["S1", "S2", "S3", "S4"]
+    assert [step.get("labels") for step in found.plan["steps"]] == [
+        ["S1", "S2"],
+        None,
+        ["S3", "S4"],
+    ]
+    assert found.plan["steps"][1]["label"] == "Q2"
+    for label in (
+        "[S1] a card",
+        "[S2] an official",
+        "[Q2] Rows",
+        "[S3] a card",
+        "[S4] an official",
+    ):
+        assert asked.contents[-1].count(label) == 1, label
+
+
+CUT = claude.Reply('{"steps": [', "max_tokens", 1, 1)
+
+
+@pytest.mark.parametrize(
+    ("plan", "why"),
+    [
+        (CUT, "the form did not come back whole"),
+        (planned(), "it has 0 steps, and may have from 1 to 3"),
+        (planned(*[("search", "it")] * 4), "it has 4 steps, and may have from 1 to 3"),
+        (planned(("query", "it"), ("search", " \n")), "step 2 doesn't say what it looks for"),
+    ],
+)
+def test_a_plan_that_cannot_be_carried_out_goes_back_once_with_the_reason(second, plan, why):
+    asked = Asked(plan, planned(("search", "burns")), ANSWER)
+    found = contenders.with_plan("Which?", second, asked, Handed())
+    said = "" if plan is CUT else f"You wrote: {json.dumps(plan)}\n\n"
+    assert asked.contents[1] == (
+        f"The question: Which?\n\n{said}Your plan could not be used: {why}. Write it once more."
+    )
+    assert asked.requests[1]["system"] == asked.requests[0]["system"]
+    assert found.plan["refused"] == [why]
+    assert [step["looks_for"] for step in found.plan["steps"]] == ["burns"]
+    # With a second one that can't be used either, nothing is looked up, and E still answers.
+    asked, handed = Asked(plan, plan, ANSWER), Searched()
+    found = contenders.with_plan("Which?", second, asked, handed)
+    assert asked.contents[2] == (
+        "You wrote no plan that could be used, so nothing was looked up. That says nothing about "
+        "what cards there are.\n\nThe question: Which?"
+    )
+    assert handed.asked_for == [] and found.handed == []
+    assert found == contenders.Answered(
+        ANSWER, "end_turn", [], plan={"steps": [], "refused": [why, why]}
+    )
+
+
+def test_a_step_that_fails_gets_one_retry_and_the_next_steps_go_on(second):
+    plan = planned(("query", "every Goblin"), ("query", "every Elf"))
+    bad, worse = "SELECT bad", "SELECT worse"
+    finds = FINDS | {bad: fence.Refused("no such column"), worse: fence.Refused("no such table")}
+    asked = Asked(plan, wrote(bad), wrote(worse), wrote(GOBLINS), ANSWER)
+    found = contenders.with_plan("Which?", second, asked, Handed(found=finds))
+    first = "The question: Which?\n\nThis is step 1 of 2. It looks for: every Goblin"
+    assert asked.contents[1:3] == [
+        first,
+        f"{first}\n\nYou wrote: {bad}\n\n"
+        "Your query could not be used: no such column. Write it once more.",
+    ]
+    nothing = (
+        "Step 1, a query: every Goblin\nThe query: none was run\nNo query could be run, so no rows "
+        "came back. That says nothing about what cards there are."
+    )
+    assert asked.contents[3] == (
+        "The question: Which?\n\nThis is step 2 of 2. It looks for: every Elf\n\n"
+        f"The steps before it:\n\n{nothing}"
+    )
+    assert nothing in asked.contents[4] and "\n[Q2] Rows that came back: 2." in asked.contents[4]
+    assert [step["query"] for step in found.plan["steps"]] == [
+        {"written": [bad, worse], "refused": ["no such column", "no such table"]},
+        {"written": [GOBLINS], "refused": []},
+    ]
+    assert found.results == (None, FOUND)
+
+
+def test_all_the_steps_together_hand_over_no_more_than_they_may(second, monkeypatch):
+    """What comes back is counted as it is handed over, with its label and the names of its
+    columns. What is too much is asked for again once, and what it took is not charged twice."""
+    wide, words = "SELECT wide", "A card whose words are long. " * 4
+    finds = FINDS | {wide: fence.Result(["text"], [[words]])}
+    said = f"[Q2] Rows that came back: 1.\ntext\n- {words}"
+    plan = planned(("query", "one"), ("query", "two"), ("filters", "three"))
+    handed = (40, ["A matching card"] * 40)
+    first = len(HANDED_ROWS)
+
+    def carried_out(limit, *replies):
+        monkeypatch.setattr(contenders, "HANDED", limit)
+        asked = Asked(plan, wrote(GOBLINS), *replies, ANSWER)
+        return asked, contenders.with_plan("Which?", second, asked, Handed(handed, found=finds))
+
+    none = NOTHING_SET | {"use": False}
+    asked, found = carried_out(first + len(said), wrote(wide), none)
+    assert found.plan["steps"][1]["query"] == {"written": [wide], "refused": []}
+    asked, found = carried_out(first + len(said) - 1, wrote(wide), wrote(GOBLINS), none)
+    why = (
+        f"it brought back {len(said)} characters, and there is room for {len(said) - 1}. "
+        "Ask for less"
+    )
+    assert found.plan["steps"][1]["query"] == {"written": [wide, GOBLINS], "refused": [why]}
+    assert asked.contents[3].endswith(
+        f"\n\nYou wrote: {wide}\n\nYour query could not be used: {why}. Write it once more."
+    )
+    # Filters are held to what the two queries left.
+    left = 2 * first + 100
+    asked, found = carried_out(left, wrote(GOBLINS), HASTE, HASTE)
+    matches = len("[M3] Cards that match them: 40.\n" + "\n".join(handed[1]))
+    why = f"it brought back {matches} characters, and there is room for 100. Ask for less"
+    assert found.plan["steps"][2]["filters"] == {
+        "set": None,
+        "refused": [why, why],
+        "matched": None,
+        "named": 0,
+    }
+
+
+def test_a_search_with_no_room_left_hands_over_nothing_and_says_so(second, monkeypatch):
+    passages = Handed().passages
+    length = len("\n\n".join(passage.written() for passage in passages))
+    plan = planned(("search", "burns"))
+    for room, count, labels in ((length, 2, ["S1", "S2"]), (length - 1, 2, []), (5, 1, [])):
+        monkeypatch.setattr(contenders, "HANDED", room)
+        asked = Asked(plan, ANSWER)
+        found = contenders.with_plan("Which?", second, asked, Handed(passages=passages[:count]))
+        assert found.plan["steps"][0]["labels"] == [passage.label for passage in found.handed]
+        assert found.plan["steps"][0]["labels"] == labels
+        many = "2 passages" if count == 2 else "1 passage"
+        said = (
+            f"Step 1, a search: burns\nThe search found {many}, and the steps before it left no "
+            "room to hand them over. That says nothing about what cards there are.\n\n"
+        )
+        assert (said in asked.contents[1]) is (not labels)
+
+
+def test_a_plans_first_call_waits_for_a_database_that_takes_queries(second):
+    class Busy(Handed):
+        def before_a_question(self):
+            raise fence.StillAtWork("busy")
+
+    asked = Asked(THREE)
+    with pytest.raises(fence.StillAtWork):
+        contenders.with_plan("Which?", second, asked, Busy())
+    assert asked.requests == []
+
+
+@pytest.mark.parametrize("contender", ["A", "B", "C", "D", "E"])
+def test_an_answer_cut_short_is_kept_as_no_form_with_why_it_stopped(second, contender):
+    plan = planned(("search", "burns"))
+    replies = {"C": [HASTE], "D": [wrote(use=False)], "E": [plan]}.get(contender, [])
     asked = Asked(*replies, claude.Reply("{", "max_tokens", 1, 1))
-    found = contenders.CONTENDERS[contender]("Which?", prompts, asked, Handed())
+    found = contenders.CONTENDERS[contender]("Which?", second, asked, Handed())
     assert (found.form, found.stop_reason) == (None, "max_tokens")
 
 
@@ -1086,6 +1388,31 @@ def test_what_is_kept_of_an_answer_needs_no_graph_to_be_scored(cards, ids):
         "refused": [],
         "found": cards.traced(FOUND),
     }
+    plan = {
+        "steps": [
+            {"route": "query", "query": {"written": ["SELECT 1"], "refused": []}},
+            {"route": "search", "labels": ["S1"]},
+            {"route": "query", "query": {"written": [], "refused": ["why"]}},
+        ],
+        "refused": [],
+    }
+    with_steps = contenders.Answered(
+        form, "end_turn", passages, plan=plan, results=(FOUND, None, None)
+    )
+    line = contenders.answer_line("q1", 1, with_steps, cards)
+    assert line["plan"] == {
+        "steps": [
+            {
+                "route": "query",
+                "query": {"written": ["SELECT 1"], "refused": [], "found": cards.traced(FOUND)},
+            },
+            {"route": "search", "labels": ["S1"]},
+            {"route": "query", "query": {"written": [], "refused": ["why"], "found": None}},
+        ],
+        "refused": [],
+    }
+    assert "query" not in line and "filters" not in line
+    assert "found" not in plan["steps"][0]["query"]  # what was handed in is left as it was
     cut = contenders.answer_line("q1", 1, contenders.Answered(None, "max_tokens", []), cards)
     assert cut == {
         "line": "answer",

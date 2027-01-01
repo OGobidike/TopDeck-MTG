@@ -29,6 +29,7 @@ from topdeck import (
     mend,
     paraphrases,
     report,
+    router,
     runs,
     search,
 )
@@ -38,12 +39,14 @@ from topdeck.cli import (
     main,
     mark_baseline,
     mark_retry,
+    mark_router,
     open_the_seals,
     score_baseline,
     score_contest,
     score_final,
     score_mend,
     score_retry,
+    score_router,
 )
 from topdeck.contest import Question
 
@@ -102,6 +105,7 @@ class StandIn:
     a list of that one card. Each call is 1,000 tokens in and 200 out: $0.0002."""
 
     query = "SELECT name FROM cards JOIN card_keyword USING (card_id) WHERE keyword = 'Haste'"
+    plan = ("query", "filters")
 
     def __init__(self, fails=None):
         self.sent, self.fails = [], fails or {}
@@ -125,6 +129,8 @@ class StandIn:
             form = {"use": "any good" not in content, "query": self.query}
         elif "use" in asked_for:
             form = NOTHING_SET | {"use": True, "keywords": ["Haste"]}
+        elif "steps" in asked_for:
+            form = {"steps": [{"route": route, "looks_for": "haste"} for route in self.plan]}
         elif "How many" in content:
             form |= {"answer": "number", "items": [], "number": 2}
         elif "any good" in content:
@@ -170,6 +176,7 @@ def asking(
     assert build_search(None, database_url, schema, search_schema, fake_model) == 0
     capsys.readouterr()
     folder, checked = tmp_path / "runs", tmp_path / "checked.json"
+    planned = tmp_path / "v2-router.json"
     # Behind the record of a check that is only made up here no reply stands, so it has no question.
     monkeypatch.setattr(cli, "_mend_side", lambda: ([], None))
 
@@ -192,11 +199,19 @@ def asking(
             "checked": checked,
             "scored": tmp_path / "v2.json",
             "retried": tmp_path / "v2-again.json",
+            "planned": planned,
+            "older": tmp_path / "v2-older.json",
         }
         code = ask_contenders(letters, first, yes, model=model, **settings | others)
         return code, capsys.readouterr().out.strip().splitlines()
 
+    def says_planned(ready=True, number=3):
+        """The record of E's scores on the open questions, as far as the rules read it."""
+        record = {"revisions": {"E": number, "D": 2}, "ready_as_it_stands": ready}
+        planned.write_text(json.dumps(record), encoding="utf-8")
+
     asks.folder, asks.checked, asks.says_checked = folder, checked, says_checked
+    asks.planned, asks.says_planned = planned, says_planned
     return asks
 
 
@@ -578,7 +593,7 @@ def test_the_graph_contender_is_not_asked_where_a_query_could_take_all_the_memor
 
 def left_with(queries):
     return (
-        f"Queries of D's that did not end when told to: {queries}. The database may still be at "
+        f"Queries that did not end when told to: {queries}. The database may still be at "
         "work on them. To end such a query: docker compose restart database"
     )
 
@@ -787,8 +802,13 @@ def test_the_real_questions_are_read_and_a_missing_file_is_named(
         ),
         (["ask", "--again"], (("A", "B", "C", "D"), None, False, "again", 1)),
         (["ask", "--final", "--yes"], (("A", "B", "C", "D"), None, True, "final", 1)),
-        (["ask", "--version", "2"], (("A", "B", "C", "D"), None, False, "tuning", 2)),
-        (["ask", "--version", "2", "--again"], (("A", "B", "C", "D"), None, False, "again", 2)),
+        (["ask", "--version", "2"], (("D", "E"), None, False, "tuning", 2)),
+        (["ask", "--version", "2", "--only", "E"], (("E",), None, False, "tuning", 2)),
+        (["ask", "--version", "2", "--router"], (("E",), None, False, "router", 2)),
+        (
+            ["ask", "--router", "--version", "2", "--first", "20", "--only", "E", "--yes"],
+            (("E",), 20, True, "router", 2),
+        ),
         (["ask", "--version", "2", "--mend", "--yes"], (("D",), None, True, "mend", 2)),
         (["ask", "--mend", "--version", "2", "--only", "D"], (("D",), None, False, "mend", 2)),
         (
@@ -816,12 +836,14 @@ def test_what_is_typed_reaches_the_scoring(monkeypatch):
     monkeypatch.setattr(cli, "score_mend", lambda *given: seen.append((*given, "mend")) or 7)
     monkeypatch.setattr(cli, "score_baseline", lambda *given: seen.append((*given, "base")) or 7)
     monkeypatch.setattr(cli, "score_retry", lambda *given: seen.append((*given, "retry")) or 7)
+    monkeypatch.setattr(cli, "score_router", lambda *given: seen.append((*given, "plans")) or 7)
     for typed in (
         [],
         ["--version", "2"],
         ["--version", "2", "--mend"],
         ["--version", "2", "--baseline"],
         ["--version", "2", "--retry"],
+        ["--version", "2", "--router"],
     ):
         assert main(["contest", "score", *typed]) == 7
         assert main(["contest", "score", *typed, "--write"]) == 7
@@ -836,6 +858,8 @@ def test_what_is_typed_reaches_the_scoring(monkeypatch):
         ("results/v2-baseline.json", True, "base"),
         ("results/v2-retry.json", False, "retry"),
         ("results/v2-retry.json", True, "retry"),
+        ("results/v2-router.json", False, "plans"),
+        ("results/v2-router.json", True, "plans"),
     ]
 
 
@@ -843,11 +867,17 @@ def test_what_is_typed_reaches_the_marks(monkeypatch, capsys):
     seen = []
     monkeypatch.setattr(cli, "mark_baseline", lambda *given: seen.append(given) or 7)
     monkeypatch.setattr(cli, "mark_retry", lambda *given: seen.append((*given, "retry")) or 7)
+    monkeypatch.setattr(cli, "mark_router", lambda *given: seen.append((*given, "plans")) or 7)
     for typed in ([], ["--sheets"], ["--write"]):
         assert main(["contest", "marks", *typed]) == 7
         assert main(["contest", "marks", "--retry", *typed]) == 7
+        assert main(["contest", "marks", "--router", *typed]) == 7
     given = [(False, False), (True, False), (False, True)]
-    assert seen[::2] == given and seen[1::2] == [(*one, "retry") for one in given]
+    assert seen[::3] == given and seen[1::3] == [(*one, "retry") for one in given]
+    assert seen[2::3] == [(*one, "plans") for one in given]
+    with pytest.raises(SystemExit):
+        main(["contest", "marks", "--retry", "--router"])
+    assert "not allowed with argument --retry" in capsys.readouterr().err
     with pytest.raises(SystemExit):
         main(["contest", "marks", "--sheets", "--write"])
     assert "not allowed with argument --sheets" in capsys.readouterr().err
@@ -869,7 +899,7 @@ def test_what_is_typed_reaches_the_opening_and_the_final_scoring(monkeypatch):
 
 
 @pytest.mark.parametrize(
-    "typed", [["--first", "0"], ["--first", "-1"], ["--only", "E"], ["--again", "--final"]]
+    "typed", [["--first", "0"], ["--first", "-1"], ["--only", "F"], ["--again", "--final"]]
 )
 def test_a_run_of_nothing_or_of_nobody_is_refused(typed, capsys):
     with pytest.raises(SystemExit) as raised:
@@ -877,8 +907,9 @@ def test_a_run_of_nothing_or_of_nobody_is_refused(typed, capsys):
     assert raised.value.code == 2
 
 
-def test_the_default_run_is_every_contender_there_is():
-    assert contenders.LETTERS == tuple(contenders.CONTENDERS) == ("A", "B", "C", "D")
+def test_the_default_run_is_every_contender_of_version_1():
+    assert contenders.LETTERS == ("A", "B", "C", "D")
+    assert tuple(contenders.CONTENDERS) == (*contenders.LETTERS, "E")
     assert contest.SAMPLE == 20
 
 
@@ -1360,13 +1391,14 @@ def test_version_2_asks_with_its_own_words_into_its_own_files_under_the_same_cap
 def test_version_2_is_scored_into_a_record_that_says_so(asking, tmp_path, capsys):
     results = tmp_path / "v2.json"
     asking.says_checked()
+    asking.says_planned()
     assert asking(StandIn())[0] == 0
     assert score_contest(results, False, asking.folder, version=2) == 1
     assert capsys.readouterr().out.strip() == (
-        "A has 4 of the 4 questions still to answer, so there is nothing to score yet. Ask them "
+        "D has 4 of the 4 questions still to answer, so there is nothing to score yet. Ask them "
         "with: topdeck contest ask --version 2 --yes"
     )
-    assert asking(StandIn(), version=2)[0] == 0
+    assert asking(StandIn(), letters=router.OLDER, version=2)[0] == 0
     assert score_contest(results, False, asking.folder, version=2) == 1
     assert (
         capsys.readouterr()
@@ -1374,11 +1406,23 @@ def test_version_2_is_scored_into_a_record_that_says_so(asking, tmp_path, capsys
         .endswith("Record it with: topdeck contest score --version 2 --write")
     )
     assert score_contest(results, True, asking.folder, version=2) == 0
+    said = capsys.readouterr().out
     assert score_contest(results, False, asking.folder, version=2) == 0
     record = json.loads(results.read_text(encoding="utf-8"))
-    assert (record["version"], record["revisions"]) == (2, {"A": 1, "B": 1, "C": 1, "D": 2})
+    assert (record["version"], record["revisions"]) == (2, {"D": 2, "E": 3})
+    # What E planned is counted on these questions too, for each kind of them.
+    assert "The routes E's steps took, and its plans step by step:" in said
+    assert sum(plans["plans"] for plans in record["plans"].values()) == 4
+    for kind, plans in record["plans"].items():
+        routes = ", ".join(f"{route} {count}" for route, count in plans["routes"].items())
+        assert f"  {kind}, {plans['plans']} plans: {routes}" in said.splitlines()
+    # Both are asked version 1's questions in this version, and the one gap it can settle is theirs.
+    assert list(record["contenders"]) == ["D", "E"]
+    assert list(record["comparisons"]) == ["D against E", "originals against paraphrases on D"]
+    capsys.readouterr()
     assert score_contest(results, True, asking.folder) == 0
-    assert "version" not in json.loads(results.read_text(encoding="utf-8"))
+    assert not {"version", "plans"} & set(json.loads(results.read_text(encoding="utf-8")))
+    assert "routes" not in capsys.readouterr().out
 
 
 @pytest.mark.db
@@ -1392,6 +1436,11 @@ def test_the_check_asks_d_alone_once_and_says_whether_it_is_mended(asking, mendi
         ],
     )
     first = {path: path.read_bytes() for path in folder.glob("*.jsonl")}
+    # The check is a handful of questions: it has no limit of its own, and nothing to price it by.
+    code, lines = asking(letters=("D",), which="mend", version=2, yes=False)
+    assert code == 0 and lines[2:] == [
+        "Nothing was asked. This spends money, so say yes to it with: --yes"
+    ]
     model = CitesItsRows()
     code, lines = asking(model, letters=("D",), which="mend", version=2)
     assert code == 0 and len(model.sent) == 10
@@ -1729,6 +1778,23 @@ def test_the_check_is_33_questions_from_the_records(root, monkeypatch):
             "argument --retry: not allowed with argument --baseline",
         ),
         (["open", "--version", "2"], "unrecognized arguments: --version 2"),
+        (["ask", "--router"], "--router is version 2's, so it needs --version 2"),
+        (["score", "--router"], "--router is version 2's, so it needs --version 2"),
+        (["ask", "--router", "--version", "2", "--only", "D"], "--router asks contender E alone"),
+        (["ask", "--only", "E"], "contender E is version 2's, so it needs --version 2"),
+        (["ask", "--final", "--only", "E"], "contender E is version 2's, so it needs --version 2"),
+        (
+            ["ask", "--version", "2", "--baseline", "--only", "E"],
+            "contender E is asked the 32 open questions with --router",
+        ),
+        (
+            ["ask", "--version", "2", "--again", "--only", "D"],
+            "version 2 asks the older questions once, so it has no --again",
+        ),
+        (
+            ["ask", "--version", "2", "--only", "D", "--only", "A"],
+            "version 2 asks the older questions of D and E alone, as the blueprint says",
+        ),
     ],
 )
 def test_what_a_version_does_not_have_is_refused_in_words(typed, why, monkeypatch, capsys):
@@ -1831,6 +1897,12 @@ def baselining(asking, first_told, invented_graph, database_url, monkeypatch, tm
         def scores(self, write=False):
             code = score_baseline(self.results, write, asking.folder, self.marks)
             return code, capsys.readouterr().out.strip().splitlines()
+
+        def cards_on(self, name, again=False):
+            """The names of the cards on a sheet, in its order."""
+            path = (self.sheets_again if again else self.sheets) / f"{name}.json"
+            sheet = json.loads(path.read_text(encoding="utf-8"))
+            return [row["card"].split("\n")[0].split(" {")[0] for row in sheet["rows"]]
 
         def mark(self, name, marks, again=False):
             path = (self.sheets_again if again else self.sheets) / f"{name}.json"
@@ -2402,13 +2474,475 @@ def test_the_retry_is_marked_on_sheets_of_its_own_and_scored_beside_the_first(
     assert asking(model, letters=("A",), which="baseline", version=2)[0] == 0
     logged(tmp_path, monkeypatch, as_first_told)
     second = contenders.read_prompts(contenders.VERSIONS[2])
-    assert [one["number"] for one in second.revisions] == [1, 2, 3]
+    assert [one["number"] for one in second.revisions] == [1, 2, 3, 4]
     assert contenders.revision("D", second) == 1
     asking.says_checked()
     code, lines = retried.asks(model)
     assert code == 0 and model.sent == []
     assert lines[-1] == "Every one of these is answered already, so nothing was asked."
     assert retried.scores_again()[0] == 0  # the retry is still revision 2's
+
+
+# Contender E on the open questions.
+
+
+class Plans(StandIn):
+    """It carries a plan out, and names a third card for the one question."""
+
+    def send(self, request):
+        reply = super().send(request)
+        for question, names in (
+            ("Which cards may", '"Cinderpot Raider", "Kindle // Quench"'),
+            ("Which green cards may", '"Mossback Elder"'),
+        ):
+            if question in request["messages"][0]["content"]:
+                reply = replace(reply, text=reply.text.replace('"Cinderpot Raider"', names))
+        return reply
+
+
+@pytest.fixture
+def planning(retried, asking, database_url, invented_graph, monkeypatch, tmp_path, capsys):
+    """Both lots of marks that are given before E is asked, and the commands of its run."""
+    assert retried.marks_with_again(True)[0] == 0
+    for name, marks in (
+        ("meaning-01", {"Cinderpot Raider": "y", "Mossback Elder": "n"}),
+        ("mixed-01", {"Cinderpot Raider": "y", "Mossback Elder": "y"}),
+    ):
+        retried.mark(name, [marks[card] for card in retried.cards_on(name, again=True)], again=True)
+    retried.mark("queries", "yyyy", again=True)
+    assert retried.marks_with_again(write=True)[0] == 0
+    monkeypatch.setattr(baseline, "MARKS", retried.marks)
+    monkeypatch.setattr(baseline, "RETRY_MARKS", retried.marks_again)
+
+    class Planning:
+        sheets, marks = tmp_path / "sheets-router", tmp_path / "marks-router.json"
+        results = asking.planned
+
+        @staticmethod
+        def asks(model=None, which="router", **others):
+            return asking(model, letters=("E",), which=which, version=2, **others)
+
+        def marks_with(self, write_sheets=False, write=False):
+            settings = {"url": database_url, "schema": invented_graph[1]}
+            places = {"folder": asking.folder, "sheets": self.sheets, "results": self.marks}
+            code = mark_router(write_sheets, write, **settings | places)
+            return code, capsys.readouterr().out.strip().splitlines()
+
+        def mark_all(self):
+            """A yes for every card on the sheets."""
+            assert self.marks_with(True)[0] == 0
+            for path in self.sheets.iterdir():
+                sheet = json.loads(path.read_text(encoding="utf-8"))
+                sheet["rows"] = [row | {"mark": "y"} for row in sheet["rows"]]
+                path.write_text(json.dumps(sheet), encoding="utf-8")
+            assert self.marks_with(write=True)[0] == 0
+
+        def scores(self, write=False):
+            code = score_router(self.results, write, asking.folder, self.marks)
+            return code, capsys.readouterr().out.strip().splitlines()
+
+    return Planning()
+
+
+@pytest.mark.db
+def test_e_is_priced_by_its_first_few_and_then_asked_the_open_questions_three_times(
+    asking, planning
+):
+    limit = "This card has a limit of its own as well, $2.50, and has spent ${} of it."
+    before = {path: path.read_bytes() for path in asking.folder.glob("*.jsonl")}
+    assert planning.asks(yes=False) == (
+        0,
+        [
+            "3 questions three times for E, answered by claude-haiku-5-5: 9 answers to get, and 0 "
+            f"already kept in {asking.folder}/.",
+            "Spent so far: $0.0144. The cap is $10.00, over every run together.",
+            limit.format("0.0000"),
+            "E: no answers yet.",
+            "Nothing was asked. This spends money, so say yes to it with: --yes",
+        ],
+    )
+    code, lines = planning.asks(model := Plans(), first=3)
+    # Four calls for each: the plan, a query, the filters and the answer.
+    assert code == 0 and len(model.sent) == 12
+    assert lines[0].startswith("3 questions for E, answered by claude-haiku-5-5: 3 answers to get")
+    assert lines[-3:] == [
+        "E: 3 answers for $0.0024, $0.00080 each; about $0.01 for all 3 three times.",
+        "All 3 questions three times, for E: about $0.01.",
+        "All 3 questions are answered by E, and every reply is kept.",
+    ]
+    code, lines = planning.asks(model := Plans())
+    assert code == 0 and len(model.sent) == 24
+    assert lines[2] == limit.format("0.0024")
+    assert lines[-1] == "All 3 questions are answered three times by E, and every reply is kept."
+    # A second time there is nothing to ask, so nothing is paid for twice.
+    code, lines = planning.asks(model := Plans())
+    assert (code, model.sent) == (0, [])
+    assert lines[2] == limit.format("0.0072")
+    assert lines[-1] == "Every one of these is answered already, so nothing was asked."
+    assert set(names_in(asking.folder)) - {path.name for path in before} == {"v2-router-E-r3.jsonl"}
+    assert {path: path.read_bytes() for path in before} == before
+
+
+@pytest.mark.db
+def test_e_is_marked_on_sheets_of_its_own_and_scored_beside_d_once_and_twice(
+    planning, asking, monkeypatch
+):
+    missing = (
+        "E has 9 of the 9 questions still to answer, so there is nothing to score yet. Ask them "
+        "with: topdeck contest ask --version 2 --router --yes"
+    )
+    assert planning.marks_with(True) == planning.scores() == (1, [missing])
+    assert planning.asks(Plans())[0] == 0
+    sheets_first = "Write the sheets with: topdeck contest marks --router --sheets"
+    assert planning.scores() == (1, [f"{planning.marks} isn't here. {sheets_first}"])
+    assert planning.marks_with() == (1, [f"The cards aren't marked yet. {sheets_first}"])
+    path = planning.sheets / "meaning-01.json"
+    assert planning.marks_with(write=True) == (
+        1,
+        [f"Nothing was recorded. {path} isn't here. {sheets_first}"],
+    )
+    # Kindle is new for the first question, and one of the two that were marked stands beside it.
+    # Nothing is new for the second, and no query is marked.
+    assert planning.marks_with(True) == (
+        0,
+        [
+            f"1 sheets are in {planning.sheets}/: 2 cards.",
+            f"Mark every row y or n. Whoever marks the cards sees neither the answers, nor "
+            f"{baseline.AGREED}, nor {baseline.MARKS}, nor {baseline.RETRY_MARKS}, nor the sheets "
+            "they came from, which show which cards are new. Then record the marks with: topdeck "
+            "contest marks --router --write",
+        ],
+    )
+    assert [one.name for one in planning.sheets.iterdir()] == ["meaning-01.json"]
+    sheet = json.loads(path.read_text(encoding="utf-8"))
+    assert set(sheet) == {"question", "rule", "how", "rows"}
+    assert sorted(row["card"].split("\n")[0] for row in sheet["rows"]) == [
+        "Kindle",
+        "Mossback Elder",
+    ]
+    for row in sheet["rows"]:
+        row["mark"] = "y" if row["card"].startswith("Kindle") else "n"
+    path.write_text(json.dumps(sheet), encoding="utf-8")
+    assert planning.marks_with(write=True) == (
+        0,
+        [f"The marks on 2 cards are in {planning.marks}."],
+    )
+    assert planning.marks_with() == (
+        0,
+        [f"The marks on 2 cards in {planning.marks} fit the answers and the graph."],
+    )
+
+    monkeypatch.setattr(router, "LEAST_RULINGS", 0)
+    code, lines = planning.scores()
+    assert code == 1 and lines[-1].endswith(
+        "Record it with: topdeck contest score --version 2 --router --write"
+    )
+    assert planning.scores(write=True)[0] == 0
+    code, lines = planning.scores()
+    assert code == 0 and lines[-1] == f"Every score matches {planning.results}."
+    # Two cards count for the first question now, and D never named the second of them.
+    assert lines[:-1] == [
+        "The 3 open questions, asked three times each, of E, of D, and of D as if each had been "
+        "asked twice:",
+        "",
+        "                                               E           D     D twice",
+        "  rulings right, of 1                    0, 0, 0     0, 0, 0     0, 0, 0",
+        "  right with or without a source         1, 1, 1     1, 1, 1     1, 1, 1",
+        "  meaning, precision                      1.0000      0.5000      0.5000",
+        "  meaning, recall                         1.0000      0.5000      0.5000",
+        "  meaning, f1                             1.0000      0.5000      0.5000",
+        "  mixed, precision                        1.0000      1.0000      1.0000",
+        "  mixed, recall                           1.0000      1.0000      1.0000",
+        "  mixed, f1                               1.0000      1.0000      1.0000",
+        "  both, precision                         1.0000      0.7500      0.7500",
+        "  both, recall                            1.0000      0.7500      0.7500",
+        "  both, f1                                1.0000      0.7500      0.7500",
+        "  agreed cards named, of 2               1, 1, 1     1, 1, 1     1, 1, 1",
+        "  names no card bears                          0           0           0",
+        "  cost                                   $0.0072     $0.0036     $0.0072",
+        "",
+        "The marks: 3 of 5 cards count. Of the 1 cards that were marked before, 1 got the same "
+        "mark.",
+        "Answers that ran out of room before they were whole: 0 of E's, 0 of D's.",
+        "",
+        "The routes E's steps took, and its plans step by step:",
+        "",
+        *(
+            one
+            for kind in ("meaning", "mixed", "ruling")
+            for one in (
+                f"  {kind}, 3 plans: query 3, search 0, filters 3",
+                "       3  query, filters",
+            )
+        ),
+        "",
+        "The F1 on Meaning and Mixed, with each question left out in turn:",
+        "",
+        "  E        from 1.0000 without meaning-01 to 1.0000 without meaning-01",
+        "  D        from 0.5000 without mixed-01 to 1.0000 without meaning-01",
+        "  D twice  from 0.5000 without mixed-01 to 1.0000 without meaning-01",
+        "",
+        "The two bars for E's wording, both set before the run:",
+        "  holds     E has at least 0 of the 1 rulings right on average",
+        "  holds     its F1 on Meaning and Mixed is at least 0.76",
+        "",
+        "Both hold, so E is ready as it stands.",
+        "",
+    ]
+    record = json.loads(planning.results.read_text(encoding="utf-8"))
+    assert (record["version"], record["revisions"]) == (2, {"E": 3, "D": 2})
+    assert record["ready_as_it_stands"] is True
+    monkeypatch.setattr(router, "LEAST_F1", 1.01)
+    code, lines = planning.scores()
+    assert code == 1
+    assert "  does not  its F1 on Meaning and Mixed is at least 1.01" in lines
+    assert "They don't both hold, so E's wording gets its one change." in lines
+
+
+def test_es_scores_need_the_record_of_the_open_questions(monkeypatch, tmp_path, capsys):
+    gone = tmp_path / "fresh.json"
+    monkeypatch.setattr(cli, "FRESH_RESULTS", gone)
+    for asks in (
+        lambda: score_router(tmp_path / "scores.json", False, tmp_path),
+        lambda: mark_router(False, False, folder=tmp_path),
+    ):
+        assert asks() == 1
+        assert str(gone) in capsys.readouterr().out
+
+
+@pytest.mark.db
+def test_marks_that_do_not_fit_es_answers_score_nothing(planning, monkeypatch):
+    assert planning.asks(Plans())[0] == 0
+    planning.mark_all()
+    marks = json.loads(planning.marks.read_text(encoding="utf-8"))
+    marks["questions"][0]["cards"].pop()
+    planning.marks.write_text(json.dumps(marks), encoding="utf-8")
+    assert planning.scores(write=True) == (
+        1,
+        [
+            f"Nothing was scored. {planning.marks} doesn't fit the answers: meaning-01: the cards "
+            "with marks are not the ones the answers name."
+        ],
+    )
+    assert not planning.results.exists()
+    # Without the marks that were given before, nothing says which cards are new.
+    gone = planning.sheets / "gone.json"
+    monkeypatch.setattr(baseline, "RETRY_MARKS", gone)
+    for code, lines in (planning.marks_with(), planning.scores()):
+        assert code == 1 and len(lines) == 1 and str(gone) in lines[0]
+
+
+@pytest.mark.db
+def test_answers_of_es_that_can_not_be_read_are_told_before_any_sheet_or_score(planning, asking):
+    assert planning.asks(Plans())[0] == 0
+    [path] = asking.folder.glob("v2-router-E-*.jsonl")
+    path.write_text("{\n" + path.read_text(encoding="utf-8"), encoding="utf-8")
+    for code, lines in (planning.marks_with(True), planning.marks_with(), planning.scores()):
+        assert code == 1 and len(lines) == 1 and path.name in lines[0], lines
+
+
+def test_a_plan_that_never_became_one_is_counted_in_words(capsys):
+    routes = {"query": 2, "search": 1, "filters": 0}
+    made = {"query, search": 1, "query": 1, "": 1}
+    cli._say_plans({"mixed": {"plans": 3, "routes": routes, "in_order": made}})
+    assert capsys.readouterr().out.splitlines()[-4:] == [
+        "  mixed, 3 plans: query 2, search 1, filters 0",
+        "       1  query, search",
+        "       1  query",
+        "       1  no plan that could be used",
+    ]
+
+
+@pytest.mark.db
+def test_the_fifth_card_stops_at_its_own_limit_or_at_the_cap(asking, planning, monkeypatch):
+    before = runs.spent_so_far(asking.folder)
+    monkeypatch.setattr(router, "LIMIT", 0.0)
+    code, lines = planning.asks(model := Plans())
+    assert (code, model.sent) == (1, [])
+    assert "Stopped: the next question could take this card past its own limit, $0.00." in lines[-1]
+    monkeypatch.setattr(router, "LIMIT", 0.009)
+    code, lines = planning.asks(Plans())
+    assert code == 1
+    spent = runs.spent_so_far(asking.folder)
+    assert before < spent <= before + 0.009
+    assert lines[-1] == (
+        "Stopped: the next question could take this card past its own limit, $0.01. Every reply "
+        f"that came back is kept, and ${spent:.4f} is spent in all. The same command asks more "
+        "only if the limit has room for it."
+    )
+    # What the older questions cost comes out of the same limit.
+    asking.says_planned()
+    monkeypatch.setattr(router, "LIMIT", spent - before)
+    for letters in (("E",), ("D",), ("D", "E")):
+        code, lines = asking(model := Plans(), letters=letters, version=2)
+        assert (code, model.sent) == (1, []) and "past its own limit" in lines[-1]
+    asking.planned.unlink()
+    monkeypatch.setattr(router, "LIMIT", 2.5)
+    code, lines = planning.asks(Plans(), cap=spent + 0.0001)
+    assert code == 1
+    assert lines[-1].startswith("Stopped: the next question could take the total past $0.0")
+
+
+@pytest.mark.db
+def test_e_is_asked_the_older_questions_only_once_its_wording_is_settled(
+    asking, monkeypatch, tmp_path
+):
+    asking.says_checked()
+    waits = (
+        "Nothing was asked. E is asked these once its wording is settled, and "
+        f"{asking.planned} holds no scores of revision {{}}. Ask it the open questions with: "
+        "topdeck contest ask --version 2 --router --yes. Then record them with: topdeck contest "
+        "score --version 2 --router --write"
+    )
+    model = Plans()
+    for which in ("tuning", "again"):
+        assert asking(model, router.OLDER, which=which, version=2) == (1, [waits.format(3)])
+    # E being ready says nothing for D, whose own refusal stands.
+    asking.says_planned()
+    again = tmp_path / "v2-again.json"
+    undone = {"the_new_wording_is_kept": False, "revisions": {"D": 1, "D again": 2}}
+    again.write_text(json.dumps(undone), encoding="utf-8")
+    code, [line] = asking(model, router.OLDER, version=2)
+    assert code == 1 and "revision 2 of D's instructions isn't kept" in line
+    again.unlink()
+    asking.says_planned(ready=False)
+    assert asking(model, ("E",), version=2) == (
+        1,
+        [
+            f"Nothing was asked. Revision 3 of E's instructions misses a bar in {asking.planned}, "
+            "so they get their one change before it is asked the rest."
+        ],
+    )
+    assert model.sent == []
+    # D has no wording left to settle, so it may be asked alone.
+    assert asking(StandIn(), ("D",), version=2)[0] == 0
+    logged(tmp_path, monkeypatch, told_otherwise)
+    assert asking(model, ("E",), version=2) == (1, [waits.format(4)])
+    assert model.sent == []
+    # The second wording is the last, whatever it scored.
+    asking.says_planned(ready=False, number=4)
+    assert asking(model, router.OLDER, version=2)[0] == 0
+    assert names_in(asking.folder) == ["v2-tuning-D-r2.jsonl", "v2-tuning-E-r4.jsonl"]
+
+
+def told_otherwise(words):
+    """Version 2's file with one of E's sentences changed, and nobody else's."""
+    changed = words.replace("You are given what the steps of a plan brought back", "Here is it all")
+    assert changed != words
+    return changed
+
+
+@pytest.mark.db
+def test_es_wording_is_changed_once_and_only_after_a_bar_is_missed(
+    asking, planning, monkeypatch, tmp_path
+):
+    asking.says_planned(ready=True)
+    assert planning.asks(Plans())[0] == 1  # since the record's replies aren't there
+    as_logged = contenders.VERSIONS[2]
+    logged(
+        tmp_path,
+        monkeypatch,
+        lambda words: words.replace("You are given what the steps of a plan", "Here is what it"),
+    )
+    model = Plans()
+    assert planning.asks(model) == (
+        1,
+        [
+            f"Nothing was asked. By {asking.planned}, E is ready as revision 3 words it, so that "
+            f"wording stands. Put it back in {contenders.VERSIONS[2]}, and log that."
+        ],
+    )
+    # Without a record of the first wording's scores, nobody can say that it missed a bar.
+    unscored = (
+        "Nothing was asked. What E is told is changed only after a bar is missed, and "
+        f"{asking.planned} holds no scores of revision 3. Put that wording back in "
+        f"{contenders.VERSIONS[2]}, and take revision 4 out of its log."
+    )
+    asking.planned.unlink()
+    assert planning.asks(model) == (1, [unscored])
+    asking.says_planned(ready=False, number=2)
+    assert planning.asks(model) == (1, [unscored])
+    assert model.sent == []
+    # A change that came too early, taken out as it says, leaves the one change still to come.
+    monkeypatch.setitem(contenders.VERSIONS, 2, as_logged)
+    asking.says_planned(ready=False)
+    (tmp_path / "second").mkdir()
+    logged(tmp_path / "second", monkeypatch, told_otherwise)
+    assert planning.asks(Plans())[0] == 0
+    assert "v2-router-E-r4.jsonl" in names_in(asking.folder)
+    # A second miss changes nothing more.
+    planning.mark_all()
+    monkeypatch.setattr(router, "LEAST_F1", 1.01)
+    assert (
+        "They don't both hold, but E's wording has had its one change, so it stays."
+        in planning.scores()[1]
+    )
+    (tmp_path / "third").mkdir()
+    logged(
+        tmp_path / "third",
+        monkeypatch,
+        lambda words: words.replace("Here is it all", "This is all of it"),
+    )
+    assert planning.asks(model) == (
+        1,
+        [
+            "Nothing was asked. What E is told may be changed once, and revision 5 is a second "
+            "change."
+        ],
+    )
+    assert model.sent == []
+
+
+@pytest.mark.db
+def test_after_a_missed_bar_e_is_asked_again_and_its_first_answers_stay(
+    asking, planning, monkeypatch, tmp_path
+):
+    assert planning.asks(Plans())[0] == 0
+    planning.mark_all()
+    monkeypatch.setattr(router, "LEAST_F1", 1.01)
+    code, lines = planning.scores(write=True)
+    assert code == 0 and "They don't both hold, so E's wording gets its one change." in lines
+    [first] = asking.folder.glob("v2-router-*.jsonl")
+    kept = first.read_bytes()
+    logged(tmp_path, monkeypatch, told_otherwise)
+    code, lines = planning.asks(model := Plans())
+    assert code == 0 and len(model.sent) == 36
+    assert lines[-1] == "All 3 questions are answered three times by E, and every reply is kept."
+    assert first.read_bytes() == kept
+    assert {path.name for path in asking.folder.glob("v2-router-*.jsonl")} == {
+        first.name,
+        "v2-router-E-r4.jsonl",
+    }
+    # Once the new wording is scored and ready, a run finds everything kept and refuses nothing.
+    planning.mark_all()
+    monkeypatch.setattr(router, "LEAST_F1", 0.0)
+    monkeypatch.setattr(router, "LEAST_RULINGS", 0)
+    code, lines = planning.scores(write=True)
+    assert code == 0 and "Both hold, so E is ready as it stands." in lines
+    assert planning.asks(model := Plans())[0] == 0 and model.sent == []
+
+
+@pytest.mark.db
+def test_replies_that_es_scores_stand_on_are_not_paid_for_again(asking, planning):
+    assert planning.asks(Plans())[0] == 0
+    asking.says_planned()
+    [path] = asking.folder.glob("v2-router-*.jsonl")
+    kept = path.read_text(encoding="utf-8").splitlines(keepends=True)
+    path.write_text("".join(kept[:-1]), encoding="utf-8")
+    code, lines = planning.asks(model := Plans())
+    assert (code, model.sent) == (1, [])
+    assert str(path) in lines[-1] and str(asking.planned) in lines[-1]
+    # The same goes for the older questions, once they are scored.
+    path.write_text("".join(kept), encoding="utf-8")
+    assert asking(Plans(), router.OLDER, version=2)[0] == 0
+    older = asking.planned.with_name("v2-older.json")
+    older.write_text(json.dumps({"revisions": {"D": 2, "E": 3}}), encoding="utf-8")
+    assert asking(model, router.OLDER, version=2)[0] == 0 and model.sent == []
+    [path] = asking.folder.glob("v2-tuning-E-*.jsonl")
+    path.write_text("", encoding="utf-8")
+    code, lines = asking(model, router.OLDER, version=2)
+    assert (code, model.sent) == (1, [])
+    assert str(path) in lines[-1] and str(older) in lines[-1]
 
 
 def logged(folder, monkeypatch, change):
@@ -2420,9 +2954,10 @@ def logged(folder, monkeypatch, change):
     again.parent.mkdir()
     again.write_text(f"{changed}\n[[revision]]\nnumber = 1\n{log}", encoding="utf-8")
     second = contenders.read_prompts(again)
-    prints = {name: contenders.fingerprint(name, second) for name in "ABCD"}
+    prints = {name: contenders.fingerprint(name, second) for name in second.letters}
     with again.open("a", encoding="utf-8") as file:
-        file.write('\n[[revision]]\nnumber = 3\ndate = "2027-01-01"\nwhy = "Again."\n')
+        file.write(f"\n[[revision]]\nnumber = {second.revisions[-1]['number'] + 1}\n")
+        file.write('date = "2027-01-01"\nwhy = "Again."\n')
         file.write("[revision.fingerprints]\n")
         file.writelines(f'{name} = "{value}"\n' for name, value in prints.items())
     monkeypatch.setitem(contenders.VERSIONS, 2, again)
@@ -2444,7 +2979,7 @@ def test_the_open_questions_are_asked_under_no_third_wording(
         1,
         [
             "Nothing was asked. The open questions are asked under two wordings of D's at most, "
-            "and revision 3 is a third."
+            "and revision 4 is a third."
         ],
     )
     assert model.sent == []

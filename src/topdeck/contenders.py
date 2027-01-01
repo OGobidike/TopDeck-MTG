@@ -7,6 +7,9 @@
   the question. It may set them again once, when they can't be used as written.
 - D, graph: the rows of a query the model writes over the graph, run inside the fence of
   fence.py. It may write it again once, when it was refused or failed.
+- E, planner, in version 2 alone: what one to three steps of a plan brought back. The model writes
+  the plan before anything is looked up. Each step is a query like D's, a search like B's or
+  filters like C's, and each thing it brings has a label that names one step.
 
 All of them answer in one form, which code reads. The form asks for names and not for ids, since
 the model alone has never seen an id, and the terms are the same for all; the graph then turns
@@ -27,7 +30,7 @@ import threading
 import tomllib
 import unicodedata
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from decimal import Decimal
 from pathlib import Path
 
@@ -42,11 +45,13 @@ PROMPTS = Path("questions/prompts.toml")
 # version 2 has a file of its own.
 VERSIONS = {1: PROMPTS, 2: Path("questions/prompts-v2.toml")}
 WORDS = Path("questions/templates/0-words.toml")
-LETTERS = ("A", "B", "C", "D")
+LETTERS = ("A", "B", "C", "D")  # version 1's. Version 2 has one more, E: see Prompts.letters
 MATCHES_NAMED = 1_000  # past this many matches the rest are counted and not named
 METHOD = "hybrid"
 VALUES_KEPT = 100  # a column with more values than this is kept as their number
 SHORT = 100  # and so is one with a value longer than this
+STEPS = 3  # the most steps a plan of E's may have
+HANDED = 200_000  # the most characters all of its steps together may hand over
 
 ANSWER_FORM = {
     "type": "object",
@@ -120,6 +125,27 @@ QUERY_FORM = {
     "required": ["use", "query"],
     "additionalProperties": False,
 }
+# The ways a step of E's plan may go, and what each is called where the plan is read back.
+ROUTES = {"query": "a query", "search": "a search", "filters": "filters"}
+PLAN_FORM = {
+    "type": "object",
+    "properties": {
+        "steps": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "route": {"type": "string", "enum": list(ROUTES)},
+                    "looks_for": {"type": "string"},
+                },
+                "required": ["route", "looks_for"],
+                "additionalProperties": False,
+            },
+        },
+    },
+    "required": ["steps"],
+    "additionalProperties": False,
+}
 
 
 # What the contenders are told.
@@ -139,7 +165,16 @@ class Prompts:
     meanings: str
     revisions: tuple[dict, ...]
     query_too_long: str | None = None  # version 1 has none, and D read the fence's own words
+    plan: str | None = None  # contender E's, so version 1 has none of these either
+    plan_again: str | None = None
+    step: str | None = None
+    no_room: str | None = None
     path: Path = PROMPTS
+
+    @property
+    def letters(self) -> tuple[str, ...]:
+        """The contenders these words are for."""
+        return tuple(sorted(self.contenders))
 
     def answer(self, letter: str) -> str:
         """The instructions a contender answers under."""
@@ -148,16 +183,23 @@ class Prompts:
             parts.append(self.given)
         return "\n\n".join([*parts, self.answering.strip(), self.meanings])
 
-    def set_filters(self) -> str:
-        """The instructions contender C sets its filters under."""
-        return "\n\n".join([self.role, self.filters.strip(), self.meanings])
+    def write_plan(self) -> str:
+        """The instructions contender E writes its plan under."""
+        return "\n\n".join([self.role, self.plan.strip(), self.meanings])
 
-    def write_query(self) -> str:
-        """The instructions contender D writes its query under."""
+    def set_filters(self, in_a_plan: bool = False) -> str:
+        """The instructions contender C sets its filters under. For a step of its plan, E is told
+        the same, and that it is a step."""
+        step = [self.step.strip()] if in_a_plan else []
+        return "\n\n".join([self.role, self.filters.strip(), *step, self.meanings])
+
+    def write_query(self, in_a_plan: bool = False) -> str:
+        """The instructions contender D writes its query under, and E the query of a step."""
         said = self.query.strip().format(
             rows=f"{fence.ROWS:,}", letters=f"{fence.LETTERS:,}", seconds=fence.SECONDS
         )
-        return "\n\n".join([self.role, said, self.tables.strip(), self.meanings])
+        step = [self.step.strip()] if in_a_plan else []
+        return "\n\n".join([self.role, said, *step, self.tables.strip(), self.meanings])
 
     def refusal(self, error: fence.Refused) -> str:
         """Why a query of D's can't be used, as D is told. Of a result with too much text it hears
@@ -195,6 +237,7 @@ def meanings(
 
 def read_prompts(path: Path = PROMPTS, words: Path = WORDS) -> Prompts:
     data = tomllib.loads(path.read_text(encoding="utf-8"))
+    plan = data.get("plan", {})
     return Prompts(
         role=data["role"],
         answering=data["answering"],
@@ -208,6 +251,10 @@ def read_prompts(path: Path = PROMPTS, words: Path = WORDS) -> Prompts:
         meanings=meanings(words, **data["meanings"], path=path),
         revisions=tuple(data["revision"]),
         query_too_long=data["query"].get("too_long"),
+        plan=plan.get("text"),
+        plan_again=plan.get("again"),
+        step=plan.get("step"),
+        no_room=plan.get("no_room"),
         path=path,
     )
 
@@ -219,6 +266,7 @@ def read_prompts(path: Path = PROMPTS, words: Path = WORDS) -> Prompts:
 # reasons filters.py and fence.py refuse with, but for the one that version 2 words for itself.
 MADE_UP = "Which made-up cards fit?"
 TOO_LONG = "a query with too much text in its result"
+NO_ROOM = "a query that alone brings as much as all the steps of a plan may"
 
 
 class _MadeUp:
@@ -233,6 +281,8 @@ class _MadeUp:
     def matches(self, wanted: filters.Filters) -> tuple[int, list[str]]:
         if wanted.keywords:
             raise filters.FilterRefused("a made-up reason")
+        if wanted.one_face and wanted.mana_value is None:
+            return 1, ["A" * HANDED]
         matched, elf = int(wanted.mana_value.value), (["Legendary"], ["Creature"], ["Elf"])
         lines = [
             _match_line("A card", Decimal(1), "1", "1", ["U", "W"], *elf),
@@ -249,6 +299,8 @@ class _MadeUp:
         if query == TOO_LONG:
             held = [("name", 1_000), ("rules_text", 60_000), ("ruling", 40_000)]
             raise fence.TooLong(2_000, held)
+        if query == NO_ROOM:
+            return fence.Result(["name"], [["A" * HANDED]])
         return fence.Result(["name", "power"], [["A card", None], ["B", "1"]][: int(query)])
 
 
@@ -263,12 +315,19 @@ def _query(query: str = "", use: bool = True) -> str:
     return json.dumps({"use": use, "query": query})
 
 
+def _plan(*routes: str, looks_for: str = "made-up words") -> str:
+    return json.dumps({"steps": [{"route": route, "looks_for": looks_for} for route in routes]})
+
+
 # What a stand-in for the model sends back, one reply a call, to walk C down each of its paths:
 # no filters, filters of each shape (names, a number, a format and one_face) with more matches than
 # are named, no match, filters refused twice, and no whole form followed by filters that work.
 # D's paths: no query, some rows, no row, a query refused twice, and no whole form followed by one.
 # Where its instructions word the refusal of too much text themselves, one more path shows that.
+# E's paths: a step of each route, and two searches; no plan that can be used, for each reason there
+# is; steps that bring nothing; and a query and filters that bring more than there is room for.
 _ONE = {"mana_value": {"op": "=", "value": 1}}
+_MANY = {"mana_value": {"op": "<=", "value": 2000}}
 _REFUSED = {"keywords": ["No such keyword"]}
 _PATHS = {
     "A": [["{}"]],
@@ -278,7 +337,7 @@ _PATHS = {
         [
             _set(
                 colours=[graph.COLOURS["W"], graph.COLOURS["U"]],
-                mana_value={"op": "<=", "value": 2000},
+                **_MANY,
                 formats=[{"format": "modern", "status": "legal"}],
                 one_face=True,
             ),
@@ -294,6 +353,16 @@ _PATHS = {
         [_query("0"), "{}"],
         [_query(""), _query(""), "{}"],
         ["cut short", _query("1"), "{}"],
+    ],
+    "E": [
+        [_plan("query", "search", "filters"), _query("2"), _set(**_MANY), "{}"],
+        [_plan("filters", "search", "search"), _set(**_ONE), "{}"],
+        ["cut short", _plan(), "{}"],
+        [_plan(*["search"] * (STEPS + 1)), _plan("search", looks_for=" "), "{}"],
+        [_plan("query", "filters"), _query(TOO_LONG), _query(""), _set(use=False), "{}"],
+        [_plan("query", "filters"), _query(use=False), _set(**_REFUSED), _set(**_REFUSED), "{}"],
+        [_plan("query"), _query(NO_ROOM), _query("0"), "{}"],
+        [_plan("filters"), _set(one_face=True), _set(**_ONE), "{}"],
     ],
 }
 
@@ -318,7 +387,7 @@ def written_out(letter: str, prompts: Prompts) -> list[dict]:
 def shape(letter: str, prompts: Prompts) -> dict:
     """What the fingerprint covers: a contender's requests, and its search's or fence's settings."""
     made: dict = {"requests": written_out(letter, prompts)}
-    if letter in ("B", "C"):
+    if letter in ("B", "C", "E"):
         made["search"] = {
             "model": embed.MODEL,
             "question_prefix": embed.QUESTION_PREFIX,
@@ -328,10 +397,13 @@ def shape(letter: str, prompts: Prompts) -> dict:
             "rrf_k": search.RRF_K,
         }
         made["no_passages"] = _passages([])
-    if letter == "C":
+    if letter in ("C", "E"):
         made["matches_named"] = MATCHES_NAMED
-    if letter == "D":
+    if letter in ("D", "E"):
         made["fence"] = fence.shape()
+    if letter == "E":
+        made["handed"] = HANDED
+        made["no_room_for_passages"] = NO_ROOM_FOR_PASSAGES
     return made
 
 
@@ -380,10 +452,18 @@ def revisions(letter: str, prompts: Prompts) -> dict[int, str]:
 PASSAGE = "[{label}] {what}\n{text}"
 WHAT = {"card": "a card, as it reads today", "ruling": "an official ruling on a card"}
 MATCHES = "M"  # the label of the list of matches
-ROWS = "Q"  # the label of the rows a query brought back
+ROWS = "Q"  # the label of the rows a query brought back. A step of E's plan adds its number
 MATCH = "{name}; {colours}; {line}; mana value {mana_value}; {stats}"
 COLOURLESS = "colourless"
 NO_PASSAGES = "The search found no card."
+NO_ROOM_FOR_PASSAGES = (
+    "The search found {passages}, and the steps before it left no room to hand them over. That "
+    "says nothing about what cards there are."
+)
+NO_PLAN = (
+    "You wrote no plan that could be used, so nothing was looked up. That says nothing about what "
+    "cards there are."
+)
 MESSAGES = {
     "A": "{question}",
     "B": "The five closest cards:\n\n{passages}\n\nThe question: {question}",
@@ -392,6 +472,7 @@ MESSAGES = {
         "The question: {question}"
     ),
     "D": "The query: {query}\n\n{rows}\n\nThe question: {question}",
+    "E": "{steps}\n\nThe question: {question}",
 }
 
 
@@ -651,6 +732,8 @@ class Answered:
     filters: dict | None = None  # what C set, how many matched, and why any were refused
     query: dict | None = None  # what D wrote, and why any of it was refused
     result: fence.Result | None = None  # the rows D was handed
+    plan: dict | None = None  # E's steps: how each asked, and why any plan, query or filters failed
+    results: tuple[fence.Result | None, ...] = ()  # the rows of each of its steps, in order
 
 
 Ask = Callable[[dict], claude.Reply]
@@ -694,10 +777,37 @@ def read_filters(form: dict) -> filters.Filters | None:
     )
 
 
-def _set_filters(question: str, prompts: Prompts, ask: Ask, cards: Cards) -> dict:
+@dataclass(frozen=True)
+class Step:
+    """One step of E's plan, when its turn has come."""
+
+    number: int
+    looks_for: str
+    told: str  # what stands below the question where its query is written or its filters are set
+    room: int  # how many characters it may still hand over
+
+    def fits(self, said: str, prompts: Prompts) -> None:
+        """NoRoom when what the step brought back is more than it may hand over."""
+        if len(said) > self.room:
+            raise NoRoom(prompts.no_room.format(held=f"{len(said):,}", room=f"{self.room:,}"))
+
+
+class NoRoom(Exception):
+    """What a step brought back is more than the steps before it left room for."""
+
+
+def _below(question: str, step: Step | None) -> str:
+    """The question and, for a step of a plan, what it looks for."""
+    return "\n\n".join([f"The question: {question}", *([step.told] if step else [])])
+
+
+def _set_filters(
+    question: str, prompts: Prompts, ask: Ask, cards: Cards, step: Step | None = None
+) -> dict:
     """The filters the model sets, and what they matched. Filters that can't be used are sent
     back once with the reason. If the second try fails too, there are no matches to hand over."""
-    system, content, refused = prompts.set_filters(), f"The question: {question}", []
+    system, refused = prompts.set_filters(in_a_plan=step is not None), []
+    content = asked = _below(question, step)
     for _ in range(2):
         form = ask(claude.request(system, content, FILTER_FORM)).filled(FILTER_FORM)
         if form is None:
@@ -708,12 +818,15 @@ def _set_filters(question: str, prompts: Prompts, ask: Ask, cards: Cards) -> dic
                 if wanted is None:
                     return {"set": None, "refused": refused, "matched": None, "lines": []}
                 matched, lines = cards.matches(wanted)
-                return {"set": form, "refused": refused, "matched": matched, "lines": lines}
-            except filters.FilterRefused as error:
+                found = {"set": form, "refused": refused, "matched": matched, "lines": lines}
+                if step is not None:
+                    step.fits(_say_matches(found, step.number), prompts)
+                return found
+            except (filters.FilterRefused, NoRoom) as error:
                 refused.append(str(error))
         said = [f"You set: {json.dumps(form, ensure_ascii=False)}"] if form else []
         again = prompts.filters_again.format(why=refused[-1])
-        content = "\n\n".join([f"The question: {question}", *said, again])
+        content = "\n\n".join([asked, *said, again])
     return {"set": None, "refused": refused, "matched": None, "lines": []}
 
 
@@ -735,15 +848,15 @@ def say_filters(form: dict | None) -> str:
     return "; ".join(said)
 
 
-def _say_matches(found: dict) -> str:
+def _say_matches(found: dict, step: int | str = "") -> str:
     if found["set"] is None:
         why = "You asked for no filters" if not found["refused"] else "No filters could be used"
         return f"{why}, so no matches were looked up. That says nothing about what cards there are."
     matched, lines = found["matched"], found["lines"]
     if not matched:
-        return f"[{MATCHES}] Cards that match them: 0."
+        return f"[{MATCHES}{step}] Cards that match them: 0."
     first = f" The first {len(lines):,} by name:" if len(lines) < matched else ""
-    return f"[{MATCHES}] Cards that match them: {matched:,}.{first}\n" + "\n".join(lines)
+    return f"[{MATCHES}{step}] Cards that match them: {matched:,}.{first}\n" + "\n".join(lines)
 
 
 def with_filters(question: str, prompts: Prompts, ask: Ask, cards: Cards) -> Answered:
@@ -758,20 +871,25 @@ def with_filters(question: str, prompts: Prompts, ask: Ask, cards: Cards) -> Ans
         filters=say_filters(found["set"]),
         matches=_say_matches(found),
     )
-    kept = {
+    return Answered(*said, handed, _kept_of_filters(found))
+
+
+def _kept_of_filters(found: dict) -> dict:
+    return {
         "set": found["set"],
         "refused": found["refused"],
         "matched": found["matched"],
         "named": len(found["lines"]),
     }
-    return Answered(*said, handed, kept)
 
 
-def _write_query(question: str, prompts: Prompts, ask: Ask, cards: Cards) -> dict:
+def _write_query(
+    question: str, prompts: Prompts, ask: Ask, cards: Cards, step: Step | None = None
+) -> dict:
     """The query the model writes, and its rows. One that is refused or fails is sent back once
     with the reason. If the second try fails too, there are no rows to hand over."""
-    cards.before_a_question()
-    system, content = prompts.write_query(), f"The question: {question}"
+    system = prompts.write_query(in_a_plan=step is not None)
+    content = asked = _below(question, step)
     written: list[str] = []
     refused: list[str] = []
     for _ in range(2):
@@ -784,21 +902,30 @@ def _write_query(question: str, prompts: Prompts, ask: Ask, cards: Cards) -> dic
             written.append(form["query"])
             try:
                 rows = cards.rows(form["query"])
-                return {"written": written, "refused": refused, "rows": rows}
+                found = {"written": written, "refused": refused, "rows": rows}
+                if step is not None:
+                    step.fits(_say_rows(found, step.number), prompts)
+                return found
             except fence.Refused as error:
                 refused.append(prompts.refusal(error))
+            except NoRoom as error:
+                refused.append(str(error))
         said = [f"You wrote: {form['query']}"] if form else []
         again = prompts.query_again.format(why=refused[-1])
-        content = "\n\n".join([f"The question: {question}", *said, again])
+        content = "\n\n".join([asked, *said, again])
     return {"written": written, "refused": refused, "rows": None}
 
 
-def _say_rows(found: dict) -> str:
+def _say_query(found: dict) -> str:
+    return found["written"][-1] if found["rows"] is not None else "none was run"
+
+
+def _say_rows(found: dict, step: int | str = "") -> str:
     result = found["rows"]
     if result is None:
         why = "You wrote no query" if not found["refused"] else "No query could be run"
         return f"{why}, so no rows came back. That says nothing about what cards there are."
-    said = f"[{ROWS}] Rows that came back: {len(result.rows):,}."
+    said = f"[{ROWS}{step}] Rows that came back: {len(result.rows):,}."
     if not result.rows:
         return said
     rows = [
@@ -809,21 +936,138 @@ def _say_rows(found: dict) -> str:
 
 
 def with_query(question: str, prompts: Prompts, ask: Ask, cards: Cards) -> Answered:
+    cards.before_a_question()
     found = _write_query(question, prompts, ask, cards)
-    result = found["rows"]
     said = _answer(
         "D",
         prompts,
         ask,
         question=question,
-        query=found["written"][-1] if result is not None else "none was run",
+        query=_say_query(found),
         rows=_say_rows(found),
     )
     kept = {"written": found["written"], "refused": found["refused"]}
-    return Answered(*said, [], query=kept, result=result)
+    return Answered(*said, [], query=kept, result=found["rows"])
 
 
-CONTENDERS = {"A": closed_book, "B": with_search, "C": with_filters, "D": with_query}
+def _not_a_plan(form: dict | None) -> str | None:
+    """Why a filled plan can't be carried out, or None when it can."""
+    if form is None:
+        return "the form did not come back whole"
+    if not 1 <= len(form["steps"]) <= STEPS:
+        return f"it has {len(form['steps'])} steps, and may have from 1 to {STEPS}"
+    for number, step in enumerate(form["steps"], start=1):
+        if not step["looks_for"].strip():
+            return f"step {number} doesn't say what it looks for"
+    return None
+
+
+def _write_plan(question: str, prompts: Prompts, ask: Ask) -> dict:
+    """The steps the model means to take, before any of them is taken. A plan that can't be carried
+    out is sent back once with the reason. If the second one can't be either, there are no steps."""
+    system, content, refused = prompts.write_plan(), f"The question: {question}", []
+    for _ in range(2):
+        form = ask(claude.request(system, content, PLAN_FORM)).filled(PLAN_FORM)
+        why = _not_a_plan(form)
+        if why is None:
+            return {"steps": form["steps"], "refused": refused}
+        refused.append(why)
+        said = [f"You wrote: {json.dumps(form, ensure_ascii=False)}"] if form else []
+        again = prompts.plan_again.format(why=why)
+        content = "\n\n".join([f"The question: {question}", *said, again])
+    return {"steps": [], "refused": refused}
+
+
+@dataclass(frozen=True)
+class Brought:
+    """What one step of a plan asked, and what came back."""
+
+    asked: str  # the query or the filters as they are read back, or nothing for a search
+    said: str  # what came back, as it is handed over
+    counted: str  # how much came back, which is all that a later step is told of it
+    kept: dict
+    passages: tuple[Passage, ...] = ()
+    result: fence.Result | None = None
+
+
+def _by_query(question, prompts, ask, cards, step: Step, handed: int) -> Brought:
+    found = _write_query(question, prompts, ask, cards, step)
+    said = _say_rows(found, step.number)
+    kept = {"written": found["written"], "refused": found["refused"]}
+    return Brought(
+        f"The query: {_say_query(found)}",
+        said,
+        said.split("\n", 1)[0],
+        {"label": f"{ROWS}{step.number}", "query": kept},
+        result=found["rows"],
+    )
+
+
+def _by_filters(question, prompts, ask, cards, step: Step, handed: int) -> Brought:
+    found = _set_filters(question, prompts, ask, cards, step)
+    said = _say_matches(found, step.number)
+    return Brought(
+        f"The filters: {say_filters(found['set'])}",
+        said,
+        said.split("\n", 1)[0],
+        {"label": f"{MATCHES}{step.number}", "filters": _kept_of_filters(found)},
+    )
+
+
+def _by_search(question, prompts, ask, cards, step: Step, handed: int) -> Brought:
+    """Searches for the step's own words. The labels go on from the passages already handed over,
+    so that no two steps share one."""
+    found = [
+        replace(passage, label=f"S{number}")
+        for number, passage in enumerate(cards.closest(step.looks_for), start=handed + 1)
+    ]
+    said = _passages(found)
+    counted = f"Passages that came back: {len(found)}."
+    if len(said) > step.room:
+        many = f"{len(found)} passage{'s' if len(found) != 1 else ''}"
+        said = counted = NO_ROOM_FOR_PASSAGES.format(passages=many)
+        found = []
+    kept = {"labels": [passage.label for passage in found]}
+    return Brought("", said, counted, kept, passages=tuple(found))
+
+
+_BY = {"query": _by_query, "search": _by_search, "filters": _by_filters}
+
+
+def with_plan(question: str, prompts: Prompts, ask: Ask, cards: Cards) -> Answered:
+    """Carries the plan out step by step, in its order, and answers once from all of it."""
+    cards.before_a_question()
+    plan = _write_plan(question, prompts, ask)
+    room, handed, before = HANDED, [], []
+    shown, kept, results = [], [], []
+    for number, wanted in enumerate(plan["steps"], start=1):
+        route, looks_for = wanted["route"], wanted["looks_for"]
+        told = [f"This is step {number} of {len(plan['steps'])}. It looks for: {looks_for}"]
+        if before:
+            told.append("\n\n".join(["The steps before it:", *before]))
+        step = Step(number, looks_for, "\n\n".join(told), room)
+        brought = _BY[route](question, prompts, ask, cards, step, len(handed))
+        room -= len(brought.said)
+        handed += brought.passages
+        head = [f"Step {number}, {ROUTES[route]}: {looks_for}", *filter(None, [brought.asked])]
+        before.append("\n".join([*head, brought.counted]))
+        shown.append("\n".join([*head, brought.said]))
+        kept.append({"route": route, "looks_for": looks_for} | brought.kept)
+        results.append(brought.result)
+    steps = "\n\n".join(["Your plan, and what each step brought back:", *shown])
+    said = _answer("E", prompts, ask, question=question, steps=steps if shown else NO_PLAN)
+    return Answered(
+        *said, handed, plan={"steps": kept, "refused": plan["refused"]}, results=tuple(results)
+    )
+
+
+CONTENDERS = {
+    "A": closed_book,
+    "B": with_search,
+    "C": with_filters,
+    "D": with_query,
+    "E": with_plan,
+}
 
 
 def names_in(form: dict) -> list[str]:
@@ -861,4 +1105,10 @@ def answer_line(
         line["filters"] = answered.filters
     if answered.query is not None:
         line["query"] = answered.query | {"found": cards.traced(answered.result)}
+    if answered.plan is not None:
+        steps = [dict(step) for step in answered.plan["steps"]]
+        for step, result in zip(steps, answered.results, strict=True):
+            if "query" in step:
+                step["query"] = step["query"] | {"found": cards.traced(result)}
+        line["plan"] = answered.plan | {"steps": steps}
     return line

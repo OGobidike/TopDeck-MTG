@@ -29,13 +29,15 @@ from topdeck.contest import GROUPS, Question
 
 SEED = "topdeck-contest-2026-12-25"
 DRAWS = 10_000
-# The comparisons the blueprint names that these contenders can settle. No other gap is a verdict.
-NAMED = (("B", "C", None), ("C", "D", None), ("C", "D", "multi_step"))
+# The comparisons the blueprint names that version 1's contenders can settle. No other gap is a
+# verdict. D with E only describes the older questions: version 2's verdict is on its sealed ones.
+NAMED = (("B", "C", None), ("C", "D", None), ("C", "D", "multi_step"), ("D", "E", None))
 # What a list or a text can hold and still name nothing.
 NOTHING = {"", "none", "nothing", "no card", "no cards", "no matching cards", "0 cards"}
 NOTHING |= {plain("N/A"), "na"}
-# How a source is cited, whatever stands around it but the apostrophe of "I'm".
-LABEL = re.compile(r"(?<![A-Z]['\u2019])\b(?:S[0-9]+|M|Q)\b")
+# How a source is cited, whatever stands around it but the apostrophe of "I'm". The rows and the
+# matches of a step of contender E's plan have the step's number in their label.
+LABEL = re.compile(r"(?<![A-Z]['\u2019])\b(?:S[0-9]+|[MQ][0-9]*)\b")
 LISTED = ("cards", "values", "artists", "sets", "pairs")
 # The keys a query's rows can be held against. The others are settled by the wording or by hand.
 QUERIED = ("cards", "values", "artists", "sets", "count", "none", "card_text")
@@ -189,7 +191,7 @@ def labels(form: dict) -> list[str]:
 def _cites(part: dict, line: dict) -> bool:
     """Whether an answer cites a text that settles this part of a ruling question: one of its
     rulings, on whichever card it stands, or the rules text of one of its cards. The rows of a
-    query are one source, so citing them cites every text in them."""
+    query are one source, so citing them cites every text in them, and no text of another query."""
     cited = set(labels(line["form"]))
     rulings = {ruling["sha256"] for ruling in part["rulings"]}
     texts = {text["card_id"]: text["sha256"] for text in part["texts"]}
@@ -199,15 +201,34 @@ def _cites(part: dict, line: dict) -> bool:
             or (passage["kind"] == "card" and passage["card"] in texts)
         ):
             return True
-    found = (line.get("query") or {}).get("found")
-    if found is None or ROWS not in cited:
-        return False
     held = {
         digest
+        for label, found in _rows_handed(line).items()
+        if label in cited
         for column in found["columns"]
         for digest in column.get("sha256") or map(words_hash, column.get("values", []))
     }
     return not held.isdisjoint(rulings | set(texts.values()))
+
+
+def _steps(line: dict) -> list[dict]:
+    """The steps of contender E's plan, as they were carried out. The others have none."""
+    return (line.get("plan") or {}).get("steps", [])
+
+
+def _rows_handed(line: dict) -> dict[str, dict]:
+    """What is kept of the rows an answer was handed, by their label."""
+    asked = [(ROWS, line.get("query"))]
+    asked += [(step["label"], step["query"]) for step in _steps(line) if "query" in step]
+    return {label: query["found"] for label, query in asked if query and query["found"]}
+
+
+def _labels_handed(line: dict) -> set[str]:
+    """Every label an answer was handed."""
+    asked = [(MATCHES, line.get("filters"))]
+    asked += [(step["label"], step["filters"]) for step in _steps(line) if "filters" in step]
+    matches = {label for label, wanted in asked if wanted and wanted["set"]}
+    return {passage["label"] for passage in line["handed"]} | matches | _rows_handed(line).keys()
 
 
 def _ruling(question: Question, line: dict) -> dict:
@@ -360,11 +381,7 @@ def score(questions: list[Question], lines: Iterable[dict], repeat: int = 1) -> 
             # A nought in a list where there is none is no name.
             row["invented"] = 0 if kind == "none" and found["why"] is None else len(invented)
         if form is not None and (cited := labels(form)):
-            seen = {passage["label"] for passage in line["handed"]}
-            if line.get("filters") and line["filters"]["set"]:
-                seen.add(MATCHES)
-            if line.get("query") and line["query"]["found"]:
-                seen.add(ROWS)
+            seen = _labels_handed(line)
             row["cited"] = len(cited)
             row["cited_unseen"] = sum(label not in seen for label in cited)
         if "query" in line:

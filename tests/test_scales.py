@@ -1044,6 +1044,67 @@ def test_citing_the_rows_of_a_query_cites_every_text_in_them(columns, sources, c
     assert "query_right" not in row
 
 
+def stepped(*steps, **said):
+    """An answer of contender E's, after the steps of a plan."""
+    return answer("q", **said) | {"plan": {"steps": list(steps), "refused": []}}
+
+
+def rows_of(label, *sha256):
+    """A step whose query brought back these texts."""
+    columns = [{"name": "text", "different": len(sha256), "sha256": list(sha256)}]
+    found = {"rows": 1, "columns": columns, "reads": []} if sha256 else None
+    query = {"written": ["SELECT 1"], "refused": [], "found": found}
+    return {"route": "query", "looks_for": "it", "label": label, "query": query}
+
+
+def matches_of(label, wanted):
+    kept = {"set": wanted, "refused": [], "matched": 1, "named": 1}
+    return {"route": "filters", "looks_for": "it", "label": label, "filters": kept}
+
+
+@pytest.mark.parametrize(
+    ("sources", "cited"),
+    [
+        (["Q2"], True),
+        (["[q2]"], True),
+        (["Q1 and Q2"], True),
+        (["Q1"], False),  # the other step's rows, which don't hold the ruling
+        (["Q"], False),  # no step has this label
+        (["Q3"], False),  # its query never ran
+        (["M4"], False),  # matches hold no text
+    ],
+)
+def test_a_step_is_cited_by_its_own_label_and_vouches_for_its_own_rows(sources, cited):
+    steps = [rows_of("Q1", "55" * 32), rows_of("Q2", RULED), rows_of("Q3"), matches_of("M4", {})]
+    [row] = scales.score([ruling(YES, ONE_PART)], [stepped(*steps, items=["yes"], sources=sources)])
+    assert (row["right"], row["parts_cited"]) == (cited, int(cited))
+    # How its queries went is told step by step, and not as if it had written one.
+    assert "query" not in row and "query_right" not in row
+
+
+@pytest.mark.parametrize(
+    ("source", "labels", "unseen"),
+    [
+        ("Q1", 1, 0),
+        ("M2", 1, 0),
+        ("S1", 1, 0),
+        ("Q1, M2 and S1", 3, 0),
+        ("M3", 1, 1),  # no filters were set there
+        ("Q4", 1, 1),  # no rows came back there
+        ("Q", 1, 1),
+        ("M", 1, 1),
+        ("S2", 1, 1),
+        ("M21", 1, 1),
+    ],
+)
+def test_a_label_of_a_step_is_known_as_one_that_was_handed_over(source, labels, unseen):
+    steps = [rows_of("Q1", RULED), matches_of("M2", {"use": True}), matches_of("M3", None)]
+    steps += [rows_of("Q4"), {"route": "search", "looks_for": "it", "labels": ["S1"]}]
+    line = stepped(*steps, items=["yes"], sources=[source], handed=SOURCES[:1])
+    [row] = scales.score([ruling(YES, ONE_PART)], [line])
+    assert (row["cited"], row["cited_unseen"]) == (labels, unseen)
+
+
 def test_a_short_text_among_the_rows_is_known_by_its_words():
     # The SHA-256 of "Haste", which is short enough for the rows to keep whole.
     haste = "de3b46da4da8a98c381a34e6ef1326411f01962e4bb094b007055b41e1d37ce4"

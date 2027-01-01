@@ -288,7 +288,7 @@ The graph route is the one under test; the other four exist to show what it adds
 
 In the live demo, a visitor's question and the card text handed back to the model are both treated as untrusted too.
 
-**The plan is kept.** For a multi-step question the router writes its steps down before it acts, and each step's query and result is stored. A wrong answer can then be traced to the step that broke. The router's choice of route is scored against the route each question was built for.
+**The plan is kept.** For a multi-step question the router writes its steps down before it acts, and each step's query and result is stored. A wrong answer can then be traced to the step that broke. The router's choice of route is scored against the route each question was built for. (In the end routes are counted and not scored: [version 2's rules](#version-2-and-its-rules) say why.)
 
 ## The scales
 
@@ -307,7 +307,7 @@ The headline is one grid, question type by contender, and not one overall number
 | Queries that run | The share that run first time, the share fixed on the retry, the share that never run |
 | Confidently wrong | A wrong answer marked "sure": the failure that does the most harm |
 | Citations | Every source an answer cites is one it was handed: a card, a ruling, a list of matches, or a row that came back |
-| Route | The router's choice against the route each question was built for |
+| Route | The router's choice against the route each question was built for (in the end, counted only) |
 | Wording | The score on paraphrases beside the score on their originals |
 | Extraction | Each effect's share right, and share found, against held-back labels |
 | Cost and speed | Cost per answer, and the model's own time for a typical and for a slow answer |
@@ -360,7 +360,7 @@ Nine phases, twelve tasks, and each phase ends on a proof that one command can r
 | 3. Search | The marks on the pools, then contenders A, B and C, searching the card text and the official rulings | Every pooled question's key, from the marks; the grid's first three rows, with intervals. Done: the pools are marked, 765 items on 17 sheets, by Claude at my request, and each of the 18 pooled questions has its key; search, filters, the three contenders and the scales are built, and the three have answered all 204 questions on the tuning side, then the held-back ones for the final table | T5 |
 | 4. The graph route | Contender D with its fence | The grid's fourth row; the fence's attack tests pass. Done: the fence, its attack tests and contender D are built, and D has answered all 204 questions on the tuning side, then the held-back ones for the final table | T6, T7 |
 | 5. Extraction | The twelve effects and their rules, the labels, the patterns, the model pass, the new links | Each effect's score against held-back labels; the grid re-scored. Not in version 2: its first results don't call for it | T8 |
-| 6. The router | Contender E with its stored plans, and the memory tests | The final grid, on held-back questions written for it, as version 1 opens the first ones | T9 |
+| 6. The router | Contender E with its stored plans, and the memory tests (these wait). Begun: E is built, and its rules and bars are set | The final grid, on held-back questions written for it, as version 1 opens the first ones | T9 |
 | 7. Serving | The API, the Docker image, a small page to ask questions | The image builds from clean and answers the README's example. Begun: the page, on one machine | T10 |
 | 8. The telling | The README, charts for light and dark screens (the first six landed in Phase 1, the seventh in Phase 3, and the eighth is the final table's), the failure list, the project page | Every number rebuilds from the stored outputs; a fresh run lands inside the intervals. Begun: the final table of version 1 and its failure list, both rebuilt from the stored outputs | T11 |
 
@@ -434,7 +434,7 @@ I read the final 32 before they went in, and changed none of them. The other 116
 
 **What this can't show.** The contenders run on a Claude model as well, so questions written by one may suit them. The SHA-256 proves that the questions didn't change, not that nobody looked. And 40 held-back rulings can show only a large gap, not a small one.
 
-**The baseline has its rules and its bars too, set before its run** (2026-12-29). The spending cap goes up from $5 to $10, over every run of both versions together. Contenders A to D are asked the 32 open questions under version 2's instructions, three times each. That is 384 answers, and this run stops at $1 of its own. The 116 sealed questions aren't touched. The 204 older tuning questions wait for the fifth card, because the router needs them under the same instructions, and asking them now could mean paying for them twice.
+**The baseline has its rules and its bars too, set before its run** (2026-12-29). The spending cap goes up from $5 to $10, over every run of both versions together. Contenders A to D are asked the 32 open questions under version 2's instructions, three times each. That is 384 answers, and this run stops at $1 of its own. The 116 sealed questions aren't touched. The 204 older tuning questions wait for the fifth card, because the router needs them under the same instructions, and asking them now could mean paying for them twice. (Changed on 2027-01-01: only D and E are asked those.)
 
 - **The 20 on rulings** are scored as before: the right answer, and a cited text that settles it.
 - **The 12 on Meaning and Mixed** are scored from the marks. A card counts when its mark says so and, on a Mixed question, when it has the fact as well. Code checks the fact, with the question's own query. From those cards come each answer's precision, recall and F1.
@@ -534,6 +534,59 @@ The mend did what it was for. 7 of the 36 first queries were refused for too muc
 The rule and the bar stand as I wrote them, because changing either once the answers are in would be choosing the result. But the bar counts cards, so a question with many cards weighs more than one with few, and I hadn't worked out how much when I set it.
 
 **Version 2 builds no links** (decided 2027-01-01). The fourth card falls away, and with it D before and after the effects. So one comparison gets a verdict in version 2: E against D on the held-back Ruling, Meaning and Mixed questions together. The 150 cards I mark are 75 from Meaning and 75 from Mixed. D goes on under its new wording. It can still call a fair question out of scope, and that stays as it is, because there is no second retry. The result says how D loses cards. It doesn't prove that links wouldn't help, so the plan for them stays on this page.
+
+**The fifth card has its rules and its bars before its run as well** (2027-01-01). Contender E reads a question, writes a plan, carries it out step by step, and then answers. The card asks two things: does planning help, and is it the planning that helps? These rules go up on GitHub before E is asked anything.
+
+**D's kept answers already say where a gain could come from.** The sealed questions that the verdict rests on are 40 on rulings and 28 on Meaning and Mixed, so I weighted the scores on the 32 open ones that way. An answer on a ruling scores 1 or 0, and any other scores its F1:
+
+| What answers | Score, of 100 |
+| --- | --- |
+| D, asked once | 81.1 |
+| A picker that always chose the best of B, C and D for a question | 85.3 |
+| D asked twice, with its two lists joined into one | 87.5 |
+
+- **Choosing a route has little left to win.** Even a picker that is never wrong gains only about 4 points.
+- **D loses more by being unsteady than by its route.** Asked again, it often writes another query and finds other cards. On the 12, one answer has an F1 of 0.69 and two joined have 0.84. Joining raises the score on 11 of the 12 and lowers it on none.
+- **Part of that could be flattery,** because some of the right cards are known only from these same answers. So I also counted only the right cards that something else had named: A, B, C, D under its old wording, or both helpers. One answer finds 60% of those, and two joined find 77%.
+
+**So E has two rivals.** The verdict stays what it was: E against D, on the 68 sealed questions. Beside it stands a second comparison, named here: E against D asked twice. If E beats the first and not the second, a second try buys as much as a plan does, and this page will say so.
+
+**How E works:**
+
+1. **Plan.** E writes one to three steps. Each names its route, which is a query over the graph, the search or the filters, and says in plain words what it looks for. A plan that can't be carried out is sent back once, with the reason. What E planned is kept beside what each step brought.
+2. **Steps.** They run in order, with the tools that D, B and C have. A query goes through the same fence as D's and gets the same second try. A later step is told what the earlier ones asked and how much they brought back, but not what it was. E can't add or rewrite a step once it has begun.
+3. **Answer.** E answers once, from everything the steps brought back, in the same form as the others. Each query and each list of matches has a label of its own, so a wrong answer can be traced to the step that broke.
+
+All the steps together hand over about 200,000 characters at most, where D's one query may bring 100,000. That should keep a prompt under 100,000 tokens, above which the model costs five times as much. I wrote E's instructions with D's answers to the 32 open questions before me. The 116 sealed ones aren't touched.
+
+Those instructions say that a question about which cards do something needs a second query in other words, and that the search can't give a full list. D is told neither. So a gain on such questions may come partly from that hint, and so may E's choice of routes.
+
+**What is asked:**
+
+- **E gets the 32 open questions, three times each,** as the others did. The first 20 are asked once to begin with, and they price the rest.
+- **D and E get the 204 older ones, once each.** E waits until its wording is settled. A, B and C don't get them. That changes what I wrote on 2026-12-29, when all of them were to wait for this card. No decision hangs on those three, and leaving them out saves about $0.58.
+- **This card stops at $2.50 of its own,** under the cap of $10 over everything. I expect $1.35 to $1.85: $0.50 for E on the 32, the same again if its wording changes, and $0.85 for D and E on the 204.
+
+**How it is scored:**
+
+- **Rulings and the 204** are scored by code, as before.
+- **Meaning and Mixed** are scored from the marks. Claude marks only the cards that nobody had named before, mixed with as many that are marked already, as far as a question has them. If E brings right cards that are new, everyone is held against the longer list, so D's scores can come out lower than they are above. The bars below don't move with them.
+- **D asked twice** is worked out by code from D's three answers: the first with the second, the second with the third, and the third with the first. A card that both name counts once, and both answers are paid for. On a ruling the first of the two stands, because a yes can't be joined to a no. An answer that names no card adds nothing, so the other one's list counts. It could be read another way, with the first answer standing even when it gives no list. Then D asked twice would have 0.79 on the 12, not 0.84. I took the reading that is harder for E.
+- **E has less room for a long list than D asked twice.** An answer stops at 8,192 tokens, thinking included. E writes its whole list in one answer, and D asked twice has two. Of D's 36 answers on the 12, 2 were cut off there. Such an answer scores 0, unless D's other list makes up for it. The limit stays, since all are asked with the same settings, and the scores say how many of E's answers were cut off.
+- **Routes are counted, not scored.** Further up I said that E's choice of route would be held against the route each question was built for. But I had predicted that search would win on Meaning, and there B has an F1 of 0.16 where D has 0.69. Scored that way, E would lose points for choosing well. So the scores on the 32 and on the 204 print every route, and no bar hangs on it.
+
+**Two bars decide whether E's wording gets its one change.** It is ready as it stands if both hold on the 32:
+
+- it gets at least 17 of the 20 rulings right on average, where D gets 18;
+- its F1 on the 12 is at least 0.76, which is halfway between D asked once and D asked twice.
+
+One of the 12 can move that second score by up to 0.08, so it is also given with each question left out in turn. If a bar is missed, E's wording is changed once, and it answers the 32 three times more. After that it goes to the final table as it is, whatever it scores.
+
+**What the final table can show.** If it asks D and E three times each, chance alone moves the gap between them by about 6 points either way, and by about 10 if it asks them once. A gain as large as the one from joining would then be called a little more than half the time, or one time in four. These are estimates from D's answers to the 32, where I gave 14 points further up from version 1's. They don't count that E may be better on some questions and worse on others, which would make the range wider. So E could be better and still not be called.
+
+**My guess, written before the run:** E beats D asked once, and lands close to D asked twice.
+
+Two things are left out. The memory tests aren't among version 2's seven cards, so they wait. And the page to ask questions stays on version 1's instructions, as said above.
 
 ### Stretch goals
 

@@ -643,7 +643,7 @@ def test_closing_the_page_says_which_queries_never_ended(opened, capsys):
     capsys.readouterr()
     here.close()
     assert capsys.readouterr().out.startswith(
-        "\nQueries of D's that did not end when told to: 1. The database may still be at work on "
+        "\nQueries that did not end when told to: 1. The database may still be at work on "
         f"them. {cli.END_A_QUERY}\n"
     )
 

@@ -497,12 +497,11 @@ def _over_rounds(rounds: list[list[dict]], groups: tuple[str, ...]) -> dict:
     } | {name: round(fmean(row[name] for row in every), 4) for name in scales.MEASURES}
 
 
-def _contender(
-    asked: list[Question], file: runs.RunFile, rounds: list[list[dict]], agreed: dict
-) -> dict:
+def column(file: runs.RunFile, lines: list[dict], rounds: list[list[dict]], agreed: dict) -> dict:
+    """One contender's scores over the three rounds, from its lines and the rows they scored."""
     rulings = [[row for row in rows if row["group"] == "ruling"] for rows in rounds]
     every = [row for rows in rounds for row in rows]
-    lines = [line for line in answers(file.lines) if line["question"] in agreed]
+    lines = [line for line in answers(lines) if line["question"] in agreed]
     came = [
         sum(
             len(named(line) & {card["id"] for card in agreed[line["question"]]["count"]})
@@ -548,7 +547,8 @@ def result(
         for letter, file in files.items()
     }
     columns = {
-        letter: _contender(asked, files[letter], rounds[letter], agreed) for letter in rounds
+        letter: column(files[letter], files[letter].lines, rounds[letter], agreed)
+        for letter in rounds
     }
 
     # The cards both helpers marked alike, four that count and four that just miss for each

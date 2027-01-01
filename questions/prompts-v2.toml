@@ -3,8 +3,8 @@
 # Version 1's instructions stay in prompts.toml, word for word, because its tables are scored under
 # them. This file began as a copy of that one, and the same terms hold here: one model, the same
 # settings, the same way of answering, the same meanings for the same words, and the same number of
-# revisions each, but for contender D, which has one more: revision 2 says why. A test holds the file
-# to what the log says was changed.
+# revisions each, but for contender D, which has one more: revision 2 says why. Contender E joined in
+# revision 3. A test holds the file to what the log says was changed.
 #
 # No line here is taken from a held-back question. A change to anything a contender is sent changes
 # its fingerprint, and the contender is asked nothing more until the new fingerprint is in a revision
@@ -45,6 +45,8 @@ B = "You are given the five cards a search found closest to the question, by mea
 C = "You are given two things. First, the five cards a search found closest to the question, by meaning and by keywords, each with its text and any of its official rulings that the search found. Second, where filters were set for the question, every card that matches them, under the one label M, each with its colours, type line, mana value, power and toughness. The count of matches is exact. The search is not narrowed by the filters. The filters were set by you, a moment ago, so check that they ask what the question asks before you trust the matches."
 
 D = "You are given the rows a query brought back from a graph of every card, with its printings, sets, artists and rulings, under the one label Q. The number of rows is exact, and none is left out. The query was written by you, a moment ago, so check that it asks what the question asks before you trust the rows."
+
+E = "You are given what the steps of a plan brought back, one step after another. The rows of a query stand under one label, and so do the cards that match filters. Each text that a search found has a label of its own. The number of rows and the count of matches are exact. What a search found is only the closest, which doesn't make it the answer. The plan, its queries and its filters were written by you, a moment ago, so check that they ask what the question asks before you trust what they brought. Where several steps looked for the same thing in different ways, the answer is everything that fits, whichever step brought it, and each thing once."
 
 [filters]
 # What contender C is told when it sets the filters, before it sees any card.
@@ -103,6 +105,33 @@ The tables, each with its columns:
 - printing_illustration (printing_id, position, illustration_id), illustrations (illustration_id), art_tags (tag_id, label, description), illustration_art_tag (illustration_id, tag_id, weight) and art_tag_parent (tag_id, parent_id): the picture of each printing, and the labels that volunteers gave to pictures for what they show.
 '''
 
+[plan]
+# What contender E is told when it writes its plan, before anything is looked up.
+text = '''
+Write a plan for answering the question: one, two or three steps that look things up. The steps are carried out in their order. You will then answer the question once, from everything they brought back. A plan can't be changed once it has begun.
+
+For each step, `route` says how it looks things up, and `looks_for` says in plain words what it looks for.
+
+- "query": a PostgreSQL query over a graph of every card, with its rules text, its stats, its colours, types and keywords, its status in each format, its printings with their sets, dates and artists, and its rulings. It can join, count and sort, and it brings back every row that fits, exactly. You write the query when the step's turn comes.
+- "search": the five cards whose texts and rulings come closest to what you write in `looks_for`, by meaning and by keywords. Those words are searched for as they stand. It brings five cards however many fit, so it can't count and can't give a full list.
+- "filters": every card that matches the filters you set, counted and named, each with its colours, type line, mana value, power and toughness. Filters read a card's colours, types, keywords, mana value, power, toughness and status in formats, and nothing else. You set them when the step's turn comes.
+
+A later step is told what the earlier ones asked and how much they brought, and not what it was. So when one fact is needed to find the next, put both in one step: a query can join them.
+
+Take no more steps than the question needs.
+
+- One query is enough for a question about facts that are stored: a count, a date, a cost, a set, an artist, or the cards that fit exact conditions.
+- One query is enough for how a card or a rule of the game works, when it brings the rules text and the official rulings of every card the question names. Where it names no card, or where what those cards say may not settle it, a second step can look in the official rulings of other cards for the words it asks about.
+- A question that asks which cards do something needs more than one step. Cards put the same thing in many different words, and a query finds only the words it asks for. Let a second query look for the same cards by other words than the first, and say in `looks_for` which words each one tries.
+'''
+again = "Your plan could not be used: {why}. Write it once more."
+# What stands below D's instructions for a query, and below C's for filters, when they are for a step.
+step = '''
+This time it is for one step of a plan that you wrote for the question, and the answer will come from all the steps together. Look for what this step looks for, and leave the rest to the others. You are told what the steps before it asked and how much they brought, so don't ask the same again.
+'''
+# The reason it reads when a step brings more than the steps together may still hand over.
+no_room = "it brought back {held} characters, and there is room for {room}. Ask for less"
+
 # The shared meanings were written for the templates that name them, and a contender reads them all
 # beside every question. Three hold for some questions only, so here they say which, or say less.
 [meanings.instead]
@@ -132,3 +161,9 @@ number = 2
 date = "2026-12-31"
 why = "A fault that D's answers to the 32 open questions showed. It was told to look in the official rulings wherever a question names no card, and it did so for questions that ask which cards do something. A card joined to its rulings repeats its text once for each, so 18 of D's 36 first queries on those were refused for too much text. 8 of the second ones were refused for it too, 6 of them with rulings in what they brought. The rulings are now for questions on how something works, and the refusal says what filled the result and asks for fewer rows first. No answer of A, B or C was lost to its instructions, so theirs stay."
 fingerprints = { A = "cf59ad5ae01ec8bd", B = "5441cbc7eae81b4a", C = "9dd03c1661080521", D = "ac26d818ee49d0c0" }
+
+[[revision]]
+number = 3
+date = "2027-01-01"
+why = "Contender E joins: it writes a plan of one to three steps, and each step is a query, a search or filters. Its plan may use what the answers to the 32 open questions showed. D finds other cards each time it is asked which cards do something, and two of its lists joined have more of the right ones than either alone. Nothing that the others are told has changed, so their replies stand."
+fingerprints = { A = "cf59ad5ae01ec8bd", B = "5441cbc7eae81b4a", C = "9dd03c1661080521", D = "ac26d818ee49d0c0", E = "1681359446c1c496" }

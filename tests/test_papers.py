@@ -4,7 +4,8 @@ import json
 import re
 from collections import Counter
 from dataclasses import fields
-from statistics import fmean
+from math import sqrt
+from statistics import NormalDist, fmean, variance
 
 import pgparse
 import pytest
@@ -12,6 +13,7 @@ from psycopg.conninfo import conninfo_to_dict
 
 from topdeck import (
     baseline,
+    claude,
     cli,
     contenders,
     contest,
@@ -25,6 +27,7 @@ from topdeck import (
     graph,
     mend,
     report,
+    router,
     runs,
     scales,
     search,
@@ -2324,6 +2327,234 @@ def test_the_rules_of_the_retry_stand_as_they_were_written_before_it(root):
     ):
         command = f"uv run topdeck contest {step}"
         assert (root / "README.md").read_text().splitlines().count(command) == 1, command
+
+
+def test_what_the_fifth_cards_rules_say_of_ds_answers_is_what_they_give(root, monkeypatch):
+    """Where a gain could come from, and what the final table can show, worked out from the kept
+    answers. The joining is done here by sets of cards, apart from the code that the card uses."""
+    monkeypatch.chdir(root)
+
+    def read(name):
+        return json.loads((root / name).read_text(encoding="utf-8"))
+
+    marks = baseline.together(read(baseline.MARKS), read(baseline.RETRY_MARKS))
+    asked = baseline.keyed(baseline.questions(read("results/fresh.json")), marks)
+    prompts = contenders.read_prompts(contenders.VERSIONS[2])
+    letters = contenders.LETTERS
+    run = contest.run_name(baseline.RUN, 2)
+    files = contest.open_files(letters, prompts, run=run)
+    counts = {entry["id"]: baseline.counting(entry) for entry in marks["questions"]}
+    rulings = [question.id for question in asked if question.group == "ruling"]
+    others = [question.id for question in asked if question.group != "ruling"]
+    assert (len(rulings), len(others)) == (20, 12)
+
+    def scored(lines):
+        found = {}
+        for number in baseline.ROUNDS:
+            for row in scales.score(asked, lines, number):
+                score = row["f1"] if row["id"] in others else float(row["right"])
+                found.setdefault(row["id"], []).append(score)
+        return found
+
+    def f1(named, right):
+        return 2 * len(named & right) / (len(named) + len(right))
+
+    scores = {letter: scored(files[letter].lines) for letter in letters}
+    answers = {(a["question"], a["repeat"]): a for a in baseline.answers(files["D"].lines)}
+    named = {
+        question: [baseline.named(answers[question, number]) for number in (1, 2, 3)]
+        for question in others
+    }
+    pairs = ((0, 1), (1, 2), (2, 0))
+    joined = {q: [lists[a] | lists[b] for a, b in pairs] for q, lists in named.items()}
+    first_stands = {
+        q: [
+            lists[a] | lists[b]
+            if (answers[q, a + 1]["form"] or {}).get("answer") == "list"
+            else lists[a]
+            for a, b in pairs
+        ]
+        for q, lists in named.items()
+    }
+    twice = {q: [f1(cards, counts[q]) for cards in lists] for q, lists in joined.items()}
+    code = scored(router.twice(asked, files["D"].lines))
+    assert {q: [round(f, 4) for f in those] for q, those in twice.items()} == {
+        q: code[q] for q in others
+    }
+    assert {q: code[q] for q in rulings} == {q: scores["D"][q] for q in rulings}
+
+    def over(those, ids):
+        return fmean(fmean(those[question]) for question in ids)
+
+    def weighted(those):
+        return (40 * over(those, rulings) + 28 * over(those, others)) / 68
+
+    held = Counter(held["kind"] for held in read("results/fresh.json")["held_back"])
+    assert (held["ruling"], held["meaning"] + held["mixed"]) == (40, 28)
+    picker = {q: [max(fmean(scores[one][q]) for one in "BCD")] for q in [*rulings, *others]}
+    all_twice = {q: scores["D"][q] for q in rulings} | twice
+    mix = {
+        name: 100 * weighted(those)
+        for name, those in {"once": scores["D"], "picker": picker, "twice": all_twice}.items()
+    }
+    gains = [fmean(twice[q]) - fmean(scores["D"][q]) for q in others]
+    raised = sum(gain > 1e-9 for gain in gains)
+    assert min(gains) > -1e-9
+    once, again = over(scores["D"], others), over(twice, others)
+    literal = over(
+        {q: [f1(c, counts[q]) for c in lists] for q, lists in first_stands.items()}, others
+    )
+    # What else had named a right card: the other contenders, D's first wording, or both helpers.
+    elsewhere = {
+        q: {card["id"] for card in read(baseline.AGREED)["questions"][q]["count"]} for q in others
+    }
+    first_d = contest.run_path("D", 1, runs.FOLDER, run)
+    lines = [json.loads(line) for line in first_d.read_text(encoding="utf-8").splitlines()]
+    for a in baseline.answers([*lines, *(line for one in "ABC" for line in files[one].lines)]):
+        if a["question"] in elsewhere:
+            elsewhere[a["question"]] |= baseline.named(a) & counts[a["question"]]
+    finds = [
+        fmean(fmean(len(c & elsewhere[q]) / len(elsewhere[q]) for c in those[q]) for q in others)
+        for those in (named, joined)
+    ]
+    # How far three answers lie apart only estimates how far all would, so it is divided by two.
+    spread = (
+        40 * fmean(variance(scores["D"][q]) for q in rulings)
+        + 28 * fmean(variance(scores["D"][q]) for q in others)
+    ) / 68
+    ranges = [1.96 * 100 * sqrt(2 * spread / rounds / 68) for rounds in (3, 1)]
+    called = [NormalDist().cdf(1.96 * ((mix["twice"] - mix["once"]) / half - 1)) for half in ranges]
+    assert called == [pytest.approx(0.57, abs=0.01), pytest.approx(1 / 4, abs=0.02)]
+    # By its route alone D loses less than by being asked only once.
+    assert mix["twice"] - mix["once"] > mix["picker"] - mix["once"]
+    cut = [a for a in answers.values() if a["stop_reason"] == "max_tokens"]
+    assert {a["question"] for a in cut} <= set(others)
+    meaning = {
+        one: over(scores[one], [q for q in others if q.startswith("meaning")]) for one in "BD"
+    }
+    left_out = 204 * sum(
+        fmean(
+            row["cost"] for rows in read("results/v2-baseline.json")["answers"][one] for row in rows
+        )
+        for one in "ABC"
+    )
+    blueprint = plain_words(root / "docs/BLUEPRINT.md")
+    for said in (
+        f"| D, asked once | {mix['once']:.1f} |",
+        "| A picker that always chose the best of B, C and D for a question | "
+        f"{mix['picker']:.1f} |",
+        f"| D asked twice, with its two lists joined into one | {mix['twice']:.1f} |",
+        f"gains only about {mix['picker'] - mix['once']:.0f} points.",
+        f"one answer has an F1 of {once:.2f} and two joined have {again:.2f}. Joining raises the "
+        f"score on {raised} of the 12 and lowers it on none.",
+        f"One answer finds {finds[0]:.0%} of those, and two joined find {finds[1]:.0%}.",
+        f"Then D asked twice would have {literal:.2f} on the 12, not {again:.2f}.",
+        f"there B has an F1 of {meaning['B']:.2f} where D has {meaning['D']:.2f}.",
+        f"leaving them out saves about ${left_out:.2f}.",
+        f"its F1 on the 12 is at least {(once + again) / 2:.2f}, which is halfway between D asked "
+        "once and D asked twice.",
+        f"where D gets {sum(map(fmean, (scores['D'][q] for q in rulings))):.0f};",
+        f"One of the 12 can move that second score by up to {1 / 12:.2f},",
+        f"moves the gap between them by about {ranges[0]:.0f} points either way, and by about "
+        f"{ranges[1]:.0f} if it asks them once. A gain as large as the one from joining would then "
+        "be called a little more than half the time, or one time in four.",
+        f"An answer stops at {claude.MAX_TOKENS:,} tokens, thinking included.",
+        f"Of D's {3 * len(others)} answers on the 12, {len(cut)} were cut off there.",
+    ):
+        assert blueprint.count(said) == 1, said
+
+
+def test_the_rules_of_the_fifth_card_stand_as_they_were_written_before_its_run(root):
+    """They were fixed before E was asked anything, so their words are kept here by hand."""
+    assert (router.LEAST_RULINGS, router.LEAST_F1, router.LIMIT) == (17, 0.76, 2.5)
+    assert (contenders.STEPS, contenders.HANDED) == (3, 200_000)
+    assert fence.LETTERS == contenders.HANDED / 2
+    assert claude.LONG_PROMPT == 100_000
+    assert claude.LONG_PRICES == tuple(5 * price for price in claude.PRICES)
+    assert router.OLDER == ("D", "E")
+    blueprint = plain_words(root / "docs/BLUEPRINT.md")
+    for said in (
+        "**The fifth card has its rules and its bars before its run as well** (2027-01-01).",
+        "The sealed questions that the verdict rests on are 40 on rulings and 28 on Meaning and "
+        "Mixed, so I weighted the scores on the 32 open ones that way. An answer on a ruling "
+        "scores 1 or 0, and any other scores its F1: | What answers | Score, of 100 |",
+        "On the 12, one answer has an F1 of",
+        "The verdict stays what it was: E against D, on the 68 sealed questions. Beside it stands "
+        "a second comparison, named here: E against D asked twice.",
+        "1. **Plan.** E writes one to three steps.",
+        "A plan that can't be carried out is sent back once, with the reason.",
+        "A later step is told what the earlier ones asked and how much they brought back, but not "
+        "what it was. E can't add or rewrite a step once it has begun.",
+        "3. **Answer.** E answers once, from everything the steps brought back, in the same form "
+        "as the others.",
+        "- **D loses more by being unsteady than by its route.**",
+        "All the steps together hand over about 200,000 characters at most, where D's one query "
+        "may bring 100,000. That should keep a prompt under 100,000 tokens, above which the model "
+        "costs five times as much. I wrote E's instructions with D's answers to the 32 open "
+        "questions before me. The 116 sealed ones aren't touched.",
+        "Those instructions say that a question about which cards do something needs a second "
+        "query in other words, and that the search can't give a full list. D is told neither. So a "
+        "gain on such questions may come partly from that hint, and so may E's choice of routes.",
+        "- **E gets the 32 open questions, three times each,** as the others did. The first 20 "
+        "are asked once to begin with, and they price the rest.",
+        "- **D and E get the 204 older ones, once each.** E waits until its wording is settled. A, "
+        "B and C don't get them. That changes what I wrote on 2026-12-29, when all of them were to "
+        "wait for this card.",
+        "- **This card stops at $2.50 of its own,** under the cap of $10 over everything. I "
+        "expect $1.35 to $1.85: $0.50 for E on the 32, the same again if its wording changes, and "
+        "$0.85 for D and E on the 204.",
+        "- **Rulings and the 204** are scored by code, as before.",
+        "If E brings right cards that are new, everyone is held against the longer list, so D's "
+        "scores can come out lower than they are above. The bars below don't move with them.",
+        "the first with the second, the second with the third, and the third with the first. A "
+        "card that both name counts once, and both answers are paid for. On a ruling the first of "
+        "the two stands, because a yes can't be joined to a no. An answer that names no card adds "
+        "nothing, so the other one's list counts.",
+        "- **E has less room for a long list than D asked twice.**",
+        "E writes its whole list in one answer, and D asked twice has two.",
+        "Such an answer scores 0, unless D's other list makes up for it. The limit stays, since "
+        "all are asked with the same settings, and the scores say how many of E's answers were cut "
+        "off.",
+        "- **Routes are counted, not scored.**",
+        "So the scores on the 32 and on the 204 print every route, and no bar hangs on it.",
+        "**Two bars decide whether E's wording gets its one change.** It is ready as it stands if "
+        "both hold on the 32: - it gets at least 17 of the 20 rulings right on average,",
+        "If a bar is missed, E's wording is changed once, and it answers the 32 three times more. "
+        "After that it goes to the final table as it is, whatever it scores.",
+        "These are estimates from D's answers to the 32, where I gave 14 points further up from "
+        "version 1's.",
+        "The memory tests aren't among version 2's seven cards, so they wait.",
+        "**My guess, written before the run:** E beats D asked once, and lands close to D asked "
+        "twice.",
+        "(Changed on 2027-01-01: only D and E are asked those.)",
+    ):
+        assert blueprint.count(said) == 1, said
+    assert "a gap of less than about 14 points on those 68 questions can't be called" in blueprint
+    plain = plain_words(root / "README.md")
+    for said in (
+        "**Contender E answers the 32 next,** and it hasn't been asked anything yet.",
+        "and this card stops at $2.50 of its own. `--first 20` asks 20 answers, and they price "
+        "the rest.",
+        "Once E's wording is settled, D and E answer the 204 older tuning questions",
+    ):
+        assert plain.count(said) == 1, said
+    readme = (root / "README.md").read_text(encoding="utf-8").splitlines()
+    for step in (
+        "ask --version 2 --router",
+        "ask --version 2 --router --first 20 --yes",
+        "ask --version 2 --router --yes",
+        "marks --router --sheets",
+        "marks --router --write",
+        "marks --router",
+        "score --version 2 --router --write",
+        "score --version 2 --router",
+        "ask --version 2",
+        "ask --version 2 --yes",
+        "score --version 2 --write",
+        "score --version 2",
+    ):
+        command = f"uv run topdeck contest {step}"
+        assert readme.count(command) == 1, command
 
 
 def test_who_marks_stands_as_it_was_fixed_before_the_questions(root):

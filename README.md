@@ -83,7 +83,7 @@ TopDeck takes a question of your own now, [on your own machine](#-ask-it-yoursel
 | 3. Search | The marks on the pools, then the model alone, search, and search with filters | ✅ Done: the pools are marked, 765 items on 17 sheets, by Claude at my request, and each of the 18 pooled questions has its key; search, filters, the three contenders and the scales are built, and the three have answered all 204 questions on the tuning side, then the held-back ones for the final table |
 | 4. The graph route | A model that writes read-only queries, inside a fence | ✅ Done: the fence and its attack tests are built, and contender D has answered all 204 questions on the tuning side, then the held-back ones for the final table |
 | 5. Extraction | What cards do, pulled from rules text and scored against blind labels | ⏸️ Not in version 2: [its first results](#version-2-are-links-worth-building) don't call for it |
-| 6. The router | A system that picks a route for each question; the final scores of all five | Planned |
+| 6. The router | A system that plans its steps and picks a route for each; the final scores of all five | 🔨 Under way: contender E is built, with [its rules and bars](docs/BLUEPRINT.md#version-2-and-its-rules) set before it is asked anything |
 | 7. Serving | An API, a Docker image and a page to ask questions | 🔨 Under way: [the page](#-ask-it-yourself) runs on your own machine; the API and the image come with version 2 |
 | 8. The telling | The results, written up | 🔨 Under way: the final table of the first four contenders, with every wrong answer listed by its cause |
 
@@ -245,7 +245,7 @@ Five systems answer the same questions, each one step up from the last, so every
 | B. Search | Finds the closest cards by meaning and by keywords, then answers from those |
 | C. Search with filters | The model also sets filters on the given fields on a card, such as its colour, type, mana value, power, keywords and where it is banned, and every match comes back |
 | D. Graph | The model writes a read-only query over the graph and words the rows that come back |
-| E. Router | Plans the steps and picks a route for each |
+| E. Router | Writes a plan of up to three steps, takes each by a query, a search or filters, and answers from all they bring back |
 
 **The questions I care about most are the ones a web search answers badly.** I rated 132 drafts, and the ones I rated highest need judgement or a story (rules, deck advice, "what happened to"), turn on art and artists with a twist, or ask whether anything odd exists at all. Many can't be answered from card data, so a system earns credit there by saying so, or by citing an official ruling. The [108 I chose](questions/chosen.md) are fixed in the repo before any system runs.
 
@@ -603,6 +603,28 @@ uv run topdeck contest score --version 2 --retry --write
 uv run topdeck contest score --version 2 --retry
 ```
 
+**Contender E answers the 32 next,** and it hasn't been asked anything yet. It writes a plan of one to three steps, carries each one out with a query, a search or filters, and then answers from what they brought back. [The blueprint](docs/BLUEPRINT.md#version-2-and-its-rules) holds the two bars for its wording, set before the run, and this card stops at $2.50 of its own. `--first 20` asks 20 answers, and they price the rest. The cards that nobody had named before get a mark, on sheets like those of D's second try, mixed with as many that are marked already. The score stands beside D asked once, and beside D as if each question had been asked twice and the two lists joined:
+
+```bash
+uv run topdeck contest ask --version 2 --router
+uv run topdeck contest ask --version 2 --router --first 20 --yes
+uv run topdeck contest ask --version 2 --router --yes
+uv run topdeck contest marks --router --sheets
+uv run topdeck contest marks --router --write
+uv run topdeck contest marks --router
+uv run topdeck contest score --version 2 --router --write
+uv run topdeck contest score --version 2 --router
+```
+
+Once E's wording is settled, D and E answer the 204 older tuning questions under version 2's instructions:
+
+```bash
+uv run topdeck contest ask --version 2
+uv run topdeck contest ask --version 2 --yes
+uv run topdeck contest score --version 2 --write
+uv run topdeck contest score --version 2
+```
+
 To ask a question of your own, [on a page](#-ask-it-yourself):
 
 ```bash
@@ -623,7 +645,7 @@ Each command ends on one plain line that says whether it worked. The database is
 
 ## ✅ Tested
 
-- ✅ **1095 tests**, run by CI on every push and pull request, all but seven: one loads FastEmbed itself and needs the `search` extra, three load Anthropic's own package and need the `model` extra, and three read the pinned rules, and CI fetches none of these
+- ✅ **1132 tests**, run by CI on every push and pull request, all but seven: one loads FastEmbed itself and needs the `search` extra, three load Anthropic's own package and need the `model` extra, and three read the pinned rules, and CI fetches none of these
 - ✅ **The 2024 files are pinned by their SHA-256 fingerprints.** No formatter may touch them, and Git may not rewrite their line endings; a test covers each
 - ✅ **Every rule for a chosen question is tested against the fault it exists to catch**: a missing question mark, a repeat, a gap in the numbering, a fragment
 - ✅ **The rule for what counts as a card is tested reason by reason,** on cards I invented, so no real card text sits in the tests

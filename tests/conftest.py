@@ -214,8 +214,8 @@ NOT_THE_REPO = frozenset(
 
 
 def as_first_told(words: str) -> str:
-    """Version 2's instructions with contender D's second revision taken out of them, so that what
-    was asked under the first can be walked through again."""
+    """Version 2's instructions with contender D's second revision taken out of them, and with all
+    that contender E is told, so that what was asked under the first can be walked through again."""
     for now, then in (
         ("Where it asks how something works and names no card,", "Where it names no card,"),
         (
@@ -228,8 +228,13 @@ def as_first_told(words: str) -> str:
     ):
         assert words.count(now) == 1, now
         words = words.replace(now, then)
+    for start, end in (('\nE = "', "\n[filters]\n"), ("\n[plan]\n", "\n# The shared meanings ")):
+        before, found, rest = words.partition(start)
+        taken, ended, after = rest.partition(end)
+        assert found and ended and "\n[" not in taken
+        words = before + ended + after
     words, second, last = words.partition("\n[[revision]]\nnumber = 2\n")
-    assert second and "[[revision]]" not in last
+    assert second and last.count("\n[[revision]]\n") == 1 and "\nnumber = 3\n" in last
     return words
 
 

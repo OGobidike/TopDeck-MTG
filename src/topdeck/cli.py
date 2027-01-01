@@ -32,6 +32,7 @@ from topdeck import (
     outofscope,
     pools,
     report,
+    router,
     runs,
     scales,
     search,
@@ -2237,9 +2238,9 @@ def main(argv: list[str] | None = None) -> int:
     )
     ask_parser.add_argument(
         "--only",
-        choices=contenders.LETTERS,
+        choices=tuple(contenders.CONTENDERS),
         action="append",
-        help="only this contender; may be given more than once (default: all)",
+        help="only this contender; may be given more than once (default: all that the run has)",
     )
     ask_parser.add_argument("--yes", action="store_true", help="agree to the spending")
     which_parser = ask_parser.add_mutually_exclusive_group()
@@ -2271,6 +2272,13 @@ def main(argv: list[str] | None = None) -> int:
         dest="which",
         help="with --version 2: the 32 open questions of the new kinds, three times each",
     )
+    which_parser.add_argument(
+        "--router",
+        action="store_const",
+        const="router",
+        dest="which",
+        help="with --version 2: the same 32, three times each, for contender E alone",
+    )
     ask_parser.set_defaults(which="tuning")
     open_parser = contest_actions.add_parser(
         "open", help="check the seals of the held-back questions, and open them once with --yes"
@@ -2297,11 +2305,20 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="with --version 2: the same, with D's second answers beside its first",
     )
+    scored_parser.add_argument(
+        "--router",
+        action="store_true",
+        help="with --version 2: contender E on the 32, beside D asked once and D asked twice",
+    )
     marks_parser = contest_actions.add_parser(
         "marks", help="check the marks on the baseline's cards against its answers and the graph"
     )
-    marks_parser.add_argument(
+    lot_parser = marks_parser.add_mutually_exclusive_group()
+    lot_parser.add_argument(
         "--retry", action="store_true", help="the marks on what came only with D's second answers"
+    )
+    lot_parser.add_argument(
+        "--router", action="store_true", help="the marks on what came only with E's answers"
     )
     marks_group = marks_parser.add_mutually_exclusive_group()
     marks_group.add_argument(
@@ -2387,6 +2404,8 @@ def main(argv: list[str] | None = None) -> int:
             return open_the_seals(arguments.yes)
         if arguments.action == "marks":
             marking = mark_retry if arguments.retry else mark_baseline
+            if arguments.router:
+                marking = mark_router
             return marking(arguments.sheets, arguments.write)
         asks, version = arguments.action == "ask", arguments.version
         mends = arguments.which == "mend" if asks else arguments.mend
@@ -2397,7 +2416,12 @@ def main(argv: list[str] | None = None) -> int:
         whole = arguments.which == "baseline" if asks else arguments.baseline
         if version != 2 and whole:
             contest_parser.error("--baseline is version 2's, so it needs --version 2")
+        plans = arguments.which == "router" if asks else arguments.router
+        if version != 2 and plans:
+            contest_parser.error("--router is version 2's, so it needs --version 2")
         if not asks:
+            if plans:
+                return score_router(router.RESULTS, arguments.write)
             if arguments.retry:
                 if version != 2:
                     contest_parser.error("--retry is version 2's, so it needs --version 2")
@@ -2410,10 +2434,28 @@ def main(argv: list[str] | None = None) -> int:
                 return score_final(final.RESULTS, arguments.write)
             results = CONTEST_RESULTS if version == 1 else CONTEST_2_RESULTS
             return score_contest(results, arguments.write, version=version)
-        everyone = mend.LETTERS if mends else contenders.LETTERS
+        everyone = contenders.LETTERS
+        if mends:
+            everyone = mend.LETTERS
+        elif plans:
+            everyone = ("E",)
+        elif version == 2 and not whole:
+            everyone = router.OLDER
         letters = tuple(sorted(set(arguments.only or everyone)))
         if mends and letters != mend.LETTERS:
             contest_parser.error("--mend asks contender D alone")
+        if plans and letters != everyone:
+            contest_parser.error("--router asks contender E alone")
+        if "E" in letters and version != 2:
+            contest_parser.error("contender E is version 2's, so it needs --version 2")
+        if "E" in letters and whole:
+            contest_parser.error("contender E is asked the 32 open questions with --router")
+        if version == 2 and arguments.which == "again":
+            contest_parser.error("version 2 asks the older questions once, so it has no --again")
+        if version == 2 and not set(letters) <= set(everyone):
+            contest_parser.error(
+                "version 2 asks the older questions of D and E alone, as the blueprint says"
+            )
         return ask_contenders(
             letters, arguments.first, arguments.yes, which=arguments.which, version=version
         )
@@ -2499,8 +2541,10 @@ def _final_side(
     return final.final_side(opened, chosen_record, marks), None
 
 
-def _revisions(prompts: contenders.Prompts) -> dict[str, int]:
-    return {letter: contenders.revision(letter, prompts) for letter in contenders.LETTERS}
+def _revisions(
+    prompts: contenders.Prompts, letters: Iterable[str] = contenders.LETTERS
+) -> dict[str, int]:
+    return {letter: contenders.revision(letter, prompts) for letter in letters}
 
 
 def _asked_as(prompts: contenders.Prompts) -> dict[str, dict]:
@@ -2525,6 +2569,51 @@ def _retry_is_over(prompts: contenders.Prompts, which: str, retried: Path) -> st
                 f"By {retried}, revision {number} of D's instructions isn't kept. Put the wording "
                 f"before it back in {prompts.path}, and log that. Its answers are kept, and stand."
             )
+    return None
+
+
+def _plan_is_over(prompts: contenders.Prompts, planned: Path) -> str | None:
+    """Why E isn't asked the open questions under its present wording: it may be changed once, and
+    only after a bar is missed."""
+    number = contenders.standing("E", prompts)
+    earlier = [one for one in contenders.revisions("E", prompts) if one < number]
+    if len(earlier) > 1:
+        return f"What E is told may be changed once, and revision {number} is a second change."
+    if not earlier:
+        return None
+    record = json.loads(planned.read_text(encoding="utf-8")) if planned.exists() else None
+    if record is None or record["revisions"]["E"] not in (earlier[0], number):
+        return (
+            f"What E is told is changed only after a bar is missed, and {planned} holds no scores "
+            f"of revision {earlier[0]}. Put that wording back in {prompts.path}, and take revision "
+            f"{number} out of its log."
+        )
+    if record["ready_as_it_stands"] and record["revisions"]["E"] == earlier[0]:
+        return (
+            f"By {planned}, E is ready as revision {earlier[0]} words it, so that wording "
+            f"stands. Put it back in {prompts.path}, and log that."
+        )
+    return None
+
+
+def _plan_waits(prompts: contenders.Prompts, planned: Path) -> str | None:
+    """Why E isn't asked the older questions yet: what it is told could still change, and then
+    they would be paid for twice."""
+    number = contenders.standing("E", prompts)
+    record = json.loads(planned.read_text(encoding="utf-8")) if planned.exists() else None
+    if record is None or record["revisions"]["E"] != number:
+        return (
+            f"E is asked these once its wording is settled, and {planned} holds no scores of "
+            f"revision {number}. Ask it the open questions with: topdeck contest ask --version 2 "
+            "--router --yes. Then record them with: topdeck contest score --version 2 --router "
+            "--write"
+        )
+    first = min(contenders.revisions("E", prompts))
+    if not record["ready_as_it_stands"] and number == first:
+        return (
+            f"Revision {number} of E's instructions misses a bar in {planned}, so they get their "
+            "one change before it is asked the rest."
+        )
     return None
 
 
@@ -2635,6 +2724,8 @@ def open_the_seals(
 
 # How often each question is asked, as the commands say it.
 TIMES = {contest.ONCE: "", contest.AGAIN_REPEATS: " twice more", baseline.ROUNDS: " three times"}
+# The runs on the open questions of version 2's new kinds, and each one's name in its files.
+OPEN_RUNS = {"baseline": baseline.RUN, "router": router.RUN}
 
 
 def ask_contenders(
@@ -2655,27 +2746,29 @@ def ask_contenders(
     checked: Path = mend.RESULTS,
     scored: Path = baseline.RESULTS,
     retried: Path = baseline.RETRY,
+    planned: Path = router.RESULTS,
+    older: Path = CONTEST_2_RESULTS,
     **waiting,
 ) -> int:
     """Ask the contenders the tuning questions, part of them two more times, the final run's,
-    those of the check that D is mended or those of version 2's baseline. Every reply is kept, and
-    the cap is never passed."""
+    those of the check that D is mended or the open ones of version 2's new kinds. Every reply is
+    kept, and the cap is never passed."""
     if which == "final":
         questions, problem = _final_side(opened_file, folder)
     else:
-        side = {"mend": _mend_side, "baseline": _baseline_side}.get(which, _tuning_side)
-        questions, problem = side()
+        side = {"mend": _mend_side} | dict.fromkeys(OPEN_RUNS, _baseline_side)
+        questions, problem = side.get(which, _tuning_side)()
     if problem:
         print(problem)
         return 1
     repeats = contest.ONCE
-    run = {"final": "final", "baseline": baseline.RUN}.get(which, "tuning")
+    run = ({"final": "final"} | OPEN_RUNS).get(which, "tuning")
     run = contest.run_name(run, version)
     sides = (freenumbers.TUNING, final.CHOSEN) if which == "mend" else (freenumbers.TUNING,)
     if which == "again":
         questions, repeats = questions[: contest.AGAIN], contest.AGAIN_REPEATS
     asked, whole = questions[:first], repeats
-    if which == "baseline":
+    if which in OPEN_RUNS:
         # The first few are asked once, and price all three rounds.
         whole = baseline.ROUNDS
         repeats = whole if first is None else contest.ONCE
@@ -2699,7 +2792,11 @@ def ask_contenders(
                     f"{checked} that an earlier one met, so it doesn't take that one's place."
                 )
                 return 1
-            if "D" in letters and (why := _retry_is_over(prompts, which, retried)):
+            why = _retry_is_over(prompts, which, retried) if "D" in letters else None
+            if "E" in letters:
+                over = _plan_is_over if which == "router" else _plan_waits
+                why = why or over(prompts, planned)
+            if why:
                 print(f"Nothing was asked. {why}")
                 return 1
         spent = runs.spent_so_far(folder)
@@ -2708,20 +2805,36 @@ def ask_contenders(
             for letter, file in files.items()
         }
         # What a record's scores stand on was paid for, so a file that lost some of it comes back.
-        records, those, rounds = (), [], repeats
-        if which == "baseline":
-            records, those, rounds = (scored, retried), questions, baseline.ROUNDS
-        elif version != 1:
-            those, problem = _mend_side()
+        paid: list[contest.Question] = []  # what D was asked in its check, before this card
+        records: list[tuple[Path, list[contest.Question], tuple[int, ...]]] = []
+        if which in OPEN_RUNS:
+            stand = (planned,) if which == "router" else (scored, retried)
+            records = [(path, questions, baseline.ROUNDS) for path in stand]
+        if version != 1 and which != "baseline":
+            paid, problem = _mend_side()
             if problem:
                 print(problem)
                 return 1
-            records, rounds = (checked,), contest.ONCE
-        for path, answers in _on_record(records, folder, run):
-            stands_on = {name: file for name, file in files.items() if file.path == answers}
-            if _missing(those, stands_on, rounds, ""):
-                print(f"Nothing was asked. {_not_whole(path, answers)}")
-                return 1
+        if version != 1 and which not in OPEN_RUNS:
+            records = [(checked, paid, contest.ONCE)]
+            if which != "mend":
+                records.append((older, _tuning_side()[0], contest.ONCE))
+        for record, those, rounds in records:
+            for path, answers in _on_record((record,), folder, run):
+                stands_on = {name: file for name, file in files.items() if file.path == answers}
+                if _missing(those, stands_on, rounds, ""):
+                    print(f"Nothing was asked. {_not_whole(path, answers)}")
+                    return 1
+
+        def limited() -> tuple[float, float, float] | None:
+            """The run's or the card's own limit: what may be spent in all before it is reached,
+            what it has spent, and the limit itself."""
+            if which == "baseline":
+                return *baseline.limited(folder, run, cap), baseline.LIMIT
+            if version != 1 and which != "mend":
+                return *router.limited(folder, {one.id for one in paid}, cap), router.LIMIT
+            return None
+
         print(
             f"{len(asked)} questions{times} for {_and(letters)}, answered by {claude.MODEL}: "
             f"{sum(left.values()):,} answers to get, and "
@@ -2729,18 +2842,18 @@ def ask_contenders(
             f"{folder}/."
         )
         print(f"Spent so far: ${spent:.4f}. The cap is ${cap:.2f}, over every run together.")
-        if which == "baseline":
-            _, own = baseline.limited(folder, run, cap)
+        part = "run" if which == "baseline" else "card"
+        if own := limited():
             print(
-                f"This run has a limit of its own as well, ${baseline.LIMIT:.2f}, and has spent "
-                f"${own:.4f} of it."
+                f"This {part} has a limit of its own as well, ${own[2]:.2f}, and has spent "
+                f"${own[1]:.4f} of it."
             )
         if not any(left.values()):
             _say_prices(questions, files, whole)
             print("Every one of these is answered already, so nothing was asked.")
             return 0
         if not yes:
-            if which in ("again", "baseline"):
+            if which != "mend" and (version != 1 or which == "again"):
                 _say_prices(questions, files, whole)
             print("Nothing was asked. This spends money, so say yes to it with: --yes")
             return 0
@@ -2754,7 +2867,7 @@ def ask_contenders(
                 return 1
             # Read again now that no other run can add to them.
             files = contest.open_files(letters, prompts, folder, run)
-            most = baseline.limited(folder, run, cap)[0] if which == "baseline" else cap
+            most, _, limit = limited() or (cap, 0.0, cap)
             purse = runs.Purse(runs.spent_so_far(folder), most)
             started = time.perf_counter()
 
@@ -2796,8 +2909,8 @@ def ask_contenders(
                 stopped = f"Stopped: the next question could take the total past ${cap:.2f}."
                 if most < cap:
                     stopped = (
-                        "Stopped: the next question could take this run past its own limit, "
-                        f"${baseline.LIMIT:.2f}."
+                        f"Stopped: the next question could take this {part} past its own limit, "
+                        f"${limit:.2f}."
                     )
             except KeyboardInterrupt:
                 stopped = "Stopped."
@@ -2918,8 +3031,9 @@ def serve_page(
 
 
 def _fence_for(letters: tuple[str, ...], connection: psycopg.Connection, url, graph_schema: str):
-    """The fence the graph contender's queries run in, or nothing when it isn't asked."""
-    if "D" not in letters:
+    """The fence the model's queries run in, or nothing when no contender that writes any is
+    asked."""
+    if not {"D", "E"} & set(letters):
         return contextlib.nullcontext()
     return fence.standing(connection, url or graph.database_url(), graph_schema)
 
@@ -2928,7 +3042,7 @@ def _say_left(stands: fence.Fence) -> None:
     """How many queries the database may still be at work on, if any, and what to do."""
     if stands.left:
         print(
-            f"\nQueries of D's that did not end when told to: {len(stands.left)}. The database "
+            f"\nQueries that did not end when told to: {len(stands.left)}. The database "
             f"may still be at work on them. {END_A_QUERY}"
         )
 
@@ -2980,7 +3094,8 @@ def score_contest(results: Path, write: bool, folder: Path = runs.FOLDER, versio
     try:
         prompts = contenders.read_prompts(contenders.VERSIONS[version])
         run = contest.run_name("tuning", version)
-        files = contest.open_files(contenders.LETTERS, prompts, folder, run)
+        letters = contenders.LETTERS if version == 1 else router.OLDER
+        files = contest.open_files(letters, prompts, folder, run)
     except (contenders.NotLogged, runs.CantRun, OSError, ValueError) as error:
         print(first_line(error))
         return 1
@@ -2991,7 +3106,10 @@ def score_contest(results: Path, write: bool, folder: Path = runs.FOLDER, versio
     found = _scored(questions, files, prompts)
     if version != 1:  # the revisions alone would read like version 1's
         found = {"version": version} | found
+        found["plans"] = router.plans(questions, files["E"].lines)
     _say_grid(found)
+    if version != 1:
+        _say_plans(found["plans"])
     return _keep_or_check(found, results, write, f"topdeck contest score{typed} --write")
 
 
@@ -3136,15 +3254,53 @@ def _baseline_answers(
     return (None, problem) if problem else ((records[0], revisions, files), None)
 
 
-def _write_the_sheets(retry: bool = False) -> str:
-    return f"Write the sheets with: topdeck contest marks{' --retry' if retry else ''} --sheets"
+def _router_answers(
+    folder: Path,
+) -> tuple[tuple[dict, dict[str, int], dict[str, runs.RunFile]] | None, str | None]:
+    """The open questions' record, the revisions that E and D stand on, and every reply of theirs
+    to them, or what is still missing."""
+    records, problem = _questions_in(FRESH_RESULTS)
+    if problem:
+        return None, problem
+    try:
+        prompts = contenders.read_prompts(contenders.VERSIONS[2])
+        revisions = _revisions(prompts, ("E", "D"))
+        files = {
+            letter: contest.open_files((letter,), prompts, folder, contest.run_name(run, 2))[letter]
+            for letter, run in (("E", router.RUN), ("D", baseline.RUN))
+        }
+    except (contenders.NotLogged, runs.CantRun, OSError, ValueError) as error:
+        return None, first_line(error)
+    questions = baseline.questions(*records)
+    for letter, run in (("E", "router"), ("D", "baseline")):
+        how = f"topdeck contest ask --version 2 --{run} --yes"
+        if problem := _missing(questions, {letter: files[letter]}, baseline.ROUNDS, how):
+            return None, problem
+    return (records[0], revisions, files), None
+
+
+def _marks_before() -> tuple[dict | None, str | None]:
+    """Both lots of marks that were given before E was asked anything, as one."""
+    records, problem = _questions_in(baseline.MARKS, baseline.RETRY_MARKS)
+    return (None, problem) if problem else (baseline.together(*records), None)
+
+
+def _write_the_sheets(lot: str = "") -> str:
+    return f"Write the sheets with: topdeck contest marks{lot} --sheets"
 
 
 def mark_retry(write_sheets: bool, write: bool, **settings) -> int:
     """The same for what came only with D's second answers, with some that is marked already
     beside it."""
     places = {"sheets": baseline.RETRY_SHEETS, "results": baseline.RETRY_MARKS}
-    return mark_baseline(write_sheets, write, **places | settings, retry=True)
+    return mark_baseline(write_sheets, write, **places | settings, lot=" --retry")
+
+
+def mark_router(write_sheets: bool, write: bool, **settings) -> int:
+    """The same for what came only with E's answers. Its queries aren't marked: nothing that this
+    card decides hangs on why a card was missed."""
+    places = {"sheets": router.SHEETS, "results": router.MARKS}
+    return mark_baseline(write_sheets, write, **places | settings, lot=" --router")
 
 
 def mark_baseline(
@@ -3155,22 +3311,30 @@ def mark_baseline(
     folder: Path = runs.FOLDER,
     sheets: Path = baseline.SHEETS,
     results: Path = baseline.MARKS,
-    retry: bool = False,
+    lot: str = "",
 ) -> int:
     """Write the sheets that every card the contenders named is marked on, record the marks, or
-    check the recorded ones against the answers and the graph."""
-    found, problem = _baseline_answers(folder, retry)
+    check the recorded ones against the answers and the graph. A second and a third lot hold what
+    came only with D's second answers, and with E's."""
+    plans, retry = lot == " --router", lot == " --retry"
+    found, problem = _router_answers(folder) if plans else _baseline_answers(folder, retry)
+    before = None
+    if plans and not problem:
+        before, problem = _marks_before()
     if problem:
         print(problem)
         return 1
     record, _, files = found
-    if retry:
+    queries: list[tuple[str, str]] = []
+    if plans:
+        cards = router.to_mark(record, before, files["E"].lines)
+    elif retry:
         again = files.pop(baseline.AGAIN)
         cards, queries = baseline.to_mark(record, files, again)
     else:
         cards = baseline.brought(record, [line for file in files.values() for line in file.lines])
         queries = baseline.its_queries(record, files["D"].lines)
-    how = _write_the_sheets(retry)
+    how = _write_the_sheets(lot)
     looked = build_on_the_graph(
         url,
         schema,
@@ -3182,6 +3346,11 @@ def mark_baseline(
     names, texts, facts = looked
     now = baseline.sheets(record, cards, queries, texts)
     number = sum(map(len, cards.values()))
+    marked = f"{number:,} cards"
+    if plans:
+        del now[baseline.QUERIES]
+    else:
+        marked += f" and {len(queries)} queries"
     if write_sheets:
         sheets.mkdir(parents=True, exist_ok=True)
         kept = []
@@ -3193,21 +3362,26 @@ def mark_baseline(
                 continue
             words = json.dumps(sheet, indent=2, ensure_ascii=False)
             path.write_text(words + "\n", encoding="utf-8")
-        print(
-            f"{len(now)} sheets are in {sheets}/: {number:,} cards on {len(cards)}, and "
-            f"{len(queries)} queries on one."
-        )
+        and_queries = "" if plans else f" on {len(cards)}, and {len(queries)} queries on one"
+        print(f"{len(now)} sheets are in {sheets}/: {number:,} cards{and_queries}.")
         if kept:
             print(
                 f"Left as they were, since they may hold marks: {', '.join(kept)}. To start one "
                 "again, move it aside first."
             )
-        known = f"{baseline.MARKS}, nor the sheets it came from, which show which cards are new"
+        unseen = ["the answers", f"{baseline.AGREED}"]
+        if not plans:
+            unseen.append(f"{baseline.QUERIES}.json, which shows what D looked for")
+        if lot:
+            earlier = f"{baseline.MARKS}, nor the sheets it came from"
+            if plans:
+                earlier = (
+                    f"{baseline.MARKS}, nor {baseline.RETRY_MARKS}, nor the sheets they came from"
+                )
+            unseen.append(f"{earlier}, which show which cards are new")
         print(
-            "Mark every row y or n. Whoever marks the cards sees neither the answers, nor "
-            f"{baseline.AGREED}, nor {baseline.QUERIES}.json, which shows what D looked for"
-            f"{f', nor {known}' if retry else ''}. Then record the marks with: topdeck contest "
-            f"marks{' --retry' if retry else ''} --write"
+            f"Mark every row y or n. Whoever marks the cards sees neither {', nor '.join(unseen)}. "
+            f"Then record the marks with: topdeck contest marks{lot} --write"
         )
         return 0
     if write:
@@ -3236,11 +3410,13 @@ def mark_baseline(
                     "query": contenders.words_hash(query),
                     "mark": "y" if mark else "n",
                 }
-                for (question, query), mark in zip(queries, marks[baseline.QUERIES], strict=True)
+                for (question, query), mark in zip(
+                    queries, marks.get(baseline.QUERIES, []), strict=True
+                )
             ],
         }
         results.write_text(json.dumps(said, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-        print(f"The marks on {number:,} cards and {len(queries)} queries are in {results}.")
+        print(f"The marks on {marked} are in {results}.")
         return 0
     if not results.exists():
         print(f"The cards aren't marked yet. {how}")
@@ -3250,7 +3426,7 @@ def mark_baseline(
         print(problem)
         return 1
     agreed, said = records
-    if retry:
+    if lot:
         wrong = baseline.unfit(record, cards, queries, said)
     else:
         wrong = baseline.problems(record, files, agreed, said)
@@ -3270,10 +3446,7 @@ def mark_baseline(
     if wrong:
         print(f"The marks in {results} don't fit the answers or the graph.")
         return 1
-    print(
-        f"The marks on {number:,} cards and {len(queries)} queries in {results} fit the answers "
-        "and the graph."
-    )
+    print(f"The marks on {marked} in {results} fit the answers and the graph.")
     return 0
 
 
@@ -3314,9 +3487,9 @@ def score_retry(
     """D before and after its instructions were mended, against the same cards, and which of the
     two results decides on links."""
     found, problem = _baseline_answers(folder, retry=True)
-    for path, retry in ((marked, False), (marked_again, True)):
+    for path, lot in ((marked, ""), (marked_again, " --retry")):
         if not problem and not path.exists():
-            problem = f"{path} isn't here. {_write_the_sheets(retry)}"
+            problem = f"{path} isn't here. {_write_the_sheets(lot)}"
     if not problem:
         records, problem = _questions_in(baseline.AGREED, marked, marked_again)
     if problem:
@@ -3339,6 +3512,41 @@ def score_retry(
     )
     _say_retry(scored)
     how = "topdeck contest score --version 2 --retry --write"
+    return _keep_or_check(scored, results, write, how)
+
+
+def score_router(
+    results: Path,
+    write: bool,
+    folder: Path = runs.FOLDER,
+    marked: Path = router.MARKS,
+) -> int:
+    """Contender E on the open questions, beside D asked once and D asked twice, all against the
+    same cards, and whether E's wording stands."""
+    found, problem = _router_answers(folder)
+    if not problem and not marked.exists():
+        problem = f"{marked} isn't here. {_write_the_sheets(' --router')}"
+    if not problem:
+        records, problem = _questions_in(baseline.AGREED, marked)
+    if not problem:
+        before, problem = _marks_before()
+    if problem:
+        print(problem)
+        return 1
+    record, revisions, files = found
+    agreed, said = records
+    cards = router.to_mark(record, before, files["E"].lines)
+    if wrong := baseline.unfit(record, cards, [], said):
+        print(f"Nothing was scored. {marked} doesn't fit the answers: {wrong[0]}.")
+        return 1
+    scored = (
+        {"version": 2}
+        | _asked_with(revisions, freenumbers.TUNING)
+        | router.result(record, files, agreed, baseline.together(before, said))
+    )
+    wordings = contenders.revisions("E", contenders.read_prompts(contenders.VERSIONS[2]))
+    _say_router(scored, changed=revisions["E"] != min(wordings))
+    how = "topdeck contest score --version 2 --router --write"
     return _keep_or_check(scored, results, write, how)
 
 
@@ -3393,6 +3601,48 @@ def _say_baseline(found: dict) -> None:
     )
 
 
+def _say_router(found: dict, changed: bool) -> None:
+    print(
+        f"The {sum(found['questions'].values())} open questions, asked three times each, of E, of "
+        "D, and of D as if each had been asked twice:\n"
+    )
+    _say_columns(found)
+    marks = found["marks"]
+    twice = marks["marked_twice"]
+    print(
+        f"\nThe marks: {marks['count']} of {marks['cards']} cards count. Of the {twice['cards']} "
+        f"cards that were marked before, {twice['cards_the_same']} got the same mark."
+    )
+    cut = ", ".join(f"{count} of {name}'s" for name, count in found["cut_off"].items())
+    print(f"Answers that ran out of room before they were whole: {cut}.")
+    _say_plans(found["plans"])
+    out = found["f1_without_each"]
+    print("\nThe F1 on Meaning and Mixed, with each question left out in turn:\n")
+    for name in found["contenders"]:
+        low, high = (pick(out, key=lambda one: out[one][name]) for pick in (min, max))
+        print(
+            f"  {name:8} from {out[low][name]:.4f} without {low} to {out[high][name]:.4f} without "
+            f"{high}"
+        )
+    print("\nThe two bars for E's wording, both set before the run:")
+    _say_bars(found["bars"])
+    if found["ready_as_it_stands"]:
+        print("\nBoth hold, so E is ready as it stands.")
+    elif changed:
+        print("\nThey don't both hold, but E's wording has had its one change, so it stays.")
+    else:
+        print("\nThey don't both hold, so E's wording gets its one change.")
+
+
+def _say_plans(found: dict[str, dict]) -> None:
+    print("\nThe routes E's steps took, and its plans step by step:\n")
+    for kind, plans in found.items():
+        routes = ", ".join(f"{route} {count}" for route, count in plans["routes"].items())
+        print(f"  {kind}, {plans['plans']} plans: {routes}")
+        for taken, count in plans["in_order"].items():
+            print(f"  {count:6}  {taken or 'no plan that could be used'}")
+
+
 def _say_bars(bars: dict[str, bool]) -> None:
     for bar, met in bars.items():
         print(f"  {'holds' if met else 'does not':10}{bar}")
@@ -3434,7 +3684,8 @@ def _scored(
     prompts: contenders.Prompts,
 ) -> dict:
     """The record of the tuning side: how it was asked, and every score."""
-    return _asked_with(_revisions(prompts), freenumbers.TUNING) | scales.result(questions, files)
+    revisions = _revisions(prompts, files)
+    return _asked_with(revisions, freenumbers.TUNING) | scales.result(questions, files)
 
 
 def _asked_with(revisions: dict[str, int], side: str) -> dict:

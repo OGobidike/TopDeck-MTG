@@ -217,6 +217,17 @@ class Refused(ValueError):
     model can use to write another."""
 
 
+class TooLong(Refused):
+    """A result with too much text in it. `rows` is how many rows had come when it was given up,
+    and `columns` how many characters each of its columns held by then."""
+
+    def __init__(self, rows: int, columns: list[tuple[str, int]]) -> None:
+        super().__init__(
+            f"the result holds more than {LETTERS:,} characters. Ask for fewer columns"
+        )
+        self.rows, self.columns = rows, columns
+
+
 class NoLimit(RuntimeError):
     """The server sets no limit on the memory one query may take."""
 
@@ -425,7 +436,7 @@ def _take(connection: psycopg.Connection, query: str) -> Result:
     """The rows, one at a time, so that a result too long is given up as soon as it is. The
     driver sends the query alone, as one statement: the server itself refuses a second."""
     rows: list[list[str | None]] = []
-    letters = 0
+    held: list[int] = []  # the characters in each column so far
     with connection.cursor() as cursor:
         # A number as the server writes it: 1994 and not 1994.0, 0.0000001 and not 1E-7.
         for number in ("numeric", "float4", "float8"):
@@ -434,16 +445,16 @@ def _take(connection: psycopg.Connection, query: str) -> Result:
         try:
             for row in taken:
                 rows.append([None if value is None else str(value) for value in row])
-                letters += sum(len(value or "") for value in rows[-1])
+                here = [len(value or "") for value in rows[-1]]
+                held = [sum(both) for both in zip(held, here, strict=True)] if held else here
                 if len(rows) > ROWS:
                     raise Refused(
                         f"the result has more than {ROWS:,} rows. Ask for less: count them, or "
                         "keep only the rows that answer the question"
                     )
-                if letters > LETTERS:
-                    raise Refused(
-                        f"the result holds more than {LETTERS:,} characters. Ask for fewer columns"
-                    )
+                if sum(held) > LETTERS:
+                    names = [column.name for column in cursor.description]
+                    raise TooLong(len(rows), list(zip(names, held, strict=True)))
         finally:
             taken.close()
         return Result([column.name for column in cursor.description or []], rows)

@@ -17,7 +17,7 @@ That a database can count and a top-five search can't is known before the first 
 - How often does a model write the right query, and how often is it wrong while sounding sure?
 - How much does the wording of a question move the answer?
 - How much of the graph's gain can plain filters already reach?
-- Does knowledge pulled out of rules text help, or mislead?
+- Does knowledge pulled out of rules text help, or mislead? [Version 2 leaves this one open.](#version-2-and-its-rules)
 - What does each answer cost?
 
 Code checks nearly every answer against a true answer that a query can prove. The few that need a judgement are marked blind, and I say which they are.
@@ -32,14 +32,14 @@ TopDeck shows four skills none of my other projects show yet, and it reuses the 
 | --- | --- |
 | Answers from a knowledge graph, compared with search on the same questions | The Disease Division searches by meaning and by keywords only |
 | A model that writes database queries, fenced in so it can only read | No project lets a model run a tool yet |
-| Facts pulled out of free text, scored against blind labels | Nothing yet |
+| Facts pulled out of free text, scored against blind labels (planned, but not in version 2) | Nothing yet |
 | Telling apart what a model remembers from what it looked up | The Disease Division avoids the problem with a made-up airline; here I test it |
 
 **Where the idea comes from.** A September 2024 paper from Ant Group and Zhejiang University calls it Knowledge Augmented Generation, or KAG ([arXiv 2409.13731](https://arxiv.org/abs/2409.13731)). Its abstract reports its method scoring 19.6% and 33.5% higher than earlier methods on two public tests of multi-step questions.
 
 TopDeck is inspired by that paper and is not a copy of it. I take three of its ideas: a graph laid out so a model can read it, a link from every fact back to its source text, and questions broken into steps. I build them by hand so that I can measure each part and explain it. The paper's own framework runs as a separate stack of services under Docker Compose, by [its README](https://github.com/OpenSPG/KAG).
 
-**How this differs from a model writing SQL.** At its core the graph route is a model writing queries over tables, and I'd rather say so than have a reader point it out. Three things are added: every link carries its source, some links are knowledge extracted from text with a measured error rate, and a router decides when the graph is the wrong tool.
+**How this differs from a model writing SQL.** At its core the graph route is a model writing queries over tables, and I'd rather say so than have a reader point it out. Three things were planned on top: every link carries its source, some links are knowledge extracted from text with a measured error rate, and a router decides when the graph is the wrong tool. Version 2 leaves out the second, and [its rules](#version-2-and-its-rules) say why.
 
 ## The cards
 
@@ -55,7 +55,7 @@ Three more files were pinned a day later, on 2026-11-22:
 | File | What it holds | What I use it for | Measured on 2026-11-22 |
 | --- | --- | --- | --- |
 | Rulings | Official rulings on how cards work, each tied to its card | Rules questions, answered with the ruling they rest on | 80,928 rulings, 69 of them written by Scryfall's staff; 5.5 MB packed |
-| Oracle Tags | Community labels on what cards do, from Scryfall Tagger | A second opinion beside the effect labels, never the answer key | 4,607 tags used 241,236 times; 6.1 MB packed |
+| Oracle Tags | Community labels on what cards do, from Scryfall Tagger | A community label beside the official facts, never the answer key | 4,607 tags used 241,236 times; 6.1 MB packed |
 | Art Tags | Community labels on what each picture shows, from Scryfall Tagger | A search aid for some art questions, never their answer key | 11,863 tags used 512,162 times; 13.5 MB packed |
 
 All five are gzipped JSON Lines files: one card, printing, ruling or tag to a line, compressed. I read them as a stream, so nothing has to be unpacked to disk.
@@ -102,7 +102,7 @@ flowchart LR
     card --> supertype["Supertype"]
     card --> keyword["Keyword"]
     card --> format["Format"]
-    card --> effect["Effect<br/>extracted from rules text, scored"]
+    card --> effect["Effect<br/>planned, not in version 2"]
     card --> ruling["Ruling<br/>official"]
     card --> oracletag["Oracle Tag<br/>community"]
     card --> printing(["Printing"])
@@ -135,7 +135,7 @@ The draw was first recorded as 10 weak, 20 median, 10 strong and 10 very strong.
 
 **The outcome: Art Tags miss the bar.** I marked the 50 by the rules above, though 5 of my marks on places and on how the art was made depart from the can't-tell rule. The rules and the bar stand as they were set. Weighted by the links of each weight, 76.2% are right (95% interval 59% to 88%), so even the top of the interval is short of 90%. I couldn't tell 9 of the 50 from the picture alone, so the overall rests on 41 labels and is worth about 32. By weight: weak 2 of 4 right (15% to 85%), median 23 of 30 (59% to 88%), strong 1 of 2 (9% to 91%) and very strong 5 of 5 (57% to 100%). I marked wrong 3 labels that name a place, where the rules lean to can't tell. Counted as can't tell instead, the overall is 81.7% (64% to 92%), still short of the bar. I marked right 2 where the rules lean the same way: number 40, a place, and number 11, on how the art was made. With all 5 counted as can't tell, the overall is 80.4% (62% to 91%), short of the bar too. As before the check, Art Tags may help a system find cards for an art question, and no more; no art question's answer is ever read from them.
 
-**Extracted links** come from the rules text: what a card does. "Draw two cards" becomes a link from the card to the effect *draws cards*. I fix a closed list of twelve effects first, each with a written rule for the hard cases: who draws, and whether "discard a card" is a price the player pays or something done to an opponent.
+**Extracted links** are planned and not built: version 2's first results [don't call for them](#version-2-and-its-rules). They come from the rules text: what a card does. "Draw two cards" becomes a link from the card to the effect *draws cards*. I fix a closed list of twelve effects first, each with a written rule for the hard cases: who draws, and whether "discard a card" is a price the player pays or something done to an opponent.
 
 Extraction then runs in two stages:
 
@@ -146,7 +146,7 @@ Extraction then runs in two stages:
 
 **The bar.** An effect's links join the graph only if at least 90% of a fresh sample of 50 of them are right. How many true cases each effect misses is reported and not gated. An effect that can't reach the bar stays out, and the README says so.
 
-I was to be the only labeller, and to label 50 of the cards again a week later to see how steady I am. Version 2 changed that: Claude labels the cards, and I mark 50 of them without seeing its labels, as [its rules](#version-2-and-its-rules) say.
+I was to be the only labeller, and to label 50 of the cards again a week later to see how steady I am. Version 2 changed that: Claude was to label the cards, and I was to mark 50 of them without seeing its labels. It builds no links, so those 50 go to its Meaning and Mixed cards, as [its rules](#version-2-and-its-rules) say.
 
 **Every link carries its source:** the card, the field or the exact words in the rules text, and the method that produced it. That is what lets an answer cite its evidence, and what lets me trace a wrong answer back to one bad link.
 
@@ -272,7 +272,7 @@ The graph route is the one under test; the other four exist to show what it adds
 
 **Contender C keeps D honest.** If filters reach the same score on a question type, the graph bought nothing there, and the grid will show it.
 
-**The same terms for all five.** One model version, the same settings, and the same number of prompt revisions each, with every revision logged. The instructions each contender is given are in [`questions/prompts.toml`](../questions/prompts.toml), with a log of every change and a fingerprint of every request a contender would send about a made-up question: its instructions, forms, settings and layouts. If any of that changes and the change isn't logged, that contender's next run stops before it asks anything. Version 2's instructions are kept the same way, in [`questions/prompts-v2.toml`](../questions/prompts-v2.toml). Everyone reads the same meanings of the same words beside every question, so no meaning says which question it belongs to; six of them are used by held-back templates alone, and are told all the same, as a meaning gives no question away. No wording is taken from a held-back question, and a test looks for each one, with its blanks empty or filled.
+**The same terms for all five.** One model version, the same settings, and the same number of prompt revisions each, with every revision logged. Version 2 breaks the rule on revisions once: contender D has one more than the others, and [its rules](#version-2-and-its-rules) say why. The instructions each contender is given are in [`questions/prompts.toml`](../questions/prompts.toml), with a log of every change and a fingerprint of every request a contender would send about a made-up question: its instructions, forms, settings and layouts. If any of that changes and the change isn't logged, that contender's next run stops before it asks anything. Version 2's instructions are kept the same way, in [`questions/prompts-v2.toml`](../questions/prompts-v2.toml). Everyone reads the same meanings of the same words beside every question, so no meaning says which question it belongs to; six of them are used by held-back templates alone, and are told all the same, as a meaning gives no question away. No wording is taken from a held-back question, and a test looks for each one, with its blanks empty or filled.
 
 **The fence around contender D.** A model that writes queries is a model holding a tool, so I treat what it writes as untrusted, the lesson The Disease Division is built on:
 
@@ -318,7 +318,7 @@ Meaning questions are the exception: their true set is the blind marks on the ca
 
 - Each cell of the grid carries a Wilson interval, which stays honest at 0% and 100%.
 - Contenders are compared on the same questions by resampling whole templates, because four fillings of one template rise and fall together. A None template is drawn together with its twin, because its score hangs on the twin's. Templates of one family, such as a Filter and the Count over the same conditions, are still drawn apart, so where a family rises and falls together the true range is wider than the interval says. The rule for None templates and this warning were added on 2026-12-26, after the tuning scores were in and before any held-back question was asked.
-- Six comparisons get a verdict, and I name them here: B against C, C against D and D against E overall; C against D on multi-step questions; D before and after extraction on mixed questions; and D on originals against paraphrases. Everything else is description. Of the two that version 1 left, D against E was named anew on 2026-12-27, before version 2's first run: [its rules](#version-2-and-its-rules) say why.
+- Six comparisons get a verdict, and I name them here: B against C, C against D and D against E overall; C against D on multi-step questions; D before and after extraction on mixed questions; and D on originals against paraphrases. Everything else is description. Of the two that version 1 left, D against E was named anew on 2026-12-27, before version 2's first run, and D before and after extraction fell away on 2027-01-01: [its rules](#version-2-and-its-rules) say why.
 - One part of that description is named here too, on 2026-12-27, after the tuning scores were in and before any held-back question was asked. It splits the template questions in two: those about a printing, a set, an artist or a ruling, which contender C's filters leave out, and the rest, which are about the card itself. Code tells them apart by the query that finds each true answer. On the tuning side 18 of the 36 templates are of the first kind, and nearly all of D's lead over C came from them. On the held-back side 15 of the 36 are, counted by the same code with the questions still sealed. So I expect D to lead on that side too, by somewhat less.
 - The model runs at the same settings for every contender, and every output is stored. The model chosen takes no temperature, so it has no steadier setting to ask for. Fifty questions run three times, to measure how much the answers wobble on their own.
 
@@ -343,8 +343,8 @@ TopDeck adds no new infrastructure: it runs on the stack Morning Manna and The D
 
 **Four costs were unknown when this plan was written, and each has a guard.** Three are measured now:
 
-- **Answering.** Phase 3 measured the cost per answer on 20 questions before the full run, and then over every answer of it: what one costs each contender is in `results/contest.json`. The run script carries a hard spending cap and stops when it is reached. The cap is $5, over every run together. Each call sets aside the most it could cost before it is sent, so calls made side by side can't pass the cap between them, and a call whose answer is lost counts as the most it could have cost. So does one whose answer the API's content filter stops. Anthropic says that such stops [generally come of keeping Claude from giving back a text that exists already](https://support.claude.com/en/articles/10023638), and some questions here ask for just that, a card's rules text. It was settled before any paid run that such an answer is wrong, like one the model declines, and that it isn't asked for again. Eight of them in a row stop the run, for that is no longer about any one answer. A call that never left, with no connection to send it over, costs nothing, and five questions in a row with no reply stop the run.
-- **Extraction.** Reading tens of thousands of rules texts with a model is likely the largest bill. It is priced on 500 cards first, and I decide then how much of the pass to run.
+- **Answering.** Phase 3 measured the cost per answer on 20 questions before the full run, and then over every answer of it: what one costs each contender is in `results/contest.json`. The run script carries a hard spending cap and stops when it is reached. The cap was $5 for version 1 and is $10 now, over every run together. Each call sets aside the most it could cost before it is sent, so calls made side by side can't pass the cap between them, and a call whose answer is lost counts as the most it could have cost. So does one whose answer the API's content filter stops. Anthropic says that such stops [generally come of keeping Claude from giving back a text that exists already](https://support.claude.com/en/articles/10023638), and some questions here ask for just that, a card's rules text. It was settled before any paid run that such an answer is wrong, like one the model declines, and that it isn't asked for again. Eight of them in a row stop the run, for that is no longer about any one answer. A call that never left, with no connection to send it over, costs nothing, and five questions in a row with no reply stop the run.
+- **Extraction.** Reading tens of thousands of rules texts with a model is likely the largest bill. It is priced on 500 cards first, and I decide then how much of the pass to run. Version 2 doesn't run it.
 - **Disk.** The card files, the database and the embedding model each get their installed size quoted before anything downloads. For the search, on top of the charts' packages: 40 MB more to download, 113 MB installed, a model of 67 MB, and about 265 MB in the database. For asking the model: 7 MB more to download and 33 MB installed.
 - **Time to embed every card.** Measured on 1,000 passages first, then scaled. The whole build took 20 to 27 minutes in three runs on a machine with 4 processor cores.
 
@@ -359,14 +359,14 @@ Nine phases, twelve tasks, and each phase ends on a proof that one command can r
 | 2. The questions | Templates with their proving queries, paraphrases, the out-of-scope set, the split | Every true answer is rebuilt by its query, and a test checks it. Done: the 288 template questions, 80 paraphrases, 20 out of scope and how each of the 108 is scored, each rebuilt or checked by one command; the marks on the pools came in phase 3, the 40 meaning questions came with version 2, and my labels come later | T4 |
 | 3. Search | The marks on the pools, then contenders A, B and C, searching the card text and the official rulings | Every pooled question's key, from the marks; the grid's first three rows, with intervals. Done: the pools are marked, 765 items on 17 sheets, by Claude at my request, and each of the 18 pooled questions has its key; search, filters, the three contenders and the scales are built, and the three have answered all 204 questions on the tuning side, then the held-back ones for the final table | T5 |
 | 4. The graph route | Contender D with its fence | The grid's fourth row; the fence's attack tests pass. Done: the fence, its attack tests and contender D are built, and D has answered all 204 questions on the tuning side, then the held-back ones for the final table | T6, T7 |
-| 5. Extraction | The twelve effects and their rules, the labels, the patterns, the model pass, the new links | Each effect's score against held-back labels; the grid re-scored | T8 |
+| 5. Extraction | The twelve effects and their rules, the labels, the patterns, the model pass, the new links | Each effect's score against held-back labels; the grid re-scored. Not in version 2: its first results don't call for it | T8 |
 | 6. The router | Contender E with its stored plans, and the memory tests | The final grid, on held-back questions written for it, as version 1 opens the first ones | T9 |
 | 7. Serving | The API, the Docker image, a small page to ask questions | The image builds from clean and answers the README's example. Begun: the page, on one machine | T10 |
 | 8. The telling | The README, charts for light and dark screens (the first six landed in Phase 1, the seventh in Phase 3, and the eighth is the final table's), the failure list, the project page | Every number rebuilds from the stored outputs; a fresh run lands inside the intervals. Begun: the final table of version 1 and its failure list, both rebuilt from the stored outputs | T11 |
 
 **Version 1 comes first, and it opens the held-back questions** (decided 2026-12-25, before any model had answered). Version 1 is contenders A to D, the final table for them, and a small page to ask questions: phases 3 and 4, and part of phases 7 and 8. It asks the questions code can score without me: the template questions, their paraphrases, the out-of-scope set, and the 102 of my 108 that don't wait on my labels. It settles four of the six comparisons named above: B against C, C against D overall, C against D on multi-step questions, and D on originals against paraphrases.
 
-Left for version 2 are the effects pulled from rules text, the router, the 40 meaning questions, the 6 questions that wait on my labels, the memory tests and the live demo, and with them the other two comparisons. The held-back questions can be opened only once, and version 1's final table is that once. So version 2 needs held-back questions of its own, from new templates, sealed before its first scores. All it asks before that is the check of its first card, on questions that are open already. Until version 1's were opened, no model was asked one: every run that asked the model kept to the tuning side, and the code refused a held-back question before it asked anything. A rehearsal of the final run did use them, with a stand-in for the model, and the README's limits say what was seen there. The opening writes down the revision and the fingerprint of each contender's prompts, and a prompt changed after it can't be scored on what it opened.
+Left for version 2 are the effects pulled from rules text (in the end it builds none), the router, the 40 meaning questions, the 6 questions that wait on my labels, the memory tests and the live demo, and with them the other two comparisons (in the end, one of the two). The held-back questions can be opened only once, and version 1's final table is that once. So version 2 needs held-back questions of its own, from new templates, sealed before its first scores. All it asks before that is the check of its first card, on questions that are open already. Until version 1's were opened, no model was asked one: every run that asked the model kept to the tuning side, and the code refused a held-back question before it asked anything. A rehearsal of the final run did use them, with a stand-in for the model, and the README's limits say what was seen there. The opening writes down the revision and the fingerprint of each contender's prompts, and a prompt changed after it can't be scored on what it opened.
 
 ### Version 2, and its rules
 
@@ -377,7 +377,7 @@ I decided these on 2026-12-27, before version 2 had asked a model anything.
 1. **Mend.** Two faults that version 1's answers showed in contender D, and these rules.
 2. **Questions.** 60 that a ruling settles, 20 to tune on and 40 held back. The 40 on Meaning and Mixed, 12 to tune on and 28 held back. And 12 new templates of the kinds version 1 asked, whose 48 questions are all held back. The held-back ones are sealed before any prompt changes again.
 3. **Baseline.** Contenders A to D on the tuning side of all of them. This is the place to stop and look: links are pulled out of rules text only if these results call for it.
-4. **Effects.** Six to begin with, not twelve. Each is kept only if 45 of a fresh 50 of its links are right.
+4. **Effects.** Six to begin with, not twelve. Each is kept only if 45 of a fresh 50 of its links are right. (Not built: the baseline didn't call for them.)
 5. **Router.** Contender E, which writes its plan down before it acts.
 6. **Final table.** The new seal is opened once, for A to E.
 7. **Serving.** The API and its Docker image.
@@ -434,7 +434,106 @@ I read the final 32 before they went in, and changed none of them. The other 116
 
 **What this can't show.** The contenders run on a Claude model as well, so questions written by one may suit them. The SHA-256 proves that the questions didn't change, not that nobody looked. And 40 held-back rulings can show only a large gap, not a small one.
 
-**One thing is still open,** and it is written here before the third card: the spending cap. Until then it stays at $5, over every run of both versions together.
+**The baseline has its rules and its bars too, set before its run** (2026-12-29). The spending cap goes up from $5 to $10, over every run of both versions together. Contenders A to D are asked the 32 open questions under version 2's instructions, three times each. That is 384 answers, and this run stops at $1 of its own. The 116 sealed questions aren't touched. The 204 older tuning questions wait for the fifth card, because the router needs them under the same instructions, and asking them now could mean paying for them twice.
+
+- **The 20 on rulings** are scored as before: the right answer, and a cited text that settles it.
+- **The 12 on Meaning and Mixed** are scored from the marks. A card counts when its mark says so and, on a Mixed question, when it has the fact as well. Code checks the fact, with the question's own query. From those cards come each answer's precision, recall and F1.
+- **The marks can only be as complete as what the contenders named,** so there is a second look that doesn't hang on them. The two helpers had both marked 48 cards as counting for these 12 questions, 4 for each and every one a close call. They are in `results/v2-agreed.json`, beside the 48 that just miss. The table says how many of the 48 each contender named.
+
+**Links pulled out of rules text are called for if both of these hold for D** over the three rounds:
+
+- on average, its F1 on the 12 is under 0.75 or it names fewer than 36 of the 48 cards;
+- at least half of the cards it missed or named wrongly, those of all three rounds counted together, come from how it read the rules text.
+
+It is 0.75 because the verdict on the links rests on 14 sealed Mixed questions, where only a very large gap can be called. A D that starts higher leaves no room for one. The bars give a recommendation, and I decide.
+
+Code puts each card that D missed or named wrongly under one cause. The cards it can miss are those that count by the marks, and those of the 48 that nobody named. Three causes are a matter of reading the rules text. They count only where D's query looked into that text or brought it back:
+
+- it named a card from its rows that the rule doesn't count;
+- its query brought the card back, and D passed it over: it named one further down, or none of the cards in its rows;
+- its query didn't bring the card back, and nothing below explains why, so it looked for other words than the card's. A query that brought back no rows at all is counted here too.
+
+The others are not:
+
+- it named a card without the fact;
+- it named a card that wasn't in its rows, so the name came from memory;
+- it gave a name that no card bears, in a list or as plain text (the table counts those in lists alone);
+- its query chose by something else than the rules text, such as a type, a colour, an official ruling or a community tag;
+- a list was cut short: the query filled a LIMIT of its own, or has one that code can't tell was filled, or the card stands further down than the last one D named;
+- no query ran, or its rows name no cards;
+- it gave no list of cards, because the answer never came whole or was something else, such as a number, a yes or nothing but names that no card bears.
+
+Most queries choose by both, the rules text and something else. So Claude marks each query as well: could anything but its look into the rules text leave out a card that counts? If so, what the query didn't bring is put down to that. These marks are on a sheet of their own. No F1 hangs on them, but the second bar does. Where code can tell that a cause of each sort fits a card, it counts the one that isn't reading, so a doubt speaks against building. It can't always tell: a query that looks for words or for a tag may bring a wrong card by the tag, and that still counts as reading.
+
+This can't show much more than that. 12 questions are few, and all 32 are open, so nothing here is a verdict on any contender.
+
+**The first result doesn't call for links** (asked on 2026-12-31, for $0.49). The first bar holds for D, and the second doesn't:
+
+- Its F1 on the 12 is 0.64, and it named 17, 18 and 21 of the 48 cards.
+- It missed or named wrongly 560 cards over the three rounds, and 151 of those come from how it read the rules text. That is 27%, where the bar asks for half.
+
+A, B and C have an F1 of 0.10, 0.12 and 0.13 there. On the rulings D had 16, 16 and 17 of the 20 right, C 16, 15 and 15, and B 13, 12 and 12. A had none, because it has no source to cite.
+
+Claude marked 544 cards and 26 of D's queries. 531 of the cards count. The two helpers had agreed on 96 cards, 48 that count and 48 that don't. 30 of them were named by some contender, and Claude marked all 30 as the helpers had.
+
+**But most of what D missed was lost before its reading was put to any test.** Its 36 answers on the 12 fall into three lots:
+
+| D's answers | How many | Average F1 | Cards missed or wrong |
+| --- | --- | --- | --- |
+| It had rows and gave a list | 24 | 0.88 | 165 |
+| No query of its own ran | 9 | 0.19 | 173 |
+| It had rows and gave no list | 3 | 0.00 | 222 |
+
+In all 9 of the second lot, both queries that D may write were refused, and at least one of them because its result held more than 100,000 characters. 18 of the 36 first queries were refused for that, and 8 of those 18 were refused for it a second time. All 18 had joined the official rulings to the cards, and such a join repeats a card's whole text once for every ruling it has. Of the 8 second ones, 6 brought rulings back again. The other 2 brought the cards' names and rules texts and nothing else, and those alone were too much.
+
+The probable cause is a line I wrote for the first card, though that isn't proven. It told D to look in the rulings wherever a question names no card. I meant it for questions on how something works, and it reads as if it covered "which cards do this?" as well.
+
+**So D's instructions are mended once more, and D is asked once more.** These rules were written on 2026-12-31, before the retry is asked:
+
+- **What changes.** The line on rulings now speaks only of questions on how something works. A new paragraph says that a question that asks which cards do something is answered from the cards' own rules texts, one row for each card, without the rulings. And a refusal for too much text now says what filled the result: after how many rows, and which two columns held the most. It asks for fewer rows first, where the old one asked for fewer columns alone, because the rules text that D has to read is a column too. Those words are now part of what D's fingerprint covers. The limits stay as they were, and so do the two tries. So a query that fits too many cards is still refused, as 2 of D's second queries were, and the refusal's new words are there to help the second try.
+- **Only D's instructions change,** and that gives D one revision more than the others. The 288 answers of A, B and C were searched for any that its instructions had lost. All 288 came whole. Five of them called a fair question out of scope, as D did twice. So nothing was found to mend there.
+- **The check from the first card comes first,** with the same three bars. If the new wording misses one, nothing more is asked, and the first result stands.
+- **Then D answers the 32 again, three times each.** The two bars for links don't move, and the new answers decide them.
+- **The new wording is kept only if three things hold.** D gets at least 15 of the 20 rulings right on average. Its F1 on the 12 is no lower than before, against the same cards. And at least 90% of the cards that are marked twice get the same mark. If one of them fails, the first result stands, and D goes back to its old wording and the answers it gave under it. The second is there because the first bar for links holds when F1 is low: a mend that made D worse could call for links by itself.
+- **There is one retry and no second one.** The first result stays on record, and the README will show both. It should cost about $0.26, going by what D cost before: $0.04 for the check and $0.22 for the 96 answers.
+- **A card that is marked keeps its mark.** What is new is marked on new sheets, mixed with as many cards that are marked already, as far as a question has them. A sheet doesn't say which are which. D's answers before and after are then held against the same cards. More cards count then, so everyone's first scores can come out lower beside the retry than they are above. Whoever marks isn't shown the first marks, as those tell which cards are new. The new sheets are marked once: if the two lots of marks turn out too far apart, nobody marks them again to bring them closer.
+
+**My guess, written before the retry is asked, is that it will call for links.** Each of the 24 answers with rows and a list could name 4 agreed cards, 96 in all, and D named 50. That is 52%, and the bar of 36 of the 48 is 75%. Of what it missed or named wrongly there, 92% comes from how it read the rules text. If its other answers come to look like those, both bars hold.
+
+The verdict would then turn after a change that I made with D's answers to these very questions before me. That is why the bars stay, why there is one retry, and why both results are shown. The 116 sealed questions aren't touched by any of it.
+
+**The second result doesn't call for links either** (asked on 2026-12-31 and marked on 2027-01-01, for $0.26 with the check). The check's three bars were met again. The new wording is kept, because all three conditions hold:
+
+- D got 19, 17 and 18 of the 20 rulings right, which is 18 on average.
+- Its F1 on the 12 is 0.69. Its first answers have 0.57 against the same cards, where they had 0.64 before.
+- All 108 cards that were marked twice got the same mark. That says little about close calls, because 105 of them count and 3 don't.
+
+Claude marked 242 cards on the new sheets and 54 of D's queries. 134 of the cards were new, and 115 of those count. That is why the first answers score lower than they did. I haven't checked its marks on any of the 678 cards, old or new: the 150 I mark come from the held-back questions.
+
+Of the two bars for links, the first holds for D again and the second doesn't:
+
+- Its F1 is under 0.75, and it named 17, 22 and 27 of the 48 cards.
+- It missed or named wrongly 849 cards over the three rounds, and 388 of those come from how it read the rules text. That is 46%, where the bar asks for half. Against the same cards, its first answers have 286 of 896, which is 32%, where they had 27% before.
+
+The bars were written on 2026-12-29, before any of this was asked, but they reached GitHub in the same commit as the first answers, `6d69286`. So the history doesn't show that order for the first result. For the second it does: the bars were there already, the rules of the retry went up in `7f3b32a`, and D's second answers came after them, in `1832db4`.
+
+| D's second answers | How many | Average F1 | Cards missed or wrong |
+| --- | --- | --- | --- |
+| It had rows and gave a list | 29 | 0.84 | 410 |
+| No query of its own ran | 2 | 0.11 | 76 |
+| It had rows and gave no list | 5 | 0.00 | 363 |
+
+The mend did what it was for. 7 of the 36 first queries were refused for too much text, where it had been 18. But 5 answers had rows and gave no list, where it had been 3.
+
+**My guess was wrong.** Where D had rows and gave a list, 95% of what it missed or named wrongly does come from how it read the rules text. But 5 answers gave no list, and such an answer misses every card that counts. 3 of the 5 are D's answers to one question: which creatures with a power of 7 or more come with a catch for whoever controls them. Its query brought back 487 creatures each time, and each time it called the question out of scope. The other 2 were cut off at the limit on an answer's length.
+
+**So a single question can tip the verdict.** Without that one the share is 57%, and both bars hold. Without the one on creatures with a power of 1 that can tap to deal damage, where one answer was cut off, it is 50.5%, and both hold too. No other question turns the answer if it is left out, and one of them would take the share down to 30%. Round by round it is 48%, 63% and 21%.
+
+**The rule on answers with no list matters just as much.** I had set beforehand that such an answer isn't a matter of reading. But D had the rules texts of all 487 creatures before it when it called that question out of scope. If those three answers counted as reading, the share would be 66%, and both bars would hold. It can answer the question: two of its first three answers called it out of scope as well, and the third, whose query brought back 278 of the creatures, has an F1 of 0.96. So whether giving up is a fault of reading is open to argument.
+
+The rule and the bar stand as I wrote them, because changing either once the answers are in would be choosing the result. But the bar counts cards, so a question with many cards weighs more than one with few, and I hadn't worked out how much when I set it.
+
+**Version 2 builds no links** (decided 2027-01-01). The fourth card falls away, and with it D before and after the effects. So one comparison gets a verdict in version 2: E against D on the held-back Ruling, Meaning and Mixed questions together. The 150 cards I mark are 75 from Meaning and 75 from Mixed. D goes on under its new wording. It can still call a fair question out of scope, and that stays as it is, because there is no second retry. The result says how D loses cards. It doesn't prove that links wouldn't help, so the plan for them stays on this page.
 
 ### Stretch goals
 
@@ -470,7 +569,7 @@ TopDeck measures graph answers on a clean, shallow graph of game cards; it does 
 - **The cells are small.** 24 held-back template questions per type, from 6 templates, means only large gaps can be called.
 - **Few eyes on each mark.** I marked the 50 art tags once, and nobody checked me. The pools' marks are Claude's, and nobody checked those. In version 2 Claude marks and I check 150, as [its rules](#version-2-and-its-rules) say.
 - **Models have read about Magic.** The closed-book contender, the newer-cards twins and the invented cards test that memory; they can't remove it.
-- **The graph is shallow and mostly given.** Scryfall's fields are already structured, so only the effects test extraction. The KAG paper's tests need deeper steps over plain documents.
+- **The graph is shallow and mostly given.** Scryfall's fields are already structured, so only the effects would test extraction, and version 2 builds none. The KAG paper's tests need deeper steps over plain documents.
 - **Template questions are tidier than real ones.** The chosen set and the paraphrases measure the gap.
 - **The seal proves; it does not hide.** The held-back questions are out of the repo and their hash proves them unchanged, but anyone who runs the build on the card files can read them. Opening them only once, for the final table, is my own rule.
 - **A joint credit is an artist of its own.** Scryfall writes two artists on one printing as one name, "A & B", and the graph keeps that name. The words say such a credit counts for neither person, and no question names one, but a reader who counts people would count differently.
@@ -507,7 +606,7 @@ Seven choices were mine to make before task T0; my recommendation is beside each
 - [x] **Approve this blueprint.** Approved 2026-11-20.
 - [ ] **Rebuild in place or start a new repo?** In place, in TopDeck-MTG, with the history kept, as I did for the churn project.
 - [ ] **Include every printing from the start?** Yes, once its size is known: the artist question and the first-printing dates can't be answered without printings.
-- [ ] **How much hand labelling?** Less than I planned. In version 2 Claude marks the cards, those for the effects too, and I mark 150 to check it, or a whole group where we agree too seldom. The choice of 108 questions is done.
+- [ ] **How much hand labelling?** Less than I planned. In version 2 Claude marks the cards, and I mark 150 to check it, or a whole group where we agree too seldom. The choice of 108 questions is done.
 - [x] **Which model answers?** Claude Haiku 5.5 (`claude-haiku-5-5`), at its medium effort, decided 2026-12-25. It is the one The Disease Division settled on, and it was the cheapest Claude model on that day.
 - [x] **Where it sits in the queue.** Phases 0 to 2 began on 2026-11-20: they need nothing from my other projects. Phase 3 reuses The Disease Division's search and scoring, so it waits for those. A LoRA fine-tune, my first PyTorch build, follows TopDeck.
 - [ ] **Read the policy pages by eye,** and settle the six boxes still open in the section above.

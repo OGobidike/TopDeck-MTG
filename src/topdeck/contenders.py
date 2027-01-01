@@ -138,6 +138,7 @@ class Prompts:
     tables: str
     meanings: str
     revisions: tuple[dict, ...]
+    query_too_long: str | None = None  # version 1 has none, and D read the fence's own words
     path: Path = PROMPTS
 
     def answer(self, letter: str) -> str:
@@ -157,6 +158,18 @@ class Prompts:
             rows=f"{fence.ROWS:,}", letters=f"{fence.LETTERS:,}", seconds=fence.SECONDS
         )
         return "\n\n".join([self.role, said, self.tables.strip(), self.meanings])
+
+    def refusal(self, error: fence.Refused) -> str:
+        """Why a query of D's can't be used, as D is told. Of a result with too much text it hears
+        which columns held the most, and how many rows that took."""
+        if self.query_too_long is None or not isinstance(error, fence.TooLong):
+            return str(error)
+        most = sorted(error.columns, key=lambda column: column[1], reverse=True)[:2]
+        return self.query_too_long.format(
+            letters=f"{fence.LETTERS:,}",
+            rows=f"{error.rows:,} row{'s' if error.rows != 1 else ''}",
+            columns=" and ".join(f"{held:,} in {name}" for name, held in most if held),
+        )
 
 
 def meanings(
@@ -194,6 +207,7 @@ def read_prompts(path: Path = PROMPTS, words: Path = WORDS) -> Prompts:
         tables=data["query"]["tables"],
         meanings=meanings(words, **data["meanings"], path=path),
         revisions=tuple(data["revision"]),
+        query_too_long=data["query"].get("too_long"),
         path=path,
     )
 
@@ -202,8 +216,9 @@ def read_prompts(path: Path = PROMPTS, words: Path = WORDS) -> Prompts:
 # shows its words, forms, settings and layouts, whichever file or constant they come from. It can't
 # show which of the real cards and rulings are handed over, in which order and with which numbers,
 # which of a card's stored values fill a line, how the search joins the faces of one card, nor the
-# reasons filters.py and fence.py refuse with.
+# reasons filters.py and fence.py refuse with, but for the one that version 2 words for itself.
 MADE_UP = "Which made-up cards fit?"
+TOO_LONG = "a query with too much text in its result"
 
 
 class _MadeUp:
@@ -231,6 +246,9 @@ class _MadeUp:
     def rows(self, query: str) -> fence.Result:
         if not query:
             raise fence.Refused("a made-up reason")
+        if query == TOO_LONG:
+            held = [("name", 1_000), ("rules_text", 60_000), ("ruling", 40_000)]
+            raise fence.TooLong(2_000, held)
         return fence.Result(["name", "power"], [["A card", None], ["B", "1"]][: int(query)])
 
 
@@ -249,6 +267,7 @@ def _query(query: str = "", use: bool = True) -> str:
 # no filters, filters of each shape (names, a number, a format and one_face) with more matches than
 # are named, no match, filters refused twice, and no whole form followed by filters that work.
 # D's paths: no query, some rows, no row, a query refused twice, and no whole form followed by one.
+# Where its instructions word the refusal of too much text themselves, one more path shows that.
 _ONE = {"mana_value": {"op": "=", "value": 1}}
 _REFUSED = {"keywords": ["No such keyword"]}
 _PATHS = {
@@ -282,7 +301,10 @@ _PATHS = {
 def written_out(letter: str, prompts: Prompts) -> list[dict]:
     """Every request a contender would send about the made-up question, down each of its paths."""
     sent: list[dict] = []
-    for path in _PATHS[letter]:
+    paths = _PATHS[letter]
+    if letter == "D" and prompts.query_too_long is not None:
+        paths = [*paths, [_query(TOO_LONG), _query("1"), "{}"]]
+    for path in paths:
         replies = iter(path)
 
         def ask(request: dict, replies=replies) -> claude.Reply:
@@ -332,18 +354,24 @@ def revision(letter: str, prompts: Prompts) -> int:
             f"{last['number']} was logged. Add a revision to {prompts.path}, with its reason and "
             f"this fingerprint: {today}"
         )
-    return max(revisions(letter, prompts))
+    return standing(letter, prompts)
+
+
+def standing(letter: str, prompts: Prompts) -> int:
+    """The number of the wording that the log ends on. A log that went back to an earlier wording
+    ends on that one's number, so what was answered under it isn't asked again."""
+    last = prompts.revisions[-1]["fingerprints"].get(letter)
+    return next(number for number, words in revisions(letter, prompts).items() if words == last)
 
 
 def revisions(letter: str, prompts: Prompts) -> dict[int, str]:
-    """Every revision that changed this contender, with its fingerprint. Its replies under each
-    lie in a file of that number."""
-    found, before = {}, None
+    """Every revision that gave this contender new words, with its fingerprint. Its replies under
+    each lie in a file of that number."""
+    found = {}
     for entry in prompts.revisions:
-        now = entry["fingerprints"].get(letter)
-        if now is not None and now != before:
-            found[entry["number"]] = now
-        before = now
+        words = entry["fingerprints"].get(letter)
+        if words is not None and words not in found.values():
+            found[entry["number"]] = words
     return found
 
 
@@ -528,18 +556,21 @@ class Cards:
         """What is kept of the rows a query brought back, so that the query itself can be scored:
         how many there were, and for each column its values and the cards they lead to, by name
         or by id. A long value, such as a ruling, is not kept. In its place stands the SHA-256 of
-        its words, which is how the keys of the ruling questions name a text."""
+        its words, which is how the keys of the ruling questions name a text. However many cards the
+        rows name, each is kept once, in the rows' order, or None when no column names cards."""
         if result is None:
             return None
         with self._lock:
             known = self._named()
         ids = set(known.values())
-        columns = []
+        columns, naming = [], []
         for place, name in enumerate(result.columns):
             values = list(
                 dict.fromkeys(row[place] for row in result.rows if row[place] is not None)
             )
             column: dict = {"name": name, "different": len(values)}
+            if values and all(value in ids or plain(value) in known for value in values):
+                naming.append(place)
             if len(values) <= VALUES_KEPT and all(len(value) <= SHORT for value in values):
                 column["values"] = values
                 cards = [value if value in ids else known.get(plain(value)) for value in values]
@@ -549,8 +580,11 @@ class Cards:
                 column["sha256"] = [words_hash(value) for value in values]
             columns.append(column)
         one = result.rows[0] if len(result.rows) == 1 else []
+        named = [row[place] for row in result.rows for place in naming if row[place] is not None]
+        in_order = [value if value in ids else known[plain(value)] for value in named]
         return {
             "rows": len(result.rows),
+            "cards": list(dict.fromkeys(in_order)) if naming or not result.rows else None,
             "columns": columns,
             "reads": sorted({card for value in one if value for card in self.reads(value)}),
         }
@@ -752,7 +786,7 @@ def _write_query(question: str, prompts: Prompts, ask: Ask, cards: Cards) -> dic
                 rows = cards.rows(form["query"])
                 return {"written": written, "refused": refused, "rows": rows}
             except fence.Refused as error:
-                refused.append(str(error))
+                refused.append(prompts.refusal(error))
         said = [f"You wrote: {form['query']}"] if form else []
         again = prompts.query_again.format(why=refused[-1])
         content = "\n\n".join([f"The question: {question}", *said, again])

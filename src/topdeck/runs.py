@@ -40,7 +40,7 @@ from queue import Empty, Queue
 from topdeck import claude
 
 FOLDER = Path("results/runs")
-CAP = 5.00  # US dollars, over every run in the folder
+CAP = 10.00  # US dollars, over every run in the folder
 WORKERS = 4  # questions asked at the same time
 TRIES = 6  # how often a question is sent again when the API turns it away
 LOSSES = 2  # how often one call may be lost before the question is left for another run

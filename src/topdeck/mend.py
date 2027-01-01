@@ -110,3 +110,12 @@ def checked(record: Path, revision: int, fingerprint: str) -> bool:
         return False
     tries = json.loads(record.read_text(encoding="utf-8"))["tries"]
     return any((one["revision"], one["fingerprint"]) == (revision, fingerprint) for one in tries)
+
+
+def stands(record: Path, revision: int) -> bool:
+    """Whether the rest may be asked under a revision whose check is on record. The first ones may
+    go on with a bar missed. One that follows a revision that met every bar may not, since it
+    would take the place of a better one."""
+    tries = json.loads(record.read_text(encoding="utf-8"))["tries"]
+    before = any(one["mended"] for one in tries if one["revision"] < revision)
+    return not before or any(one["mended"] for one in tries if one["revision"] == revision)

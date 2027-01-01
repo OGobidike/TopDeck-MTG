@@ -1592,12 +1592,19 @@ def test_the_check_on_record_is_what_the_kept_replies_give(root, monkeypatch, ca
     ):
         assert said in outcome, said
     assert mine["had_rows"] == mend.LEAST_WITH_ROWS
+    again = record["tries"][1]
+    assert len(record["tries"]) == 2 and again["revision"] == 2 and again["mended"]
+    assert sum(part["cite_what_was_not_given"] for part in again["after"].values()) == 0
+    assert again["after"]["rulings"]["had_rows"] == 13
+    wordings = contenders.read_prompts(contenders.VERSIONS[2]).revisions
     readme = (root / "README.md").read_text(encoding="utf-8")
     for said in (
-        f"gone on these 33. D cited a source it was never given in none of the 33, where version 1 "
-        f"had {unseen}.",
-        f"its own for {mine['had_rows']} of my 13 ruling questions, where version 1 had "
-        f"{was['rulings']['had_rows']}.",
+        "It is on record, in [`results/v2-mend.json`](results/v2-mend.json), for both wordings of "
+        f"D's instructions, those of {wordings[0]['date']} and of {wordings[1]['date']}, and under "
+        "each of them both faults are gone on these 33.",
+        f"D cited a source it was never given in none of the 33, where version 1 had {unseen}.",
+        f"its own for {mine['had_rows']} of my 13 ruling questions under the first wording and for "
+        f"all 13 under the second, where version 1 had {was['rulings']['had_rows']}.",
     ):
         assert said in readme, said
 
@@ -1848,6 +1855,45 @@ def test_the_baseline_in_the_papers_is_the_one_the_code_runs(root, monkeypatch):
         assert (root / "README.md").read_text().splitlines().count(command) == 1, command
 
 
+def sorted_lots(replies, marks, agreed):
+    """D's answers on Meaning and Mixed by how far they got, each with why it missed what it
+    missed."""
+    entries = {entry["id"]: entry for entry in marks["questions"]}
+    left_out = {(one["question"], one["query"]) for one in marks["queries"] if one["mark"] == "n"}
+    lots = {"list": [], "no query": [], "no list": []}
+    for line in replies:
+        if line["question"] in entries:
+            query = baseline.ran(line)
+            about = line["question"], contenders.words_hash(query or "")
+            lost = baseline.causes(
+                line, entries[line["question"]], agreed[line["question"]], about not in left_out
+            )
+            lot = "no query" if query is None else "no list" if lost[baseline.NO_LIST] else "list"
+            lots[lot].append((line, lost))
+    return lots
+
+
+def f1_by_answer(record, name):
+    return {
+        (row["id"], repeat): row["f1"]
+        for repeat, rows in enumerate(record["answers"][name], 1)
+        for row in rows
+        if row["group"] in baseline.MARKED
+    }
+
+
+def lot_row(said, lot, f1):
+    """A lot's row in the blueprint's table: how many, their average F1, and what they missed."""
+    average = fmean(f1[line["question"], line["repeat"]] for line, _ in lot)
+    return f"| {said} | {len(lot)} | {average:.2f} | {sum(lost.total() for _, lost in lot)} |"
+
+
+def too_much_text(line, place):
+    """Whether the query at this place was refused because its result held too much text."""
+    refused = line["query"]["refused"][place : place + 1]
+    return any(why.startswith("the result holds more than 100,000 char") for why in refused)
+
+
 def test_the_first_result_in_the_papers_is_what_the_replies_give(root, monkeypatch, capsys):
     """The record is worked out again from the replies and the marks, and the papers say what it
     says. How D's answers were lost is counted here from its replies."""
@@ -1857,7 +1903,6 @@ def test_the_first_result_in_the_papers_is_what_the_replies_give(root, monkeypat
     record = json.loads(baseline.RESULTS.read_text(encoding="utf-8"))
     a, b, c, d = record["contenders"].values()
     rulings = [side["ruling"]["right_by_round"] for side in (a, b, c, d)]
-    whether = [side["ruling"]["answer_right_by_round"] for side in (a, b, c, d)]
     scores = [f"{side['both']['f1']:.2f}" for side in (a, b, c, d)]
     named = [side["agreed_by_round"] for side in (a, b, c, d)]
     cost = f"${sum(side['cost'] for side in (a, b, c, d)):.2f}"
@@ -1870,30 +1915,11 @@ def test_the_first_result_in_the_papers_is_what_the_replies_give(root, monkeypat
     marks = json.loads(baseline.MARKS.read_text(encoding="utf-8"))
     agreed = json.loads(baseline.AGREED.read_text(encoding="utf-8"))["questions"]
     entries = {entry["id"]: entry for entry in marks["questions"]}
-    f1 = {
-        (row["id"], repeat): row["f1"]
-        for repeat, rows in enumerate(record["answers"]["D"], 1)
-        for row in rows
-        if row["id"] in entries
-    }
-    left_out = {(one["question"], one["query"]) for one in marks["queries"] if one["mark"] == "n"}
-    lots = {"list": [], "no query": [], "no list": []}
+    f1 = f1_by_answer(record, "D")
+    assert {question for question, _ in f1} == set(entries)
     replies = baseline.answers(runs.read_lines(runs.FOLDER / d["replies"]))
-    for line in replies:
-        if line["question"] in entries:
-            query = baseline.ran(line)
-            about = line["question"], contenders.words_hash(query or "")
-            lost = baseline.causes(
-                line, entries[line["question"]], agreed[line["question"]], about not in left_out
-            )
-            lot = "no query" if query is None else "no list" if lost[baseline.NO_LIST] else "list"
-            lots[lot].append((line, lost))
+    lots = sorted_lots(replies, marks, agreed)
     assert sum((lost for lot in lots.values() for _, lost in lot), Counter()) == +Counter(why)
-
-    def row(said, lot):
-        average = fmean(f1[line["question"], line["repeat"]] for line, _ in lots[lot])
-        missed = sum(lost.total() for _, lost in lots[lot])
-        return f"| {said} | {len(lots[lot])} | {average:.2f} | {missed} |"
 
     of_lists = sum((lost for _, lost in lots["list"]), Counter())
     in_lists = sum(of_lists[cause] for cause in baseline.READING)
@@ -1903,13 +1929,9 @@ def test_the_first_result_in_the_papers_is_what_the_replies_give(root, monkeypat
     )
     could = 4 * len(lots["list"])
 
-    def for_its_size(line, place):
-        refused = line["query"]["refused"][place : place + 1]
-        return any(why.startswith("the result holds more than 100,000 char") for why in refused)
-
     marked = [line for lot in lots.values() for line, _ in lot]
-    first = [line for line in marked if for_its_size(line, 0)]
-    twice = [line for line in first if for_its_size(line, 1)]
+    first = [line for line in marked if too_much_text(line, 0)]
+    twice = [line for line in first if too_much_text(line, 1)]
 
     def rulings_in(parts):
         tables = [part["RangeVar"]["relname"] for part in parts if "RangeVar" in part]
@@ -1928,8 +1950,8 @@ def test_the_first_result_in_the_papers_is_what_the_replies_give(root, monkeypat
     ]
     assert all({"cards", "rulings"} <= tables for tables in joined)
     assert all(len(line["query"]["refused"]) == 2 for line, _ in lots["no query"])
-    assert all(for_its_size(line, 0) or for_its_size(line, 1) for line, _ in lots["no query"])
-    assert not any(for_its_size(line, 0) for line in replies if line["question"] not in entries)
+    assert all(too_much_text(line, 0) or too_much_text(line, 1) for line, _ in lots["no query"])
+    assert not any(too_much_text(line, 0) for line in replies if line["question"] not in entries)
     others = [
         line
         for side in (a, b, c)
@@ -1964,9 +1986,9 @@ def test_the_first_result_in_the_papers_is_what_the_replies_give(root, monkeypat
         f"{met['agreed_cards_that_came_back']} of them were named by some contender, and Claude "
         f"marked all {met['marked_as_the_helpers_did']} as the helpers had.",
         f"Its {len(marked)} answers on the 12 fall into three lots:",
-        row("It had rows and gave a list", "list"),
-        row("No query of its own ran", "no query"),
-        row("It had rows and gave no list", "no list"),
+        lot_row("It had rows and gave a list", lots["list"], f1),
+        lot_row("No query of its own ran", lots["no query"], f1),
+        lot_row("It had rows and gave no list", lots["no list"], f1),
         f"In all {len(lots['no query'])} of the second lot, both queries that D may write were "
         f"refused, and at least one of them because its result held more than {fence.LETTERS:,} "
         f"characters. {len(first)} of the {len(marked)} first queries were refused for that, and "
@@ -1986,27 +2008,6 @@ def test_the_first_result_in_the_papers_is_what_the_replies_give(root, monkeypat
         f"or named wrongly there, {in_lists / of_lists.total():.0%} comes from how it read",
     ):
         assert blueprint.count(said) == 1, said
-    readme = plain_words(root / "README.md")
-
-    def table_row(name, columns):
-        return " | ".join([f"| {name}", *(", ".join(map(str, one)) for one in columns)]) + " |"
-
-    lost = len(lots["no query"]) + len(lots["no list"])
-    for said in (
-        f"The {_every_answer(record)} answers cost {cost}, and",
-        table_row("Rulings right of 20, round by round", rulings),
-        table_row("The same, with or without a source", whether),
-        table_row("F1 on the 12 questions about meaning", [[one] for one in scores]),
-        table_row("Agreed cards named of 48, round by round", named),
-        f"Only {reading / everything:.0%} of what D missed or got wrong comes from how it read the "
-        f"rules text, and the bar asks for half. But {lost} of its {len(marked)} answers about "
-        "meaning were lost before its reading was put to any test. In "
-        f"{len(lots['no query'])} of them no query of its own ran, mostly because its results held "
-        f"too much text, and in {len(lots['no list'])} it gave no list.",
-        "Where it had rows and gave a list, its F1 is "
-        f"{fmean(f1[line['question'], line['repeat']] for line, _ in lots['list']):.2f}.",
-    ):
-        assert readme.count(said) == 1, said
     # The log of D's instructions tells the same.
     entry = contenders.read_prompts(contenders.VERSIONS[2]).revisions[1]
     assert (
@@ -2016,8 +2017,246 @@ def test_the_first_result_in_the_papers_is_what_the_replies_give(root, monkeypat
     ) in entry["why"]
 
 
-def _every_answer(record):
-    return len(record["contenders"]) * record["rounds"] * sum(record["questions"].values())
+def test_the_second_result_in_the_papers_is_what_the_replies_give(root, monkeypatch, capsys):
+    """The same for D's second answers, and for how little it would take to turn the verdict."""
+    monkeypatch.chdir(root)
+    code = cli.score_retry(baseline.RETRY, False)
+    assert code == 0, capsys.readouterr().out[-300:]
+    record = json.loads(baseline.RETRY.read_text(encoding="utf-8"))
+    first = json.loads(baseline.RESULTS.read_text(encoding="utf-8"))
+    columns = list(record["contenders"].values())
+    before, after = columns[3:]
+    assert list(record["contenders"]) == [*"ABCD", baseline.AGAIN]
+    assert list(record["bars"].values()) == [True, False] and not record["links_are_called_for"]
+    assert list(record["kept_if"].values()) == [True] * 3 and record["the_new_wording_is_kept"]
+    was, why = record["why_d_missed"].values()
+    everything, reading = sum(why.values()), sum(why[cause] for cause in baseline.READING)
+
+    marks, second = (
+        json.loads(path.read_text(encoding="utf-8"))
+        for path in (baseline.MARKS, baseline.RETRY_MARKS)
+    )
+    both = baseline.together(marks, second)
+    twice = both["marked_twice"]
+    marked = {(one["id"], card["id"]) for one in marks["questions"] for card in one["cards"]}
+    sheets = {
+        (one["id"], card["id"]): card["mark"]
+        for one in second["questions"]
+        for card in one["cards"]
+    }
+    new = [mark for card, mark in sheets.items() if card not in marked]
+    old = [mark for card, mark in sheets.items() if card in marked]
+    assert (len(old), len(new)) == (twice["cards"], len(sheets) - twice["cards"])
+    # Each of them counts exactly where its mark says so: no fact rules one out.
+    assert record["marks"]["count"] - first["marks"]["count"] == new.count("y")
+    agreed = json.loads(baseline.AGREED.read_text(encoding="utf-8"))["questions"]
+    lots_of = {
+        name: sorted_lots(
+            baseline.answers(runs.read_lines(runs.FOLDER / side["replies"])), both, agreed
+        )
+        for name, side in (("D", before), (baseline.AGAIN, after))
+    }
+    for name, causes in (("D", was), (baseline.AGAIN, why)):
+        lots = lots_of[name].values()
+        assert sum((lost for lot in lots for _, lost in lot), Counter()) == +Counter(causes), name
+    lots, f1 = lots_of[baseline.AGAIN], f1_by_answer(record, baseline.AGAIN)
+    answers = [one for lot in lots.values() for one in lot]
+    sent_back = [
+        sum(too_much_text(line, 0) for lot in of.values() for line, _ in lot)
+        for of in lots_of.values()
+    ]
+
+    def share(those):
+        causes = sum((lost for _, lost in those), Counter())
+        return sum(causes[cause] for cause in baseline.READING) / causes.total()
+
+    def without(question):
+        """The share that reading has, and the verdict, if one question is left out. Both bars are
+        held to the eleven that are left, whose agreed cards are 44."""
+        rest = [(line, lost) for line, lost in answers if line["question"] != question]
+        causes = sum((lost for _, lost in rest), Counter())
+        score = fmean(value for (one, _), value in f1.items() if one != question)
+        named = sum(
+            len(baseline.named(line) & {card["id"] for card in agreed[line["question"]]["count"]})
+            for line, _ in rest
+        )
+        assert named / record["rounds"] < 44 * baseline.LEAST_AGREED / 48
+        return share(rest), all(baseline.bars(score, 0, causes).values())
+
+    left_out = {
+        question: without(question) for question in {line["question"] for line, _ in answers}
+    }
+    assert len(left_out) == 12
+    tips = {question: part for question, (part, turned) in left_out.items() if turned}
+    lowest = min(part for part, _ in left_out.values())
+    texts = {
+        entry["id"]: entry["text"]
+        for entry in json.loads((root / "results/fresh.json").read_text())["tuning"]
+    }
+    (catch, most), (tap, least) = sorted(tips.items(), key=lambda one: -one[1])
+    assert texts[catch] == (
+        "Which creatures with a power of 7 or more come with a catch for whoever controls them?"
+    )
+    assert texts[tap] == (
+        "Which creatures with a power of 1 have a tap ability that deals damage to something?"
+    )
+    assert 0.5 < least < 0.51
+    silent = [line for line, _ in lots["no list"]]
+    outside = [line for line in silent if line["form"]]
+    assert {line["question"] for line in outside} == {catch} and len(outside) == 3
+    assert {line["form"]["answer"] for line in outside} == {"out_of_scope"}
+    (rows,) = {line["query"]["found"]["rows"] for line in outside}
+    # It had every card the question is about, with its rules text, and the rule of 2026-12-29
+    # files an answer with no list under another cause all the same.
+    meet = {
+        entry["id"]: entry.get("meet")
+        for entry in json.loads((root / "results/fresh.json").read_text())["tuning"]
+    }
+    assert rows == meet[catch]
+    assert all("rules_text" in baseline.ran(line) for line in outside)
+    lost = sum((gone for line, gone in lots["no list"] if line["question"] == catch), Counter())
+    assert not any(lost[cause] for cause in baseline.READING)
+    given_up = (reading + lost.total()) / everything
+    f1_was = f1_by_answer(record, "D")
+    at_first = [line for lot in lots_of["D"].values() for line, _ in lot]
+    at_first = [line for line in at_first if line["question"] == catch]
+    (answered,) = (line for line in at_first if line["form"]["answer"] == "list")
+    assert [line["form"]["answer"] for line in at_first].count("out_of_scope") == 2
+    scored = f1_was[catch, answered["repeat"]]
+    everything_was, reading_was = sum(was.values()), sum(was[one] for one in baseline.READING)
+    first_why = first["why_d_missed"]
+    first_share = sum(first_why[one] for one in baseline.READING) / sum(first_why.values())
+    cut_off = [line for line in silent if not line["form"]]
+    assert {line["stop_reason"] for line in cut_off} == {"max_tokens"}
+    assert [line["question"] for line in cut_off].count(tap) == 1
+    in_round = [
+        f"{share([one for one in answers if one[0]['repeat'] == repeat]):.0%}"
+        for repeat in (1, 2, 3)
+    ]
+    tried = json.loads((root / "results/v2-mend.json").read_text())["tries"][1]
+    assert tried["mended"]
+    checked = sum(part["cost"] for part in tried["after"].values())
+    by_round = "{}, {} and {}".format
+    blueprint = plain_words(root / "docs/BLUEPRINT.md")
+    rulings = after["ruling"]["right_by_round"]
+    once, now = (f"{side['both']['f1']:.2f}" for side in (before, after))
+    stood = f"{first['contenders']['D']['both']['f1']:.2f}"
+    for said in (
+        "**The second result doesn't call for links either** (asked on 2026-12-31 and marked on "
+        f"2027-01-01, for ${checked + after['cost']:.2f} with the check).",
+        f"- D got {by_round(*rulings)} of the 20 rulings right, which is {fmean(rulings):g} on "
+        "average.",
+        f"- Its F1 on the 12 is {now}. Its first answers have {once} against the same cards, where "
+        f"they had {stood} before.",
+        f"- All {twice['cards_the_same']} cards that were marked twice got the same mark. That "
+        f"says little about close calls, because {old.count('y')} of them count and "
+        f"{old.count('n')} don't.",
+        f"Claude marked {len(sheets)} cards on the new sheets and {len(second['queries'])} of D's "
+        f"queries. {len(new)} of the cards were new, and {new.count('y')} of those count.",
+        f"I haven't checked its marks on any of the {record['marks']['cards']} cards, old or new: "
+        "the 150 I mark come from the held-back questions.",
+        f"- Its F1 is under {baseline.UNDER}, and it named {by_round(*after['agreed_by_round'])} "
+        "of the 48 cards.",
+        f"- It missed or named wrongly {everything} cards over the three rounds, and {reading} of "
+        f"those come from how it read the rules text. That is {reading / everything:.0%}, where "
+        f"the bar asks for half. Against the same cards, its first answers have {reading_was} of "
+        f"{everything_was}, which is {reading_was / everything_was:.0%}, where they had "
+        f"{first_share:.0%} before.",
+        "The bars were written on 2026-12-29, before any of this was asked, but they reached "
+        "GitHub in the same commit as the first answers, `6d69286`. So the history doesn't show "
+        "that order for the first result. For the second it does: the bars were there already, the "
+        "rules of the retry went up in `7f3b32a`, and D's second answers came after them, in "
+        "`1832db4`.",
+        "| D's second answers | How many | Average F1 | Cards missed or wrong |",
+        lot_row("It had rows and gave a list", lots["list"], f1),
+        lot_row("No query of its own ran", lots["no query"], f1),
+        lot_row("It had rows and gave no list", lots["no list"], f1),
+        f"{sent_back[1]} of the {len(answers)} first queries were refused for too much text, where "
+        f"it had been {sent_back[0]}. But {len(silent)} answers had rows and gave no list, where "
+        f"it had been {len(lots_of['D']['no list'])}.",
+        f"**My guess was wrong.** Where D had rows and gave a list, {share(lots['list']):.0%} of "
+        "what it missed or named wrongly does come from how it read the rules text. But "
+        f"{len(silent)} answers gave no list, and such an answer misses every card that counts. "
+        f"{len(outside)} of the {len(silent)} are D's answers to one question: which creatures "
+        "with a power of 7 or more come with a catch for whoever controls them. Its query brought "
+        f"back {rows} creatures each time, and each time it called the question out of scope. The "
+        f"other {len(cut_off)} were cut off at the limit on an answer's length.",
+        "**So a single question can tip the verdict.** Without that one the share is "
+        f"{most:.0%}, and both bars hold. Without the one on creatures with a power of 1 that can "
+        f"tap to deal damage, where one answer was cut off, it is {least:.1%}, and both hold too. "
+        "No other question turns the answer if it is left out, and one of them would take the "
+        f"share down to {lowest:.0%}. Round by round it is {by_round(*in_round)}.",
+        f"But D had the rules texts of all {rows} creatures before it when it called that question "
+        f"out of scope. If those three answers counted as reading, the share would be "
+        f"{given_up:.0%}, and both bars would hold. It can answer the question: two of its first "
+        "three answers called it out of scope as well, and the third, whose query brought back "
+        f"{answered['query']['found']['rows']} of the creatures, has an F1 of {scored:.2f}.",
+        "**Version 2 builds no links** (decided 2027-01-01). The fourth card falls away, and with "
+        "it D before and after the effects. So one comparison gets a verdict in version 2: E "
+        "against D on the held-back Ruling, Meaning and Mixed questions together. The 150 cards I "
+        "mark are 75 from Meaning and 75 from Mixed.",
+        "It doesn't prove that links wouldn't help, so the plan for them stays on this page.",
+        "and D before and after extraction fell away on 2027-01-01: [its rules]",
+    ):
+        assert blueprint.count(said) == 1, said
+
+    readme = plain_words(root / "README.md")
+
+    def table_row(name, given):
+        return " | ".join([f"| {name}", *(", ".join(map(str, one)) for one in given)]) + " |"
+
+    asked = len(columns) * record["rounds"] * sum(record["questions"].values())
+    both_said = sum(len(one["count"]) for one in agreed.values())
+    no_query = [len(of["no query"]) for of in lots_of.values()]
+    for said in (
+        f"The {asked} answers cost ${sum(side['cost'] for side in columns):.2f}.",
+        table_row(
+            "Rulings right of 20, round by round",
+            [side["ruling"]["right_by_round"] for side in columns],
+        ),
+        table_row(
+            "The same, with or without a source",
+            [side["ruling"]["answer_right_by_round"] for side in columns],
+        ),
+        table_row(
+            "F1 on the 12 questions about meaning",
+            [[f"{side['both']['f1']:.2f}"] for side in columns],
+        ),
+        table_row(
+            "Agreed cards named of 48, round by round",
+            [side["agreed_by_round"] for side in columns],
+        ),
+        "More cards count now than after the first run, when the F1s of A, B, C and D stood at "
+        "{}, {}, {} and {}.".format(
+            *(f"{side['both']['f1']:.2f}" for side in first["contenders"].values())
+        ),
+        f"The {both_said} agreed cards are ones that two Claude sessions, working apart, had both "
+        "said count before anything was asked.",
+        f"In {no_query[0]} of D's first {len(answers)} answers about meaning no query of its own "
+        f"ran, mostly because its results held too much text. Now that is {no_query[1]}. But "
+        f"{len(silent)} answers had rows and gave no list, where it had been "
+        f"{len(lots_of['D']['no list'])}.",
+        f"D scores under {baseline.UNDER} on meaning. But {reading / everything:.0%} of what it "
+        "missed or got wrong comes from how it read the rules text, and the bar asks for half. Its "
+        f"first answers had {first_share:.0%}, or {reading_was / everything_was:.0%} against the "
+        "cards that count now.",
+        "One asks which creatures with a power of 7 or more come with a catch for whoever controls "
+        f"them. D's query brought back all {rows} creatures of that size with their rules texts "
+        "each time, and each time D called the question out of scope. An answer that gives no list "
+        "misses every card that counts, and by the rules I had set beforehand that isn't a matter "
+        f"of reading. If it were, the share would be {given_up:.0%}. Without that question it "
+        f"would be {most:.0%}. Either way the answer would be yes. Leaving out one other question "
+        "would turn it to yes as well, by less than a point, and leaving out yet another would "
+        f"take the share down to {lowest:.0%}.",
+        "It rests on 12 open questions and one model, and without either of two of the 12 it would "
+        "have been a yes.",
+    ):
+        assert readme.count(said) == 1, said
+    # No paper still says that the answer is waited for, or promises the links.
+    assert "Links pulled out of rules text would be marked as such" in readme
+    for paper in (blueprint, readme):
+        assert "#version-2-the-first-result" not in paper and "gets one more try" not in paper
+        assert "come in a later phase" not in paper
 
 
 def test_the_rules_of_the_retry_stand_as_they_were_written_before_it(root):
@@ -2063,17 +2302,17 @@ def test_the_rules_of_the_retry_stand_as_they_were_written_before_it(root):
     assert f"The {held} sealed questions aren't touched by any of it." in blueprint
     readme = plain_words(root / "README.md")
     for said in (
-        f"The first four contenders have answered the other {those}, and [contender D gets one "
-        "more try at them](#version-2-the-first-result).",
-        f"Contenders A to D have answered its {those} open questions, three times each, and by "
-        "the bars I had set the answer is no.",
+        f"The first four contenders have answered the other {those}, and [by the bars I had set]"
+        "(#version-2-are-links-worth-building), version 2 builds no links pulled out of rules "
+        "text.",
+        "By the bars I had set they aren't, so version 2 builds none. Contenders A to D answered "
+        f"its {those} open questions, three times each. D then answered them three times more,",
         "and I haven't checked those marks: the 150 I mark come from the held-back questions.",
-        f"So D's instructions are mended once more, and D alone is asked the {those} once more.",
+        "and my guess at how that would end, which was wrong.",
         f"so a better score on these {those} proves nothing about D.",
         f"Contenders A to D have answered the {those}, and none has been asked any of the {held}.",
-        f"D is asked the {those} [once more](#version-2-the-first-result), under a new wording.",
-        "It is on record, in [`results/v2-mend.json`](results/v2-mend.json), for the wording of "
-        f"{second.revisions[0]['date']}, and under that both faults are gone on these 33.",
+        f"D is asked the {those} [once more](#version-2-are-links-worth-building), under a new "
+        "wording.",
     ):
         assert readme.count(said) == 1, said
     for step in (
@@ -2114,7 +2353,8 @@ def test_who_marks_stands_as_it_was_fixed_before_the_questions(root):
         "chose by a seed which questions sit on which side, save that any already open stay for "
         "tuning (in the end those filled all 32 places there), and sealed the held-back ones.",
         "and to label 50 of the cards again a week later to see how steady I am.",
-        "I mark 50 of them without seeing its labels, as",
+        "I was to mark 50 of them without seeing its labels. It builds no links, so those 50 go to "
+        "its Meaning and Mixed cards, as",
         "I marked the 50 art tags once, and nobody checked me.",
         "In version 2 Claude marks and I check 150, as",
         "and I mark 150 to check it, or a whole group where we agree too seldom. The choice of "

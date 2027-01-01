@@ -1,0 +1,1549 @@
+{
+  "version": 2,
+  "snapshot": "2026-11-21",
+  "questions": [
+    {
+      "id": "meaning-07",
+      "made_under": "53fbd84542ea7ce37f4df3ef96bcc939cbbf7a53d4e0be8b22159c6599108fb0",
+      "cards": [
+        {
+          "id": "04166d20-88c9-4c89-be9d-3e422f90959a",
+          "name": "Fangorn, Tree Shepherd",
+          "mark": "y"
+        },
+        {
+          "id": "7e8198e9-0f3b-420b-ab09-74f13f4fd548",
+          "name": "Throne of Makindi",
+          "mark": "y"
+        },
+        {
+          "id": "7c699180-d18e-4599-acd1-27b951d82136",
+          "name": "Mana Bloom",
+          "mark": "y"
+        },
+        {
+          "id": "f73f8eca-55fe-418f-a244-29ef82cfc47c",
+          "name": "Petalmane Baku",
+          "mark": "n"
+        },
+        {
+          "id": "d8e2efe0-33a4-4303-9e83-ac42ea5df8cb",
+          "name": "Vivid Crag",
+          "mark": "n"
+        },
+        {
+          "id": "579225b5-50e2-4891-8871-0bf6dbc07e33",
+          "name": "Omnath, Locus of the Void",
+          "mark": "y"
+        },
+        {
+          "id": "420ff0f4-6056-4b40-9a28-fd4c23d6b81c",
+          "name": "Upwelling",
+          "mark": "y"
+        },
+        {
+          "id": "4097fea2-ae34-4b99-ab7e-a276d608b489",
+          "name": "Weather Maker",
+          "mark": "n"
+        },
+        {
+          "id": "28c0fd21-a88a-4a40-853f-2c1810517bc3",
+          "name": "Cryptic Trilobite",
+          "mark": "y"
+        },
+        {
+          "id": "4bb1863e-50f3-4e08-884e-1f58ee55817f",
+          "name": "Component Pouch",
+          "mark": "y"
+        },
+        {
+          "id": "72e8d67a-41e6-4074-bcbd-b54ead995237",
+          "name": "Pentad Prism",
+          "mark": "y"
+        },
+        {
+          "id": "130a8cf5-1354-4d17-91c8-c073642eb3db",
+          "name": "Dreadship Reef",
+          "mark": "y"
+        },
+        {
+          "id": "3db16fb8-5650-4568-b975-42ad3d44ebcd",
+          "name": "Electro, Assaulting Battery",
+          "mark": "y"
+        },
+        {
+          "id": "8fe687aa-d134-4a29-9c93-64086c4a1977",
+          "name": "Morselhoarder",
+          "mark": "n"
+        },
+        {
+          "id": "7c709413-dacf-48af-8ac9-8f61b2699bf1",
+          "name": "Sphere of the Suns",
+          "mark": "n"
+        },
+        {
+          "id": "04cf02dc-f053-414e-87d8-1537f25bcbf4",
+          "name": "Lotus Bloom",
+          "mark": "n"
+        },
+        {
+          "id": "add46292-470e-47fa-a261-4884d02e65fe",
+          "name": "Horizon Stone",
+          "mark": "y"
+        },
+        {
+          "id": "008cb342-79f5-4df6-a6b7-0e9e22ed693f",
+          "name": "Coalition Relic",
+          "mark": "y"
+        },
+        {
+          "id": "91303465-4b98-4ecc-82f4-cfd2f9a0f8a7",
+          "name": "Gemstone Array",
+          "mark": "y"
+        },
+        {
+          "id": "9da896e1-2256-425b-b801-1ae6f0470559",
+          "name": "Omnath, Locus of Mana",
+          "mark": "y"
+        },
+        {
+          "id": "2031bc31-81cc-407a-8615-29832f586bbc",
+          "name": "Calciform Pools",
+          "mark": "y"
+        },
+        {
+          "id": "b2cefcd6-4b81-479c-86ff-1695b836972c",
+          "name": "Kruphix, God of Horizons",
+          "mark": "y"
+        },
+        {
+          "id": "9e006a4b-8dde-4416-8cb4-8401562d0fd5",
+          "name": "Tendo Ice Bridge",
+          "mark": "n"
+        },
+        {
+          "id": "5ea3e672-ae14-49a4-badb-f713497dd126",
+          "name": "Crystalline Crawler",
+          "mark": "y"
+        },
+        {
+          "id": "f92aaa00-6ece-4033-b3df-b2fc2c4718d9",
+          "name": "Leyline Tyrant",
+          "mark": "y"
+        },
+        {
+          "id": "6f18ea44-3efa-4a45-abc6-86a0627e40f2",
+          "name": "Fungal Reaches",
+          "mark": "y"
+        },
+        {
+          "id": "2da7c49f-cc1e-45d9-9cbf-067e92b0daef",
+          "name": "Vivid Creek",
+          "mark": "n"
+        },
+        {
+          "id": "cbbc530f-e51b-423e-b219-23bb580fd834",
+          "name": "Druids' Repository",
+          "mark": "n"
+        },
+        {
+          "id": "20b32052-f66f-4eb8-b56e-00d531907f19",
+          "name": "Vivid Marsh",
+          "mark": "n"
+        },
+        {
+          "id": "dee99df5-628f-4a4e-a203-4dfddc927373",
+          "name": "Vivid Meadow",
+          "mark": "n"
+        },
+        {
+          "id": "6fe9fd59-9cac-4572-8f94-bc19bea44f94",
+          "name": "Ashling, Flame Dancer",
+          "mark": "y"
+        },
+        {
+          "id": "26445dc7-8363-4205-aee8-1cafeb4ba4c0",
+          "name": "Omnath, Locus of All",
+          "mark": "y"
+        },
+        {
+          "id": "2309436e-3442-46d7-8ffc-9dc4a2314ae9",
+          "name": "Haruspex",
+          "mark": "n"
+        },
+        {
+          "id": "ecfbebc9-7fc7-474e-8c59-8ede800e082e",
+          "name": "Crucible of the Spirit Dragon",
+          "mark": "y"
+        },
+        {
+          "id": "33587cb2-0fd3-4e4c-bc5e-e7299cc9dab5",
+          "name": "Molten Slagheap",
+          "mark": "y"
+        },
+        {
+          "id": "021e4165-2f02-4bd4-86ca-cb7bf4c9e23d",
+          "name": "Saltcrusted Steppe",
+          "mark": "y"
+        },
+        {
+          "id": "0c828f10-4775-492f-9224-1e2814ad2cad",
+          "name": "Gemstone Mine",
+          "mark": "n"
+        },
+        {
+          "id": "b7a68899-c0d3-49e0-854b-19268ae9b89d",
+          "name": "Vivid Grove",
+          "mark": "n"
+        },
+        {
+          "id": "e2ad4b4d-d5fe-4a64-9b40-296c8fc8bcce",
+          "name": "Jeweled Amulet",
+          "mark": "y"
+        },
+        {
+          "id": "a98ea782-1c49-4207-a130-41329087fdf6",
+          "name": "Channeler Initiate",
+          "mark": "n"
+        },
+        {
+          "id": "ea53adbe-3f9a-4847-87c7-723ac2789918",
+          "name": "Mirrodin's Core",
+          "mark": "y"
+        },
+        {
+          "id": "2b7e4e70-53b1-4d4f-bdcc-56c2e15f367a",
+          "name": "Ice Cauldron",
+          "mark": "y"
+        },
+        {
+          "id": "7472af8e-2e93-43b2-bc32-a3741f6d7502",
+          "name": "Ozai, the Phoenix King",
+          "mark": "y"
+        }
+      ]
+    },
+    {
+      "id": "meaning-09",
+      "made_under": "f952bfe49051b02d175adfb9598f0c8cb16fe8fa0bfc81154b5c34185d3d7d83",
+      "cards": [
+        {
+          "id": "a23293cf-4352-4ce6-8a68-3b30f908e137",
+          "name": "Fear of Being Hunted",
+          "mark": "y"
+        },
+        {
+          "id": "7a7425ba-4478-4bc4-855f-abf947ea4fa2",
+          "name": "Lure",
+          "mark": "y"
+        },
+        {
+          "id": "93842030-2017-4233-a7ac-7112361c019f",
+          "name": "Glorfindel, Dauntless Rescuer",
+          "mark": "y"
+        },
+        {
+          "id": "48c1c84c-f690-42ce-9c5a-dd09b1e4197c",
+          "name": "Goblin Grappler",
+          "mark": "y"
+        },
+        {
+          "id": "50c52320-9f84-4655-a91a-e09b71f9025c",
+          "name": "Taunting Challenge",
+          "mark": "y"
+        },
+        {
+          "id": "29b0f3bd-d9bd-4c54-b4c3-9c2e01720e34",
+          "name": "Hunt Down",
+          "mark": "y"
+        },
+        {
+          "id": "0cb7f468-070a-463c-b00c-16db3421d16a",
+          "name": "Culling Mark",
+          "mark": "y"
+        },
+        {
+          "id": "f28b2ebe-49ef-4585-9bf2-7340abf3f0d3",
+          "name": "Hunter Sliver",
+          "mark": "y"
+        },
+        {
+          "id": "bc781549-7b2b-440b-93ae-69677acdfdad",
+          "name": "King Harald's Revenge",
+          "mark": "y"
+        },
+        {
+          "id": "57303267-7e69-4bd3-8e1f-a528d41121a1",
+          "name": "Lurking Arynx",
+          "mark": "y"
+        },
+        {
+          "id": "9d83a1d3-ef0f-4134-a38b-c992d396592b",
+          "name": "Roar of Challenge",
+          "mark": "y"
+        },
+        {
+          "id": "de384867-8bb4-4edf-b542-970538718fdd",
+          "name": "Jurin, Leading the Charge",
+          "mark": "y"
+        },
+        {
+          "id": "ddb95c3a-b383-4987-ba24-72e95f8e33bf",
+          "name": "Krosan Vorine",
+          "mark": "y"
+        },
+        {
+          "id": "aaaaf370-6486-4e17-9a93-92e05ebcf29f",
+          "name": "Rampant Elephant",
+          "mark": "y"
+        },
+        {
+          "id": "766787ef-654a-4544-b5d7-d2f96949edf1",
+          "name": "Prized Unicorn",
+          "mark": "y"
+        },
+        {
+          "id": "b760b1db-764b-4b40-8a84-691b5c9c1dbc",
+          "name": "Rimehorn Aurochs",
+          "mark": "y"
+        },
+        {
+          "id": "0e9c7380-7584-43e6-8c31-5d1bb1685fe0",
+          "name": "Tolsimir, Midnight's Light",
+          "mark": "y"
+        },
+        {
+          "id": "b22de128-6dad-4e15-a547-1c9ca08df5ff",
+          "name": "Academic Dispute",
+          "mark": "y"
+        },
+        {
+          "id": "90d8020c-a3e4-4dee-9abf-25d80406b8ab",
+          "name": "Matsu-Tribe Decoy",
+          "mark": "y"
+        },
+        {
+          "id": "db9c0d94-9fa5-4f07-be48-23e19d2f3d68",
+          "name": "Invasion Plans",
+          "mark": "y"
+        },
+        {
+          "id": "661a99ef-8d5b-4aac-98f6-52b17a8ecf52",
+          "name": "Turntimber Basilisk",
+          "mark": "y"
+        },
+        {
+          "id": "9a3e3a8f-7c19-4b52-a1b4-08eb09f6127a",
+          "name": "Deftblade Elite",
+          "mark": "y"
+        },
+        {
+          "id": "cb69e07c-c831-4992-8089-3a3a1278c45b",
+          "name": "Inescapable Brute",
+          "mark": "y"
+        },
+        {
+          "id": "a5122d52-cebc-435b-a077-cc64376d7a86",
+          "name": "Mortipede",
+          "mark": "y"
+        },
+        {
+          "id": "d549abd0-fea5-417f-93f9-255cb87ec989",
+          "name": "Noble Quarry",
+          "mark": "y"
+        },
+        {
+          "id": "4adcd967-9ff7-4940-b8b9-0c4215bbcb75",
+          "name": "Anzrag, the Quake-Mole",
+          "mark": "y"
+        },
+        {
+          "id": "e294d85f-caf2-4939-99d3-7ca5bba2b8d1",
+          "name": "Hustle // Bustle",
+          "mark": "y"
+        },
+        {
+          "id": "fdb8e862-c642-4b7b-b061-400de6061ffe",
+          "name": "Raphael, Ninja Destroyer",
+          "mark": "y"
+        },
+        {
+          "id": "1accf98a-0905-4a9d-9ab3-72e9f853f4ab",
+          "name": "Grand Melee",
+          "mark": "y"
+        },
+        {
+          "id": "96bcabee-e84e-409f-8439-80f5308d73e9",
+          "name": "Marble Priest",
+          "mark": "y"
+        },
+        {
+          "id": "216d3eed-cb07-40c5-869a-962e074e757d",
+          "name": "Joraga Invocation",
+          "mark": "y"
+        },
+        {
+          "id": "7fc3c2a5-2754-4237-8a37-cb3166c20c3c",
+          "name": "Trumpeting Armodon",
+          "mark": "y"
+        },
+        {
+          "id": "280d5601-802c-4607-9655-75cc83248210",
+          "name": "Tangleclaw Werewolf // Fibrous Entangler",
+          "mark": "y"
+        },
+        {
+          "id": "094bc780-3c37-4863-b6ed-e2d16ed94544",
+          "name": "Nacatl Hunt-Pride",
+          "mark": "y"
+        },
+        {
+          "id": "231a6f8a-624a-4bff-8648-0b4ef910a6aa",
+          "name": "You Look Upon the Tarrasque",
+          "mark": "y"
+        },
+        {
+          "id": "01add64a-205d-4c0e-a393-89e7a1a0ea44",
+          "name": "Impetuous Devils",
+          "mark": "y"
+        },
+        {
+          "id": "fb29737c-2dfa-4139-988b-29dc8b829c08",
+          "name": "Shessra, Death's Whisper",
+          "mark": "y"
+        },
+        {
+          "id": "8a280ba8-6b7b-46dd-9c2b-6d0027cfff30",
+          "name": "Fighter Class",
+          "mark": "y"
+        },
+        {
+          "id": "a0593a5b-6f76-4eb3-a1b1-9794d2d36c92",
+          "name": "Armed // Dangerous",
+          "mark": "y"
+        },
+        {
+          "id": "256cc907-2a13-4f43-9d37-2e52034cdaf4",
+          "name": "Compelled Duel",
+          "mark": "y"
+        },
+        {
+          "id": "66412a7a-4ec0-41f0-80ad-eb483213ff81",
+          "name": "Maraleaf Rider",
+          "mark": "y"
+        },
+        {
+          "id": "ccad8b03-5ff1-4895-94e0-0c96883cb875",
+          "name": "Avalanche Tusker",
+          "mark": "y"
+        },
+        {
+          "id": "d9d3f6fc-5087-451a-94b1-ffe1a5d30f5e",
+          "name": "Elemental Uprising",
+          "mark": "y"
+        },
+        {
+          "id": "34062d79-457f-4af3-b9c6-cab2e4d17581",
+          "name": "Nemesis Mask",
+          "mark": "y"
+        },
+        {
+          "id": "b330ac89-790e-4cc9-96a5-532c48252088",
+          "name": "Blaze of Glory",
+          "mark": "y"
+        },
+        {
+          "id": "e51cbdce-017e-4b14-b3a7-2db50ddd8037",
+          "name": "Slayer's Cleaver",
+          "mark": "y"
+        },
+        {
+          "id": "aba04455-c13f-48f7-9674-56803b39a42b",
+          "name": "Neyith of the Dire Hunt",
+          "mark": "y"
+        },
+        {
+          "id": "7b9b3347-a374-40fd-a12a-73187225194e",
+          "name": "Shinen of Life's Roar",
+          "mark": "y"
+        },
+        {
+          "id": "c6f68e4b-af2b-43d5-8052-104defe7f3ec",
+          "name": "Loathsome Catoblepas",
+          "mark": "y"
+        },
+        {
+          "id": "aef07e62-ac7f-4a5b-9732-136052d88a06",
+          "name": "Taunting Elf",
+          "mark": "y"
+        },
+        {
+          "id": "6f5d31d1-3493-4d1b-bbf9-1726e47507db",
+          "name": "Tower Above",
+          "mark": "y"
+        },
+        {
+          "id": "24c193cc-3f83-4414-8cac-8b9f48d5bb6d",
+          "name": "Grappling Hook",
+          "mark": "y"
+        },
+        {
+          "id": "887a9f2f-17b4-4a20-a464-9665cde6f293",
+          "name": "Tangle Angler",
+          "mark": "y"
+        },
+        {
+          "id": "efbb5b87-d175-477e-a490-85dd98b62de6",
+          "name": "Feral Contest",
+          "mark": "y"
+        },
+        {
+          "id": "58254569-0ba6-4ac1-9403-dc21a1b5c2e8",
+          "name": "Taunting Arbormage",
+          "mark": "y"
+        },
+        {
+          "id": "ad2e4ab0-d990-472d-8788-3f85215da51c",
+          "name": "Mark for Death",
+          "mark": "y"
+        },
+        {
+          "id": "d15eed8e-6c2c-4427-9f72-a46e90c562b9",
+          "name": "Satyr Piper",
+          "mark": "y"
+        },
+        {
+          "id": "4a00f56e-e558-4239-bc75-fb0af7639042",
+          "name": "Peema Aether-Seer",
+          "mark": "y"
+        },
+        {
+          "id": "d64feb23-8259-4445-9b40-efc8b4466679",
+          "name": "Timely Interference",
+          "mark": "y"
+        },
+        {
+          "id": "6a1a9e8a-a323-489a-b4db-b04da76662f4",
+          "name": "Auriok Siege Sled",
+          "mark": "y"
+        },
+        {
+          "id": "76fe7cfa-c3db-4122-b262-f7c5c90fcdd7",
+          "name": "Seton's Desire",
+          "mark": "y"
+        },
+        {
+          "id": "3752277a-5b3c-4902-90a1-63acdac66dc9",
+          "name": "Courtly Provocateur",
+          "mark": "y"
+        },
+        {
+          "id": "cb102767-f8d8-4477-9a24-07686870bda7",
+          "name": "Irresistible Prey",
+          "mark": "y"
+        },
+        {
+          "id": "c38efbe5-7ace-41fa-b874-72e3702a833c",
+          "name": "Stone-Tongue Basilisk",
+          "mark": "y"
+        },
+        {
+          "id": "4acb586c-dd87-452c-b3d8-728a4396aae6",
+          "name": "Vortex Elemental",
+          "mark": "y"
+        },
+        {
+          "id": "c292d5cc-b6f4-4bb5-bc74-ff67e0643293",
+          "name": "Swooping Talon",
+          "mark": "y"
+        },
+        {
+          "id": "02a45719-ee4a-49c4-96ec-a140cd6e1547",
+          "name": "The Foretold Soldier",
+          "mark": "y"
+        },
+        {
+          "id": "e70cac5e-674e-4df7-94c7-77f8801e3941",
+          "name": "Brutal Hordechief",
+          "mark": "y"
+        },
+        {
+          "id": "c62c8006-5650-43cb-8247-da097aa42376",
+          "name": "Magnetic Web",
+          "mark": "y"
+        },
+        {
+          "id": "2c438ecb-b127-4450-9395-2d1eea294f30",
+          "name": "Domineering Will",
+          "mark": "y"
+        },
+        {
+          "id": "094b778f-95a0-436f-a9d0-20a46a674486",
+          "name": "Elvish Bard",
+          "mark": "y"
+        },
+        {
+          "id": "f9bca7af-29b6-46ba-b847-56715d09d1da",
+          "name": "Master Warcraft",
+          "mark": "y"
+        },
+        {
+          "id": "2afd64dd-94b3-4bc6-8411-465b3e07f3c9",
+          "name": "Emergent Growth",
+          "mark": "y"
+        },
+        {
+          "id": "edb2d86f-d2c6-4230-a37d-b01210a99a32",
+          "name": "Feral Throwback",
+          "mark": "y"
+        },
+        {
+          "id": "f9cdaecd-9621-4a9a-888e-748ecfe551fd",
+          "name": "Deadly Allure",
+          "mark": "y"
+        },
+        {
+          "id": "5cd51d39-aebc-4367-9157-da70b8d9b1a3",
+          "name": "Berserker's Frenzy",
+          "mark": "y"
+        },
+        {
+          "id": "0be1ace3-2b3d-4465-b63a-be523f73df36",
+          "name": "Breaker of Armies",
+          "mark": "y"
+        },
+        {
+          "id": "d91d5d22-9f94-4a41-9970-0a8ddd2f7711",
+          "name": "Gaea's Protector",
+          "mark": "y"
+        },
+        {
+          "id": "731821b1-89fd-4166-94b8-35a1364e4d9d",
+          "name": "Provoke",
+          "mark": "y"
+        },
+        {
+          "id": "a7195e9f-53fa-4fb5-b1f1-099c0a772090",
+          "name": "Gorm the Great",
+          "mark": "y"
+        },
+        {
+          "id": "597c390e-deeb-4452-aeda-7cf9312a8b01",
+          "name": "Crested Craghorn",
+          "mark": "y"
+        },
+        {
+          "id": "0d5bbde7-6f33-4708-b3ab-34d4528af649",
+          "name": "Magitek Scythe",
+          "mark": "y"
+        },
+        {
+          "id": "750b61a1-7eb1-4ce2-8a56-fa63f8e48755",
+          "name": "You've Been Caught Stealing",
+          "mark": "y"
+        },
+        {
+          "id": "6a381297-ebce-403c-b1dc-b7405fa6902c",
+          "name": "Disturbed Slumber",
+          "mark": "y"
+        },
+        {
+          "id": "de06b33f-0793-419a-bf65-1961634af8e7",
+          "name": "Lowland Tracker",
+          "mark": "y"
+        },
+        {
+          "id": "8287306b-47d3-4e95-aa39-551f949d687c",
+          "name": "Hinterland Hermit // Hinterland Scourge",
+          "mark": "y"
+        },
+        {
+          "id": "769748a8-d861-46f9-8fcd-18c3f0585bd6",
+          "name": "Torchling",
+          "mark": "y"
+        },
+        {
+          "id": "3548489b-053e-4f81-a0be-07422cbe357d",
+          "name": "Gift of the Deity",
+          "mark": "y"
+        },
+        {
+          "id": "8b119b69-4794-443e-aa13-747c125b5b1b",
+          "name": "Treeshaker Chimera",
+          "mark": "y"
+        },
+        {
+          "id": "405cd74a-6b44-4a80-b53c-ff1406d8ff45",
+          "name": "Enlarge",
+          "mark": "y"
+        },
+        {
+          "id": "5fffd840-1e6e-4f5d-b847-802f9a25eb5c",
+          "name": "Vinebred Brawler",
+          "mark": "y"
+        },
+        {
+          "id": "2934233a-b90c-45df-b604-ce462480bbb7",
+          "name": "Goldenhide Ox",
+          "mark": "y"
+        },
+        {
+          "id": "db640c5b-4548-44b1-a9cd-cc6838707dbb",
+          "name": "Declare Dominance",
+          "mark": "y"
+        },
+        {
+          "id": "a4c59feb-e76a-4e08-b296-21c3e61cfc64",
+          "name": "Crashing Boars",
+          "mark": "y"
+        },
+        {
+          "id": "38e64b15-47c0-4453-a51e-a53c1aebc8d0",
+          "name": "Sisters of Stone Death",
+          "mark": "y"
+        },
+        {
+          "id": "6e3301a5-a99b-4b17-aa40-34ccc5904977",
+          "name": "Brontotherium",
+          "mark": "y"
+        },
+        {
+          "id": "a9be4be0-71fe-41d9-8f30-351385753fc9",
+          "name": "Burning-Tree Bloodscale",
+          "mark": "y"
+        },
+        {
+          "id": "ee6d271c-0728-4080-85bb-a6af05f8b213",
+          "name": "Predatory Rampage",
+          "mark": "y"
+        },
+        {
+          "id": "af045109-ed00-469f-814b-c759c0c5357c",
+          "name": "Monstrous Step",
+          "mark": "y"
+        },
+        {
+          "id": "c2dbdf9d-3ac1-47d8-9ad8-57e7888e5cdd",
+          "name": "Giant Ambush Beetle",
+          "mark": "y"
+        },
+        {
+          "id": "4789357c-3ab7-4327-b5ee-b1110ddb876f",
+          "name": "Madame Vastra",
+          "mark": "y"
+        },
+        {
+          "id": "558fd7a9-9b39-4c82-b909-5febf55dc010",
+          "name": "Enkira, Hostile Scavenger",
+          "mark": "y"
+        },
+        {
+          "id": "b1062763-1fcf-4605-9253-daa1687e8173",
+          "name": "Canopy Stalker",
+          "mark": "y"
+        },
+        {
+          "id": "c11fef0f-972d-4756-9902-fd3e3af00707",
+          "name": "Culvert Ambusher",
+          "mark": "y"
+        },
+        {
+          "id": "237b8528-a199-45f4-8efc-96d67119f738",
+          "name": "Vengeant Earth",
+          "mark": "y"
+        },
+        {
+          "id": "1c4918e6-3810-458e-a11b-949bbc43e7cc",
+          "name": "Riveteers Decoy",
+          "mark": "y"
+        }
+      ]
+    },
+    {
+      "id": "meaning-10",
+      "made_under": "be092ed26462f77f966e38e8671c3eade4e80dc0a71183aaaa2a12d113708806",
+      "cards": [
+        {
+          "id": "f5d1bd3c-0e65-4999-a810-881b2389b40e",
+          "name": "Conspicuous Snoop",
+          "mark": "y"
+        },
+        {
+          "id": "b81eaa2f-0554-41c6-bdf6-d1cb73b8f56f",
+          "name": "Realmwalker",
+          "mark": "y"
+        },
+        {
+          "id": "b1f8eb7b-7e01-4bf8-a557-64e16a6052af",
+          "name": "Crystal Skull, Isu Spyglass",
+          "mark": "y"
+        },
+        {
+          "id": "b9da511e-a57f-43c2-aa97-902f3b4c55fb",
+          "name": "Garruk's Horde",
+          "mark": "y"
+        },
+        {
+          "id": "4f890d42-e4f1-4eed-aa6c-718865de8927",
+          "name": "Vizier of the Menagerie",
+          "mark": "y"
+        },
+        {
+          "id": "d1586808-efc2-469a-8384-ba4acf231e69",
+          "name": "Ranger Class",
+          "mark": "y"
+        },
+        {
+          "id": "5fe07a76-f261-4f16-8a15-571bed707261",
+          "name": "Sigarda, Font of Blessings",
+          "mark": "y"
+        },
+        {
+          "id": "6c5b02eb-7829-436a-8555-fea200e4b67f",
+          "name": "Oracle of Mul Daya",
+          "mark": "y"
+        },
+        {
+          "id": "b34823a3-7bee-4e71-a3df-9b533c8ddf15",
+          "name": "Isu the Abominable",
+          "mark": "y"
+        },
+        {
+          "id": "06bb4272-25d1-46db-8585-15f919267e1e",
+          "name": "One with the Multiverse",
+          "mark": "y"
+        },
+        {
+          "id": "549fe3ff-70aa-4543-b427-40b814b29894",
+          "name": "Temporal Aperture",
+          "mark": "y"
+        },
+        {
+          "id": "2ca9e6e5-5eec-4593-8816-5c4317c79eb0",
+          "name": "Summoning Materia",
+          "mark": "y"
+        },
+        {
+          "id": "751f22bc-bcea-4213-a37b-b5f72448a4c4",
+          "name": "The Reality Chip",
+          "mark": "y"
+        },
+        {
+          "id": "b9c1ca24-5696-4777-8465-13a8f78e4fb5",
+          "name": "Falco Spara, Pactweaver",
+          "mark": "y"
+        },
+        {
+          "id": "46779609-4fa7-4fd2-b5b4-7d4d749339e6",
+          "name": "Courser of Kruphix",
+          "mark": "y"
+        },
+        {
+          "id": "927fb139-0493-48be-8cc4-2c7d854d6a55",
+          "name": "Radha, Heart of Keld",
+          "mark": "y"
+        },
+        {
+          "id": "4d5df2d9-06bf-4bec-9be0-dabe75a858fb",
+          "name": "Elven Chorus",
+          "mark": "y"
+        },
+        {
+          "id": "529178e8-425e-4d59-948c-ca7d0663f6ff",
+          "name": "Mikey & Don, Party Planners",
+          "mark": "y"
+        },
+        {
+          "id": "9c3e4bd4-2e1e-4103-adc3-f9ccc259dcdf",
+          "name": "Precognition Field",
+          "mark": "y"
+        },
+        {
+          "id": "2ceac1be-32ab-4a04-ade3-852926a5ca45",
+          "name": "Korlessa, Scale Singer",
+          "mark": "y"
+        },
+        {
+          "id": "6c901ff4-15c3-468f-9a1b-4c69a7bbc31a",
+          "name": "Emperor Mihail II",
+          "mark": "y"
+        },
+        {
+          "id": "095d9719-0db6-43de-8e4f-a0035a4c65ed",
+          "name": "Melek, Izzet Paragon",
+          "mark": "y"
+        },
+        {
+          "id": "1bf6248c-658c-4540-8bee-81af79d349be",
+          "name": "Nalia de'Arnise",
+          "mark": "y"
+        },
+        {
+          "id": "30c0df75-9822-4016-a52b-d2e69dd58124",
+          "name": "Galea, Kindler of Hope",
+          "mark": "y"
+        },
+        {
+          "id": "9e774188-caa1-4b62-b9cc-547f8e444b7f",
+          "name": "Augur of Autumn",
+          "mark": "y"
+        },
+        {
+          "id": "da339200-ed26-42e4-b24f-b96bc4daef7c",
+          "name": "Elsha of the Infinite",
+          "mark": "y"
+        },
+        {
+          "id": "994bc16d-fdc6-475c-96df-beeb4d5aa03e",
+          "name": "Mystic Forge",
+          "mark": "y"
+        },
+        {
+          "id": "3715e8b8-31df-499b-8a91-1bcd1199d6eb",
+          "name": "Experimental Frenzy",
+          "mark": "y"
+        },
+        {
+          "id": "14fe4531-96cd-415b-aa4a-b41fd271d902",
+          "name": "Cemetery Illuminator",
+          "mark": "y"
+        },
+        {
+          "id": "10758aa7-0f64-499f-8010-514e8fc31b7e",
+          "name": "Magus of the Future",
+          "mark": "y"
+        },
+        {
+          "id": "8068f80f-88ee-4c0b-a0fb-3a6337f83f22",
+          "name": "Johann, Apprentice Sorcerer",
+          "mark": "y"
+        },
+        {
+          "id": "24697554-02fa-48ba-b51d-6bba3f85c293",
+          "name": "Errant and Giada",
+          "mark": "y"
+        },
+        {
+          "id": "93a0e938-b916-47ec-9803-369e885e253c",
+          "name": "Future Sight",
+          "mark": "y"
+        },
+        {
+          "id": "2bd111bb-ce02-414c-b5b7-e0e037d8d96b",
+          "name": "Bolas's Citadel",
+          "mark": "y"
+        },
+        {
+          "id": "2380fd04-6d19-4f5a-8a9e-c17d9ae09fb6",
+          "name": "Case of the Locked Hothouse",
+          "mark": "y"
+        },
+        {
+          "id": "c19fdee3-5fbc-4e2d-ac23-85b46eacafdc",
+          "name": "The Fourth Doctor",
+          "mark": "y"
+        },
+        {
+          "id": "a1602bd0-f346-43cf-86ec-1dd300a7f2ed",
+          "name": "Thundermane Dragon",
+          "mark": "y"
+        },
+        {
+          "id": "7256b03e-4fd5-4a0a-9b20-7b88870edfec",
+          "name": "Vivien, Monsters' Advocate",
+          "mark": "y"
+        },
+        {
+          "id": "de3a469a-e38b-456b-994d-abec1b010e42",
+          "name": "Hakoda, Selfless Commander",
+          "mark": "y"
+        },
+        {
+          "id": "de58fa4b-eeeb-4dc8-aab9-6521b15678cc",
+          "name": "Mm'menon, the Right Hand",
+          "mark": "y"
+        },
+        {
+          "id": "745633e6-8635-4d99-8a4e-edc5d500bb3d",
+          "name": "Captain Pike, Fullness of Time",
+          "mark": "y"
+        },
+        {
+          "id": "2e5675d3-3fb0-43b5-a65c-95aacbe48bf9",
+          "name": "Traveling Chocobo",
+          "mark": "y"
+        },
+        {
+          "id": "1b430f67-3686-4452-8594-b060f1a5a04e",
+          "name": "Fortune Teller's Talent",
+          "mark": "y"
+        },
+        {
+          "id": "b1e0841d-b004-40f9-a644-aecb422f6ad5",
+          "name": "Madame Web, Clairvoyant",
+          "mark": "y"
+        },
+        {
+          "id": "180ba940-2b11-4953-b7ce-74847e1aebfd",
+          "name": "Assemble the Players",
+          "mark": "y"
+        },
+        {
+          "id": "9aff3d55-e25d-4f06-a783-c3aa9eb9fd50",
+          "name": "Eladamri, Korvecdal",
+          "mark": "y"
+        },
+        {
+          "id": "88eeb519-5782-4732-bd34-81d1ee6dbc8f",
+          "name": "Ka-Zar of the Savage Land",
+          "mark": "y"
+        },
+        {
+          "id": "f1416577-97d0-4d6c-afd2-455798556d4c",
+          "name": "Benjamin Sisko, Besieged",
+          "mark": "y"
+        },
+        {
+          "id": "aece819e-3678-48bc-9677-d06ebfa58b4e",
+          "name": "Verge Rangers",
+          "mark": "y"
+        },
+        {
+          "id": "e330412f-46a1-4e7c-8766-f644606049e0",
+          "name": "Into the Pit",
+          "mark": "y"
+        },
+        {
+          "id": "fea67446-f413-4a8c-b79a-49172e798fff",
+          "name": "Zefram Cochrane, Warp Pioneer",
+          "mark": "y"
+        },
+        {
+          "id": "df9409e6-bd6d-4b5b-b807-fcf347ee940a",
+          "name": "Glarb, Calamity's Augur",
+          "mark": "y"
+        }
+      ]
+    },
+    {
+      "id": "meaning-15",
+      "made_under": "009d43e0da136424d0bde63c275d94e7d25cdc002101a954a900f2481a1ab0a8",
+      "cards": [
+        {
+          "id": "0501af1f-c67c-4cb1-aced-4be426c83316",
+          "name": "Ebon Praetor",
+          "mark": "n"
+        },
+        {
+          "id": "fb82cd81-0e71-43ab-88f9-b1fa158f5138",
+          "name": "Zahur, Glory's Past",
+          "mark": "n"
+        },
+        {
+          "id": "6bf5dcf1-5c93-42f4-adaf-a6f2e5807596",
+          "name": "Black Carriage",
+          "mark": "y"
+        },
+        {
+          "id": "35c027cd-f754-4e41-9242-8a9d0481171c",
+          "name": "Dimir House Guard",
+          "mark": "y"
+        },
+        {
+          "id": "e2c141af-925e-42bd-8d83-e1a71f4c9794",
+          "name": "Rakdos, the Muscle",
+          "mark": "n"
+        },
+        {
+          "id": "3f0dc347-adac-428b-8f04-858799e91243",
+          "name": "Bogardan Dragonheart",
+          "mark": "y"
+        },
+        {
+          "id": "11656b2a-b459-4b1c-b505-8547c3507856",
+          "name": "Devouring Swarm",
+          "mark": "y"
+        },
+        {
+          "id": "2493fe65-2ecb-418f-8e4e-797f83475c73",
+          "name": "Life Chisel",
+          "mark": "y"
+        },
+        {
+          "id": "04936cc9-c915-4182-b84a-3491d26be548",
+          "name": "Sepulcher Ghoul",
+          "mark": "n"
+        },
+        {
+          "id": "868882d2-ed4e-4171-a17c-478a341080fb",
+          "name": "Prossh, Skyraider of Kher",
+          "mark": "y"
+        },
+        {
+          "id": "fdba89eb-1cf5-46e6-9d09-1adb9bc40fcd",
+          "name": "Yahenni, Undying Partisan",
+          "mark": "y"
+        },
+        {
+          "id": "bbb005de-bbba-458e-87c1-912a004e80da",
+          "name": "Gate to Phyrexia",
+          "mark": "n"
+        },
+        {
+          "id": "4d18bcba-a346-445e-a182-6cc30b7e066d",
+          "name": "Ashnod's Altar",
+          "mark": "y"
+        },
+        {
+          "id": "d95cd013-6f32-4a8b-9c46-a28695eea4f1",
+          "name": "Elder Arthur Maxson",
+          "mark": "y"
+        }
+      ]
+    },
+    {
+      "id": "meaning-18",
+      "made_under": "4a04298d1369d34138ce3a95cdc10f645d0fc8b659e1bbf3669a5b2bea6b1020",
+      "cards": [
+        {
+          "id": "4baa6145-216e-476b-b178-aaaa1e633701",
+          "name": "Tempt with Discovery",
+          "mark": "n"
+        },
+        {
+          "id": "b4b724bb-4c1c-4002-8eb8-bc8dd3f88e62",
+          "name": "Shadow of Doubt",
+          "mark": "y"
+        },
+        {
+          "id": "d412b175-2365-4b2c-a8f5-3e4e9d06280d",
+          "name": "Archive Trap",
+          "mark": "y"
+        },
+        {
+          "id": "73021bd2-3b60-4fe4-8858-6eb525be1422",
+          "name": "Ob Nixilis, Unshackled",
+          "mark": "y"
+        },
+        {
+          "id": "08b13e1f-27ca-40a8-b5ed-88ac933d24bf",
+          "name": "Archivist of Oghma",
+          "mark": "y"
+        },
+        {
+          "id": "5794b58e-f3b6-4637-b288-283b3a72a718",
+          "name": "Mindlock Orb",
+          "mark": "y"
+        }
+      ]
+    },
+    {
+      "id": "meaning-20",
+      "made_under": "cfec02f86565bca81ecfcc8f16145dbae49d8c12651ceb1235fe7e130d006d16",
+      "cards": [
+        {
+          "id": "93d1e21b-7326-4aad-9f6e-e0e391845a18",
+          "name": "Enduring Angel // Angelic Enforcer",
+          "mark": "y"
+        },
+        {
+          "id": "472efb69-47c8-4c93-b60a-f6dba4364b8c",
+          "name": "Exquisite Archangel",
+          "mark": "y"
+        }
+      ]
+    },
+    {
+      "id": "mixed-14",
+      "made_under": "8536cce5f0b79576316997ca29b65de2e0d351bae2ffb961e09700a3ddd9c4ff",
+      "cards": [
+        {
+          "id": "74f4743b-06a9-48e3-9fdf-27a56660ac8e",
+          "name": "Craig Boone, Novac Guard",
+          "mark": "y",
+          "fact": true
+        },
+        {
+          "id": "3cfea32e-6b52-441b-90aa-d8a137997297",
+          "name": "Paladin Elizabeth Taggerdy",
+          "mark": "y",
+          "fact": true
+        },
+        {
+          "id": "095dabda-4570-4764-8d62-4a29eb19d3e6",
+          "name": "Sophina, Spearsage Deserter",
+          "mark": "y",
+          "fact": true
+        },
+        {
+          "id": "02598a35-1b11-4abe-89cd-fc44c8c36c15",
+          "name": "Winota, Joiner of Forces",
+          "mark": "y",
+          "fact": true
+        },
+        {
+          "id": "6d51ebd1-ceb9-42c0-8c1e-34dbbbc7bf8a",
+          "name": "Tori D'Avenant, Fury Rider",
+          "mark": "y",
+          "fact": true
+        },
+        {
+          "id": "8153cd58-cb8b-461c-a2c9-aaa9e2ea1b31",
+          "name": "Worf, Still Not Merry",
+          "mark": "y",
+          "fact": true
+        },
+        {
+          "id": "db9ea3f9-c723-422f-98cc-a3ef7ca2c290",
+          "name": "Path of Mettle // Metzali, Tower of Triumph",
+          "mark": "y",
+          "fact": true
+        },
+        {
+          "id": "2a800427-ff8c-4b3c-baee-85211b70656d",
+          "name": "Aurelia, the Law Above",
+          "mark": "y",
+          "fact": true
+        },
+        {
+          "id": "e15db59f-4477-4139-8e7e-741ab4584e7f",
+          "name": "Akroan Hoplite",
+          "mark": "y",
+          "fact": true
+        },
+        {
+          "id": "0f5a3a09-2f07-4774-9e0f-e99d9a444166",
+          "name": "Aurelia, the Warleader",
+          "mark": "n",
+          "fact": true
+        },
+        {
+          "id": "30b20932-0d9a-447f-b934-1daa8c44a678",
+          "name": "Boros Strike-Captain",
+          "mark": "y",
+          "fact": true
+        },
+        {
+          "id": "fd561a9a-45d2-4e9b-82df-5d4b24cca24a",
+          "name": "Honored Crop-Captain",
+          "mark": "y",
+          "fact": true
+        },
+        {
+          "id": "119af12a-b767-4408-9bb5-72a6d0ec63d1",
+          "name": "Ordruun Veteran",
+          "mark": "y",
+          "fact": true
+        },
+        {
+          "id": "88939cb3-5f61-4857-95cb-9446c6c1f1aa",
+          "name": "Alpine Houndmaster",
+          "mark": "y",
+          "fact": true
+        },
+        {
+          "id": "7ea71a36-8fa8-4ba3-9cb1-7fc6917c3ddd",
+          "name": "Firemane Avenger",
+          "mark": "y",
+          "fact": true
+        },
+        {
+          "id": "9acb74a9-f372-43ad-a80d-4f8d52236eb8",
+          "name": "Meddling Youths",
+          "mark": "y",
+          "fact": true
+        },
+        {
+          "id": "b368b1bd-3273-40a9-8102-27501f4d0e15",
+          "name": "Sentinel Sarah Lyons",
+          "mark": "y",
+          "fact": true
+        },
+        {
+          "id": "8951d797-6356-4f27-a6de-e013216274d6",
+          "name": "Tajic, Blade of the Legion",
+          "mark": "y",
+          "fact": true
+        },
+        {
+          "id": "96d6a400-f1bc-40f8-91ef-1d3cb96926f1",
+          "name": "Wojek Halberdiers",
+          "mark": "y",
+          "fact": true
+        }
+      ]
+    }
+  ],
+  "queries": [
+    {
+      "question": "meaning-07",
+      "query": "5fce881f8cc2778f6e970a9b13ec0eed8aba59c5634ea56bde4e5911e1c86fd6",
+      "mark": "y"
+    },
+    {
+      "question": "meaning-07",
+      "query": "a8452414f3ee12d9a9bc7b6931a5526180007ec3fd167292299f8cf3b0cacf4f",
+      "mark": "n"
+    },
+    {
+      "question": "meaning-15",
+      "query": "403e17f026efd9e8efb51325f39e595ff433648dad84ca4b75a85820ae83a356",
+      "mark": "y"
+    },
+    {
+      "question": "meaning-10",
+      "query": "469958739cac98cc15ed94925d4dc9efaba8287c5751505843b3566ccb28d33e",
+      "mark": "y"
+    },
+    {
+      "question": "meaning-20",
+      "query": "4757040beb2155c0fcf7cf644643776b7d7331663b71fe7d7fda2ed3d0f32b61",
+      "mark": "y"
+    },
+    {
+      "question": "meaning-15",
+      "query": "ced71613deaaf19cd157717c775f43c59664f1061913cb5c8bcd2d2fadcb9b84",
+      "mark": "y"
+    },
+    {
+      "question": "mixed-18",
+      "query": "c83742b76b584b84adec4c7df46cff043c83962c2e0f4704a7b015861d84f6e4",
+      "mark": "y"
+    },
+    {
+      "question": "mixed-04",
+      "query": "dd0a186ac7c6c2bfc33f8c56fd085d8688344ca9fb90cc9252e5024448971ae5",
+      "mark": "y"
+    },
+    {
+      "question": "meaning-07",
+      "query": "a9b92caac8ad81bd455fe53dfdc6c93ae6aacfa77e801617ce4151fc58472875",
+      "mark": "y"
+    },
+    {
+      "question": "mixed-14",
+      "query": "f2d460bb0bed5865bd4570f4af14d9a7ca619525f7ff8a06a2808dbe7474e6b8",
+      "mark": "y"
+    },
+    {
+      "question": "meaning-15",
+      "query": "d8494887f88f46f184e1d3a67fd3f5079ff0974d150e53626e0625bc9570e7a8",
+      "mark": "y"
+    },
+    {
+      "question": "mixed-02",
+      "query": "42642dbb6c6a4152f34a88856a9b0ee43f059b606056e8e5e02d2eef7d80608d",
+      "mark": "y"
+    },
+    {
+      "question": "mixed-15",
+      "query": "c84cda50302f7d7322ed24dc44290efb29504c10faa4fced747840f00c142259",
+      "mark": "y"
+    },
+    {
+      "question": "meaning-10",
+      "query": "59d8f2025b5c247c4b0b9f025ecbce4689f664c7007d472d28a3e4f71031f9d2",
+      "mark": "y"
+    },
+    {
+      "question": "meaning-18",
+      "query": "54460f44740cb9b344c6766fd08daa68ce769d4885b9d80dee7a6ca4575b9b90",
+      "mark": "y"
+    },
+    {
+      "question": "meaning-09",
+      "query": "4568d5d9d55ae8c665673f18dc8d547b83b26430a6e09fd5f5652e87fcc1eb65",
+      "mark": "y"
+    },
+    {
+      "question": "mixed-02",
+      "query": "40ca01e898b394290bae8cd9b11270d918d91187a667e2c14bf10f6431328fcf",
+      "mark": "y"
+    },
+    {
+      "question": "meaning-09",
+      "query": "8becb8a0dd4ab0fa2e96c1e23e34e8e325cadd174b06ddb71d4cffcdd2e6f423",
+      "mark": "y"
+    },
+    {
+      "question": "mixed-15",
+      "query": "b342012f94f7a40955945c3f55f7c582f7517e5831ca64e9ae1aba3f73636631",
+      "mark": "y"
+    },
+    {
+      "question": "mixed-18",
+      "query": "82942e642f10d0b7e00c64e3918f4b8334e33da9d824414d7843cfdc7f96230c",
+      "mark": "y"
+    },
+    {
+      "question": "mixed-02",
+      "query": "bc7ba89b734e13d3064bc11b20d5741b751f46bc4a5139985322d9552ae4e51c",
+      "mark": "y"
+    },
+    {
+      "question": "meaning-15",
+      "query": "607ca3307a4291e901795d01ff935370f0cc74fef432f523e14aaa2a879d4928",
+      "mark": "y"
+    },
+    {
+      "question": "mixed-18",
+      "query": "82a575dfa64a545e76d2d68ecb0b9bf537c2c936809b3c849da003f44c2de60c",
+      "mark": "y"
+    },
+    {
+      "question": "mixed-04",
+      "query": "f735b10832393a84a18e282a78e3d61e0c5f3e851511b4315946ea0c9cd37bca",
+      "mark": "y"
+    },
+    {
+      "question": "mixed-15",
+      "query": "366d48d2cc0b3485fac31c3846d5bd197c05bd8be4a7308f40f2f78323aa27a3",
+      "mark": "y"
+    },
+    {
+      "question": "mixed-06",
+      "query": "b3a1e5b51d6fbd76d4da66ac7d5c745a3a9a999b7eee47f657b5d90ae426d312",
+      "mark": "y"
+    },
+    {
+      "question": "mixed-14",
+      "query": "2a599bf6ebde0d8d55d406d0cc849ee00848b87a036af07c397ffec3d5896a4a",
+      "mark": "y"
+    },
+    {
+      "question": "mixed-06",
+      "query": "55798012b2e01f9b95c93f2447ad43b4948d3c4f6552fc2820349d3d0afff1a2",
+      "mark": "y"
+    },
+    {
+      "question": "meaning-20",
+      "query": "be800792d603173a664a8748a49a85ca305e6d3850ab58fca60d9c04350244a2",
+      "mark": "y"
+    },
+    {
+      "question": "mixed-02",
+      "query": "ab568fa4e9b4cc47b9cc5ee422de6ce14b210a6d322b5f5fbeb66f57c6aebd5f",
+      "mark": "y"
+    },
+    {
+      "question": "mixed-14",
+      "query": "c68fe8ce68f4b628e9fb20ac92a516db01af7221c1bf0496e7986fb69aa7e490",
+      "mark": "y"
+    },
+    {
+      "question": "mixed-18",
+      "query": "a1ab87c3a7bb0b775a8a8bfe8e1665830b42ed015a932e89e08f26a066a51bf3",
+      "mark": "y"
+    },
+    {
+      "question": "meaning-09",
+      "query": "5fd23352bddd6541920e631b9ac234cfd19c770a4355d5d986b5af9dd60fe759",
+      "mark": "y"
+    },
+    {
+      "question": "mixed-15",
+      "query": "df663e784aa4804db14ffa9fa81d510c825cfa1606582381ed4c64584135fcb5",
+      "mark": "y"
+    },
+    {
+      "question": "mixed-04",
+      "query": "a5d87084c7e6f971cda0bfdb5a7d0472efaf7fd52db9c8a2ef25934119a0fd03",
+      "mark": "y"
+    },
+    {
+      "question": "meaning-09",
+      "query": "1beb8ff9188883336e6ff4c6655d515bfb698dcf3d399c4b24078507f9672901",
+      "mark": "y"
+    },
+    {
+      "question": "meaning-18",
+      "query": "482c8d4fbf0c520d5a4b544a4c03ab1f6027e3c36e1a2e8157262bdf0d914822",
+      "mark": "y"
+    },
+    {
+      "question": "mixed-02",
+      "query": "bbb3ac729fed30534e81b5c6c39ba417d8595d2d78900faf9677fd8f4524098d",
+      "mark": "y"
+    },
+    {
+      "question": "mixed-18",
+      "query": "a7b598b76f6cd64137269f25458e4de02f64c32430e99d46adc3ab84344698c3",
+      "mark": "y"
+    },
+    {
+      "question": "meaning-18",
+      "query": "59322dc13c546e0d82d1bb54bcf9861517d61b938db31e2f075c353488b2cde4",
+      "mark": "y"
+    },
+    {
+      "question": "mixed-14",
+      "query": "51e7f6594a237399ab438d3af102d1c5710224caa257999c3c43810794240eb1",
+      "mark": "y"
+    },
+    {
+      "question": "meaning-18",
+      "query": "a7f5c8f96472064c4501d3a37d59f520252dbebac12e08b2f6dbfc9df0c6757a",
+      "mark": "y"
+    },
+    {
+      "question": "meaning-20",
+      "query": "77f057a6d87d70e40a8414c72caad156c8d8a7f92d483410ec76d348fc9353c5",
+      "mark": "y"
+    },
+    {
+      "question": "mixed-15",
+      "query": "9689ea1dd77f754aa1ce9be032395fa8aa142f5c543668119d6cc2805495d2ec",
+      "mark": "y"
+    },
+    {
+      "question": "mixed-18",
+      "query": "14291cdc9f94e979cbcda7196a4504438f40eba68b1a7028ab84cfc0f7076c33",
+      "mark": "y"
+    },
+    {
+      "question": "mixed-15",
+      "query": "a7a4eee1ac19de20fce4725c18614ac0a841a4c8a52bfde71047e7fd81445f49",
+      "mark": "y"
+    },
+    {
+      "question": "mixed-04",
+      "query": "a8f7de7324a444f88a8a49cf7393fde373aeb63c603ade4e6b6ffbd753602862",
+      "mark": "y"
+    },
+    {
+      "question": "meaning-15",
+      "query": "412601becd7b694da4f94cd2d1dac7fd7a7229ca101ecd3e128bbf7fc4163e90",
+      "mark": "y"
+    },
+    {
+      "question": "meaning-07",
+      "query": "9767b08f9383e595e85ebc9a7de8f48e57bd7792c9f201091c44bf78436c55fd",
+      "mark": "y"
+    },
+    {
+      "question": "meaning-15",
+      "query": "d1e0178c7c3ccb21c2ac1797a48ff499329dd35e2c604c94d93334f878c15486",
+      "mark": "y"
+    },
+    {
+      "question": "meaning-20",
+      "query": "5405e6e0fd4db87f9ad181f2c4559c6520a5f81eef2266c9a03e1a3dabfe8752",
+      "mark": "n"
+    },
+    {
+      "question": "mixed-02",
+      "query": "237c811113160881ef9156acd409beac18574a4a0ca9c97660cdc08fb3563030",
+      "mark": "y"
+    },
+    {
+      "question": "meaning-09",
+      "query": "3ed77186addee6362b3766a34806bfc62c8c70c1793177ce4d0d2ee15bd6d238",
+      "mark": "y"
+    },
+    {
+      "question": "meaning-20",
+      "query": "6c69c664bc9de4938343917a5b00de150996acd5a1aad41bc3c5eb474c14ccb1",
+      "mark": "y"
+    }
+  ]
+}
